@@ -26,78 +26,295 @@
         </div>
     </section>
 
-    <!-- CATALOG -->
-    <section id="catalog" class="mt-10">
-        <div class="flex items-end justify-between mb-5">
-            <div>
-                <h2 class="font-display font-bold text-[24px]">Sản phẩm nổi bật</h2>
-                <p class="text-[14px] text-on-surface-variant mt-1">
-                    Đang hiển thị <span class="font-semibold text-on-surface" th:text="${#lists.size(sanPhams)}">0</span>
-                    trên tổng <span class="font-semibold text-on-surface" th:text="${tongSanPham}">0</span> sản phẩm đang bán
-                </p>
+    <!-- BRAND SHORTCUTS BAR -->
+    <section class="mt-8 mb-8">
+        <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-3 overflow-x-auto pb-1">
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
+                    <span class="material-symbols-outlined text-[18px]">smartphone</span>
+                    <div class="flex flex-col">
+                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Apple</span>
+                        <span class="text-[11px] text-on-surface-variant">42 mẫu</span>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
+                    <span class="material-symbols-outlined text-[18px] text-primary">phone_android</span>
+                    <div class="flex flex-col">
+                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Samsung</span>
+                        <span class="text-[11px] text-on-surface-variant">56 mẫu</span>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
+                    <span class="material-symbols-outlined text-[18px] text-tertiary">bolt</span>
+                    <div class="flex flex-col">
+                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Xiaomi</span>
+                        <span class="text-[11px] text-on-surface-variant">38 mẫu</span>
+                    </div>
+                </a>
+                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
+                    <span class="material-symbols-outlined text-[18px] text-primary-container">photo_camera</span>
+                    <div class="flex flex-col">
+                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">OPPO</span>
+                        <span class="text-[11px] text-on-surface-variant">29 mẫu</span>
+                    </div>
+                </a>
             </div>
         </div>
+    </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- CARD -->
-            <div th:each="sp : ${sanPhams}"
-                 class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
-                <!-- image well -->
-                <div class="w-full h-44 bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden mb-3 relative">
-                    <img th:if="${sp.anhDaiDien() != null}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}"
-                         class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div th:style="${sp.anhDaiDien() != null} ? 'display:none' : 'display:flex'"
-                         class="w-full h-full items-center justify-center text-outline-variant">
-                        <span class="material-symbols-outlined" style="font-size:56px">smartphone</span>
+    <!-- CATALOG: Grid with Sidebar -->
+    <section id="catalog" class="mb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- SIDEBAR FILTER (3 cols) -->
+            <aside class="lg:col-span-3 flex flex-col gap-4">
+                <!-- Active Filters -->
+                <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline-variant">
+                        <span class="font-display font-bold text-[16px] flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">filter_alt</span>Bộ lọc
+                        </span>
+                        <button class="text-[12px] text-error hover:underline font-semibold">Xoá tất cả</button>
                     </div>
-                    <span th:if="${sp.coGiamGia()}" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Giảm giá</span>
-                </div>
-                <!-- brand + title -->
-                <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
-                <h3 class="font-display font-bold text-[15px] mt-0.5 line-clamp-2 min-h-[42px]" th:text="${sp.tenSanPham()}">iPhone</h3>
-                <!-- rating -->
-                <div class="flex items-center gap-1 mt-1 text-[12px]">
-                    <span class="material-symbols-outlined text-tertiary-fixed-dim text-[16px]" style="font-variation-settings:'FILL' 1">star</span>
-                    <span class="font-semibold" th:text="${sp.diemDanhGiaTb()}">0</span>
-                    <span class="text-on-surface-variant" th:text="'(' + ${sp.soDanhGia()} + ')'">(0)</span>
-                    <span th:if="${!sp.conHang()}" class="ml-auto text-[11px] text-error font-semibold">Hết hàng</span>
-                </div>
-                <!-- price -->
-                <div class="mt-3 flex flex-col">
-                    <div class="flex items-baseline gap-2">
-                        <span class="font-display font-bold text-[20px]"
-                              th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
-                        <span th:if="${sp.coGiamGia()}" class="text-[13px] text-outline line-through"
-                              th:text="${#numbers.formatInteger(sp.giaMin(),1,'POINT')} + '₫'"></span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px] flex items-center gap-1">
+                            Apple <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error">close</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px] flex items-center gap-1">
+                            15-25Tr <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error">close</span>
+                        </span>
                     </div>
-                    <span class="text-[11px] text-on-surface-variant mt-0.5">Giá từ (tùy phiên bản)</span>
                 </div>
-                <!-- actions -->
-                <div class="grid grid-cols-2 gap-2 mt-3">
-                    <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold text-center hover:brightness-95">Chi tiết</a>
-                    <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary">Mua ngay</a>
+
+                <!-- Filter Sections -->
+                <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+                    <!-- Promotion Programs -->
+                    <div>
+                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2.5">Chương trình ưu đãi</span>
+                        <label class="flex items-center gap-2.5 cursor-pointer bg-tertiary-fixed/30 p-2 rounded-xl mb-2">
+                            <input type="checkbox" checked class="w-4 h-4 rounded text-tertiary focus:ring-0">
+                            <div class="flex flex-col">
+                                <span class="text-[13px] font-bold text-on-surface">Đặc quyền Sinh viên (Edu) 🎓</span>
+                                <span class="text-[11px] text-tertiary font-semibold">Giảm thêm đến 1.500.000₫</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer p-1 mb-2">
+                            <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
+                            <span class="text-[13px] text-on-surface">Thu cũ đổi mới</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 cursor-pointer p-1">
+                            <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
+                            <span class="text-[13px] text-on-surface">Trả góp 0% duyệt 5 phút</span>
+                        </label>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="pt-2 border-t border-outline-variant/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-display font-bold text-[16px]">Khoảng giá (VNĐ)</span>
+                            <span class="text-primary font-bold text-[14px]">15 - 35 Tr</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-surface-container rounded-full relative mb-3">
+                            <div class="absolute left-[30%] right-[30%] h-full bg-primary rounded-full"></div>
+                            <div class="absolute left-[30%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md cursor-pointer"></div>
+                            <div class="absolute right-[30%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md cursor-pointer"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Dưới 5tr</button>
+                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">5-10tr</button>
+                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">10-15tr</button>
+                            <button class="px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed text-[12px] font-bold">15-25tr</button>
+                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Trên 25tr</button>
+                        </div>
+                    </div>
+
+                    <!-- Phone Segment -->
+                    <div class="pt-2 border-t border-outline-variant/20">
+                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Phân khúc nhu cầu</span>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
+                                <span>Phổ thông / Entry-level</span>
+                                <span class="text-outline text-[12px]">18</span>
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
+                                <span>Tầm trung / Mid-range</span>
+                                <span class="text-outline text-[12px]">42</span>
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px] bg-surface-container-low px-2 rounded-lg">
+                                <span class="text-primary font-bold">Flagship Đỉnh cao</span>
+                                <span class="text-primary font-bold text-[12px]">36</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Technical Specs -->
+                    <div class="pt-2 border-t border-outline-variant/20">
+                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Cấu hình kỹ thuật</span>
+                        <div class="flex flex-col gap-2">
+                            <div>
+                                <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Dung lượng RAM</span>
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">8GB</button>
+                                    <button class="py-1 rounded bg-primary-fixed text-on-primary-fixed text-[12px] font-bold">12GB</button>
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">16GB</button>
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">24GB</button>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Bộ nhớ trong (ROM)</span>
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">128GB</button>
+                                    <button class="py-1 rounded bg-primary text-on-primary text-[12px] font-bold">256GB</button>
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">512GB</button>
+                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">1TB</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            </aside>
 
-        <!-- empty -->
-        <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
-            <span class="material-symbols-outlined text-[48px]">inventory_2</span>
-            <p class="mt-2">Chưa có sản phẩm nào đang bán.</p>
-        </div>
+            <!-- MAIN PRODUCT AREA (9 cols) -->
+            <main class="lg:col-span-9 flex flex-col gap-4">
+                <!-- Toolbar -->
+                <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
+                    <div class="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-outline-variant/20">
+                        <div class="text-[13px] text-on-surface-variant">
+                            Trang chủ <span class="text-outline">/</span> Điện thoại <span class="text-outline">/</span>
+                            <span class="font-bold text-on-surface" th:text="'Tất cả (' + ${tongSanPham} + ' sản phẩm)'">Tất cả (142 sản phẩm)</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 bg-tertiary-fixed px-3 py-1.5 rounded-full">
+                                <span class="material-symbols-outlined text-[18px] text-on-tertiary-fixed">school</span>
+                                <span class="text-[12px] font-bold text-on-tertiary-fixed">Chế độ Edu: Bật</span>
+                            </div>
+                            <div class="hidden sm:flex items-center bg-surface-container-low p-1 rounded-xl">
+                                <button class="p-1 rounded-lg bg-surface-container-lowest text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                                </button>
+                                <button class="p-1 rounded-lg text-outline hover:text-on-surface">
+                                    <span class="material-symbols-outlined text-[18px]">view_module</span>
+                                </button>
+                                <button class="p-1 rounded-lg text-outline hover:text-on-surface">
+                                    <span class="material-symbols-outlined text-[18px]">view_list</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-        <!-- pagination -->
-        <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
-            <a th:if="${!trang.first}" th:href="@{/(page=${trang.number - 1})}"
-               class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
-            <span class="px-4 py-2 text-[14px] text-on-surface-variant"
-                  th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
-            <a th:if="${!trang.last}" th:href="@{/(page=${trang.number + 1})}"
-               class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
+                    <!-- Sorting Buttons -->
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <span class="text-[12px] text-outline whitespace-nowrap">Sắp xếp:</span>
+                        <button class="px-3 py-1.5 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[12px] font-bold whitespace-nowrap">Bán chạy nhất</button>
+                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Mới 2025</button>
+                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giá thấp→cao</button>
+                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giá cao→thấp</button>
+                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Rating cao</button>
+                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giảm nhiều</button>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div th:each="sp : ${sanPhams}"
+                         class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group">
+                        <div>
+                            <!-- Badges -->
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <span th:if="${sp.soDanhGia() > 100}" class="px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Top Bán Chạy</span>
+                                <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">🎓 Giảm thêm 1.5Tr</span>
+                                <span th:if="${sp.coGiamGia()}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-[11px] font-bold ml-auto">Giảm giá</span>
+                            </div>
+
+                            <!-- Image -->
+                            <div class="w-full h-48 bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden mb-3 relative">
+                                <img th:if="${sp.anhDaiDien() != null}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}"
+                                     class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div th:style="${sp.anhDaiDien() != null} ? 'display:none' : 'display:flex'"
+                                     class="w-full h-full items-center justify-center text-outline-variant">
+                                    <span class="material-symbols-outlined" style="font-size:56px">smartphone</span>
+                                </div>
+                                <div class="absolute bottom-2 left-2 bg-surface-container-lowest/80 backdrop-blur-sm px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-tertiary text-[14px]" style="font-variation-settings:'FILL' 1">star</span>
+                                    <span class="text-[12px] font-bold" th:text="${sp.diemDanhGiaTb()}">5.0</span>
+                                    <span class="text-[11px] text-outline" th:text="'(' + ${sp.soDanhGia()} + ')'">(0)</span>
+                                </div>
+                            </div>
+
+                            <!-- Brand & Title -->
+                            <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
+                            <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition" th:text="${sp.tenSanPham()}">iPhone</h3>
+
+                            <!-- Specs -->
+                            <div class="bg-surface-container-low rounded-lg p-2 my-2.5 flex flex-col gap-1">
+                                <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
+                                    <span class="material-symbols-outlined text-[15px] text-primary">memory</span>
+                                    <span>A18 Pro • Super Retina XDR 120Hz</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
+                                    <span class="material-symbols-outlined text-[15px] text-primary">photo_camera</span>
+                                    <span>48MP Fusion • 5X Zoom • 4685 mAh</span>
+                                </div>
+                            </div>
+
+                            <!-- Color Swatches -->
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="text-[11px] text-outline">Màu:</span>
+                                <div class="w-4 h-4 rounded-full bg-[#d4c3b3] shadow-xs cursor-pointer ring-2 ring-primary"></div>
+                                <div class="w-4 h-4 rounded-full bg-[#9e9b97] shadow-xs cursor-pointer"></div>
+                                <div class="w-4 h-4 rounded-full bg-[#f2f1ed] shadow-xs cursor-pointer"></div>
+                                <div class="w-4 h-4 rounded-full bg-[#3c3b37] shadow-xs cursor-pointer"></div>
+                            </div>
+
+                            <!-- Pricing -->
+                            <div class="flex flex-col gap-0.5">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="font-display font-bold text-[24px]" th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
+                                    <span th:if="${sp.coGiamGia()}" class="text-[13px] text-outline line-through" th:text="${#numbers.formatInteger(sp.giaMin(),1,'POINT')} + '₫'"></span>
+                                </div>
+                                <div class="bg-tertiary-fixed/30 px-2 py-1 rounded-md flex items-center justify-between">
+                                    <span class="text-[11px] text-tertiary font-bold">Giá Edu:</span>
+                                    <span class="text-[14px] font-bold text-tertiary">29.290.000₫</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="pt-4 mt-4 flex flex-col gap-2 border-t border-outline-variant/20">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
+                                <span class="text-[12px] text-primary font-semibold">So sánh (0/3)</span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 px-3 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold text-center hover:brightness-95 flex items-center justify-center gap-1">
+                                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+                                    <span class="hidden sm:inline">Giỏ hàng</span>
+                                </a>
+                                <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary">Mua ngay</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[48px]">inventory_2</span>
+                    <p class="mt-2">Chưa có sản phẩm nào đang bán.</p>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
+                    <a th:if="${!trang.first}" th:href="@{/(page=${trang.number - 1})}"
+                       class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
+                    <span class="px-4 py-2 text-[14px] text-on-surface-variant"
+                          th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
+                    <a th:if="${!trang.last}" th:href="@{/(page=${trang.number + 1})}"
+                       class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
+                </div>
+            </main>
         </div>
     </section>
 </main>
-
-<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
 </body>
 </html>
