@@ -3,8 +3,7 @@ package fit.iuh.smartphone.controller;
 import fit.iuh.smartphone.dto.CreateCheckoutRequest;
 import fit.iuh.smartphone.entity.KhachHang;
 import fit.iuh.smartphone.entity.TaiKhoan;
-import fit.iuh.smartphone.repository.KhachHangRepository;
-import fit.iuh.smartphone.repository.TaiKhoanRepository;
+import fit.iuh.smartphone.repository.*;
 import fit.iuh.smartphone.service.CheckoutService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,10 +23,50 @@ public class CheckoutController {
     private CheckoutService checkoutService;
 
     @Autowired
+    private PhienBanSanPhamRepository phienBanRepository;
+
+    @Autowired
     private TaiKhoanRepository taiKhoanRepository;
 
     @Autowired
     private KhachHangRepository khachHangRepository;
+
+    // Quick buy: Add single product to cart and go to checkout
+    @PostMapping("/quick-buy/{phienBanId}")
+    public String quickBuy(
+            @PathVariable Long phienBanId,
+            Authentication auth,
+            HttpSession session) {
+
+        if (auth == null || !auth.isAuthenticated()) {
+            return "redirect:/login?redirect=/checkout";
+        }
+
+        try {
+            var phienBan = phienBanRepository.findById(phienBanId)
+                    .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+
+            // Create cart item
+            var cartItem = new java.util.LinkedHashMap<String, Object>();
+            cartItem.put("phienBanId", phienBanId);
+            cartItem.put("ten", phienBan.getSanPham().getTenSanPham());
+            cartItem.put("mauSac", phienBan.getMauSac());
+            cartItem.put("ram", phienBan.getRam());
+            cartItem.put("dungLuong", phienBan.getDungLuong());
+            cartItem.put("gia", phienBan.getGiaBan() != null ? phienBan.getGiaBan() : phienBan.getGia());
+            cartItem.put("qty", 1);
+            cartItem.put("anh", "/images/no-image.jpg");
+
+            // Add to session cart
+            var cartItems = new java.util.ArrayList<Map<String, Object>>();
+            cartItems.add(cartItem);
+            session.setAttribute("cartItems", cartItems);
+
+            return "redirect:/checkout";
+        } catch (Exception e) {
+            return "redirect:/?error=" + e.getMessage();
+        }
+    }
 
     // Step 2: Display checkout form (customer info + delivery)
     @GetMapping
