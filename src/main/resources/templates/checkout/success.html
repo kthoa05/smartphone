@@ -1,113 +1,145 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head th:replace="~{fragments/customer-layout :: head('Đặt hàng thành công')}"></head>
-<body>
+<body class="bg-background text-on-surface">
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
 
-<main class="max-w-[1280px] mx-auto px-4 py-12">
-    <div class="max-w-2xl mx-auto">
-        <!-- Success Card -->
-        <div class="bg-gradient-to-br from-primary-fixed to-primary-container rounded-3xl p-12 text-center">
-            <!-- Success Icon -->
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary text-on-primary mb-6">
-                <span class="material-symbols-outlined text-[48px]">check_circle</span>
+<main class="max-w-[880px] mx-auto px-4 pb-12">
+    <nav class="flex items-center gap-2 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span>/</span><span>Đặt hàng</span><span>/</span>
+        <span class="text-on-surface font-semibold" th:text="'Hoàn tất đơn hàng #' + ${don.maDonHang}">Hoàn tất</span>
+    </nav>
+
+    <!-- Stepper: hoan tat -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm px-6 py-5 mb-6">
+        <ol class="relative grid grid-cols-3 text-center text-[13px]">
+            <li class="absolute left-[16.6%] right-[16.6%] top-4 h-0.5 bg-[#16a34a]" aria-hidden="true"></li>
+            <li class="relative flex flex-col items-center gap-1.5">
+                <span class="w-8 h-8 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">check</span></span>
+                <span class="font-semibold">1. Thông tin đặt hàng</span><span class="text-[11px] text-[#16a34a]">Đã hoàn thành</span>
+            </li>
+            <li class="relative flex flex-col items-center gap-1.5">
+                <span class="w-8 h-8 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">check</span></span>
+                <span class="font-semibold">2. Thanh toán</span>
+                <span class="text-[11px] text-[#16a34a]" th:text="${don.phuongThucThanhToan.name() == 'VNPAY'} ? 'Đã xác nhận VNPay' : 'Thanh toán khi nhận hàng'">Đã xác nhận</span>
+            </li>
+            <li class="relative flex flex-col items-center gap-1.5">
+                <span class="w-8 h-8 rounded-full bg-[#16a34a] text-white flex items-center justify-center ring-4 ring-[#16a34a]/20"><span class="material-symbols-outlined text-[18px]">done_all</span></span>
+                <span class="font-semibold">3. Hoàn tất đơn</span><span class="text-[11px] text-[#16a34a]">Đã đặt hàng</span>
+            </li>
+        </ol>
+    </div>
+
+    <section class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-[#16a34a] via-primary to-on-secondary-fixed"></div>
+        <div class="p-6 sm:p-8 flex flex-col items-center text-center">
+            <div class="w-20 h-20 rounded-full bg-[#e7f6ec] flex items-center justify-center">
+                <span class="material-symbols-outlined text-[#16a34a] text-[44px]">check_circle</span>
             </div>
-
-            <h1 class="font-display font-bold text-3xl text-on-surface mb-2">Đặt hàng thành công!</h1>
-            <p class="text-on-surface-variant text-lg mb-8">Cảm ơn bạn đã tin tưởng AT Mobile</p>
-
-            <!-- Order Code Highlight -->
-            <div class="bg-surface-container-lowest rounded-2xl p-8 mb-8">
-                <p class="text-on-surface-variant text-sm mb-2">Mã đơn hàng của bạn</p>
-                <p class="font-display font-bold text-3xl text-primary font-mono" th:text="${maDonHang}"></p>
+            <span class="mt-4 text-[11px] font-bold tracking-wider uppercase text-[#0f7a3d] bg-[#e7f6ec] px-3 py-1 rounded-full"
+                  th:text="${don.phuongThucThanhToan.name() == 'VNPAY'} ? 'Giao dịch đã xác thực' : 'Đơn hàng đã được ghi nhận'">Giao dịch đã xác thực</span>
+            <h1 class="font-display font-extrabold text-[26px] mt-3">Đặt hàng thành công!</h1>
+            <div class="mt-3 flex items-center gap-2 bg-surface-container-low rounded-full px-4 py-1.5 text-[13px]">
+                <span class="text-on-surface-variant">Mã đơn hàng:</span>
+                <span id="ma-don" class="font-bold text-primary" th:text="'#' + ${don.maDonHang}">#DH261029001</span>
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('ma-don').textContent.slice(1))"
+                        class="text-on-surface-variant hover:text-primary" title="Sao chép mã đơn">
+                    <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                </button>
             </div>
+            <p class="text-[14px] text-on-surface-variant mt-4 max-w-xl leading-relaxed">
+                Cảm ơn <span class="font-semibold text-on-surface" th:text="${don.khachHang.taiKhoan.hoTen}">bạn</span> đã tin tưởng mua sắm tại AT Mobile.
+                Thông tin chi tiết đơn hàng sẽ được gửi tới email
+                <span class="font-semibold text-primary underline" th:text="${email}">a@example.com</span>.
+            </p>
 
-            <!-- Order Summary -->
-            <div class="space-y-4 text-left mb-8 p-6 bg-surface-container-lowest rounded-xl">
-                <div class="flex justify-between">
-                    <span class="text-on-surface-variant">Tổng tiền:</span>
-                    <span class="font-bold text-lg" th:text="${#numbers.formatInteger(soTien, 0, 'COMMA')} + '₫'"></span>
+            <!-- Giao hang + thanh toan -->
+            <div class="w-full mt-6 bg-surface-container-low rounded-xl p-5 text-left text-[13px]">
+                <div class="flex gap-3">
+                    <span class="material-symbols-outlined text-primary">local_shipping</span>
+                    <div class="flex-1">
+                        <div class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Địa chỉ giao hàng</div>
+                        <div class="font-semibold text-[14px] mt-1" th:text="${don.diaChiGiao}">Địa chỉ</div>
+                        <div class="text-on-surface-variant mt-0.5">Người nhận: <span th:text="${don.tenNguoiNhan}"></span> • <span class="tabular-nums" th:text="${don.soDienThoaiNhan}"></span></div>
+                        <div th:if="${don.ghiChu}" class="text-on-surface-variant mt-0.5">Ghi chú: <span th:text="${don.ghiChu}"></span></div>
+                    </div>
                 </div>
-                <div class="flex justify-between">
-                    <span class="text-on-surface-variant">Hình thức thanh toán:</span>
-                    <span class="font-semibold" th:text="${donHang.thanhToan.hinhThuc.description}"></span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-on-surface-variant">Hình thức nhận hàng:</span>
-                    <span class="font-semibold" th:text="${donHang.hinhThucNhan.description}"></span>
-                </div>
-                <div class="flex justify-between text-sm pt-3 border-t border-outline-variant">
-                    <span class="text-on-surface-variant">Ngày đặt:</span>
-                    <span th:text="${#dates.format(donHang.ngayTao, 'dd/MM/yyyy HH:mm')}"></span>
-                </div>
-            </div>
-
-            <!-- Next Steps -->
-            <div class="bg-tertiary-fixed rounded-xl p-6 mb-8 text-left">
-                <h3 class="font-semibold text-on-surface mb-3 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-tertiary">info</span>
-                    Tiếp theo
-                </h3>
-                <ul class="space-y-2 text-sm text-on-surface-variant">
-                    <li class="flex gap-2">
-                        <span class="font-bold text-tertiary shrink-0">1.</span>
-                        <span>Chúng tôi sẽ gửi email xác nhận đến <strong th:text="${donHang.khachHang.taiKhoan.email}"></strong></span>
-                    </li>
-                    <li class="flex gap-2">
-                        <span class="font-bold text-tertiary shrink-0">2.</span>
-                        <span>Đơn hàng sẽ được chuẩn bị trong <strong>24-48 giờ</strong></span>
-                    </li>
-                    <li class="flex gap-2">
-                        <span class="font-bold text-tertiary shrink-0">3.</span>
-                        <span>Bạn sẽ nhận được <strong>SMS thông báo</strong> khi hàng được giao</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-col gap-3 sm:flex-row">
-                <a th:href="@{/orders(orderId=${donHang.id})}" class="flex-1 py-3 px-4 bg-primary text-on-primary font-semibold rounded-full hover:bg-primary-container transition text-center">
-                    Xem chi tiết đơn hàng
-                </a>
-                <a th:href="@{/}" class="flex-1 py-3 px-4 border-2 border-primary text-primary font-semibold rounded-full hover:bg-primary-fixed transition text-center">
-                    Tiếp tục mua sắm
-                </a>
-            </div>
-        </div>
-
-        <!-- Order Details -->
-        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Recipient -->
-            <div class="bg-surface-container-lowest rounded-2xl p-6">
-                <h3 class="font-display font-bold mb-4">Thông tin người nhận</h3>
-                <div class="space-y-2 text-sm">
-                    <p>
-                        <span class="text-on-surface-variant">Tên:</span>
-                        <span class="font-semibold" th:text="${donHang.tenNguoiNhan ?: donHang.khachHang.taiKhoan.hoTen}"></span>
-                    </p>
-                    <p>
-                        <span class="text-on-surface-variant">Số điện thoại:</span>
-                        <span class="font-semibold" th:text="${donHang.soDienThoaiNguoiNhan ?: donHang.khachHang.taiKhoan.soDienThoai}"></span>
-                    </p>
-                    <p th:if="${donHang.diaChiChiTiet}">
-                        <span class="text-on-surface-variant">Địa chỉ:</span>
-                        <span class="font-semibold" th:text="${donHang.diaChiChiTiet}"></span>
-                    </p>
-                </div>
-            </div>
-
-            <!-- Products -->
-            <div class="bg-surface-container-lowest rounded-2xl p-6">
-                <h3 class="font-display font-bold mb-4">Sản phẩm đơn hàng</h3>
-                <div class="space-y-2 text-sm">
-                    <div th:each="detail : ${donHang.chiTiet}" class="flex justify-between pb-2 border-b border-outline-variant last:border-0">
-                        <span th:text="${detail.phienBanSanPham.sanPham.tenSanPham} + ' (' + ${detail.soLuong} + 'x)'"></span>
-                        <span th:text="${#numbers.formatInteger(detail.giaMuaLuc, 0, 'COMMA')} + '₫'"></span>
+                <div class="border-t border-outline-variant/50 my-4"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex gap-3">
+                        <span class="material-symbols-outlined text-primary">receipt_long</span>
+                        <div>
+                            <div class="text-on-surface-variant">Trạng thái đơn</div>
+                            <div class="font-semibold" th:text="${don.trangThai.nhan}">Chờ xác nhận</div>
+                            <div class="text-on-surface-variant" th:text="'Đặt lúc ' + ${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}"></div>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <span class="material-symbols-outlined text-primary">verified_user</span>
+                        <div>
+                            <div class="text-on-surface-variant">Thanh toán</div>
+                            <div class="font-semibold"
+                                 th:classappend="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'} ? 'text-[#0f7a3d]'"
+                                 th:text="${don.phuongThucThanhToan.nhan} + ' • ' + ${don.trangThaiThanhToan.nhan}">COD</div>
+                            <div th:if="${thanhToan != null and thanhToan.maGiaoDich != null}" class="text-on-surface-variant tabular-nums"
+                                 th:text="'Mã GD: ' + ${thanhToan.maGiaoDich}"></div>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Kien hang -->
+            <div class="w-full mt-4 bg-surface-container-low rounded-xl p-5 text-left">
+                <div class="flex justify-between items-center mb-3 text-[13px]">
+                    <span class="font-semibold" th:text="'Kiện hàng (' + ${#lists.size(don.chiTiets)} + ' sản phẩm)'">Kiện hàng</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <div th:each="ct : ${don.chiTiets}" class="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3">
+                        <div class="w-14 h-14 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                            <img th:if="${anhChiTiet[ct.id]}" th:src="${anhChiTiet[ct.id]}" th:alt="${ct.tenSanPham}" class="w-full h-full object-contain">
+                            <span th:unless="${anhChiTiet[ct.id]}" class="material-symbols-outlined text-outline">smartphone</span>
+                        </div>
+                        <div class="flex-1 min-w-0 text-[13px]">
+                            <div class="font-semibold text-[14px]" th:text="${ct.tenSanPham}">iPhone</div>
+                            <div class="text-on-surface-variant" th:text="${ct.nhanPhienBan} + ' • SL: ' + ${ct.soLuong}">Đen • SL: 1</div>
+                        </div>
+                        <div class="text-right text-[13px] tabular-nums">
+                            <div class="font-semibold" th:text="${#numbers.formatDecimal(ct.donGia * ct.soLuong, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</div>
+                            <div th:if="${ct.giamGia.signum() > 0}" class="text-[#0f7a3d] text-[12px]"
+                                 th:text="'-' + ${#numbers.formatDecimal(ct.giamGia, 1, 'POINT', 0, 'COMMA')} + '₫ voucher'"></div>
+                        </div>
+                    </div>
+                </div>
+                <dl class="mt-4 flex flex-col gap-1.5 text-[13px]">
+                    <div class="flex justify-between"><dt class="text-on-surface-variant">Tạm tính</dt>
+                        <dd class="tabular-nums" th:text="${#numbers.formatDecimal(don.tongTienHang, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                    <div th:if="${don.tienGiam.signum() > 0}" class="flex justify-between">
+                        <dt class="text-[#0f7a3d]" th:text="'Giảm giá voucher (' + ${don.khuyenMai.maKhuyenMai} + ')'">Giảm giá</dt>
+                        <dd class="tabular-nums text-[#0f7a3d]" th:text="'-' + ${#numbers.formatDecimal(don.tienGiam, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                    <div class="flex justify-between"><dt class="text-on-surface-variant">Phí vận chuyển</dt>
+                        <dd class="tabular-nums" th:text="${don.phiVanChuyen.signum() == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                </dl>
+                <div class="border-t border-outline-variant/50 mt-3 pt-3 flex items-center justify-between">
+                    <span class="text-[14px]">Tổng số tiền thanh toán</span>
+                    <span class="font-display font-extrabold text-[28px] text-primary tabular-nums"
+                          th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
+                </div>
+            </div>
+
+            <div class="w-full mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a th:href="@{/}" class="py-3 rounded-full bg-primary text-on-primary font-semibold flex items-center justify-center gap-2 hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-[20px]">storefront</span>Tiếp tục mua sắm
+                </a>
+                <a href="tel:1800" class="py-3 rounded-full border border-outline-variant font-semibold flex items-center justify-center gap-2 hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-[20px]">support_agent</span>Liên hệ hỗ trợ
+                </a>
+            </div>
+            <p class="text-[12px] text-on-surface-variant mt-5">
+                Bạn có thể hủy đơn khi đơn còn ở trạng thái "Chờ xác nhận" hoặc "Đã xác nhận".
+            </p>
         </div>
-    </div>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/customer-layout :: footer}"></footer>

@@ -8,6 +8,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Mot LAN thanh toan cua don (bang thanh_toan). 1 don co the nhieu lan (VNPay thu lai).
+ * Phuong thuc nam o don_hang. ma_tham_chieu = vnp_TxnRef (vd DH261029001T1).
+ */
 @Entity
 @Table(name = "thanh_toan")
 @Getter
@@ -17,44 +21,38 @@ public class ThanhToan {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "don_hang_id", nullable = false, unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "don_hang_id", nullable = false)
     private DonHang donHang;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "hinh_thuc", nullable = false, length = 20)
-    private HinhThucThanhToan hinhThuc;
+    @Column(name = "ma_thanh_toan", nullable = false, unique = true, length = 40)
+    private String maThanhToan;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "trang_thai", nullable = false, length = 20)
-    private TrangThaiThanhToan trangThai = TrangThaiThanhToan.CHO_THANH_TOAN;
+    @Column(name = "ma_tham_chieu", nullable = false, unique = true, length = 60)
+    private String maThamChieu;
+
+    /** Ma giao dich ben cong VNPay (vnp_TransactionNo). */
+    @Column(name = "ma_giao_dich", length = 60)
+    private String maGiaoDich;
 
     @Column(name = "so_tien", nullable = false, precision = 15, scale = 0)
     private BigDecimal soTien;
 
-    @Column(name = "ma_giao_dich_vnpay", length = 50)
-    private String maGiaoDichVNPay;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trang_thai", nullable = false, length = 20)
+    private TrangThaiGiaoDich trangThai = TrangThaiGiaoDich.DANG_CHO;
 
-    @Column(name = "thoi_gian_xu_ly_vnpay")
-    private LocalDateTime thoiGianXuLyVNPay;
+    @Column(name = "so_tien_da_hoan", nullable = false, precision = 15, scale = 0)
+    private BigDecimal soTienDaHoan = BigDecimal.ZERO;
 
-    @Column(name = "ngay_tao", nullable = false, updatable = false)
+    @Column(name = "ngay_tao", nullable = false)
     private LocalDateTime ngayTao;
 
-    @Column(name = "ngay_cap_nhat")
-    private LocalDateTime ngayCapNhat;
+    @Column(name = "ngay_thanh_toan")
+    private LocalDateTime ngayThanhToan;
 
-    @PrePersist
-    protected void onCreate() {
-        ngayTao = LocalDateTime.now();
-        ngayCapNhat = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        ngayCapNhat = LocalDateTime.now();
-    }
+    @Column(name = "ngay_hoan")
+    private LocalDateTime ngayHoan;
 }
