@@ -1,16 +1,50 @@
 package fit.iuh.smartphone.repository;
 
 import fit.iuh.smartphone.entity.DonHang;
-import fit.iuh.smartphone.entity.KhachHang;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import fit.iuh.smartphone.entity.PhuongThucThanhToan;
+import fit.iuh.smartphone.entity.TrangThaiDonHang;
+import fit.iuh.smartphone.entity.TrangThaiThanhToan;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
-@Repository
 public interface DonHangRepository extends JpaRepository<DonHang, Long> {
+
     Optional<DonHang> findByMaDonHang(String maDonHang);
-    Page<DonHang> findByKhachHang(KhachHang khachHang, Pageable pageable);
+
+    /** Don cua dung khach (chong xem don nguoi khac qua URL). */
+    Optional<DonHang> findByMaDonHangAndKhachHangTaiKhoanId(String maDonHang, Long khachHangId);
+
+    /** Khoa dong don (SELECT ... FOR UPDATE): chong tranh chap giua IPN VNPay va job tu huy don qua han. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM DonHang d WHERE d.id = :id")
+    Optional<DonHang> khoaTheoId(@Param("id") Long id);
+
+    /** Ma don lon nhat theo tien to ngay (vd 'DH261029') de sinh so thu tu tiep theo. */
+    @Query("SELECT MAX(d.maDonHang) FROM DonHang d WHERE d.maDonHang LIKE CONCAT(:tienTo, '%')")
+    String timMaLonNhat(@Param("tienTo") String tienTo);
+
+    /** So don (khong tinh don huy) cua khach. 0 = chua co don dau tien. */
+    long countByKhachHangTaiKhoanIdAndTrangThaiNot(Long khachHangId, TrangThaiDonHang trangThai);
+
+    /** So lan khach da dung 1 ma (khong tinh don huy vi da hoan luot). */
+    long countByKhachHangTaiKhoanIdAndKhuyenMaiIdAndTrangThaiNot(Long khachHangId, Long khuyenMaiId,
+                                                                   TrangThaiDonHang trangThai);
+
+    /** Don VNPay qua han thanh toan (index don_hang_index_9: trang_thai, han_thanh_toan). */
+    @Query("""
+            SELECT d.id FROM DonHang d
+            WHERE d.trangThai = :trangThai AND d.phuongThucThanhToan = :phuongThuc
+              AND d.trangThaiThanhToan = :trangThaiThanhToan AND d.hanThanhToan < :now
+            """)
+    List<Long> timDonQuaHan(@Param("trangThai") TrangThaiDonHang trangThai,
+                            @Param("phuongThuc") PhuongThucThanhToan phuongThuc,
+                            @Param("trangThaiThanhToan") TrangThaiThanhToan trangThaiThanhToan,
+                            @Param("now") LocalDateTime now);
 }

@@ -1,180 +1,373 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
-<head th:replace="~{fragments/customer-layout :: head('Thanh toán')}"></head>
-<body>
+<head th:replace="~{fragments/customer-layout :: head('Đặt hàng')}"></head>
+<body class="bg-background text-on-surface">
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
 
-<main class="max-w-[1280px] mx-auto px-4 py-8">
-    <!-- Stepper -->
-    <div class="flex justify-between items-center mb-8">
-        <div class="flex-1 text-center">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">1</div>
-            <p class="text-xs mt-1">Giỏ hàng</p>
-        </div>
-        <div class="flex-1 h-1 bg-outline-variant mx-2"></div>
-        <div class="flex-1 text-center">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">2</div>
-            <p class="text-xs mt-1 font-semibold">Thông tin đặt hàng</p>
-        </div>
-        <div class="flex-1 h-1 bg-outline-variant mx-2"></div>
-        <div class="flex-1 text-center">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface">3</div>
-            <p class="text-xs mt-1">Thanh toán</p>
-        </div>
-        <div class="flex-1 h-1 bg-outline-variant mx-2"></div>
-        <div class="flex-1 text-center">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface">4</div>
-            <p class="text-xs mt-1">Hoàn tất</p>
-        </div>
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+
+    <!-- Breadcrumb + stepper -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-5">
+        <nav class="flex items-center gap-2 text-[13px] text-on-surface-variant">
+            <a th:href="@{/}" class="hover:text-primary">Trang chủ</a><span>/</span>
+            <span class="text-primary font-semibold">Đặt hàng</span>
+        </nav>
+        <ol class="flex items-center gap-2 text-[13px]">
+            <li class="flex items-center gap-2 font-semibold text-primary">
+                <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px]">1</span>Thông tin đặt hàng
+            </li>
+            <li class="w-8 h-px bg-outline-variant"></li>
+            <li class="flex items-center gap-2 text-on-surface-variant">
+                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">2</span>Thanh toán
+            </li>
+            <li class="w-8 h-px bg-outline-variant"></li>
+            <li class="flex items-center gap-2 text-on-surface-variant">
+                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">3</span>Hoàn tất
+            </li>
+        </ol>
     </div>
 
-    <div class="grid grid-cols-3 gap-6">
-        <!-- Left: Cart Review (9/12) -->
-        <div class="col-span-2">
-            <!-- Cart Items -->
-            <section class="bg-surface-container-lowest rounded-2xl p-6 mb-6">
-                <h2 class="font-display font-bold text-xl mb-4">Sản phẩm trong giỏ hàng</h2>
-                <div class="space-y-4" th:each="item : ${cartItems}">
-                    <div class="flex gap-4 border-b border-outline-variant pb-4 last:border-0">
-                        <img th:src="${item.anh}" alt="product" class="w-20 h-20 object-cover rounded-lg bg-surface-container-low">
-                        <div class="flex-1">
-                            <h3 class="font-semibold text-on-surface" th:text="${item.ten}"></h3>
-                            <p class="text-xs text-on-surface-variant mt-1" th:text="${item.mauSac} + ' | ' + ${item.ram} + 'GB | ' + ${item.dungLuong}"></p>
-                            <p class="text-sm font-semibold text-primary mt-2" th:text="${#numbers.formatInteger(item.gia, 0, 'COMMA')} + '₫'"></p>
+    <div class="flex items-center justify-between mb-4">
+        <a th:href="@{/}" class="flex items-center gap-1 text-[14px] font-semibold text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Tiếp tục mua sắm
+        </a>
+        <span class="hidden sm:flex items-center gap-1 text-[12px] font-semibold text-[#0f7a3d] bg-[#e7f6ec] px-3 py-1.5 rounded-full">
+            <span class="material-symbols-outlined text-[16px]">lock</span>Thanh toán bảo mật qua VNPay
+        </span>
+    </div>
+
+    <form th:action="@{/checkout}" th:object="${form}" method="post" id="checkout-form"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Enter trong o nhap -> chi tinh lai (khong dat hang, khong bam nham nut +/-) -->
+        <button type="submit" name="hanhDong" value="cap-nhat" class="absolute w-px h-px overflow-hidden opacity-0" tabindex="-1" aria-hidden="true"></button>
+
+        <!-- ================= COT TRAI ================= -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+
+            <!-- 1. San pham -->
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">shopping_bag</span>
+                        Sản phẩm trong giỏ hàng (<span th:text="${tomTat.tongSoLuong()}">0</span> món)
+                    </h2>
+                </div>
+                <div class="divide-y divide-outline-variant/40">
+                    <div th:each="d : ${tomTat.dongs()}" class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                        <div class="w-20 h-20 shrink-0 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden">
+                            <img th:if="${d.anh()}" th:src="${d.anh()}" th:alt="${d.tenSanPham()}" class="w-full h-full object-contain">
+                            <span th:unless="${d.anh()}" class="material-symbols-outlined text-outline text-[32px]">smartphone</span>
                         </div>
-                        <div class="text-right">
-                            <p class="text-sm font-semibold text-on-surface" th:text="${item.qty} + 'x'"></p>
-                            <p class="text-xs text-on-surface-variant mt-1">Tổng: <strong th:text="${#numbers.formatInteger(item.gia * item.qty, 0, 'COMMA')} + '₫'"></strong></p>
+                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-start gap-3">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-semibold text-[15px] leading-snug" th:text="${d.tenSanPham()}">iPhone</h3>
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                    <span class="text-[12px] text-on-surface-variant" th:text="${d.nhanPhienBan()}">Đen / 8GB / 256GB</span>
+                                    <span th:if="${!d.dangBan()}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-error-container text-on-error-container">Ngừng kinh doanh</span>
+                                    <span th:if="${d.dangBan() and d.soLuong() > d.tonKho()}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-error-container text-on-error-container"
+                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' sản phẩm'">Chỉ còn 1</span>
+                                    <span th:if="${d.datDuoc() and d.tonKho() <= 5}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant"
+                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' cái'">Chỉ còn 3</span>
+                                    <span th:if="${d.datDuoc() and d.tonKho() > 5}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">Còn hàng</span>
+                                </div>
+                                <div class="flex items-center gap-3 mt-3">
+                                    <div class="flex items-center border border-outline-variant rounded-lg">
+                                        <button type="submit" name="hanhDong" th:value="'giam:' + ${d.phienBanId()}"
+                                                class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded-l-lg" aria-label="Giảm">
+                                            <span class="material-symbols-outlined text-[18px]">remove</span>
+                                        </button>
+                                        <span class="w-9 text-center text-[14px] font-semibold tabular-nums" th:text="${d.soLuong()}">1</span>
+                                        <button type="submit" name="hanhDong" th:value="'tang:' + ${d.phienBanId()}"
+                                                th:disabled="${d.soLuong() >= d.tonKho()}"
+                                                class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Tăng">
+                                            <span class="material-symbols-outlined text-[18px]">add</span>
+                                        </button>
+                                    </div>
+                                    <button type="submit" name="hanhDong" th:value="'xoa:' + ${d.phienBanId()}"
+                                            class="flex items-center gap-1 text-[12px] text-on-surface-variant hover:text-error">
+                                        <span class="material-symbols-outlined text-[16px]">delete</span>Xóa
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="sm:text-right shrink-0">
+                                <div class="font-bold text-[16px] text-error tabular-nums"
+                                     th:text="${#numbers.formatDecimal(d.thanhTien(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</div>
+                                <div class="text-[12px] text-on-surface-variant tabular-nums">
+                                    <span th:if="${d.coGiamGia()}" class="line-through mr-1"
+                                          th:text="${#numbers.formatDecimal(d.giaNiemYet(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.990.000₫</span>
+                                    <span th:text="${#numbers.formatDecimal(d.donGia(), 1, 'POINT', 0, 'COMMA')} + '₫ / sp'">34.490.000₫</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                <!-- Summary -->
-                <div class="mt-6 pt-4 border-t border-outline-variant space-y-2">
-                    <div class="flex justify-between text-on-surface-variant">
-                        <span>Tổng tiền hàng:</span>
-                        <span th:text="${#numbers.formatInteger(tongTien, 0, 'COMMA')} + '₫'"></span>
+            <!-- 2. Thong tin khach hang -->
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">person</span>Thông tin khách hàng
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <span th:if="${khach.laSinhVien}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-tertiary-fixed text-tertiary flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">school</span>Edu
+                        </span>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">workspace_premium</span>
+                            <span th:text="'Hạng ' + ${khach.hang.tenHang}">Hạng Bạc</span>
+                        </span>
                     </div>
-                    <div class="flex justify-between text-on-surface-variant">
-                        <span>Phí vận chuyển:</span>
-                        <span class="text-primary font-semibold">Miễn phí</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[14px]">
+                    <div class="bg-surface-container-low rounded-xl px-4 py-3">
+                        <div class="text-[12px] text-on-surface-variant">Họ và tên</div>
+                        <div class="font-semibold" th:text="${khach.taiKhoan.hoTen}">Nguyễn Văn A</div>
                     </div>
-                    <div class="flex justify-between font-bold text-on-surface text-lg pt-2 border-t border-outline-variant">
-                        <span>Tổng cộng:</span>
-                        <span th:text="${#numbers.formatInteger(tongTien, 0, 'COMMA')} + '₫'"></span>
+                    <div class="bg-surface-container-low rounded-xl px-4 py-3">
+                        <div class="text-[12px] text-on-surface-variant">Số điện thoại</div>
+                        <div class="font-semibold tabular-nums" th:text="${khach.taiKhoan.soDienThoai}">0987654321</div>
                     </div>
+                    <div class="bg-surface-container-low rounded-xl px-4 py-3 min-w-0">
+                        <div class="text-[12px] text-on-surface-variant">Email nhận xác nhận đơn</div>
+                        <div class="font-semibold truncate" th:text="${khach.taiKhoan.email}">a@example.com</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Dia chi giao hang -->
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">local_shipping</span>Giao hàng tận nơi
+                    </h2>
+                    <span class="text-[12px] text-on-surface-variant">Miễn phí vận chuyển cho đơn từ 3.000.000₫</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label th:each="dc : ${soDiaChi}"
+                           class="dia-chi-option flex gap-3 p-4 rounded-xl border-2 cursor-pointer transition border-outline-variant/60 has-[:checked]:border-primary has-[:checked]:bg-primary-fixed/30">
+                        <input type="radio" name="diaChiId" th:value="${dc.id}" th:checked="${form.diaChiId == dc.id}"
+                               class="mt-1 accent-[#006194]">
+                        <div class="text-[13px] min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-[14px]" th:text="${dc.tenNguoiNhan}">Nguyễn Văn A</span>
+                                <span th:if="${dc.laMacDinh}" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary text-on-primary">Mặc định</span>
+                            </div>
+                            <div class="text-on-surface-variant tabular-nums" th:text="${dc.soDienThoai}">0987654321</div>
+                            <div class="text-on-surface-variant mt-1" th:text="${dc.diaChiCuThe + ', ' + dc.phuongXa + ', ' + dc.tinhThanh}">12 Lê Duẩn, Phường Sài Gòn, TP. Hồ Chí Minh</div>
+                        </div>
+                    </label>
+                    <label class="dia-chi-option flex items-center gap-3 p-4 rounded-xl border-2 border-dashed cursor-pointer transition border-outline-variant/60 has-[:checked]:border-primary has-[:checked]:bg-primary-fixed/30">
+                        <input type="radio" name="diaChiId" value="" th:checked="${form.diaChiId == null}" id="dia-chi-moi-radio"
+                               class="accent-[#006194]">
+                        <span class="flex items-center gap-1 text-[14px] font-semibold text-primary">
+                            <span class="material-symbols-outlined text-[20px]">add_location_alt</span>Giao đến địa chỉ khác
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Dia chi moi -->
+                <div id="dia-chi-moi" th:classappend="${form.diaChiId != null} ? 'hidden'"
+                     class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-surface-container-low">
+                    <div>
+                        <label class="block text-[13px] font-medium mb-1" for="tenNguoiNhan">Tên người nhận <span class="text-error">*</span></label>
+                        <input th:field="*{tenNguoiNhan}" type="text" maxlength="150"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${#fields.hasErrors('tenNguoiNhan')} ? 'border-error'">
+                        <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('tenNguoiNhan')}" th:errors="*{tenNguoiNhan}"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-medium mb-1" for="soDienThoaiNhan">Số điện thoại người nhận <span class="text-error">*</span></label>
+                        <input th:field="*{soDienThoaiNhan}" type="tel" inputmode="numeric" maxlength="10" placeholder="0xxxxxxxxx"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${#fields.hasErrors('soDienThoaiNhan')} ? 'border-error'">
+                        <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('soDienThoaiNhan')}" th:errors="*{soDienThoaiNhan}"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-medium mb-1" for="tinhThanh">Tỉnh / Thành phố <span class="text-error">*</span></label>
+                        <input th:field="*{tinhThanh}" type="text" list="ds-tinh-thanh" maxlength="100" placeholder="Chọn hoặc nhập"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${#fields.hasErrors('tinhThanh')} ? 'border-error'">
+                        <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('tinhThanh')}" th:errors="*{tinhThanh}"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-medium mb-1" for="phuongXa">Phường / Xã <span class="text-error">*</span></label>
+                        <input th:field="*{phuongXa}" type="text" maxlength="100"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${#fields.hasErrors('phuongXa')} ? 'border-error'">
+                        <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('phuongXa')}" th:errors="*{phuongXa}"></p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[13px] font-medium mb-1" for="diaChiCuThe">Số nhà, tên đường <span class="text-error">*</span></label>
+                        <input th:field="*{diaChiCuThe}" type="text" maxlength="255" placeholder="Ví dụ: 12 Lê Duẩn"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${#fields.hasErrors('diaChiCuThe')} ? 'border-error'">
+                        <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('diaChiCuThe')}" th:errors="*{diaChiCuThe}"></p>
+                    </div>
+                    <label class="sm:col-span-2 flex items-center gap-2 text-[13px] cursor-pointer">
+                        <input type="checkbox" th:field="*{luuDiaChi}" class="w-4 h-4 accent-[#006194]">
+                        Lưu địa chỉ này vào sổ địa chỉ
+                    </label>
+                    <datalist id="ds-tinh-thanh">
+                        <option th:each="t : ${ {'Hà Nội','TP. Hồ Chí Minh','Hải Phòng','Đà Nẵng','Cần Thơ','Huế','An Giang','Bắc Ninh','Cà Mau','Cao Bằng','Đắk Lắk','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Tĩnh','Hưng Yên','Khánh Hòa','Lai Châu','Lâm Đồng','Lạng Sơn','Lào Cai','Nghệ An','Ninh Bình','Phú Thọ','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sơn La','Tây Ninh','Thái Nguyên','Thanh Hóa','Tuyên Quang','Vĩnh Long'} }" th:value="${t}"></option>
+                    </datalist>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-[13px] font-medium mb-1" for="ghiChu">Ghi chú đơn hàng (không bắt buộc)</label>
+                    <textarea th:field="*{ghiChu}" rows="2" maxlength="500" placeholder="Ví dụ: Giao giờ hành chính, gọi trước 15 phút..."
+                              class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+                    <p class="text-error text-[12px] mt-1" th:if="${#fields.hasErrors('ghiChu')}" th:errors="*{ghiChu}"></p>
+                </div>
+            </section>
+
+            <!-- 4. Phuong thuc thanh toan -->
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">credit_card</span>Phương thức thanh toán
+                    </h2>
+                    <span class="flex items-center gap-1 text-[12px] font-semibold text-primary">
+                        <span class="material-symbols-outlined text-[16px]">verified_user</span>Bảo mật VNPay
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex gap-3 p-4 rounded-xl border-2 cursor-pointer transition border-outline-variant/60 has-[:checked]:border-primary has-[:checked]:bg-primary-fixed/30">
+                        <input type="radio" th:field="*{phuongThucThanhToan}" value="VNPAY" class="mt-1 accent-[#006194]">
+                        <div>
+                            <div class="font-semibold text-[14px]">VNPay-QR / Thẻ ATM / Internet Banking</div>
+                            <div class="text-[12px] text-on-surface-variant mt-0.5">Thanh toán trong 15 phút, quá hạn đơn tự hủy</div>
+                        </div>
+                    </label>
+                    <label class="flex gap-3 p-4 rounded-xl border-2 cursor-pointer transition border-outline-variant/60 has-[:checked]:border-primary has-[:checked]:bg-primary-fixed/30">
+                        <input type="radio" th:field="*{phuongThucThanhToan}" value="COD" class="mt-1 accent-[#006194]">
+                        <div>
+                            <div class="font-semibold text-[14px]">Thanh toán khi nhận hàng (COD)</div>
+                            <div class="text-[12px] text-on-surface-variant mt-0.5">Kiểm tra hàng cùng nhân viên giao hàng trước khi thanh toán</div>
+                        </div>
+                    </label>
+                </div>
+                <p class="text-error text-[12px] mt-2" th:if="${#fields.hasErrors('phuongThucThanhToan')}" th:errors="*{phuongThucThanhToan}"></p>
+            </section>
+
+            <!-- 5. Ma giam gia -->
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">confirmation_number</span>Mã giảm giá / Voucher
+                    </h2>
+                    <span class="text-[12px] text-on-surface-variant">Áp dụng tối đa 1 mã</span>
+                </div>
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <input th:field="*{maKhuyenMai}" type="text" maxlength="50" placeholder="Nhập mã giảm giá"
+                               class="w-full uppercase rounded-lg border bg-surface-container-lowest px-3 py-2.5 pr-10 text-[14px] font-semibold tracking-wide focus:outline-none focus:ring-2 focus:ring-primary/40"
+                               th:classappend="${tomTat.khuyenMai() != null} ? 'border-[#0f7a3d]' : (${tomTat.loiKhuyenMai() != null} ? 'border-error' : 'border-outline-variant')">
+                        <span th:if="${tomTat.khuyenMai() != null}" class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#0f7a3d] text-[20px]">check_circle</span>
+                    </div>
+                    <button th:if="${tomTat.khuyenMai() == null}" type="submit" name="hanhDong" value="ap-ma"
+                            class="px-5 rounded-lg bg-on-secondary-fixed text-on-primary text-[14px] font-semibold hover:bg-primary">Áp dụng</button>
+                    <button th:if="${tomTat.khuyenMai() != null}" type="submit" name="hanhDong" value="bo-ma"
+                            class="px-5 rounded-lg border border-outline-variant text-[14px] font-semibold hover:bg-surface-container-low">Bỏ mã</button>
+                </div>
+                <p th:if="${tomTat.loiKhuyenMai() != null}" class="text-error text-[12px] mt-2 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">error</span><span th:text="${tomTat.loiKhuyenMai()}"></span>
+                </p>
+                <p th:if="${tomTat.khuyenMai() != null}" class="text-[#0f7a3d] text-[12px] mt-2 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">sell</span>
+                    <span th:text="${tomTat.khuyenMai().tenKhuyenMai} + ' (-' + ${#numbers.formatDecimal(tomTat.tienGiam(), 1, 'POINT', 0, 'COMMA')} + '₫)'"></span>
+                </p>
+                <div th:if="${!#lists.isEmpty(goiYMa)}" class="flex flex-wrap gap-2 mt-3">
+                    <button th:each="km : ${goiYMa}" type="submit" name="hanhDong" th:value="'chon-ma:' + ${km.maKhuyenMai}"
+                            th:title="${km.tenKhuyenMai}"
+                            class="px-3 py-1 rounded-full border text-[12px] font-semibold transition"
+                            th:classappend="${tomTat.khuyenMai() != null and tomTat.khuyenMai().id == km.id} ? 'border-primary bg-primary-fixed text-on-primary-fixed-variant' : 'border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary'"
+                            th:text="${km.maKhuyenMai}">BAC100</button>
                 </div>
             </section>
         </div>
 
-        <!-- Right: Form (3/12) -->
-        <div>
-            <form th:action="@{/checkout}" method="post" th:object="${checkoutForm}" class="space-y-4">
-                <!-- CSRF Token -->
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-
-                <!-- Customer Info -->
-                <div class="bg-surface-container-lowest rounded-2xl p-6 space-y-4">
-                    <h3 class="font-display font-bold mb-4">Thông tin khách hàng</h3>
-                    <input type="text" th:field="*{hoTen}" placeholder="Họ tên" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary" required>
-                    <input type="tel" th:field="*{soDienThoai}" placeholder="Số điện thoại" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary" required>
-                    <input type="email" th:field="*{email}" placeholder="Email" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary">
-                </div>
-
-                <!-- Delivery Method -->
-                <div class="bg-surface-container-lowest rounded-2xl p-6 space-y-3">
-                    <h3 class="font-display font-bold mb-4">Hình thức nhận hàng</h3>
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <input type="radio" name="hinhThucNhan" value="GIAO_TAI_NOI" checked required class="cursor-pointer">
-                        <span class="text-on-surface">Giao tận nơi (Miễn phí)</span>
-                    </label>
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <input type="radio" name="hinhThucNhan" value="NHAN_TAI_CHUA_HANG" required class="cursor-pointer">
-                        <span class="text-on-surface">Nhận tại cửa hàng</span>
-                    </label>
-                </div>
-
-                <!-- Delivery Address (giao tận nơi) -->
-                <div id="delivery-home" class="bg-surface-container-lowest rounded-2xl p-6 space-y-4">
-                    <h3 class="font-display font-bold mb-4">Địa chỉ giao hàng</h3>
-                    <input type="text" th:field="*{diaChiChiTiet}" placeholder="Số nhà, tên đường" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary" required>
-                    <textarea th:field="*{ghiChu}" placeholder="Ghi chú đơn hàng (tùy chọn)" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm" rows="3"></textarea>
-
-                    <!-- Người khác nhận -->
-                    <label class="flex items-center gap-3 cursor-pointer text-sm">
-                        <input type="checkbox" id="chk-receiver" class="cursor-pointer">
-                        <span>Gọi người khác nhận hàng</span>
-                    </label>
-                    <div id="receiver-section" class="hidden space-y-3 pt-3 border-t border-outline-variant">
-                        <input type="text" th:field="*{tenNguoiNhan}" placeholder="Tên người nhận" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm">
-                        <input type="tel" th:field="*{soDienThoaiNguoiNhan}" placeholder="Số điện thoại người nhận" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm">
+        <!-- ================= COT PHAI: TOM TAT ================= -->
+        <aside class="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-36">
+            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h2 class="font-display font-bold text-[18px] mb-4">Tóm tắt đơn hàng</h2>
+                <dl class="flex flex-col gap-2.5 text-[14px]">
+                    <div class="flex justify-between">
+                        <dt class="text-on-surface-variant">Tạm tính (<span th:text="${tomTat.tongSoLuong()}">2</span> sản phẩm)</dt>
+                        <dd class="font-semibold tabular-nums" th:text="${#numbers.formatDecimal(tomTat.tamTinh(), 1, 'POINT', 0, 'COMMA')} + '₫'">35.480.000₫</dd>
+                    </div>
+                    <div class="flex justify-between" th:if="${tomTat.khuyenMai() != null}">
+                        <dt class="text-[#0f7a3d]" th:text="'Giảm giá voucher (' + ${tomTat.khuyenMai().maKhuyenMai} + ')'">Giảm giá voucher</dt>
+                        <dd class="font-semibold text-[#0f7a3d] tabular-nums" th:text="'-' + ${#numbers.formatDecimal(tomTat.tienGiam(), 1, 'POINT', 0, 'COMMA')} + '₫'">-500.000₫</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-on-surface-variant">Phí vận chuyển</dt>
+                        <dd th:if="${tomTat.phiVanChuyen().signum() == 0}" class="font-semibold text-[#0f7a3d]">Miễn phí</dd>
+                        <dd th:unless="${tomTat.phiVanChuyen().signum() == 0}" class="font-semibold tabular-nums"
+                            th:text="${#numbers.formatDecimal(tomTat.phiVanChuyen(), 1, 'POINT', 0, 'COMMA')} + '₫'">30.000₫</dd>
+                    </div>
+                </dl>
+                <div class="border-t border-outline-variant/50 mt-4 pt-4 flex items-end justify-between gap-2">
+                    <div>
+                        <div class="font-semibold text-[15px]">Tổng thanh toán</div>
+                        <div class="text-[11px] text-on-surface-variant">(Đã gồm VAT)</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-display font-extrabold text-[26px] text-error tabular-nums leading-none"
+                             th:text="${#numbers.formatDecimal(tomTat.tongThanhToan(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.780.000₫</div>
+                        <div th:if="${tomTat.tietKiem().signum() > 0}" class="text-[12px] text-[#0f7a3d] mt-1"
+                             th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(tomTat.tietKiem(), 1, 'POINT', 0, 'COMMA')} + '₫'">Tiết kiệm 1.700.000₫</div>
                     </div>
                 </div>
-
-                <!-- Store Pickup (nhận tại cửa hàng) -->
-                <div id="delivery-store" class="hidden bg-surface-container-lowest rounded-2xl p-6 space-y-4">
-                    <h3 class="font-display font-bold mb-4">Chọn cửa hàng</h3>
-                    <select name="cuaHangId" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary">
-                        <option>TP. Hồ Chí Minh</option>
-                    </select>
-                    <p class="text-xs text-on-surface-variant">Giữ máy 48 giờ sau khi đặt hàng</p>
-                </div>
-
-                <!-- VAT Invoice -->
-                <div class="bg-surface-container-lowest rounded-2xl p-6 space-y-4">
-                    <label class="flex items-center gap-3 cursor-pointer text-sm">
-                        <input type="checkbox" id="chk-vat" class="cursor-pointer">
-                        <span>Xuất hóa đơn công ty (VAT)</span>
-                    </label>
-                    <div id="vat-section" class="hidden space-y-3 pt-3 border-t border-outline-variant">
-                        <input type="text" th:field="*{maSoThue}" placeholder="Mã số thuế" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm">
-                        <input type="text" th:field="*{tenCongTy}" placeholder="Tên công ty" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm">
-                        <input type="text" th:field="*{diaChiCongTy}" placeholder="Địa chỉ công ty" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary text-sm">
-                    </div>
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" class="w-full py-3 bg-primary text-on-primary font-semibold rounded-full hover:bg-primary-container transition">
-                    Tiếp tục thanh toán
+                <button type="submit" name="hanhDong" value="dat-hang" id="btn-dat-hang"
+                        th:disabled="${!tomTat.datDuoc()}"
+                        class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] tracking-wide flex items-center justify-center gap-2 hover:bg-primary transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    ĐẶT HÀNG<span class="material-symbols-outlined">arrow_forward</span>
                 </button>
-            </form>
-        </div>
-    </div>
+                <p th:if="${!tomTat.datDuoc()}" class="text-error text-[12px] mt-2 text-center">Có sản phẩm vượt tồn kho hoặc ngừng kinh doanh, vui lòng điều chỉnh giỏ hàng.</p>
+                <p class="text-[12px] text-on-surface-variant text-center mt-3">Bằng việc đặt hàng, bạn đồng ý với Điều khoản mua hàng của AT Mobile.</p>
+            </section>
+
+            <section class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+                <h3 class="font-display font-bold text-[16px] mb-3">Cam kết tại AT Mobile</h3>
+                <ul class="flex flex-col gap-3 text-[13px]">
+                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">verified</span>
+                        <div><div class="font-semibold">Chính hãng 100%</div><div class="text-on-surface-variant">Nguyên seal, bảo hành chính hãng</div></div></li>
+                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">sync</span>
+                        <div><div class="font-semibold">Đổi / trả trong 7 ngày</div><div class="text-on-surface-variant">Kể từ ngày nhận hàng</div></div></li>
+                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">lock</span>
+                        <div><div class="font-semibold">Thanh toán an toàn</div><div class="text-on-surface-variant">Giao dịch VNPay được mã hóa</div></div></li>
+                </ul>
+            </section>
+
+            <section class="bg-primary-fixed/40 border border-primary-fixed rounded-2xl p-4 flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary text-[28px]">support_agent</span>
+                <div class="text-[13px]">
+                    <div class="text-on-surface-variant">Cần hỗ trợ đặt hàng?</div>
+                    <div class="font-bold text-primary text-[16px]">1800-AT <span class="text-[12px] font-normal text-on-surface-variant">(8:00 - 22:00)</span></div>
+                </div>
+            </section>
+        </aside>
+    </form>
 </main>
 
 <footer th:replace="~{fragments/customer-layout :: footer}"></footer>
 
 <script>
-    const deliveryHomeEl = document.getElementById('delivery-home');
-    const deliveryStoreEl = document.getElementById('delivery-store');
-    const receiverSectionEl = document.getElementById('receiver-section');
-    const vatSectionEl = document.getElementById('vat-section');
-
-    document.querySelectorAll('input[name="hinhThucNhan"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.value === 'GIAO_TAI_NOI') {
-                deliveryHomeEl.classList.remove('hidden');
-                deliveryStoreEl.classList.add('hidden');
-            } else {
-                deliveryHomeEl.classList.add('hidden');
-                deliveryStoreEl.classList.remove('hidden');
-            }
+    // Hien / an form dia chi moi theo lua chon
+    document.querySelectorAll('input[name="diaChiId"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+            document.getElementById('dia-chi-moi')
+                .classList.toggle('hidden', !document.getElementById('dia-chi-moi-radio').checked);
         });
     });
-
-    document.getElementById('chk-receiver')?.addEventListener('change', function() {
-        if (this.checked) {
-            receiverSectionEl.classList.remove('hidden');
-        } else {
-            receiverSectionEl.classList.add('hidden');
-        }
-    });
-
-    document.getElementById('chk-vat')?.addEventListener('change', function() {
-        if (this.checked) {
-            vatSectionEl.classList.remove('hidden');
-        } else {
-            vatSectionEl.classList.add('hidden');
+    // Chong bam dat hang 2 lan
+    document.getElementById('checkout-form').addEventListener('submit', function (e) {
+        if (e.submitter && e.submitter.id === 'btn-dat-hang') {
+            var btn = e.submitter;
+            setTimeout(function () { btn.disabled = true; btn.firstChild.textContent = 'ĐANG XỬ LÝ...'; }, 0);
         }
     });
 </script>

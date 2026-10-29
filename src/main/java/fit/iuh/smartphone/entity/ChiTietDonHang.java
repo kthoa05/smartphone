@@ -6,8 +6,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
+/**
+ * Dong san pham trong don (bang chi_tiet_don_hang). Ten / nhan phien ban / don gia la SNAPSHOT luc dat:
+ * doi gia san pham sau nay khong anh huong don da dat.
+ * thanh_tien = so_luong * don_gia - giam_gia (giam_gia = phan voucher phan bo cho dong nay).
+ */
 @Entity
 @Table(name = "chi_tiet_don_hang")
 @Getter
@@ -17,7 +21,6 @@ public class ChiTietDonHang {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -25,23 +28,24 @@ public class ChiTietDonHang {
     private DonHang donHang;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "phien_ban_san_pham_id", nullable = false)
-    private PhienBanSanPham phienBanSanPham;
+    @JoinColumn(name = "phien_ban_id", nullable = false)
+    private PhienBanSanPham phienBan;
+
+    @Column(name = "ten_san_pham", nullable = false, length = 255)
+    private String tenSanPham;
+
+    @Column(name = "nhan_phien_ban", nullable = false, length = 150)
+    private String nhanPhienBan;
 
     @Column(name = "so_luong", nullable = false)
-    private Integer soLuong;
+    private int soLuong;
 
-    @Column(name = "gia_mua_luc", nullable = false, precision = 15, scale = 0)
-    private BigDecimal giaMuaLuc;
+    @Column(name = "don_gia", nullable = false, precision = 15, scale = 0)
+    private BigDecimal donGia;
 
-    @Column(name = "tien_giam_gia_sp", precision = 15, scale = 0)
-    private BigDecimal tienGiamGiaSP = BigDecimal.ZERO;
+    @Column(name = "giam_gia", nullable = false, precision = 15, scale = 0)
+    private BigDecimal giamGia = BigDecimal.ZERO;
 
-    @Column(name = "ngay_tao", nullable = false, updatable = false)
-    private LocalDateTime ngayTao;
-
-    @PrePersist
-    protected void onCreate() {
-        ngayTao = LocalDateTime.now();
-    }
+    @Column(name = "thanh_tien", nullable = false, precision = 15, scale = 0)
+    private BigDecimal thanhTien;
 }

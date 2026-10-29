@@ -1,13 +1,26 @@
 package fit.iuh.smartphone.repository;
 
-import fit.iuh.smartphone.entity.DonHang;
 import fit.iuh.smartphone.entity.ThanhToan;
+import fit.iuh.smartphone.entity.TrangThaiGiaoDich;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
-@Repository
 public interface ThanhToanRepository extends JpaRepository<ThanhToan, Long> {
-    Optional<ThanhToan> findByDonHang(DonHang donHang);
+
+    /** Tra theo vnp_TxnRef. */
+    Optional<ThanhToan> findByMaThamChieu(String maThamChieu);
+
+    /** Chi lay id don (khong nap entity) de khoa don truoc khi doc thanh_toan. */
+    @Query("SELECT t.donHang.id FROM ThanhToan t WHERE t.maThamChieu = :ma")
+    Optional<Long> timDonHangId(@Param("ma") String maThamChieu);
+
+    long countByDonHangId(Long donHangId);
+
+    List<ThanhToan> findByDonHangIdAndTrangThai(Long donHangId, TrangThaiGiaoDich trangThai);
+
+    Optional<ThanhToan> findFirstByDonHangIdOrderByIdDesc(Long donHangId);
 }

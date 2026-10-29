@@ -1,19 +1,19 @@
 package fit.iuh.smartphone.entity;
 
+/** Trang thai thanh toan cua DON HANG (don_hang.trang_thai_thanh_toan). */
 public enum TrangThaiThanhToan {
-    CHO_THANH_TOAN("Chờ thanh toán"),
-    DANG_XU_LY("Đang xử lý"),
+    CHUA_THANH_TOAN("Chưa thanh toán"),
     DA_THANH_TOAN("Đã thanh toán"),
-    THAT_BAI("Thất bại"),
-    DA_HUY("Đã hủy");
+    DA_HOAN_TIEN("Đã hoàn tiền"),
+    HOAN_MOT_PHAN("Hoàn một phần");
 
-    private final String description;
+    private final String nhan;
 
-    TrangThaiThanhToan(String description) {
-        this.description = description;
+    TrangThaiThanhToan(String nhan) {
+        this.nhan = nhan;
     }
 
-    public String getDescription() {
-        return description;
+    public String getNhan() {
+        return nhan;
     }
 }
