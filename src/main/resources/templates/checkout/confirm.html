@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Xác nhận đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[1280px] mx-auto px-4 py-8">
+    <!-- Stepper -->
+    <div class="flex justify-between items-center mb-8">
+        <div class="flex-1 text-center">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">✓</div>
+            <p class="text-xs mt-1">Giỏ hàng</p>
+        </div>
+        <div class="flex-1 h-1 bg-primary mx-2"></div>
+        <div class="flex-1 text-center">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">✓</div>
+            <p class="text-xs mt-1">Thông tin đặt hàng</p>
+        </div>
+        <div class="flex-1 h-1 bg-primary mx-2"></div>
+        <div class="flex-1 text-center">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">✓</div>
+            <p class="text-xs mt-1">Thanh toán</p>
+        </div>
+        <div class="flex-1 h-1 bg-primary mx-2"></div>
+        <div class="flex-1 text-center">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary font-bold">4</div>
+            <p class="text-xs mt-1 font-semibold">Hoàn tất</p>
+        </div>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Confirmation Card -->
+        <div class="bg-surface-container-lowest rounded-2xl p-8">
+            <div class="text-center mb-8">
+                <span class="material-symbols-outlined text-primary text-[56px] block mb-4">check_circle</span>
+                <h1 class="font-display font-bold text-2xl text-on-surface mb-2">Xác nhận đơn hàng</h1>
+                <p class="text-on-surface-variant">Vui lòng xác nhận để hoàn tất đặt hàng</p>
+            </div>
+
+            <!-- Order Info -->
+            <div class="space-y-4 mb-8 p-6 bg-primary-fixed rounded-xl">
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Mã đơn hàng:</span>
+                    <span class="font-semibold text-on-surface" th:text="${donHang.maDonHang}"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Hình thức thanh toán:</span>
+                    <span class="font-semibold text-on-surface">Thanh toán khi nhận hàng (COD)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Tổng tiền:</span>
+                    <span class="font-bold text-primary text-lg" th:text="${#numbers.formatInteger(donHang.tongSauShip, 0, 'COMMA')} + '₫'"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Hình thức nhận hàng:</span>
+                    <span class="font-semibold text-on-surface" th:text="${donHang.hinhThucNhan.description}"></span>
+                </div>
+            </div>
+
+            <!-- Important Note -->
+            <div class="bg-error-container text-on-error-container p-4 rounded-xl mb-8 flex gap-3">
+                <span class="material-symbols-outlined text-[20px] shrink-0">info</span>
+                <div class="text-sm">
+                    <p class="font-semibold mb-1">Chú ý quan trọng</p>
+                    <p>Vui lòng kiểm tra lại thông tin trước khi xác nhận. Sau khi xác nhận, bạn sẽ nhận được email xác nhận đơn hàng.</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4">
+                <form th:action="@{/checkout/confirm}" method="post" class="flex-1">
+                    <input type="hidden" name="orderId" th:value="${donHang.id}">
+                    <button type="submit" class="w-full py-3 bg-primary text-on-primary font-semibold rounded-full hover:bg-primary-container transition">
+                        Xác nhận & Hoàn tất
+                    </button>
+                </form>
+                <a th:href="@{/checkout/payment(orderId=${donHang.id})}" class="flex-1 py-3 px-4 border-2 border-primary text-primary font-semibold rounded-full hover:bg-primary-fixed transition text-center">
+                    Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
