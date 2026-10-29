@@ -6,10 +6,12 @@ import fit.iuh.smartphone.entity.TaiKhoan;
 import fit.iuh.smartphone.repository.*;
 import fit.iuh.smartphone.service.CheckoutService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -113,10 +115,27 @@ public class CheckoutController {
     // Step 2: Save checkout form (create order)
     @PostMapping
     public String saveCheckout(
-            @ModelAttribute CreateCheckoutRequest form,
+            @Valid @ModelAttribute CreateCheckoutRequest form,
+            BindingResult bindingResult,
             Authentication auth,
             Model model,
             HttpSession session) {
+
+        if (bindingResult.hasErrors()) {
+            var cartItems = (List<Map<String, Object>>) session.getAttribute("cartItems");
+            var tongTien = cartItems != null ? cartItems.stream()
+                    .mapToLong(item -> {
+                        var gia = Long.parseLong(item.get("gia").toString());
+                        var qty = Integer.parseInt(item.get("qty").toString());
+                        return gia * qty;
+                    })
+                    .sum() : 0;
+
+            model.addAttribute("cartItems", cartItems);
+            model.addAttribute("tongTien", tongTien);
+            model.addAttribute("soSanPham", cartItems != null ? cartItems.size() : 0);
+            return "checkout/index";
+        }
 
         if (auth == null || !auth.isAuthenticated()) {
             return "redirect:/login";
