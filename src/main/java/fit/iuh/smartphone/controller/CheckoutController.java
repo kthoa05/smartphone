@@ -131,6 +131,7 @@ public class CheckoutController {
                     })
                     .sum() : 0;
 
+            model.addAttribute("checkoutForm", form);
             model.addAttribute("cartItems", cartItems);
             model.addAttribute("tongTien", tongTien);
             model.addAttribute("soSanPham", cartItems != null ? cartItems.size() : 0);
