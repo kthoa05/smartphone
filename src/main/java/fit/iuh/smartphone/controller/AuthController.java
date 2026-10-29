@@ -3,6 +3,7 @@ package fit.iuh.smartphone.controller;
 import fit.iuh.smartphone.dto.DangKyForm;
 import fit.iuh.smartphone.security.JwtService;
 import fit.iuh.smartphone.service.TaiKhoanService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,6 +34,8 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TaiKhoanService taiKhoanService;
+    /** Spring Security luu request bi chan vi chua dang nhap vao day (ExceptionTranslationFilter). */
+    private final RequestCache requestCache = new HttpSessionRequestCache();
 
     // ---------- Dang nhap khach hang ----------
 
@@ -41,11 +46,20 @@ public class AuthController {
 
     @PostMapping("/login")
     public String login(@RequestParam String email, @RequestParam String matKhau,
-                        HttpServletResponse response) {
+                        HttpServletRequest request, HttpServletResponse response) {
         try {
             var user = xacThuc(email, matKhau);
             datCookieJwt(response, user);
-            return laAdmin(user) ? "redirect:/admin" : "redirect:/";
+            if (laAdmin(user)) {
+                return "redirect:/admin";
+            }
+            // Quay lai trang dang do (vd /checkout sau khi Guest bam "Mua ngay"); gio Session giu nguyen
+            var daLuu = requestCache.getRequest(request, response);
+            if (daLuu != null) {
+                requestCache.removeRequest(request, response);
+                return "redirect:" + daLuu.getRedirectUrl();
+            }
+            return "redirect:/";
         } catch (DisabledException e) {
             return "redirect:/login?error=disabled";
         } catch (AuthenticationException e) {

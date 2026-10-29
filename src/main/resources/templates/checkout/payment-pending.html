@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Chờ thanh toán')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[720px] mx-auto px-4 py-8">
+    <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 sm:p-8 text-center">
+
+        <!-- Don da huy (qua han 15 phut) -->
+        <div th:if="${daHuy}">
+            <div class="w-20 h-20 mx-auto rounded-full bg-error-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-error text-[44px]">cancel</span>
+            </div>
+            <h1 class="font-display font-extrabold text-[24px] mt-4">Đơn hàng đã bị hủy</h1>
+            <p class="text-[14px] text-on-surface-variant mt-2" th:text="${don.lyDoHuy}">Quá hạn thanh toán</p>
+            <p class="text-[13px] text-on-surface-variant mt-1">Sản phẩm đã được hoàn lại kho. Bạn có thể đặt lại đơn mới.</p>
+        </div>
+
+        <!-- Cho thanh toan / thanh toan that bai -->
+        <div th:unless="${daHuy}">
+            <div class="w-20 h-20 mx-auto rounded-full bg-tertiary-fixed flex items-center justify-center">
+                <span class="material-symbols-outlined text-tertiary text-[44px]">hourglass_top</span>
+            </div>
+            <h1 class="font-display font-extrabold text-[24px] mt-4">Đơn hàng đang chờ thanh toán</h1>
+            <p class="text-[14px] text-on-surface-variant mt-2">
+                Đơn đã được giữ hàng. Vui lòng hoàn tất thanh toán VNPay
+                <span th:if="${choPhepThanhToan}">trong <b id="dem-nguoc" class="text-error tabular-nums" th:attr="data-giay=${conLaiGiay}">15:00</b></span>,
+                quá hạn đơn sẽ tự động hủy.
+            </p>
+        </div>
+
+        <div class="mt-6 bg-surface-container-low rounded-xl p-5 text-left text-[14px]">
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Mã đơn hàng</span>
+                <span class="font-bold text-primary" th:text="'#' + ${don.maDonHang}">#DH261029001</span>
+            </div>
+            <div class="flex justify-between mt-2">
+                <span class="text-on-surface-variant">Sản phẩm</span>
+                <span class="text-right" th:text="${#lists.size(don.chiTiets)} + ' sản phẩm'">1 sản phẩm</span>
+            </div>
+            <div class="flex justify-between mt-2">
+                <span class="text-on-surface-variant">Hạn thanh toán</span>
+                <span class="tabular-nums" th:text="${#temporals.format(don.hanThanhToan, 'HH:mm dd/MM/yyyy')}">--</span>
+            </div>
+            <div class="flex justify-between items-end mt-3 pt-3 border-t border-outline-variant/50">
+                <span class="font-semibold">Số tiền cần thanh toán</span>
+                <span class="font-display font-extrabold text-[24px] text-error tabular-nums"
+                      th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
+            </div>
+        </div>
+
+        <form th:if="${choPhepThanhToan}" th:action="@{/checkout/{ma}/thanh-toan-lai(ma=${don.maDonHang})}" method="post" class="mt-6">
+            <button type="submit"
+                    class="w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] flex items-center justify-center gap-2 hover:bg-primary">
+                <span class="material-symbols-outlined">qr_code_2</span>THANH TOÁN QUA VNPAY
+            </button>
+        </form>
+        <a th:href="@{/}" class="inline-flex items-center gap-1 mt-4 text-[14px] font-semibold text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>Về trang chủ
+        </a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+<script>
+    (function () {
+        var el = document.getElementById('dem-nguoc');
+        if (!el) return;
+        var giay = parseInt(el.dataset.giay, 10);
+        function ve() {
+            if (giay <= 0) { location.reload(); return; }
+            el.textContent = String(Math.floor(giay / 60)).padStart(2, '0') + ':' + String(giay % 60).padStart(2, '0');
+            giay--;
+        }
+        ve();
+        setInterval(ve, 1000);
+    })();
+</script>
+</body>
+</html>

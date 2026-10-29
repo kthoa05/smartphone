@@ -291,7 +291,9 @@
                                     <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                                     <span class="hidden sm:inline">Giỏ hàng</span>
                                 </a>
-                                <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary">Mua ngay</a>
+                                <form th:action="@{/cart/mua-ngay/{id}(id=${sp.id()})}" method="post" class="contents">
+                                    <button type="submit" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary cursor-pointer border-0">Mua ngay</button>
+                                </form>
                             </div>
                         </div>
                     </div>
