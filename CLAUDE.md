@@ -200,6 +200,8 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 
 ## 8. Việc đã làm & chưa làm (roadmap)
 
+> 📋 **Checklist để track progress:** Xem interactive checklist trong transcript (21 features, chia 3 nhóm: Customer 9, Security 2, Admin 9) — click checkbox để mark done, progress bar tự update và lưu ở localStorage. Giúp theo dõi tiến độ dễ dàng giữa các agent.
+
 ### ✅ Đã có (base)
 - Cấu hình pom + 3 DB + security.
 - Entity/repo cho auth + catalog (tai_khoan, khach_hang, quan_tri_vien, hang_thanh_vien, thuong_hieu, danh_muc, san_pham, phien_ban_san_pham + nội dung Mongo).
