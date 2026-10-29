@@ -208,16 +208,11 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 - Login (customer + admin), logout, register.
 - Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
 - Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
-- **Đặt hàng + thanh toán** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `VnPayService`, `GioHangService`):
-  giỏ Session (`/cart/mua-ngay/{sanPhamId}`, `/cart/them`) → `/checkout` (sửa SL, sổ địa chỉ / địa chỉ mới, voucher, COD|VNPay)
-  → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`)
-  → VNPay: `/checkout/vnpay-return` + IPN `/thanh-toan/vnpay/ipn`, thanh toán lại trong 15 phút, `HuyDonQuaHanJob` tự hủy + hoàn tồn.
-  Dev: `app.vnpay.mock=true` dùng cổng giả lập `/checkout/vnpay-mock`; chạy sandbox thật thì đặt `mock=false` + `tmn-code`/`hash-secret`.
 
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
-1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
-2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** email kích hoạt, khóa 5-lần-sai (Redis).
+1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo), tìm kiếm/lọc/phân trang, so sánh ≤3, **giỏ hàng (Redis/Session)**.
+2. **Customer:** đặt hàng + thanh toán (COD/VNPay), lịch sử đơn, hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
+3. **Auth nâng cao:** email kích hoạt, khóa 5-lần-sai (Redis), tự hủy đơn VNPay quá hạn (scheduler).
 4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
 5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
 
