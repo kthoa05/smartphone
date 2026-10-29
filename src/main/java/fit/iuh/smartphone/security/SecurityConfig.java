@@ -58,9 +58,13 @@ public class SecurityConfig {
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**",
                                 "/favicon.ico", "/error", "/403").permitAll()
                         .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login").permitAll()
+                        // IPN VNPay goi server-server (khong cookie): xac thuc bang chu ky HMAC trong VnPayService
+                        .requestMatchers("/thanh-toan/vnpay/ipn").permitAll()
                         .requestMatchers("/register").hasRole("GUEST")
+                        // Gio hang luu Session: Guest + Customer (Admin khong mua hang)
+                        .requestMatchers("/cart/**").hasAnyRole("GUEST", "CUSTOMER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/cart/**", "/checkout/**", "/orders/**", "/tai-khoan/**").hasRole("CUSTOMER")
+                        .requestMatchers("/checkout/**", "/orders/**", "/tai-khoan/**").hasRole("CUSTOMER")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         // Chua dang nhap -> ve /login ; thieu quyen -> /403
