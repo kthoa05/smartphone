@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Thanh Toán &amp; Xác Nhận Đơn Hàng - AT Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: "#1E40AF",
+              hover: "#1E3A8A",
+              tint: "#EFF6FF",
+              dark: "#0F172A",
+            },
+            price: "#DC2626",
+            surface: "#F1F5F9",
+            card: "#FFFFFF",
+            border: "#E2E8F0",
+            body: "#334155",
+            muted: "#64748B",
+            success: {
+              DEFAULT: "#16A34A",
+              bg: "#DCFCE7",
+            },
+            warning: {
+              DEFAULT: "#F59E0B",
+              bg: "#FEF3C7",
+            },
+            danger: {
+              DEFAULT: "#DC2626",
+              bg: "#FEE2E2",
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #F1F5F9;
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+      }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F1F5F9] text-body antialiased">
+<!-- TOP HEADER (AT Mobile Sticky Header) -->
+<header class="sticky top-0 z-50 bg-white border-b border-border shadow-sm"><div class="max-w-[1200px] mx-auto px-4 h-16 flex items-center justify-between gap-6"><a class="flex items-center gap-2.5 shrink-0" href="#"><div class="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-md shadow-brand/20"><span class="material-symbols-outlined text-white text-[24px]">smartphone</span></div><div class="flex flex-col"><span class="font-heading font-extrabold text-xl text-brand tracking-tight leading-none">AT Mobile</span><span class="text-[10px] font-semibold text-muted tracking-wider uppercase mt-0.5">Flagship &amp; Tech Store</span></div></a><div class="flex-1 max-w-lg relative"><span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-[18px]">search</span><input class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs placeholder:text-muted focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all" placeholder="Tìm kiếm điện thoại, phụ kiện chính hãng..." type="text"></div><div class="flex items-center gap-5 shrink-0"><a class="hidden xl:flex items-center gap-2 text-xs text-body font-medium hover:text-brand transition-colors" href="tel:18002288"><div class="w-8 h-8 rounded-full bg-brand-tint text-brand flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">call</span></div><div><span class="text-muted block text-[10px] leading-tight">Tổng đài</span><span class="font-bold text-slate-900 text-xs">1800.2288</span></div></a><a class="hidden lg:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-brand transition-colors" href="#"><span class="material-symbols-outlined text-[20px] text-slate-500">receipt_long</span><span class="">Tra cứu đơn hàng</span></a><a class="relative flex items-center gap-1 p-2 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors" href="#"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute top-0.5 right-0.5 w-4 h-4 bg-price text-white font-bold text-[10px] rounded-full flex items-center justify-center shadow-sm">2</span></a><div class="flex items-center gap-2.5 pl-3 border-l border-slate-200"><div class="relative"><div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-white font-bold flex items-center justify-center text-xs shadow">H</div><span class="absolute -bottom-1 -right-1 px-1 py-0.2 bg-amber-500 text-[8px] font-black text-white rounded-full uppercase">VIP</span></div><div class="hidden sm:flex flex-col text-left"><span class="text-xs font-bold text-slate-900 flex items-center gap-1">Trần Quang Huy <span class="material-symbols-outlined text-amber-500 text-[13px]">stars</span></span><span class="text-[10px] font-semibold text-amber-600">Hạng Vàng (Gold Member)</span></div></div></div></div></header>
+<!-- STEP BREADCRUMB / STEPPER -->
+<div class="bg-white border-b border-border py-4"><div class="max-w-[1200px] mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"><nav class="flex items-center gap-2 text-xs text-muted"><a class="hover:text-brand transition-colors" href="#">Trang chủ</a><span class="material-symbols-outlined text-[14px]">chevron_right</span><a class="hover:text-brand transition-colors" href="#">Giỏ hàng</a><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-slate-900 font-semibold">Đặt hàng &amp; Thanh toán</span></nav><div class="flex items-center gap-2 text-xs"><div class="flex items-center gap-1.5 text-success font-medium"><span class="w-5 h-5 rounded-full bg-success-bg text-success flex items-center justify-center font-bold text-[11px]"><span class="material-symbols-outlined text-[13px]">check</span></span><span class="">1. Giỏ hàng</span></div><div class="w-6 h-[2px] bg-slate-200"></div><div class="flex items-center gap-1.5 text-brand font-bold"><span class="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center text-[11px]">2</span><span class="">2. Thông tin đặt hàng</span></div><div class="w-6 h-[2px] bg-slate-200"></div><div class="flex items-center gap-1.5 text-slate-500 font-medium"><span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-[11px]">3</span><span class="">3. Thanh toán</span></div><div class="w-6 h-[2px] bg-slate-200"></div><div class="flex items-center gap-1.5 text-slate-400 font-medium"><span class="w-5 h-5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-[11px]">4</span><span class="">4. Hoàn tất</span></div></div></div></div>
+<!-- MAIN CHECKOUT CONTENT -->
+<main class="flex-1 max-w-[1200px] mx-auto w-full px-4 py-6"><div class="mb-4 flex items-center justify-between"><a class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline" href="#"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Quay lại giỏ hàng</a><div class="flex items-center gap-1.5 text-xs text-muted"><span class="material-symbols-outlined text-success text-[15px]">lock</span>Thanh toán bảo mật chuẩn SSL 256-bit &amp; PCI-DSS</div></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"><div class="lg:col-span-8 space-y-4"><section class="bg-card rounded-xl border border-border p-6 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-brand text-[20px]">shopping_bag</span>Sản phẩm trong giỏ hàng (2 món)</h2><span class="text-xs text-brand font-semibold hover:underline cursor-pointer">Chỉnh sửa giỏ hàng</span></div><div class="divide-y divide-border"><div class="py-3.5 flex gap-4 items-center"><div class="w-[88px] h-[88px] rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0"><img alt="iPhone 16 Pro Max" class="h-full object-contain mix-blend-multiply rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC504qrYJR7tHBPbtch3N_7FvQ8klh-onVkRdCBjX6ly39IMFUw0u7VRlOuE-tS3L7gZR1cZSJuV1YAShgG1M-CSbaivR5Gj_Npo7HkhOJkWmM61ITrOtvfIRXoueNB9uM57QYlRX_Ai-aYigIDRwU7aZgl3BPR2q1HMA6rla8a5bm_fF7bEtfJ0ADe2DO-3yFq6n6jVjqyQE9xHhGv4gTVFDNYDoVPVzVfiky9jg"></div><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div><h3 class="font-semibold text-slate-900 text-sm hover:text-brand cursor-pointer line-clamp-1">iPhone 16 Pro Max 256GB - Titan Tự Nhiên (VN/A)</h3><div class="flex items-center gap-2 mt-1"><span class="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-bg px-2 py-0.5 rounded"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Còn hàng tại 12 Shop</span><span class="text-[11px] text-muted">Titan Tự Nhiên | 256GB</span></div><p class="text-[11px] text-amber-700 mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">card_giftcard</span>Tặng sạc nhanh 35W Dual Type-C Apple trị giá 990.000₫</p></div><div class="text-right shrink-0"><span class="text-base font-bold text-price block">34.490.000₫</span><span class="text-xs text-muted line-through">34.990.000₫</span></div></div><div class="mt-2 flex items-center justify-between"><div class="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50"><button class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-l-lg text-sm font-bold">-</button><span class="w-8 text-center text-xs font-bold text-slate-900">1</span><button class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-r-lg text-sm font-bold">+</button></div><button class="text-slate-400 hover:text-red-500 transition-colors flex items-center gap-1 text-xs"><span class="material-symbols-outlined text-[16px]">delete</span>Xóa</button></div></div></div><div class="py-3.5 flex gap-4 items-center"><div class="w-[88px] h-[88px] rounded-lg bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center shrink-0"><img alt="Ốp lưng MagSafe" class="h-full object-contain mix-blend-multiply rounded" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDl4IrV4-gwFgO7vtl3H-p_8Fe0y4dLBQBSeR5xPzc16eUY8-ACGuvBCFGg-oMlx2PXJkuf-csxuAzp0f28DdWP6WUGZG-mXFLJOIIPRGEsWYKzLvd0R2CV-MRgA-icK-o2SezMrOZK8jtwJdIgU7tzhqQWapA8102ubpP2LYV7cY2HUEvn2EXRM_DLdmQYs_RJhk5K-mM5Vyw0MhulkKJfaasbYCFq0-x20M26WA"></div><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><div><h3 class="font-semibold text-slate-900 text-sm hover:text-brand cursor-pointer line-clamp-1">Ốp Lưng Apple iPhone 16 Pro Max Clear Case with MagSafe</h3><div class="flex items-center gap-2 mt-1"><span class="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning-bg px-2 py-0.5 rounded"><span class="material-symbols-outlined text-[12px]">bolt</span>Chỉ còn 3 cái</span><span class="text-[11px] text-muted">Trong suốt | MagSafe</span></div></div><div class="text-right shrink-0"><span class="text-base font-bold text-price block">990.000₫</span><span class="text-xs text-muted line-through">1.490.000₫</span></div></div><div class="mt-2 flex items-center justify-between"><div class="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50"><button class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-l-lg text-sm font-bold">-</button><span class="w-8 text-center text-xs font-bold text-slate-900">1</span><button class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-200 rounded-r-lg text-sm font-bold">+</button></div><button class="text-slate-400 hover:text-red-500 transition-colors flex items-center gap-1 text-xs"><span class="material-symbols-outlined text-[16px]">delete</span>Xóa</button></div></div></div></div><div class="mt-4 pt-3 border-t border-slate-200"><div class="flex items-center justify-between mb-2.5"><span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><span class="material-symbols-outlined text-brand text-[17px]">add_circle</span>Mua kèm phụ kiện ưu đãi giảm đến 40%</span><span class="text-[11px] text-brand hover:underline cursor-pointer font-medium">Xem thêm</span></div><div class="grid grid-cols-3 gap-2.5"><div class="p-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg flex items-center justify-between transition-colors"><div class="flex items-center gap-2 min-w-0"><div class="w-10 h-10 bg-white rounded border border-slate-200 p-0.5 shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-slate-400 text-[20px]">power</span></div><div class="min-w-0"><p class="text-xs font-semibold text-slate-800 truncate">Sạc 20W USB-C Apple</p><span class="text-xs font-bold text-price block">490.000₫ <span class="text-[10px] text-muted line-through font-normal">690k</span></span></div></div><button class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center text-sm font-bold hover:bg-brand-hover shrink-0 ml-1">+</button></div><div class="p-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg flex items-center justify-between transition-colors"><div class="flex items-center gap-2 min-w-0"><div class="w-10 h-10 bg-white rounded border border-slate-200 p-0.5 shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-slate-400 text-[20px]">security</span></div><div class="min-w-0"><p class="text-xs font-semibold text-slate-800 truncate">Kính cường lực MIPOW</p><span class="text-xs font-bold text-price block">290.000₫ <span class="text-[10px] text-muted line-through font-normal">390k</span></span></div></div><button class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center text-sm font-bold hover:bg-brand-hover shrink-0 ml-1">+</button></div><div class="p-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg flex items-center justify-between transition-colors"><div class="flex items-center gap-2 min-w-0"><div class="w-10 h-10 bg-white rounded border border-slate-200 p-0.5 shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-slate-400 text-[20px]">headphones</span></div><div class="min-w-0"><p class="text-xs font-semibold text-slate-800 truncate">Tai nghe AirPods Pro 2</p><span class="text-xs font-bold text-price block">4.990.000₫ <span class="text-[10px] text-muted line-through font-normal">5.690k</span></span></div></div><button class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center text-sm font-bold hover:bg-brand-hover shrink-0 ml-1">+</button></div></div></div></section><section class="bg-card rounded-xl border border-border p-6 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-brand text-[20px]">person</span>Thông tin khách hàng</h2><span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">check_circle</span>Đã đồng bộ VIP</span></div><div class="mt-3.5 space-y-3.5"><div class="flex items-center gap-6"><span class="text-xs font-semibold text-slate-600">Danh xưng:</span><label class="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer"><input checked="" class="w-4 h-4 text-brand focus:ring-brand" name="gender_desk" type="radio"><span class="">Anh</span></label><label class="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer"><input class="w-4 h-4 text-brand focus:ring-brand" name="gender_desk" type="radio"><span class="">Chị</span></label></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên <span class="text-red-500">*</span></label><input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 font-medium focus:outline-none focus:border-brand" type="text" value="Trần Quang Huy"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại <span class="text-red-500">*</span></label><input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 font-medium focus:outline-none focus:border-brand" type="text" value="0988 888 888"></div></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-700 mb-1">Email nhận thông báo/VAT <span class="text-red-500">*</span></label><input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 font-medium focus:outline-none focus:border-brand" type="email" value="huy.tran@gmail.com"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Tra cứu quyền lợi VIP &amp; Điểm tích lũy</label><div class="h-11 px-3 bg-amber-50/70 border border-amber-200 rounded-lg flex items-center justify-between text-xs text-amber-900 font-medium"><span class="">308 AT-Coins (308.000₫)</span><span class="text-amber-700 font-bold">Hạng Vàng (-1%)</span></div></div></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-700 mb-1">Tỉnh / Thành phố <span class="text-red-500">*</span></label><select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand"><option selected="">TP. Hồ Chí Minh</option><option>Hà Nội</option><option>Đà Nẵng</option></select></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Quận / Huyện <span class="text-red-500">*</span></label><select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand"><option selected="">Quận 1</option><option>Quận 3</option><option>TP. Thủ Đức</option></select></div></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-700 mb-1">Phường / Xã <span class="text-red-500">*</span></label><select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand"><option selected="">Phường Bến Nghé</option><option>Phường Bến Thành</option></select></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Số nhà, tên đường chi tiết <span class="text-red-500">*</span></label><input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-brand" type="text" value="12 Lê Duẩn (Tòa nhà Mplaza Saigon)"></div></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú đơn hàng (Không bắt buộc)</label><input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 placeholder:text-muted focus:outline-none focus:border-brand" placeholder="Ví dụ: Giao giờ hành chính, gọi trước 15 phút..." type="text"></div></div></section><section id="delivery-section" class="bg-card rounded-xl border border-border p-6 shadow-sm">
+  <div class="flex items-center justify-between pb-3 border-b border-border">
+    <h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+      <span class="material-symbols-outlined text-brand text-[20px]">local_shipping</span>Hình thức nhận hàng
+    </h2>
+    <span class="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+      <span class="material-symbols-outlined text-[13px]">check_circle</span>Miễn phí vận chuyển toàn quốc
+    </span>
+  </div>
+
+  <!-- Segmented 2 Tabs / Radio Cards -->
+  <div class="grid grid-cols-2 gap-3 mt-4">
+    <!-- Tab 1: Giao hàng tận nơi -->
+    <div id="tab-delivery-home" onclick="switchDeliveryMethod('home')" class="cursor-pointer p-3.5 rounded-xl border-2 border-brand bg-brand-tint transition-all relative flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand block">Giao hàng tận nơi</span>
+          <span class="text-[11px] text-slate-500 block mt-0.5">Giao hàng nhanh miễn phí toàn quốc</span>
+        </div>
+      </div>
+      <span id="check-indicator-home" class="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center text-xs">
+        <span class="material-symbols-outlined text-[14px]">check</span>
+      </span>
+    </div>
+
+    <!-- Tab 2: Nhận tại cửa hàng -->
+    <div id="tab-delivery-store" onclick="switchDeliveryMethod('store')" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all relative flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">storefront</span>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-slate-800 block">Nhận tại cửa hàng</span>
+          <span class="text-[11px] text-slate-500 block mt-0.5">12 showroom sẵn máy - Giữ máy 48H</span>
+        </div>
+      </div>
+      <span id="check-indicator-store" class="w-5 h-5 rounded-full border border-slate-300 text-transparent flex items-center justify-center text-xs">
+        <span class="material-symbols-outlined text-[14px]">check</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Container 1: Giao hàng tận nơi -->
+  <div id="content-delivery-home" class="mt-4 space-y-3.5 block">
+    <!-- Row 1: Tỉnh/Thành & Quận/Huyện -->
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Tỉnh / Thành phố <span class="text-red-500">*</span></label>
+        <select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand">
+          <option selected="">TP. Hồ Chí Minh</option>
+          <option>Hà Nội</option>
+          <option>Đà Nẵng</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Quận / Huyện <span class="text-red-500">*</span></label>
+        <select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand">
+          <option selected="">Quận 1</option>
+          <option>Quận 3</option>
+          <option>TP. Thủ Đức</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Row 2: Phường/Xã & Số nhà -->
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Phường / Xã <span class="text-red-500">*</span></label>
+        <select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand">
+          <option selected="">Phường Bến Nghé</option>
+          <option>Phường Bến Thành</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Số nhà, tên đường chi tiết <span class="text-red-500">*</span></label>
+        <input class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-brand" type="text" value="12 Lê Duẩn (Tòa nhà Mplaza Saigon)">
+      </div>
+    </div>
+
+    <!-- Ghi chú đơn hàng -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú đơn hàng (Không bắt buộc)</label>
+      <textarea class="w-full h-20 p-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 placeholder:text-muted focus:outline-none focus:border-brand" placeholder="Ví dụ: Giao giờ hành chính, gọi trước 15 phút..."></textarea>
+    </div>
+
+    <!-- Collapsible 1: Gọi người khác nhận hàng -->
+    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+      <label class="flex items-center gap-2.5 cursor-pointer" onclick="toggleCollapse('receiver-collapse')">
+        <input id="chk-receiver" class="w-4 h-4 text-brand rounded focus:ring-brand" type="checkbox">
+        <span class="text-xs font-semibold text-slate-800">Gọi người khác nhận hàng (nếu có)</span>
+      </label>
+      <div id="receiver-collapse" class="hidden mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Họ và tên người nhận</label>
+          <input class="w-full h-9 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" placeholder="Nhập tên người nhận thay" type="text">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Số điện thoại người nhận</label>
+          <input class="w-full h-9 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" placeholder="Nhập số điện thoại" type="text">
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible 2: Xuất hóa đơn công ty (VAT) -->
+    <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+      <label class="flex items-center gap-2.5 cursor-pointer" onclick="toggleCollapse('vat-collapse')">
+        <input id="chk-vat" class="w-4 h-4 text-brand rounded focus:ring-brand" type="checkbox">
+        <div class="flex-1">
+          <span class="text-xs font-semibold text-slate-800">Xuất hóa đơn công ty (VAT)</span>
+          <p class="text-[11px] text-muted">Hóa đơn điện tử hợp lệ gửi qua email ngay sau khi giao hàng</p>
+        </div>
+      </label>
+      <div id="vat-collapse" class="hidden mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Mã số thuế (MST) <span class="text-red-500">*</span></label>
+          <input class="w-full h-9 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" placeholder="Ví dụ: 0318992288" type="text">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tên công ty / Đơn vị <span class="text-red-500">*</span></label>
+          <input class="w-full h-9 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" placeholder="Tên công ty trên GPKD" type="text">
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Địa chỉ công ty trên GPKD <span class="text-red-500">*</span></label>
+          <input class="w-full h-9 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" placeholder="Địa chỉ đăng ký giấy phép kinh doanh" type="text">
+        </div>
+      </div>
+    </div>
+
+    <!-- Shipping Fee Badge -->
+    <div class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs">
+      <span class="text-slate-700 font-medium flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>Phí vận chuyển giao tận nơi:
+      </span>
+      <span class="font-bold text-emerald-600 uppercase">Miễn phí (0₫)</span>
+    </div>
+  </div>
+
+  <!-- Container 2: Nhận tại cửa hàng (Hidden by default) -->
+  <div id="content-delivery-store" class="mt-4 space-y-3.5 hidden">
+    <!-- Filter Dropdowns Row -->
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Tỉnh / Thành phố</label>
+        <select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand">
+          <option selected="">TP. Hồ Chí Minh</option>
+          <option>Hà Nội</option>
+          <option>Đà Nẵng</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Quận / Huyện</label>
+        <select class="w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-brand">
+          <option selected="">Quận 1</option>
+          <option>Quận 3</option>
+          <option>TP. Thủ Đức</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 3 Store Cards with Radio Selection -->
+    <div class="space-y-2.5">
+      <!-- Store 1 (Selected default) -->
+      <label class="flex items-start gap-3 p-3.5 bg-brand-tint border-2 border-brand rounded-xl cursor-pointer transition-all">
+        <input checked="" name="selected_store" class="w-4 h-4 text-brand mt-0.5" type="radio">
+        <div class="flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">Showroom 1: 12 Lê Duẩn, P. Bến Nghé, Q.1, TP.HCM</span>
+            <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">Còn 5 máy</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>Giờ mở cửa: 08:00 - 22:00 (Cả CN &amp; ngày Lễ)
+          </p>
+        </div>
+      </label>
+
+      <!-- Store 2 -->
+      <label class="flex items-start gap-3 p-3.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer transition-all">
+        <input name="selected_store" class="w-4 h-4 text-brand mt-0.5" type="radio">
+        <div class="flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">Showroom 2: 136 Nguyễn Thái Học, P. Phạm Ngũ Lão, Q.1, TP.HCM</span>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 shrink-0">Sắp hết hàng (Còn 2 máy)</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>Giờ mở cửa: 08:00 - 22:00 (Cả CN &amp; ngày Lễ)
+          </p>
+        </div>
+      </label>
+
+      <!-- Store 3 -->
+      <label class="flex items-start gap-3 p-3.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer transition-all">
+        <input name="selected_store" class="w-4 h-4 text-brand mt-0.5" type="radio">
+        <div class="flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">Showroom 3: 215 Trần Hưng Đạo, P. Cô Giang, Q.1, TP.HCM</span>
+            <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">Còn 4 máy</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>Giờ mở cửa: 08:00 - 22:00 (Cả CN &amp; ngày Lễ)
+          </p>
+        </div>
+      </label>
+    </div>
+
+    <!-- Reassuring Note -->
+    <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-lg text-[11px] text-amber-900 flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-600 text-[18px]">info</span>
+      <span class="">📌 <strong>Lưu ý:</strong> Vui lòng mang theo CCCD và mã đơn hàng khi nhận máy tại showroom.</span>
+    </div>
+  </div>
+
+  <!-- Interactive script -->
+  <script>
+    function switchDeliveryMethod(type) {
+      const homeTab = document.getElementById('tab-delivery-home');
+      const storeTab = document.getElementById('tab-delivery-store');
+      const homeContent = document.getElementById('content-delivery-home');
+      const storeContent = document.getElementById('content-delivery-store');
+      const checkHome = document.getElementById('check-indicator-home');
+      const checkStore = document.getElementById('check-indicator-store');
+      const summaryShipping = document.getElementById('summary-shipping-fee');
+
+      if (type === 'home') {
+        homeTab.className = 'cursor-pointer p-3.5 rounded-xl border-2 border-brand bg-brand-tint transition-all relative flex items-center justify-between';
+        storeTab.className = 'cursor-pointer p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all relative flex items-center justify-between';
+        checkHome.className = 'w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center text-xs';
+        checkStore.className = 'w-5 h-5 rounded-full border border-slate-300 text-transparent flex items-center justify-center text-xs';
+        homeContent.classList.remove('hidden');
+        homeContent.classList.add('block');
+        storeContent.classList.remove('block');
+        storeContent.classList.add('hidden');
+        if (summaryShipping) summaryShipping.innerText = 'MIỄN PHÍ (0đ)';
+      } else {
+        storeTab.className = 'cursor-pointer p-3.5 rounded-xl border-2 border-brand bg-brand-tint transition-all relative flex items-center justify-between';
+        homeTab.className = 'cursor-pointer p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-all relative flex items-center justify-between';
+        checkStore.className = 'w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center text-xs';
+        checkHome.className = 'w-5 h-5 rounded-full border border-slate-300 text-transparent flex items-center justify-center text-xs';
+        storeContent.classList.remove('hidden');
+        storeContent.classList.add('block');
+        homeContent.classList.remove('block');
+        homeContent.classList.add('hidden');
+        if (summaryShipping) summaryShipping.innerText = 'MIỄN PHÍ (0đ)';
+      }
+    }
+
+    function toggleCollapse(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+  </script>
+</section><section class="bg-card rounded-xl border border-border p-6 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-brand text-[20px]">credit_card</span>Phương thức thanh toán</h2><span class="text-xs text-brand font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">verified_user</span>Bảo mật VNPay &amp; Napas</span></div><div class="grid grid-cols-2 gap-3 mt-3.5"><label class="flex items-start gap-3 p-3 border-2 border-brand bg-brand-tint rounded-xl cursor-pointer"><input checked="" class="w-4 h-4 text-brand mt-0.5" name="pay_option" type="radio"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-xs font-bold text-slate-900 truncate">VNPAY-QR (Giảm 200k)</span><span class="text-[10px] font-bold text-price bg-red-100 px-1.5 py-0.2 rounded">-200k</span></div><p class="text-[11px] text-slate-600 mt-0.5 line-clamp-1">Quét mã QR qua app ngân hàng</p></div></label><label class="flex items-start gap-3 p-3 border border-slate-200 bg-white hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"><input class="w-4 h-4 text-brand mt-0.5" name="pay_option" type="radio"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-slate-800 truncate">Thẻ Visa / Master / JCB</span><span class="text-[10px] text-muted">Miễn phí</span></div><p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Hỗ trợ Apple Pay &amp; 3D Secure</p></div></label><label class="flex items-start gap-3 p-3 border border-slate-200 bg-white hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"><input class="w-4 h-4 text-brand mt-0.5" name="pay_option" type="radio"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-slate-800 truncate">Ví MoMo / ZaloPay</span><span class="text-[10px] text-emerald-600 font-semibold">Hoàn xu</span></div><p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Thanh toán một chạm tiện lợi</p></div></label><label class="flex items-start gap-3 p-3 border border-slate-200 bg-white hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"><input class="w-4 h-4 text-brand mt-0.5" name="pay_option" type="radio"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-slate-800 truncate">Trả góp 0% lãi suất</span><span class="text-[10px] text-brand font-semibold">3-12 thg</span></div><p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">Thẻ tín dụng hoặc CCCD online</p></div></label><label class="col-span-2 flex items-start gap-3 p-3 border border-slate-200 bg-white hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"><input class="w-4 h-4 text-brand mt-0.5" name="pay_option" type="radio"><div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-1"><span class="text-xs font-semibold text-slate-800">Thanh toán khi nhận hàng (COD / Quẹt thẻ tận nơi)</span><span class="text-[10px] text-slate-500">Đồng kiểm</span></div><p class="text-[11px] text-slate-500 mt-0.5">Kiểm tra ngoại quan seal máy cùng nhân viên AT Mobile trước khi thanh toán.</p></div></label></div></section><section class="bg-card rounded-xl border border-border p-6 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-brand text-[20px]">confirmation_number</span>Mã giảm giá / Voucher &amp; Ưu đãi</h2><span class="text-xs text-muted">Áp dụng tối đa 1 voucher</span></div><div class="mt-3.5"><div class="flex gap-2"><div class="relative flex-1"><input class="w-full h-11 uppercase font-bold text-xs pl-3 pr-8 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-brand text-slate-900" type="text" value="ATVIPPHONE"><span class="material-symbols-outlined text-success absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px]">check_circle</span></div><button class="px-5 h-11 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition-colors shrink-0">Áp dụng</button></div><div class="flex flex-wrap gap-2 mt-3"><button class="px-2.5 py-1 rounded-full bg-blue-50 border border-brand text-brand font-semibold text-[11px] flex items-center gap-1"><span class="">ATVIPPHONE (-500k)</span><span class="material-symbols-outlined text-[13px]">check</span></button><button class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand text-[11px] flex items-center gap-1"><span class="">ATEDU5% (Sinh viên)</span></button><button class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand text-[11px] flex items-center gap-1"><span class="">FREESHIP (0₫)</span></button></div></div></section><section class="bg-card rounded-xl border border-border p-6 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-brand text-[20px]">receipt</span>Hóa đơn điện tử VAT (e-Invoice) &amp; Gói bảo hành VIP</h2></div><div class="mt-3.5 space-y-3"><div class="p-3 bg-slate-50 border border-slate-200 rounded-lg"><label class="flex items-center gap-2.5 cursor-pointer"><input checked="" class="w-4 h-4 text-brand rounded focus:ring-brand" type="checkbox"><div class="flex-1"><span class="text-xs font-bold text-slate-900">Yêu cầu xuất hóa đơn điện tử VAT</span><p class="text-[11px] text-muted">Hóa đơn hợp lệ theo quy định TCT gửi email ngay sau khi giao hàng.</p></div></label><div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5 text-xs"><div><label class="block font-semibold text-slate-700 mb-1 text-[11px]">Tên công ty / Đơn vị <span class="text-red-500">*</span></label><input class="w-full h-8 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" type="text" value="CÔNG TY CP CÔNG NGHỆ AT"></div><div><label class="block font-semibold text-slate-700 mb-1 text-[11px]">Mã số thuế (MST) <span class="text-red-500">*</span></label><input class="w-full h-8 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" type="text" value="0318992288"></div><div class="col-span-2"><label class="block font-semibold text-slate-700 mb-1 text-[11px]">Địa chỉ công ty trên GPKD <span class="text-red-500">*</span></label><input class="w-full h-8 px-2.5 bg-white border border-slate-300 rounded text-xs text-slate-900 focus:outline-none focus:border-brand" type="text" value="Tầng 12, Tòa nhà Mplaza Saigon, 39 Lê Duẩn, Q.1, TP.HCM"></div></div></div><label class="flex items-start gap-3 p-3 bg-amber-50/70 border border-amber-200 rounded-lg cursor-pointer"><input checked="" class="w-4 h-4 text-brand rounded mt-0.5" type="checkbox"><div class="flex-1 flex items-center justify-between gap-2"><div><span class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><span class="material-symbols-outlined text-amber-600 text-[17px]">verified</span>Gói Bảo Hành Vàng AT Care VIP: 1 Đổi 1 Trong 12 Tháng</span><p class="text-[11px] text-slate-600">Đổi máy mới nguyên seal nếu lỗi NSX, bảo hành rơi vỡ ngấm nước 50%.</p></div><span class="text-xs font-bold text-slate-900 shrink-0">+1.290.000₫</span></div></label></div></section></div><div class="lg:col-span-4 sticky top-20 space-y-3.5"><div class="bg-card rounded-xl border border-border p-5 shadow-sm"><div class="flex items-center justify-between pb-3 border-b border-border"><h2 class="font-heading font-bold text-base text-slate-900">Tóm tắt đơn hàng</h2><span class="text-xs text-muted font-medium">#ATM-ORD-2025</span></div><div class="mt-3"><div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg"><label class="flex items-start gap-2 cursor-pointer"><input checked="" class="w-4 h-4 text-amber-600 rounded mt-0.5" type="checkbox"><div class="flex-1"><div class="flex items-center justify-between"><span class="text-xs font-bold text-amber-900">Dùng Ví AT-Coins</span><span class="text-xs font-black text-amber-700">-308.000₫</span></div><p class="text-[10px] text-amber-800 mt-0.5">Khấu trừ 308 Xu tích lũy của anh Huy.</p></div></label></div></div><div class="mt-3.5 space-y-2 text-xs text-slate-600 border-t border-border pt-3"><div class="flex justify-between"><span class="">Tạm tính (2 sản phẩm):</span><span class="font-semibold text-slate-900">35.480.000₫</span></div><div class="flex justify-between text-emerald-600"><span class="">Giảm giá voucher (ATVIPPHONE):</span><span class="font-semibold">-500.000₫</span></div><div class="flex justify-between text-brand"><span class="">Ưu đãi hạng thẻ Vàng (-1%):</span><span class="font-semibold">-354.800₫</span></div><div class="flex justify-between text-blue-600"><span class="">Ưu đãi quét mã VNPAY-QR:</span><span class="font-semibold">-200.000₫</span></div><div class="flex justify-between text-amber-700"><span class="">Khấu trừ Xu tích lũy (AT-Coins):</span><span class="font-semibold">-308.000₫</span></div><div class="flex justify-between text-slate-700"><span class="">Gói Bảo Hành Vàng VIP 12 tháng:</span><span class="font-semibold">+1.290.000₫</span></div><div class="flex justify-between"><span class="">Phí vận chuyển:</span><span id="summary-shipping-fee" class="font-bold text-emerald-600 uppercase">MIỄN PHÍ (0đ)</span></div></div><div class="mt-3.5 pt-3.5 border-t-2 border-dashed border-border"><div class="flex items-baseline justify-between"><div class="flex flex-col"><span class="font-heading font-bold text-sm text-slate-900">Tổng thanh toán:</span><span class="text-[10px] text-muted">(Đã gồm VAT 10% &amp; Freeship)</span></div><div class="text-right"><span class="font-heading font-black text-2xl text-price tracking-tight block">35.407.200₫</span><span class="text-[10px] font-semibold text-emerald-600">Tiết kiệm được 1.362.800₫</span></div></div><div class="mt-2.5 p-2 bg-blue-50 border border-blue-200/80 rounded-lg flex items-center justify-between text-[10px] text-brand"><span class="flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">stars</span>Tích lũy đơn này:</span><span class="font-black text-brand">+531.100 Xu</span></div><button class="mt-4 w-full h-[52px] bg-brand hover:bg-brand-hover active:scale-[0.99] text-white font-heading font-bold text-sm rounded-xl shadow-lg shadow-brand/25 flex items-center justify-center gap-2 transition-all"><span class="">ĐẶT HÀNG</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button><p class="text-center text-[10px] text-muted mt-2.5">Bằng việc bấm đặt hàng, bạn đồng ý với <a class="text-brand underline" href="#">Điều khoản mua hàng &amp; Bảo hành</a> của AT Mobile.</p></div></div><div class="bg-white rounded-xl border border-border p-4 shadow-sm space-y-2.5 text-xs text-slate-700"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[17px]">verified</span></div><div><span class="font-bold text-slate-900 block text-xs">100% Chính hãng Apple VN/A</span><span class="text-[10px] text-muted">Nguyên seal, xuất hóa đơn VAT đầy đủ</span></div></div><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-lg bg-blue-50 text-brand flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[17px]">published_with_changes</span></div><div><span class="font-bold text-slate-900 block text-xs">Đổi mới 1 đổi 1 trong 30 ngày</span><span class="text-[10px] text-muted">Lỗi phần cứng từ nhà sản xuất</span></div></div><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[17px]">speed</span></div><div><span class="font-bold text-slate-900 block text-xs">Giao hỏa tốc 1H đồng kiểm</span><span class="text-[10px] text-muted">Kiểm tra seal và máy trực tiếp</span></div></div><div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]"><span class="text-muted">Hỗ trợ đặt hàng:</span><a class="font-bold text-brand hover:underline" href="tel:18002288">Hotline 1800.2288 (Miễn phí)</a></div></div></div></div></main>
+<!-- FOOTER -->
+<footer class="bg-white border-t border-border mt-16 py-12">
+<div class="max-w-[1200px] mx-auto px-4"><div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6 text-xs text-slate-600"><div><div class="flex items-center gap-2 mb-2"><div class="w-6 h-6 rounded bg-brand text-white flex items-center justify-center font-bold text-xs">AT</div><span class="font-heading font-bold text-sm text-slate-900">AT Mobile Việt Nam</span></div><p class="leading-relaxed text-muted mb-2 text-[11px]">Hệ thống phân phối điện thoại thông minh và thiết bị công nghệ Flagship chính hãng hàng đầu.</p><span class="text-[11px] font-semibold text-slate-800">Hotline: 1800.2288 (8h00 - 22h00)</span></div><div><span class="font-bold text-slate-900 block mb-2 text-xs">Hỗ trợ khách hàng</span><ul class="space-y-1.5 text-[11px]"><li class=""><a class="hover:text-brand" href="#">Chính sách bảo hành &amp; đổi trả</a></li><li class=""><a class="hover:text-brand" href="#">Quy trình giao hàng siêu tốc 1H</a></li><li class=""><a class="hover:text-brand" href="#">Hướng dẫn mua trả góp 0%</a></li><li class=""><a class="hover:text-brand" href="#">Chính sách bảo mật thông tin</a></li></ul></div><div><span class="font-bold text-slate-900 block mb-2 text-xs">AT Club &amp; Hạng Hội Viên</span><ul class="space-y-1.5 text-[11px]"><li class=""><a class="hover:text-brand" href="#">Đặc quyền 4 Hạng Đồng - Bạc - Vàng - Kim Cương</a></li><li class=""><a class="hover:text-brand" href="#">Chương trình trợ giá AT Edu Club</a></li><li class=""><a class="hover:text-brand" href="#">Ví điểm thưởng AT-Coins</a></li><li class=""><a class="hover:text-brand" href="#">Tra cứu hóa đơn điện tử</a></li></ul></div><div><span class="font-bold text-slate-900 block mb-2 text-xs">Đối tác thanh toán &amp; Bảo mật</span><p class="text-[11px] text-muted mb-2">Bảo mật theo tiêu chuẩn PCI-DSS &amp; mã hóa SSL/TLS 256-bit.</p><div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-700">VNPAY</span><span class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-700">MoMo</span><span class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-700">Visa / Master</span><span class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-700">Trả góp 0%</span></div></div></div><div class="pt-4 border-t border-border flex flex-col md:flex-row items-center justify-between gap-3 text-[10px] text-muted"><span class="">© 2025 AT Mobile Corporation. Giấy phép ĐKKD số 0318992288.</span><div class="flex items-center gap-3"><a class="hover:text-brand" href="#">Điều khoản dịch vụ</a><a class="hover:text-brand" href="#">Chính sách bảo mật</a><a class="hover:text-brand" href="#">Quy chế hoạt động</a></div></div></div>
+</footer>
+
+
+
+</body></html>
