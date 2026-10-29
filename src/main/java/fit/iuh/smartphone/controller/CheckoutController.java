@@ -32,9 +32,9 @@ public class CheckoutController {
     private KhachHangRepository khachHangRepository;
 
     // Quick buy: Add single product to cart and go to checkout
-    @PostMapping("/quick-buy/{phienBanId}")
+    @PostMapping("/quick-buy/{sanPhamId}")
     public String quickBuy(
-            @PathVariable Long phienBanId,
+            @PathVariable Long sanPhamId,
             Authentication auth,
             HttpSession session) {
 
@@ -43,12 +43,16 @@ public class CheckoutController {
         }
 
         try {
-            var phienBan = phienBanRepository.findById(phienBanId)
-                    .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+            // Find cheapest variant of product
+            var phienBans = phienBanRepository.findBySanPhamIdOrderByGiaAsc(sanPhamId);
+            if (phienBans.isEmpty()) {
+                return "redirect:/?error=Sản phẩm không tồn tại";
+            }
+            var phienBan = phienBans.get(0);
 
             // Create cart item
             var cartItem = new java.util.LinkedHashMap<String, Object>();
-            cartItem.put("phienBanId", phienBanId);
+            cartItem.put("phienBanId", phienBan.getId());
             cartItem.put("ten", phienBan.getSanPham().getTenSanPham());
             cartItem.put("mauSac", phienBan.getMauSac());
             cartItem.put("ram", phienBan.getRam());
