@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Đăng ký')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[720px] mx-auto px-4 py-10">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-xl p-8">
+        <div class="mb-6">
+            <h1 class="font-display font-bold text-[24px]">Tạo tài khoản AT Mobile</h1>
+            <p class="text-[14px] text-on-surface-variant mt-1">Nhập thông tin cá nhân và địa chỉ nhận hàng để kích hoạt tài khoản hội viên.</p>
+        </div>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" class="flex flex-col gap-5">
+            <div th:if="${#fields.hasGlobalErrors()}" class="bg-error-container text-on-error-container px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+                <span class="material-symbols-outlined text-error">error</span>
+                <span th:errors="*{global}">Lỗi</span>
+            </div>
+            <!-- Thong tin tai khoan -->
+            <div>
+                <h2 class="font-display font-semibold text-[16px] mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">person</span> Thông tin tài khoản
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[14px] font-medium mb-1.5">Họ và tên *</label>
+                        <input th:field="*{hoTen}" type="text" placeholder="Nhập họ tên đầy đủ"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Email *</label>
+                        <input th:field="*{email}" type="email" placeholder="email@vidu.com"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Số điện thoại *</label>
+                        <input th:field="*{soDienThoai}" type="tel" placeholder="0xxxxxxxxx"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('soDienThoai')}" th:errors="*{soDienThoai}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Mật khẩu *</label>
+                        <input th:field="*{matKhau}" type="password" placeholder="Tối thiểu 6 ký tự"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('matKhau')}" th:errors="*{matKhau}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Nhập lại mật khẩu *</label>
+                        <input th:field="*{nhapLaiMatKhau}" type="password" placeholder="Nhập lại mật khẩu"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('nhapLaiMatKhau')}" th:errors="*{nhapLaiMatKhau}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dia chi mac dinh -->
+            <div>
+                <h2 class="font-display font-semibold text-[16px] mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">location_on</span> Địa chỉ giao hàng mặc định
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[14px] font-medium mb-1.5">Số nhà / tên đường *</label>
+                        <input th:field="*{diaChiCuThe}" type="text" placeholder="Ví dụ: 12 Nguyễn Văn Bảo"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('diaChiCuThe')}" th:errors="*{diaChiCuThe}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Phường / Xã *</label>
+                        <input th:field="*{phuongXa}" type="text" placeholder="Phường ..."
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('phuongXa')}" th:errors="*{phuongXa}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-[14px] font-medium mb-1.5">Tỉnh / Thành phố *</label>
+                        <input th:field="*{tinhThanh}" type="text" placeholder="TP. Hồ Chí Minh"
+                               class="w-full bg-surface-container-low rounded-xl px-3 py-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <p th:if="${#fields.hasErrors('tinhThanh')}" th:errors="*{tinhThanh}" class="text-error text-[12px] mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="w-full py-3.5 rounded-xl bg-primary text-on-primary font-semibold text-[15px] hover:bg-primary-container transition flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">how_to_reg</span> Đăng ký tài khoản
+            </button>
+        </form>
+
+        <p class="mt-5 text-center text-[14px] text-on-surface-variant">
+            Đã có tài khoản?
+            <a th:href="@{/login}" class="text-primary font-semibold hover:underline">Đăng nhập ngay</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>

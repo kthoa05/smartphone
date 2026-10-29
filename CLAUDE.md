@@ -1,0 +1,228 @@
+# CLAUDE.md — Hướng dẫn cho agent làm việc trên dự án này
+
+> File này để **agent AI (và người) mở dự án lần sau hiểu ngay cần làm gì**. Đọc hết trước khi code.
+> Cập nhật file này khi cấu trúc / quyết định lớn thay đổi.
+
+---
+
+## 0. TL;DR — Đây là dự án gì
+
+Website **thương mại điện tử bán điện thoại** (đồ án môn Lập trình Web / WWW), viết bằng
+**Spring Boot (MVC + Thymeleaf server-side rendering)**, không phải SPA/React.
+
+- **Actor:** Guest (khách vãng lai) · Customer (khách đã đăng nhập) · Admin (quản trị).
+- **3 database:** MariaDB/MySQL (nguồn sự thật) + MongoDB (nội dung sản phẩm, log) + Redis (giỏ hàng, khóa đăng nhập, TTL).
+- **Trạng thái hiện tại:** đã dựng **base code** cho *đăng nhập / đăng xuất / đăng ký / trang chủ* của 2 nhóm actor (Guest+Customer và Admin). Phần còn lại (giỏ hàng, đặt hàng, đổi/trả, admin CRUD, thống kê...) **chưa làm** — xem mục 8.
+
+> ⚠️ **Quan trọng:** Đây là dự án **Spring Boot thuần**. 
+> Ở đây theo chuẩn Spring: `@Controller`/`@Service`/`@Repository`, JPA, Thymeleaf, Spring Security.
+
+---
+
+## 1. Stack & môi trường
+
+| Thành phần | Giá trị |
+|---|---|
+| Java | **17** (máy có sẵn 17 + 21; dự án chốt 17) |
+| Build | Maven (`./mvnw`) |
+| Framework | **Spring Boot 3.5.x**, packaging **war** (có `ServletInitializer`) |
+| View | Thymeleaf + Tailwind CSS (CDN) + Material Symbols |
+| Security | Spring Security 6 + JWT trong **cookie HttpOnly** (theo PDF hướng dẫn) |
+| SQL DB | MySQL 9.x / MariaDB — database `dien_thoai_shop`, port 3306, user `root` / pass `sapassword` |
+| Doc DB | MongoDB 8.x — database `dien_thoai_shop`, `mongodb://localhost:27017` |
+| Cache | Redis 7.x — `localhost:6379` |
+| Group / package | `fit.iuh` / `fit.iuh.smartphone` |
+
+Các DB **đang chạy local** và **đã nạp seed** (xem `data/`). Nếu cần nạp lại:
+```bash
+mysql -uroot -psapassword < data/01_schema.sql      # tạo DB + bảng
+mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
+mongosh "mongodb://localhost:27017" data/mongo_seed.js
+redis-cli < data/redis_seed.redis
+```
+
+### Chạy app
+```bash
+./mvnw spring-boot:run
+# mở http://localhost:8080
+```
+
+---
+
+## 2. Bản đồ thư mục
+
+```
+smartphone/
+├── CLAUDE.md                      # file này
+├── pom.xml
+├── docs/
+│   ├── nghiepvu/Dac_ta_he_thong.txt     # ĐẶC TẢ NGHIỆP VỤ (đọc kỹ, nguồn chân lý về yêu cầu)
+│   ├── nghiepvu/www.jpg                 # sơ đồ use-case
+│   └── huong-dan-eshop-spring-boot-maven.pdf  # PDF hướng dẫn code eShop (tham khảo cách làm)
+├── data/
+│   ├── 01_schema.sql                    # schema MariaDB (24 bảng) — nguồn chân lý về CSDL
+│   ├── 02_seed.sql                      # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
+│   ├── mongo_seed.js                    # seed MongoDB (san_pham_noi_dung, audit_log, ...)
+│   ├── redis_seed.redis                 # seed Redis (cart:*, auth:*, ...)
+│   ├── Mo_ta_quan_he_CSDL.docx          # MÔ TẢ QUAN HỆ giữa bảng & giữa 3 DB (đọc kỹ)
+│   └── ERD_Database.drawio
+├── screens/stitch_remix_of_aatt_mobile_e_commerce_store/   # UI tham khảo (Google Stitch)
+│   ├── aatt_mobile_design_system/DESIGN.md   # DESIGN SYSTEM (màu, font, spacing) — bám theo
+│   ├── ng_nh_p/code.html                     # UI màn đăng nhập (admin portal)
+│   ├── ng_k_t_i_kho_n_.../code.html          # UI màn đăng ký (customer)
+│   └── admin_ng_xu_t/code.html               # UI màn đăng xuất (admin, modal xác nhận)
+│       (screen.png bị lỗi tải — chỉ dùng code.html)
+└── src/main/
+    ├── java/fit/iuh/smartphone/
+    │   ├── SmartphoneApplication.java   # @SpringBootApplication
+    │   ├── ServletInitializer.java      # cho war
+    │   ├── entity/                      # JPA entity (map bảng MariaDB) + enum
+    │   ├── repository/                  # Spring Data JPA repositories (+ Mongo)
+    │   ├── service/                     # business logic
+    │   ├── security/                    # SecurityConfig, JwtService, filter, UserDetails
+    │   ├── controller/                  # @Controller cho web (storefront)
+    │   ├── controller/admin/            # @Controller cho /admin/**
+    │   └── config/                      # seed-dev runner, ...
+    └── resources/
+        ├── application.properties
+        └── templates/                   # Thymeleaf
+            ├── fragments/               # layout dùng chung (customer + admin)
+            ├── shop/                    # trang khách: home, ...
+            ├── auth/                    # login, admin-login, register
+            ├── admin/                   # dashboard, ...
+            └── error/403.html
+```
+
+---
+
+## 3. Actor & phân quyền (từ đặc tả + use-case)
+
+| URL | Guest | Customer | Admin |
+|---|:--:|:--:|:--:|
+| `/`, `/products/**` (xem, tìm, lọc, chi tiết, so sánh) | ✅ | ✅ | ✅ |
+| `/cart/**` (giỏ — lưu Session/Redis, không lưu DB) | ✅ | ✅ | – |
+| `/register` | ✅ | – | – |
+| `/login` (customer) · `/admin/login` (admin) | ✅ | – | – |
+| `/checkout`, `/orders/**`, hồ sơ, đổi/trả, đánh giá | ❌→login | ✅ | – |
+| `/admin/**` (dashboard, CRUD sp/danh mục/đơn/voucher/hạng, thống kê) | ❌ | ❌ 403 | ✅ |
+
+- `tai_khoan.vai_tro` ∈ {`CUSTOMER`, `ADMIN`} → authority `ROLE_CUSTOMER` / `ROLE_ADMIN`. Guest = anonymous `ROLE_GUEST`.
+- Sau login: **ADMIN → `/admin`**, **CUSTOMER → `/`**.
+- Đăng nhập dùng **email + mật khẩu** (không phải username).
+
+Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_thong.txt` mục 2.2 / 2.3 / 2.4.
+
+---
+
+## 4. Kiến trúc 3 DB — quy tắc BẮT BUỘC nhớ
+
+(chi tiết trong `data/Mo_ta_quan_he_CSDL.docx`)
+
+- **MariaDB = nguồn sự thật** cho tiền, tồn kho, đơn, tài khoản, khuyến mãi. Chỉ MariaDB có `@Transactional`.
+- **MongoDB** = nội dung sản phẩm (`san_pham_noi_dung`: mô tả, thông số, ảnh), log (audit, VNPay, chat).
+  Liên kết: `san_pham_noi_dung.sanPhamId = san_pham.id` (không có FK thật giữa 2 DB).
+- **Redis** = dữ liệu tạm có TTL: `cart:{sessionId}` (giỏ), `auth:fail:{email}` / `auth:lock:{email}` (khóa 5-lần-sai),
+  `activate:{token}` (kích hoạt email), `order:pending-expire` (tự hủy đơn VNPay quá hạn).
+- **Thứ tự ghi:** MariaDB trước (trong transaction) → sau khi commit mới ghi Mongo/Redis
+  (vd `@TransactionalEventListener(AFTER_COMMIT)` hoặc bảng `outbox_event`). Mongo/Redis KHÔNG rollback theo Maria.
+- Gộp dữ liệu nhiều DB ở **tầng service** (vd `ProductDetailService`), không ở controller/repository.
+- **Không tin giá/tồn từ Redis/cache** khi đặt hàng — luôn đọc lại MariaDB.
+- **Không nhận `khach_hang_id` / `san_pham_id` từ request** — suy ra từ JWT và từ đơn hàng.
+- **Không xóa cứng** sản phẩm đã bán / tài khoản / đơn — chỉ đổi trạng thái (`DA_AN`, `BI_KHOA`, `DA_HUY`).
+
+---
+
+## 5. Lược đồ dữ liệu (các bảng chính)
+
+Nguồn chân lý: `data/01_schema.sql`. Tên bảng/cột **tiếng Việt không dấu**. Entity map 1-1 theo tên đó.
+
+- `tai_khoan` (id, email UK, so_dien_thoai UK, mat_khau_hash, ho_ten, vai_tro, trang_thai, da_kich_hoat, ...)
+  - `quan_tri_vien` (tai_khoan_id PK→tai_khoan, ma_admin) — hồ sơ Admin
+  - `khach_hang` (tai_khoan_id PK→tai_khoan, ma_khach_hang, hang_id→hang_thanh_vien, tong_tien_12_thang, la_sinh_vien, ...) — hồ sơ Customer
+  - `dia_chi_giao_hang` (khach_hang_id→khach_hang, ... , la_mac_dinh)
+- `hang_thanh_vien` (DONG/BAC/VANG/KIM_CUONG theo `tong_tien_toi_thieu`)
+- `thuong_hieu`, `danh_muc` (cây cha–con)
+- `san_pham` (thuong_hieu_id, danh_muc_id, phan_loai ENTRY_LEVEL/MID_RANGE/FLAGSHIP, trang_thai NHAP/DANG_BAN/DA_AN, diem_danh_gia_tb, noi_dung_id→Mongo)
+  - `phien_ban_san_pham` (san_pham_id, sku UK, mau_sac, ram, dung_luong, gia, gia_giam, so_luong_ton, version) — **giá & tồn ở đây**; "giá cơ bản" = min(gia) các phiên bản
+- `khuyen_mai` + `khuyen_mai_san_pham`
+- `don_hang` → `chi_tiet_don_hang` → `phien_ban_san_pham`; `lich_su_trang_thai_don_hang`; `thanh_toan`
+- `yeu_cau_doi_tra` (+`yeu_cau_hinh_anh`), `danh_gia`
+- `thong_ke_ngay`, `outbox_event`
+
+MongoDB collections: `san_pham_noi_dung`, `audit_log`, `payment_gateway_log`, `chat_session`, `chat_message`, `bao_cao_xuat`.
+
+---
+
+## 6. Design system UI — "AT Mobile"
+
+Bám theo `screens/.../aatt_mobile_design_system/DESIGN.md`. Tóm tắt token (đã nhúng vào Tailwind config):
+
+- **Màu:** `primary #006194`, `on-primary #fff`, nền `background/surface #f7f9fb`, card `surface-container-lowest #ffffff`,
+  `surface-container-low #f2f4f6`, chữ `on-surface #191c1e` / `on-surface-variant #3f4850`, viền `outline-variant #bfc7d2`,
+  nhấn vàng (Edu/VIP) `tertiary-fixed #ffddb8` + `tertiary #825100`, lỗi `error #ba1a1a`.
+  Nút giao dịch chính dùng nền navy đậm `on-secondary-fixed #131b2e`.
+- **Font:** tiêu đề **Plus Jakarta Sans**, body/số **Inter**. Số tiền/thông số dùng tabular.
+- **Bo góc:** card `rounded-2xl` (1rem–1.5rem), nút/pill `rounded-full`, input `rounded-xl/lg`.
+- **Icon:** Material Symbols Outlined.
+- Layout khách: header (top-bar hotline + search + giỏ + đăng nhập) → nav danh mục → hero → lưới sản phẩm (sidebar filter trái) → footer.
+- Layout admin: sidebar trái cố định `w-64` + topbar + nội dung; nhóm menu: Tổng quan / Quản lý bán hàng / Khách hàng & Hội viên / Khuyến mãi / Hệ thống.
+
+Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang mới thì `th:replace` các fragment này.
+
+---
+
+## 7. Auth — base code đã dựng thế nào
+
+- `TaiKhoan` implement nguồn cho `UserDetails` qua `CustomUserDetailsService` (tra theo **email**).
+  authority = `ROLE_` + `vai_tro`. `enabled` = `da_kich_hoat && trang_thai == HOAT_DONG`.
+- `JwtService` ký JWT (HS256), để trong cookie `ACCESS_TOKEN` (HttpOnly). `JwtAuthenticationFilter` đọc cookie/Bearer.
+- `SecurityConfig`: permit `/`, `/products/**`, `/login`, `/admin/login`, `/register`, static; `/admin/**` = `ROLE_ADMIN`;
+  còn lại theo bảng mục 3. Logout = POST `/logout` (xóa cookie + session).
+- **Tài khoản demo** (chạy khi bật profile `seed-dev` — xem mục dưới): mật khẩu được đặt lại về giá trị đã biết.
+
+> ⚠️ **Mật khẩu seed gốc không biết** (chỉ có hash BCrypt trong `02_seed.sql`, không có plaintext).
+> Để test login, chạy app **1 lần** với profile `seed-dev`:
+> ```bash
+> ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed-dev
+> ```
+> Runner `DevSeedConfig` sẽ đặt lại mật khẩu cho 2 tài khoản demo bằng encoder của app:
+> - Admin: `admin@dienthoai.vn`  — mật khẩu: `Password@123`
+> - Customer: `linh.vu@example.com` — mật khẩu: `Password@123`
+> Chạy xong tắt đi, chạy lại bình thường (không có profile) để dùng.
+
+### Khác biệt base vs đặc tả (đã đơn giản hóa, cần bổ sung sau)
+- **Đăng ký:** base tạo tài khoản `da_kich_hoat = true` luôn để test được ngay.
+  Đặc tả 2.2 yêu cầu gửi **email kích hoạt** → chỉ login được sau khi bấm link. → TODO: wire email + token Redis `activate:{token}`.
+- **Khóa 5-lần-sai (Redis `auth:fail`/`auth:lock`, 15 phút):** chưa làm trong base. → TODO.
+- **Tài khoản `BI_KHOA`:** base chặn login + hiện lý do (đã có cột `ly_do_khoa`).
+
+---
+
+## 8. Việc đã làm & chưa làm (roadmap)
+
+### ✅ Đã có (base)
+- Cấu hình pom + 3 DB + security.
+- Entity/repo cho auth + catalog (tai_khoan, khach_hang, quan_tri_vien, hang_thanh_vien, thuong_hieu, danh_muc, san_pham, phien_ban_san_pham + nội dung Mongo).
+- Login (customer + admin), logout, register.
+- Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
+- Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
+
+### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
+1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo), tìm kiếm/lọc/phân trang, so sánh ≤3, **giỏ hàng (Redis/Session)**.
+2. **Customer:** đặt hàng + thanh toán (COD/VNPay), lịch sử đơn, hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
+3. **Auth nâng cao:** email kích hoạt, khóa 5-lần-sai (Redis), tự hủy đơn VNPay quá hạn (scheduler).
+4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
+5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
+
+> Cách làm từng phần: tham khảo `docs/huong-dan-eshop-spring-boot-maven.pdf`
+> (Phần 1 CRUD, Phần 2 giỏ hàng/thanh toán, Phần 3 Security+JWT) — nhưng **tuân theo schema & nghiệp vụ của dự án này**, không copy nguyên eShop (schema khác, tiếng Việt, 3 DB).
+
+---
+
+## 9. Quy ước code
+- Package theo lớp: `entity/ repository/ service/ security/ controller/ controller.admin/ config/`.
+- Entity + enum đặt tên **theo bảng trong `01_schema.sql`** (vd `TaiKhoan`, `PhienBanSanPham`, enum `VaiTro`).
+- Biến local ưu tiên `var` (giữ explicit type cho field, tham số, kiểu trả về) — theo thói quen chủ dự án.
+- Dùng `@Getter/@Setter` của Lombok cho entity (tránh `@Data` với quan hệ).
+- Tiền: `DECIMAL(15,0)` (VND, không phần lẻ) → Java `BigDecimal`/`long`. Ngày: `LocalDateTime`.
+- Không in/không export `mat_khau_hash` ra bất kỳ đâu.

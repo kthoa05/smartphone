@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Không có quyền')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[1280px] mx-auto px-4 py-20 text-center">
+    <div class="inline-flex w-20 h-20 rounded-3xl bg-error-container items-center justify-center text-error mb-4">
+        <span class="material-symbols-outlined text-[40px]">gpp_bad</span>
+    </div>
+    <h1 class="font-display font-extrabold text-[48px]">403</h1>
+    <p class="text-[18px] text-on-surface-variant mt-2">Bạn không có quyền truy cập chức năng này.</p>
+    <a th:href="@{/}" class="inline-block mt-6 px-6 py-3 rounded-full bg-primary text-on-primary font-semibold hover:bg-primary-container transition">Về trang chủ</a>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>

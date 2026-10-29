@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Trang chủ')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4">
+
+    <!-- HERO -->
+    <section class="mt-6 rounded-3xl overflow-hidden bg-gradient-to-r from-on-secondary-fixed via-primary to-primary-container text-on-primary p-8 sm:p-12 relative">
+        <div class="relative z-10 max-w-2xl flex flex-col gap-4">
+            <span class="inline-flex items-center gap-1.5 w-fit bg-white/15 px-3 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider text-primary-fixed">
+                <span class="material-symbols-outlined text-[16px]">verified_user</span> Flagship Festival 2026
+            </span>
+            <h1 class="font-display font-extrabold text-[32px] sm:text-[44px] leading-tight">
+                Đại tiệc công nghệ AT<br><span class="text-primary-fixed">Đổi mới đón tương lai</span>
+            </h1>
+            <p class="text-[16px] text-secondary-container">
+                Điện thoại chính hãng, trả góp 0%, ưu đãi Edu cho học sinh - sinh viên giảm đến 15%.
+            </p>
+            <div class="flex gap-3 mt-2">
+                <a href="#catalog" class="px-5 py-3 rounded-full bg-surface-container-lowest text-on-secondary-fixed font-semibold hover:bg-primary-fixed transition">Khám phá sản phẩm</a>
+                <a th:href="@{/register}" class="px-5 py-3 rounded-full bg-white/15 text-on-primary font-semibold hover:bg-white/25 transition">Đăng ký Edu Member</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="catalog" class="mt-10">
+        <div class="flex items-end justify-between mb-5">
+            <div>
+                <h2 class="font-display font-bold text-[24px]">Sản phẩm nổi bật</h2>
+                <p class="text-[14px] text-on-surface-variant mt-1">
+                    Đang hiển thị <span class="font-semibold text-on-surface" th:text="${#lists.size(sanPhams)}">0</span>
+                    trên tổng <span class="font-semibold text-on-surface" th:text="${tongSanPham}">0</span> sản phẩm đang bán
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- CARD -->
+            <div th:each="sp : ${sanPhams}"
+                 class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
+                <!-- image well -->
+                <div class="w-full h-44 bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden mb-3 relative">
+                    <img th:if="${sp.anhDaiDien() != null}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}"
+                         class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div th:style="${sp.anhDaiDien() != null} ? 'display:none' : 'display:flex'"
+                         class="w-full h-full items-center justify-center text-outline-variant">
+                        <span class="material-symbols-outlined" style="font-size:56px">smartphone</span>
+                    </div>
+                    <span th:if="${sp.coGiamGia()}" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Giảm giá</span>
+                </div>
+                <!-- brand + title -->
+                <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
+                <h3 class="font-display font-bold text-[15px] mt-0.5 line-clamp-2 min-h-[42px]" th:text="${sp.tenSanPham()}">iPhone</h3>
+                <!-- rating -->
+                <div class="flex items-center gap-1 mt-1 text-[12px]">
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim text-[16px]" style="font-variation-settings:'FILL' 1">star</span>
+                    <span class="font-semibold" th:text="${sp.diemDanhGiaTb()}">0</span>
+                    <span class="text-on-surface-variant" th:text="'(' + ${sp.soDanhGia()} + ')'">(0)</span>
+                    <span th:if="${!sp.conHang()}" class="ml-auto text-[11px] text-error font-semibold">Hết hàng</span>
+                </div>
+                <!-- price -->
+                <div class="mt-3 flex flex-col">
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-bold text-[20px]"
+                              th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
+                        <span th:if="${sp.coGiamGia()}" class="text-[13px] text-outline line-through"
+                              th:text="${#numbers.formatInteger(sp.giaMin(),1,'POINT')} + '₫'"></span>
+                    </div>
+                    <span class="text-[11px] text-on-surface-variant mt-0.5">Giá từ (tùy phiên bản)</span>
+                </div>
+                <!-- actions -->
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold text-center hover:brightness-95">Chi tiết</a>
+                    <a th:href="@{'/products/' + ${sp.id()}}" class="py-2 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary">Mua ngay</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- empty -->
+        <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[48px]">inventory_2</span>
+            <p class="mt-2">Chưa có sản phẩm nào đang bán.</p>
+        </div>
+
+        <!-- pagination -->
+        <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
+            <a th:if="${!trang.first}" th:href="@{/(page=${trang.number - 1})}"
+               class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
+            <span class="px-4 py-2 text-[14px] text-on-surface-variant"
+                  th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
+            <a th:if="${!trang.last}" th:href="@{/(page=${trang.number + 1})}"
+               class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>

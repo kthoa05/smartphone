@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Đăng nhập')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[460px] mx-auto px-4 py-12">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-xl p-8">
+        <div class="flex flex-col items-center text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-on-primary mb-3">
+                <span class="material-symbols-outlined text-[28px]">lock</span>
+            </div>
+            <h1 class="font-display font-bold text-[24px]">Đăng nhập</h1>
+            <p class="text-[14px] text-on-surface-variant mt-1">Chào mừng bạn trở lại AT Mobile</p>
+        </div>
+
+        <div th:if="${param.registered}" class="mb-4 bg-primary-fixed text-on-primary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">check_circle</span> Đăng ký thành công, mời bạn đăng nhập.
+        </div>
+        <div th:if="${param.logout}" class="mb-4 bg-surface-container-low text-on-surface-variant px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined">waving_hand</span> Bạn đã đăng xuất.
+        </div>
+        <div th:if="${param.error != null and param.error[0] == 'bad'}" class="mb-4 bg-error-container text-on-error-container px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined text-error">error</span> Sai email hoặc mật khẩu.
+        </div>
+        <div th:if="${param.error != null and param.error[0] == 'disabled'}" class="mb-4 bg-tertiary-fixed text-on-tertiary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined">block</span> Tài khoản chưa kích hoạt hoặc đã bị khóa. Liên hệ CSKH 1800-AT.
+        </div>
+
+        <form th:action="@{/login}" method="post" class="flex flex-col gap-4">
+            <div>
+                <label class="block text-[14px] font-medium mb-1.5">Email</label>
+                <div class="flex items-center bg-surface-container-low rounded-xl px-3">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[20px]">mail</span>
+                    <input name="email" type="email" required autofocus placeholder="email@vidu.com"
+                           class="flex-1 bg-transparent px-2 py-3 text-[15px] focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-[14px] font-medium mb-1.5">Mật khẩu</label>
+                <div class="flex items-center bg-surface-container-low rounded-xl px-3">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[20px]">lock</span>
+                    <input name="matKhau" type="password" required placeholder="Nhập mật khẩu"
+                           class="flex-1 bg-transparent px-2 py-3 text-[15px] focus:outline-none">
+                </div>
+            </div>
+            <button class="w-full py-3.5 rounded-xl bg-on-secondary-fixed text-surface-container-lowest font-semibold text-[15px] hover:bg-primary transition flex items-center justify-center gap-2">
+                Đăng nhập <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+        </form>
+
+        <p class="mt-5 text-center text-[14px] text-on-surface-variant">
+            Chưa có tài khoản?
+            <a th:href="@{/register}" class="text-primary font-semibold hover:underline">Đăng ký ngay</a>
+        </p>
+        <div class="mt-4 pt-4 border-t border-outline-variant/40 text-center">
+            <a th:href="@{/admin/login}" class="text-[13px] text-on-surface-variant hover:text-primary inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span> Đăng nhập quản trị
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
