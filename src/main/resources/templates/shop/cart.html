@@ -1,7 +1,9 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head th:replace="~{fragments/customer-layout :: head('Giỏ hàng')}"></head>
 <body class="bg-background text-on-surface">
+
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
 <div th:replace="~{fragments/customer-layout :: alerts}"></div>
 
@@ -9,25 +11,41 @@
 
     <!-- Breadcrumb + stepper -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-5">
+
         <nav class="flex items-center gap-2 text-[13px] text-on-surface-variant">
-            <a th:href="@{/}" class="hover:text-primary">Trang chủ</a><span>/</span>
+            <a th:href="@{\/}" class="hover:text-primary">Trang chủ</a>
+            <span>/</span>
             <span class="text-primary font-semibold">Giỏ hàng của bạn</span>
         </nav>
-        <ol class="flex items-center gap-2 text-[13px] flex-wrap">
+
+        <!-- Chỉ Customer mới hiển thị thanh quy trình -->
+        <ol th:if="${daDangNhap}"
+            class="flex items-center gap-2 text-[13px] flex-wrap">
+
             <li class="flex items-center gap-2 font-semibold text-primary">
-                <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px]">1</span>Giỏ hàng
+                <span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px]">1</span>
+                Giỏ hàng
             </li>
+
             <li class="w-6 h-px bg-outline-variant"></li>
+
             <li class="flex items-center gap-2 text-on-surface-variant">
-                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">2</span>Thông tin nhận hàng
+                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">2</span>
+                Thông tin nhận hàng
             </li>
+
             <li class="w-6 h-px bg-outline-variant"></li>
+
             <li class="flex items-center gap-2 text-on-surface-variant">
-                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">3</span>Thanh toán
+                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">3</span>
+                Thanh toán
             </li>
+
             <li class="w-6 h-px bg-outline-variant"></li>
+
             <li class="flex items-center gap-2 text-on-surface-variant">
-                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">4</span>Hoàn tất
+                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">4</span>
+                Hoàn tất
             </li>
         </ol>
     </div>
@@ -35,95 +53,196 @@
     <!-- ================= GIO TRONG ================= -->
     <section th:if="${#lists.isEmpty(tomTat.dongs())}"
              class="bg-surface-container-lowest rounded-2xl shadow-sm py-16 px-6 flex flex-col items-center text-center gap-3">
+
         <span class="material-symbols-outlined text-outline-variant" style="font-size:72px">shopping_cart</span>
-        <h1 class="font-display font-bold text-[22px]">Giỏ hàng của bạn đang trống</h1>
-        <p class="text-[14px] text-on-surface-variant">Hãy chọn vài sản phẩm yêu thích, giỏ hàng sẽ được giữ lại cho bạn.</p>
-        <a th:href="@{/}" class="mt-2 px-6 py-3 rounded-full bg-on-secondary-fixed text-on-primary font-semibold hover:bg-primary transition">Tiếp tục mua sắm</a>
+
+        <h1 class="font-display font-bold text-[22px]">
+            Giỏ hàng của bạn đang trống
+        </h1>
+
+        <p class="text-[14px] text-on-surface-variant">
+            Hãy chọn vài sản phẩm yêu thích, giỏ hàng sẽ được giữ lại cho bạn.
+        </p>
+
+        <a th:href="@{\/}"
+           class="mt-2 px-6 py-3 rounded-full bg-on-secondary-fixed text-on-primary font-semibold hover:bg-primary transition">
+            Tiếp tục mua sắm
+        </a>
     </section>
 
     <!-- ================= CO SAN PHAM ================= -->
-    <div th:unless="${#lists.isEmpty(tomTat.dongs())}" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div th:unless="${#lists.isEmpty(tomTat.dongs())}"
+         class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- ===== COT TRAI ===== -->
         <div class="lg:col-span-8 flex flex-col gap-5">
 
             <!-- 1. Danh sach san pham -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm">
+
                 <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-outline-variant/40">
+
                     <h1 class="font-display font-bold text-[18px] flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary">shopping_bag</span>
-                        Giỏ hàng (<span th:text="${tomTat.tongSoLuong()}">0</span> sản phẩm)
+                        Giỏ hàng (
+                        <span th:text="${tomTat.tongSoLuong()}">0</span>
+                        sản phẩm)
                     </h1>
-                    <form th:action="@{/cart/xoa-tat-ca}" method="post"
+
+                    <form th:action="@{/cart/xoa-tat-ca}"
+                          method="post"
                           onsubmit="return confirm('Xóa toàn bộ sản phẩm trong giỏ hàng?');">
-                        <button type="submit" class="flex items-center gap-1 text-[13px] text-on-surface-variant hover:text-error">
-                            <span class="material-symbols-outlined text-[18px]">delete_sweep</span>Xóa tất cả
+
+                        <button type="submit"
+                                class="flex items-center gap-1 text-[13px] text-on-surface-variant hover:text-error">
+
+                            <span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+                            Xóa tất cả
                         </button>
                     </form>
                 </div>
 
                 <div class="divide-y divide-outline-variant/40">
-                    <article th:each="d : ${tomTat.dongs()}" class="flex gap-4 px-5 sm:px-6 py-5">
+
+                    <article th:each="d : ${tomTat.dongs()}"
+                             class="flex gap-4 px-5 sm:px-6 py-5">
+
+                        <!-- Hinh anh -->
                         <div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden">
-                            <img th:if="${d.anh()}" th:src="${d.anh()}" th:alt="${d.tenSanPham()}" class="w-full h-full object-contain">
-                            <span th:unless="${d.anh()}" class="material-symbols-outlined text-outline text-[36px]">smartphone</span>
+
+                            <img th:if="${d.anh()}"
+                                 th:src="${d.anh()}"
+                                 th:alt="${d.tenSanPham()}"
+                                 class="w-full h-full object-contain">
+
+                            <span th:unless="${d.anh()}"
+                                  class="material-symbols-outlined text-outline text-[36px]">
+                                smartphone
+                            </span>
                         </div>
 
                         <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-start gap-3">
+
                             <div class="flex-1 min-w-0">
-                                <h3 class="font-semibold text-[15px] leading-snug" th:text="${d.tenSanPham()}">iPhone 17 Pro Max</h3>
+
+                                <h3 class="font-semibold text-[15px] leading-snug"
+                                    th:text="${d.tenSanPham()}">
+                                    iPhone 17 Pro Max
+                                </h3>
+
                                 <div class="flex flex-wrap items-center gap-2 mt-1">
-                                    <span class="text-[12px] text-on-surface-variant" th:text="${d.nhanPhienBan()}">Đen / 8GB / 256GB</span>
+
+                                    <span class="text-[12px] text-on-surface-variant"
+                                          th:text="${d.nhanPhienBan()}">
+                                        Đen / 8GB / 256GB
+                                    </span>
+
                                     <span th:if="${!d.dangBan()}"
-                                          class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-error-container text-on-error-container">Ngừng kinh doanh</span>
+                                          class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-error-container text-on-error-container">
+                                        Ngừng kinh doanh
+                                    </span>
+
                                     <span th:if="${d.dangBan() and d.soLuong() > d.tonKho()}"
                                           class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-error-container text-on-error-container"
-                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' sản phẩm'">Chỉ còn 1</span>
+                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' sản phẩm'">
+                                        Chỉ còn 1
+                                    </span>
+
                                     <span th:if="${d.datDuoc() and d.tonKho() <= 5}"
                                           class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant"
-                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' cái'">Chỉ còn 3</span>
+                                          th:text="'Chỉ còn ' + ${d.tonKho()} + ' cái'">
+                                        Chỉ còn 3
+                                    </span>
+
                                     <span th:if="${d.datDuoc() and d.tonKho() > 5}"
-                                          class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">Còn hàng</span>
+                                          class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">
+                                        Còn hàng
+                                    </span>
                                 </div>
 
+                                <!-- So luong -->
                                 <div class="flex items-center gap-4 mt-3">
-                                    <!-- So luong: giam / tang -->
+
                                     <div class="flex items-center border border-outline-variant rounded-lg">
+
+                                        <!-- Giam -->
                                         <form th:action="@{/cart/cap-nhat}" method="post">
-                                            <input type="hidden" name="phienBanId" th:value="${d.phienBanId()}">
-                                            <button type="submit" name="soLuong" th:value="${d.soLuong() - 1}"
-                                                    th:disabled="${d.soLuong() <= 1}" aria-label="Giảm số lượng"
+
+                                            <input type="hidden"
+                                                   name="phienBanId"
+                                                   th:value="${d.phienBanId()}">
+
+                                            <button type="submit"
+                                                    name="soLuong"
+                                                    th:value="${d.soLuong() - 1}"
+                                                    th:disabled="${d.soLuong() <= 1}"
+                                                    aria-label="Giảm số lượng"
                                                     class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed">
+
                                                 <span class="material-symbols-outlined text-[18px]">remove</span>
                                             </button>
                                         </form>
-                                        <span class="w-9 text-center text-[14px] font-semibold tabular-nums" th:text="${d.soLuong()}">1</span>
+
+                                        <span class="w-9 text-center text-[14px] font-semibold tabular-nums"
+                                              th:text="${d.soLuong()}">
+                                            1
+                                        </span>
+
+                                        <!-- Tang -->
                                         <form th:action="@{/cart/cap-nhat}" method="post">
-                                            <input type="hidden" name="phienBanId" th:value="${d.phienBanId()}">
-                                            <button type="submit" name="soLuong" th:value="${d.soLuong() + 1}"
-                                                    th:disabled="${d.soLuong() >= d.tonKho()}" aria-label="Tăng số lượng"
+
+                                            <input type="hidden"
+                                                   name="phienBanId"
+                                                   th:value="${d.phienBanId()}">
+
+                                            <button type="submit"
+                                                    name="soLuong"
+                                                    th:value="${d.soLuong() + 1}"
+                                                    th:disabled="${d.soLuong() >= d.tonKho()}"
+                                                    aria-label="Tăng số lượng"
                                                     class="w-8 h-8 flex items-center justify-center hover:bg-surface-container-low rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed">
+
                                                 <span class="material-symbols-outlined text-[18px]">add</span>
                                             </button>
                                         </form>
                                     </div>
-                                    <!-- Xoa dong -->
+
+                                    <!-- Xoa san pham -->
                                     <form th:action="@{/cart/xoa}" method="post">
-                                        <input type="hidden" name="phienBanId" th:value="${d.phienBanId()}">
-                                        <button type="submit" class="flex items-center gap-1 text-[12px] text-on-surface-variant hover:text-error">
-                                            <span class="material-symbols-outlined text-[16px]">delete</span>Xóa
+
+                                        <input type="hidden"
+                                               name="phienBanId"
+                                               th:value="${d.phienBanId()}">
+
+                                        <button type="submit"
+                                                class="flex items-center gap-1 text-[12px] text-on-surface-variant hover:text-error">
+
+                                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                                            Xóa
                                         </button>
                                     </form>
                                 </div>
                             </div>
 
+                            <!-- Gia san pham -->
                             <div class="sm:text-right shrink-0">
+
                                 <div class="font-bold text-[16px] text-error tabular-nums"
-                                     th:text="${#numbers.formatDecimal(d.thanhTien(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</div>
+                                     th:text="${#numbers.formatDecimal(d.thanhTien(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                                    34.490.000₫
+                                </div>
+
                                 <div class="text-[12px] text-on-surface-variant tabular-nums">
-                                    <span th:if="${d.coGiamGia()}" class="line-through mr-1"
-                                          th:text="${#numbers.formatDecimal(d.giaNiemYet(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.990.000₫</span>
-                                    <span th:text="${#numbers.formatDecimal(d.donGia(), 1, 'POINT', 0, 'COMMA')} + '₫ / sp'">34.490.000₫</span>
+
+                                    <span th:if="${d.coGiamGia()}"
+                                          class="line-through mr-1"
+                                          th:text="${#numbers.formatDecimal(d.giaNiemYet(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                                        34.990.000₫
+                                    </span>
+
+                                    <span th:text="${#numbers.formatDecimal(d.donGia(), 1, 'POINT', 0, 'COMMA')} + '₫ / sp'">
+                                        34.490.000₫
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -131,78 +250,148 @@
                 </div>
             </section>
 
-            <!-- 2. Ma giam gia -->
-            <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+            <!-- 2. MA KHUYEN MAI -->
+            <!-- Chỉ hiển thị với Customer, Guest sẽ không thấy toàn bộ section này -->
+            <section th:if="${daDangNhap}"
+                     class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+
                 <div class="flex items-center justify-between mb-4">
+
                     <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary">confirmation_number</span>Mã khuyến mãi
+                        <span class="material-symbols-outlined text-primary">confirmation_number</span>
+                        Mã khuyến mãi
                     </h2>
-                    <span class="text-[12px] text-on-surface-variant">Áp dụng tối đa 1 mã</span>
+
+                    <span class="text-[12px] text-on-surface-variant">
+                        Áp dụng tối đa 1 mã
+                    </span>
                 </div>
 
-                <!-- Guest: can dang nhap moi ap duoc ma -->
-                <div th:unless="${daDangNhap}"
-                     class="flex items-start gap-3 bg-primary-fixed/40 border border-primary-fixed rounded-xl p-4 text-[13px]">
-                    <span class="material-symbols-outlined text-primary">info</span>
-                    <p>Mã giảm giá phụ thuộc hạng thành viên và ưu đãi Edu. Vui lòng
-                        <a th:href="@{/login}" class="font-semibold text-primary hover:underline">đăng nhập</a>
-                        hoặc <a th:href="@{/register}" class="font-semibold text-primary hover:underline">đăng ký</a>
-                        để áp dụng mã. Giỏ hàng của bạn sẽ được giữ nguyên.</p>
-                </div>
+                <!-- Customer: Nhap ma giam gia -->
+                <div>
 
-                <!-- Customer -->
-                <div th:if="${daDangNhap}">
                     <div class="flex gap-2">
-                        <form th:action="@{/cart/ma}" method="post" class="flex flex-1 gap-2">
+
+                        <form th:action="@{/cart/ma}"
+                              method="post"
+                              class="flex flex-1 gap-2">
+
                             <div class="relative flex-1">
-                                <input name="ma" type="text" maxlength="50" th:value="${maDangDung}" placeholder="Nhập mã giảm giá"
+
+                                <input name="ma"
+                                       type="text"
+                                       maxlength="50"
+                                       th:value="${maDangDung}"
+                                       placeholder="Nhập mã giảm giá"
                                        class="w-full uppercase rounded-lg border bg-surface-container-lowest px-3 py-2.5 pr-10 text-[14px] font-semibold tracking-wide focus:outline-none focus:ring-2 focus:ring-primary/40"
                                        th:classappend="${tomTat.khuyenMai() != null} ? 'border-[#0f7a3d]' : 'border-outline-variant'">
+
                                 <span th:if="${tomTat.khuyenMai() != null}"
-                                      class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#0f7a3d] text-[20px]">check_circle</span>
+                                      class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#0f7a3d] text-[20px]">
+                                    check_circle
+                                </span>
                             </div>
-                            <button type="submit" class="px-5 rounded-lg bg-on-secondary-fixed text-on-primary text-[14px] font-semibold hover:bg-primary">Áp dụng</button>
+
+                            <button type="submit"
+                                    class="px-5 rounded-lg bg-on-secondary-fixed text-on-primary text-[14px] font-semibold hover:bg-primary">
+                                Áp dụng
+                            </button>
                         </form>
-                        <form th:if="${tomTat.khuyenMai() != null}" th:action="@{/cart/bo-ma}" method="post">
-                            <button type="submit" class="h-full px-5 rounded-lg border border-outline-variant text-[14px] font-semibold hover:bg-surface-container-low">Bỏ mã</button>
+
+                        <form th:if="${tomTat.khuyenMai() != null}"
+                              th:action="@{/cart/bo-ma}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="h-full px-5 rounded-lg border border-outline-variant text-[14px] font-semibold hover:bg-surface-container-low">
+                                Bỏ mã
+                            </button>
                         </form>
                     </div>
 
-                    <p th:if="${tomTat.khuyenMai() != null}" class="text-[#0f7a3d] text-[12px] mt-2 flex items-center gap-1">
+                    <!-- Ma da ap dung -->
+                    <p th:if="${tomTat.khuyenMai() != null}"
+                       class="text-[#0f7a3d] text-[12px] mt-2 flex items-center gap-1">
+
                         <span class="material-symbols-outlined text-[16px]">sell</span>
+
                         <span th:text="${tomTat.khuyenMai().tenKhuyenMai} + ' (-' + ${#numbers.formatDecimal(tomTat.tienGiam(), 1, 'POINT', 0, 'COMMA')} + '₫)'"></span>
                     </p>
 
-                    <div th:if="${!#lists.isEmpty(goiYMa)}" class="flex flex-wrap gap-2 mt-3">
-                        <form th:each="km : ${goiYMa}" th:action="@{/cart/ma}" method="post">
-                            <button type="submit" name="ma" th:value="${km.maKhuyenMai}" th:title="${km.tenKhuyenMai}"
+                    <!-- Ma khuyen mai goi y -->
+                    <div th:if="${!#lists.isEmpty(goiYMa)}"
+                         class="flex flex-wrap gap-2 mt-3">
+
+                        <form th:each="km : ${goiYMa}"
+                              th:action="@{/cart/ma}"
+                              method="post">
+
+                            <button type="submit"
+                                    name="ma"
+                                    th:value="${km.maKhuyenMai}"
+                                    th:title="${km.tenKhuyenMai}"
                                     class="px-3 py-1 rounded-full border text-[12px] font-semibold transition"
                                     th:classappend="${maDangDung != null and maDangDung.equalsIgnoreCase(km.maKhuyenMai)} ? 'border-primary bg-primary-fixed text-on-primary-fixed-variant' : 'border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary'"
-                                    th:text="${km.maKhuyenMai}">BAC100</button>
+                                    th:text="${km.maKhuyenMai}">
+                                BAC100
+                            </button>
                         </form>
                     </div>
                 </div>
             </section>
 
             <!-- 3. Goi y mua cung -->
-            <section th:if="${!#lists.isEmpty(goiYSanPham)}" class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+            <section th:if="${!#lists.isEmpty(goiYSanPham)}"
+                     class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
+
                 <h2 class="font-display font-bold text-[18px] mb-4 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">add_shopping_cart</span>Có thể bạn cũng thích
+                    <span class="material-symbols-outlined text-primary">add_shopping_cart</span>
+                    Có thể bạn cũng thích
                 </h2>
+
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div th:each="sp : ${goiYSanPham}" class="border border-outline-variant/60 rounded-xl p-3 flex flex-col">
+
+                    <div th:each="sp : ${goiYSanPham}"
+                         class="border border-outline-variant/60 rounded-xl p-3 flex flex-col">
+
                         <div class="h-28 bg-surface-container-low rounded-lg flex items-center justify-center overflow-hidden mb-2">
-                            <img th:if="${sp.anhDaiDien()}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}" class="w-full h-full object-contain">
-                            <span th:unless="${sp.anhDaiDien()}" class="material-symbols-outlined text-outline text-[40px]">smartphone</span>
+
+                            <img th:if="${sp.anhDaiDien()}"
+                                 th:src="${sp.anhDaiDien()}"
+                                 th:alt="${sp.tenSanPham()}"
+                                 class="w-full h-full object-contain">
+
+                            <span th:unless="${sp.anhDaiDien()}"
+                                  class="material-symbols-outlined text-outline text-[40px]">
+                                smartphone
+                            </span>
                         </div>
-                        <span class="text-[11px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
-                        <p class="text-[13px] font-semibold leading-snug line-clamp-2 min-h-[36px]" th:text="${sp.tenSanPham()}">Tên sản phẩm</p>
+
+                        <span class="text-[11px] text-primary font-bold uppercase tracking-wider"
+                              th:text="${sp.tenThuongHieu()}">
+                            Apple
+                        </span>
+
+                        <p class="text-[13px] font-semibold leading-snug line-clamp-2 min-h-[36px]"
+                           th:text="${sp.tenSanPham()}">
+                            Tên sản phẩm
+                        </p>
+
                         <p class="font-display font-bold text-[15px] mt-1 tabular-nums"
-                           th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">0₫</p>
-                        <form th:action="@{/cart/them-nhanh/{id}(id=${sp.id()})}" method="post" class="mt-auto pt-2">
+                           th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">
+                            0₫
+                        </p>
+
+                        <form th:action="@{/cart/them-nhanh/{id}(id=${sp.id()})}"
+                              method="post"
+                              class="mt-auto pt-2">
+
                             <input type="hidden" name="ve" value="cart">
+
                             <button type="submit"
-                                    class="w-full py-1.5 rounded-full border border-primary text-primary text-[12px] font-semibold hover:bg-primary-fixed transition">+ Thêm nhanh</button>
+                                    class="w-full py-1.5 rounded-full border border-primary text-primary text-[12px] font-semibold hover:bg-primary-fixed transition">
+                                + Thêm nhanh
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -211,66 +400,172 @@
 
         <!-- ===== COT PHAI: TOM TAT ===== -->
         <aside class="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-36">
+
+            <!-- Tóm tắt đơn hàng -->
             <section class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
-                <h2 class="font-display font-bold text-[18px] mb-4">Tóm tắt đơn hàng</h2>
+
+                <h2 class="font-display font-bold text-[18px] mb-4">
+                    Tóm tắt đơn hàng
+                </h2>
+
                 <dl class="flex flex-col gap-2.5 text-[14px]">
+
                     <div class="flex justify-between">
-                        <dt class="text-on-surface-variant">Tạm tính (<span th:text="${tomTat.tongSoLuong()}">2</span> sản phẩm)</dt>
+
+                        <dt class="text-on-surface-variant">
+                            Tạm tính (
+                            <span th:text="${tomTat.tongSoLuong()}">2</span>
+                            sản phẩm)
+                        </dt>
+
                         <dd class="font-semibold tabular-nums"
-                            th:text="${#numbers.formatDecimal(tomTat.tamTinh(), 1, 'POINT', 0, 'COMMA')} + '₫'">35.480.000₫</dd>
+                            th:text="${#numbers.formatDecimal(tomTat.tamTinh(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                            35.480.000₫
+                        </dd>
                     </div>
-                    <div class="flex justify-between" th:if="${tomTat.khuyenMai() != null}">
-                        <dt class="text-[#0f7a3d]" th:text="'Voucher (' + ${tomTat.khuyenMai().maKhuyenMai} + ')'">Voucher</dt>
+
+                    <div class="flex justify-between"
+                         th:if="${tomTat.khuyenMai() != null}">
+
+                        <dt class="text-[#0f7a3d]"
+                            th:text="'Voucher (' + ${tomTat.khuyenMai().maKhuyenMai} + ')'">
+                            Voucher
+                        </dt>
+
                         <dd class="font-semibold text-[#0f7a3d] tabular-nums"
-                            th:text="'-' + ${#numbers.formatDecimal(tomTat.tienGiam(), 1, 'POINT', 0, 'COMMA')} + '₫'">-500.000₫</dd>
+                            th:text="'-' + ${#numbers.formatDecimal(tomTat.tienGiam(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                            -500.000₫
+                        </dd>
                     </div>
+
                     <div class="flex justify-between">
-                        <dt class="text-on-surface-variant">Phí vận chuyển</dt>
-                        <dd th:if="${tomTat.phiVanChuyen().signum() == 0}" class="font-semibold text-[#0f7a3d]">Miễn phí</dd>
-                        <dd th:unless="${tomTat.phiVanChuyen().signum() == 0}" class="font-semibold tabular-nums"
-                            th:text="${#numbers.formatDecimal(tomTat.phiVanChuyen(), 1, 'POINT', 0, 'COMMA')} + '₫'">30.000₫</dd>
+
+                        <dt class="text-on-surface-variant">
+                            Phí vận chuyển
+                        </dt>
+
+                        <dd th:if="${tomTat.phiVanChuyen().signum() == 0}"
+                            class="font-semibold text-[#0f7a3d]">
+                            Miễn phí
+                        </dd>
+
+                        <dd th:unless="${tomTat.phiVanChuyen().signum() == 0}"
+                            class="font-semibold tabular-nums"
+                            th:text="${#numbers.formatDecimal(tomTat.phiVanChuyen(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                            30.000₫
+                        </dd>
                     </div>
                 </dl>
 
+                <!-- Tong thanh toan -->
                 <div class="border-t border-outline-variant/50 mt-4 pt-4 flex items-end justify-between gap-2">
+
                     <div>
-                        <div class="font-semibold text-[15px]">Tổng cộng</div>
-                        <div class="text-[11px] text-on-surface-variant">(Đã gồm VAT)</div>
+                        <div class="font-semibold text-[15px]">
+                            Tổng cộng
+                        </div>
+
+                        <div class="text-[11px] text-on-surface-variant">
+                            (Đã gồm VAT)
+                        </div>
                     </div>
+
                     <div class="text-right">
+
                         <div class="font-display font-extrabold text-[26px] text-error tabular-nums leading-none"
-                             th:text="${#numbers.formatDecimal(tomTat.tongThanhToan(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.780.000₫</div>
-                        <div th:if="${tomTat.tietKiem().signum() > 0}" class="text-[12px] text-[#0f7a3d] mt-1"
-                             th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(tomTat.tietKiem(), 1, 'POINT', 0, 'COMMA')} + '₫'">Tiết kiệm 1.700.000₫</div>
+                             th:text="${#numbers.formatDecimal(tomTat.tongThanhToan(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                            34.780.000₫
+                        </div>
+
+                        <div th:if="${tomTat.tietKiem().signum() > 0}"
+                             class="text-[12px] text-[#0f7a3d] mt-1"
+                             th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(tomTat.tietKiem(), 1, 'POINT', 0, 'COMMA')} + '₫'">
+                            Tiết kiệm 1.700.000₫
+                        </div>
                     </div>
                 </div>
 
-                <!-- Nut dat hang: /checkout yeu cau Customer -> Guest tu dong duoc dua toi /login roi quay lai -->
-                <a th:if="${tomTat.datDuoc()}" th:href="@{/checkout}"
+                <!-- Nut dat hang -->
+                <a th:if="${tomTat.datDuoc()}"
+                   th:href="@{/checkout}"
                    class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] tracking-wide flex items-center justify-center gap-2 hover:bg-primary transition">
-                    <span th:text="${daDangNhap} ? 'TIẾN HÀNH ĐẶT HÀNG' : 'ĐĂNG NHẬP ĐỂ ĐẶT HÀNG'">TIẾN HÀNH ĐẶT HÀNG</span>
+
+                    <span th:text="${daDangNhap} ? 'TIẾN HÀNH ĐẶT HÀNG' : 'ĐĂNG NHẬP ĐỂ ĐẶT HÀNG'">
+                        TIẾN HÀNH ĐẶT HÀNG
+                    </span>
+
                     <span class="material-symbols-outlined">arrow_forward</span>
                 </a>
-                <span th:unless="${tomTat.datDuoc()}"
-                      class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] tracking-wide flex items-center justify-center opacity-50 cursor-not-allowed">TIẾN HÀNH ĐẶT HÀNG</span>
-                <p th:unless="${tomTat.datDuoc()}" class="text-error text-[12px] mt-2 text-center">
-                    Có sản phẩm vượt tồn kho hoặc ngừng kinh doanh, vui lòng điều chỉnh giỏ hàng.</p>
-                <p th:if="${!daDangNhap and tomTat.datDuoc()}" class="text-[12px] text-on-surface-variant text-center mt-3">
-                    Bạn cần đăng nhập trước khi thanh toán. Giỏ hàng sẽ được giữ nguyên sau khi đăng nhập.</p>
 
-                <a th:href="@{/}" class="mt-3 flex items-center justify-center gap-1 text-[14px] font-semibold text-primary hover:underline">
-                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>Tiếp tục mua sắm
+                <span th:unless="${tomTat.datDuoc()}"
+                      class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] tracking-wide flex items-center justify-center opacity-50 cursor-not-allowed">
+                    TIẾN HÀNH ĐẶT HÀNG
+                </span>
+
+                <p th:unless="${tomTat.datDuoc()}"
+                   class="text-error text-[12px] mt-2 text-center">
+                    Có sản phẩm vượt tồn kho hoặc ngừng kinh doanh, vui lòng điều chỉnh giỏ hàng.
+                </p>
+
+                <p th:if="${!daDangNhap and tomTat.datDuoc()}"
+                   class="text-[12px] text-on-surface-variant text-center mt-3">
+                    Bạn cần đăng nhập trước khi thanh toán. Giỏ hàng sẽ được giữ nguyên sau khi đăng nhập.
+                </p>
+
+                <a th:href="@{\/}"
+                   class="mt-3 flex items-center justify-center gap-1 text-[14px] font-semibold text-primary hover:underline">
+
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                    Tiếp tục mua sắm
                 </a>
             </section>
 
+            <!-- Chinh sach cua hang -->
             <section class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+
                 <ul class="flex flex-col gap-3 text-[13px]">
-                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">local_shipping</span>
-                        <div><div class="font-semibold">Miễn phí vận chuyển</div><div class="text-on-surface-variant">Cho đơn từ 3.000.000₫</div></div></li>
-                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">verified</span>
-                        <div><div class="font-semibold">Chính hãng 100%</div><div class="text-on-surface-variant">Nguyên seal, bảo hành chính hãng</div></div></li>
-                    <li class="flex gap-3"><span class="material-symbols-outlined text-primary">sync</span>
-                        <div><div class="font-semibold">Đổi / trả trong 7 ngày</div><div class="text-on-surface-variant">Kể từ ngày nhận hàng</div></div></li>
+
+                    <li class="flex gap-3">
+
+                        <span class="material-symbols-outlined text-primary">
+                            local_shipping
+                        </span>
+
+                        <div>
+                            <div class="font-semibold">Miễn phí vận chuyển</div>
+                            <div class="text-on-surface-variant">
+                                Cho đơn từ 3.000.000₫
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="flex gap-3">
+
+                        <span class="material-symbols-outlined text-primary">
+                            verified
+                        </span>
+
+                        <div>
+                            <div class="font-semibold">Chính hãng 100%</div>
+                            <div class="text-on-surface-variant">
+                                Nguyên seal, bảo hành chính hãng
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="flex gap-3">
+
+                        <span class="material-symbols-outlined text-primary">
+                            sync
+                        </span>
+
+                        <div>
+                            <div class="font-semibold">Đổi / trả trong 7 ngày</div>
+                            <div class="text-on-surface-variant">
+                                Kể từ ngày nhận hàng
+                            </div>
+                        </div>
+                    </li>
                 </ul>
             </section>
         </aside>
@@ -278,5 +573,6 @@
 </main>
 
 <footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+
 </body>
 </html>
