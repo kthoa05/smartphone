@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Chính sách bảo hành')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12" th:with="soNgay=${gioiHan.soNgayDoiTra}">
+    <nav class="flex items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Chính sách bảo hành</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'bao-hanh')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5 min-w-0">
+            <!-- Tieu de -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+                <span class="w-14 h-14 rounded-2xl bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[30px]">shield_lock</span>
+                </span>
+                <div class="flex-1 min-w-0">
+                    <h1 class="font-display font-extrabold text-[26px] leading-tight">Chính sách bảo hành</h1>
+                    <p class="text-[14px] text-on-surface-variant mt-1">Quy định bảo hành, đổi trả và hoàn tiền dành cho khách hàng AT Mobile</p>
+                </div>
+                <span class="self-start sm:self-center text-[12px] font-semibold px-3 py-1.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed-variant flex items-center gap-1 shrink-0">
+                    <span class="material-symbols-outlined text-[16px]">policy</span>Áp dụng toàn quốc
+                </span>
+            </section>
+
+            <!-- 4 diem chinh -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <span class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-primary">calendar_today</span></span>
+                    <div class="font-display font-bold text-[18px] mt-3" th:text="${soNgay} + ' ngày'">7 ngày</div>
+                    <p class="text-[13px] text-on-surface-variant mt-1">Đổi hoặc trả hàng kể từ ngày nhận hàng thực tế</p>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <span class="w-10 h-10 rounded-xl bg-tertiary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-tertiary">videocam</span></span>
+                    <div class="font-display font-bold text-[18px] mt-3">Video mở hàng</div>
+                    <p class="text-[13px] text-on-surface-variant mt-1" th:text="${gioiHan.batBuocVideo} ? 'Bắt buộc khi gửi yêu cầu đổi/trả trực tuyến' : 'Khuyến khích đính kèm khi gửi yêu cầu đổi/trả'">Bắt buộc</p>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <span class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-secondary-fixed">currency_exchange</span></span>
+                    <div class="font-display font-bold text-[18px] mt-3">Hoàn tiền</div>
+                    <p class="text-[13px] text-on-surface-variant mt-1">Theo giá đã mua, sau khi trừ phần giảm giá đã áp cho sản phẩm</p>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <span class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-primary">verified</span></span>
+                    <div class="font-display font-bold text-[18px] mt-3">Bảo hành chính hãng</div>
+                    <p class="text-[13px] text-on-surface-variant mt-1">Theo tiêu chuẩn cam kết của từng hãng sản xuất</p>
+                </section>
+            </div>
+
+            <!-- Dieu kien -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">check_circle</span>Điều kiện đổi / trả hàng
+                </h2>
+                <p class="text-[14px] text-on-surface-variant mt-2">Khách hàng cần đáp ứng đầy đủ các tiêu chuẩn sau đây để được hỗ trợ đổi sản phẩm hoặc hoàn tiền:</p>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 text-[13px]">
+                    <li class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>Đăng nhập đúng tài khoản AT Mobile đã đặt đơn hàng</li>
+                    <li class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>Đơn hàng ở trạng thái "Đã giao"</li>
+                    <li class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">check_circle</span><span th:text="'Yêu cầu được gửi trong vòng ' + ${soNgay} + ' ngày kể từ ngày nhận hàng'">Trong 7 ngày</span></li>
+                    <li class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>Sản phẩm phát sinh lỗi phần cứng từ nhà sản xuất hoặc giao sai mô tả</li>
+                    <li class="rounded-xl bg-surface-container-low p-3.5 flex items-start gap-2.5"><span class="material-symbols-outlined text-primary text-[20px]">check_circle</span><span th:text="'Hình ảnh minh chứng: định dạng JPG/PNG, tối đa ' + ${gioiHan.soAnhToiDa} + ' ảnh, mỗi tệp ≤ ' + ${gioiHan.anhToiDaHienThi()}">Ảnh</span></li>
+                    <li class="rounded-xl bg-primary-fixed/40 p-3.5 flex items-start gap-2.5 font-semibold"><span class="material-symbols-outlined text-primary text-[20px]">videocam</span>
+                        <span th:text="'Video mở hàng: định dạng MP4 ≤ ' + ${gioiHan.videoToiDaHienThi()} + (${gioiHan.batBuocVideo} ? ' (bắt buộc, thiếu video không gửi được yêu cầu)' : '')">Video</span></li>
+                </ul>
+            </section>
+
+            <!-- Quy trinh -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">account_tree</span>Quy trình đổi / trả hàng
+                    </h2>
+                    <span class="text-[12px] text-on-surface-variant shrink-0">5 bước</span>
+                </div>
+                <ol class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-4 text-center">
+                    <li class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center gap-1.5">
+                        <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[14px]">1</span>
+                        <div class="font-semibold text-[14px]">Gửi yêu cầu</div>
+                        <p class="text-[12px] text-on-surface-variant flex-1">Lịch sử đơn hàng → Chọn đơn → Yêu cầu đổi/trả</p>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant">Chờ duyệt</span>
+                    </li>
+                    <li class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center gap-1.5">
+                        <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[14px]">2</span>
+                        <div class="font-semibold text-[14px]">Cửa hàng duyệt</div>
+                        <p class="text-[12px] text-on-surface-variant flex-1">Kiểm tra lý do, hình ảnh và video mở hàng</p>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant">Đã duyệt</span>
+                    </li>
+                    <li class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center gap-1.5">
+                        <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[14px]">3</span>
+                        <div class="font-semibold text-[14px]">Gửi sản phẩm</div>
+                        <p class="text-[12px] text-on-surface-variant flex-1">Đóng gói sản phẩm và gửi về cửa hàng</p>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant">Đã duyệt</span>
+                    </li>
+                    <li class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center gap-1.5">
+                        <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[14px]">4</span>
+                        <div class="font-semibold text-[14px]">Kiểm tra máy</div>
+                        <p class="text-[12px] text-on-surface-variant flex-1">Soát tình trạng máy, vỏ hộp, phụ kiện đi kèm</p>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant">Đã duyệt</span>
+                    </li>
+                    <li class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center gap-1.5">
+                        <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[14px]">5</span>
+                        <div class="font-semibold text-[14px]">Hoàn tất</div>
+                        <p class="text-[12px] text-on-surface-variant flex-1">Giao đơn hàng mới hoặc hoàn tiền</p>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">Hoàn tất</span>
+                    </li>
+                </ol>
+                <p class="mt-4 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary text-[20px]">info</span>
+                    <span>Bạn theo dõi trạng thái từng bước trong mục <a th:href="@{/tai-khoan/doi-tra}" class="font-semibold text-primary hover:underline">Yêu cầu đổi &amp; trả hàng</a>.</span>
+                </p>
+            </section>
+
+            <!-- Doi / tra -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">swap_horiz</span>Đổi hàng
+                    </h2>
+                    <p class="text-[14px] text-on-surface-variant mt-3 leading-relaxed">Khi yêu cầu được duyệt, hệ thống tạo một đơn giao hàng mới cho phiên bản bạn đổi sang. Nếu phiên bản mới đắt hơn, bạn thanh toán phần chênh lệch; nếu rẻ hơn, bạn được hoàn phần chênh lệch.</p>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                    <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">account_balance_wallet</span>Trả hàng hoàn tiền
+                    </h2>
+                    <p class="text-[14px] text-on-surface-variant mt-3 leading-relaxed">Khi yêu cầu được duyệt và cửa hàng đã nhận lại hàng, bạn được hoàn tiền theo giá đã mua, sau khi trừ phần giảm giá đã áp cho sản phẩm đó.</p>
+                </section>
+            </div>
+
+            <!-- Tu choi -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px] text-error flex items-center gap-2">
+                    <span class="material-symbols-outlined">warning</span>Trường hợp bị từ chối đổi / trả
+                </h2>
+                <p class="text-[14px] text-on-surface-variant mt-2">Các trường hợp sau không đủ điều kiện đổi sản phẩm hoặc hoàn tiền:</p>
+                <ul class="list-disc marker:text-error pl-5 mt-3 flex flex-col gap-1.5 text-[14px]">
+                    <li>Không cung cấp đủ bằng chứng (thiếu hình ảnh rõ nét hoặc không có video mở hàng nguyên vẹn).</li>
+                    <li th:text="'Yêu cầu gửi quá ' + ${soNgay} + ' ngày kể từ ngày nhận hàng.'">Quá hạn</li>
+                    <li>Đơn hàng chưa ở trạng thái "Đã giao".</li>
+                    <li>Sản phẩm bị nứt vỡ, cấn móp do va đập từ phía người dùng, hoặc thiếu phụ kiện, hộp ban đầu.</li>
+                </ul>
+                <p class="text-[12px] italic text-on-surface-variant mt-3">Lý do từ chối cụ thể được ghi trong chi tiết yêu cầu đổi / trả của bạn.</p>
+            </section>
+
+            <!-- Bao hanh chinh hang -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">verified</span>
+                    <span th:text="'Bảo hành chính hãng (sau ' + ${soNgay} + ' ngày)'">Bảo hành chính hãng</span>
+                </h2>
+                <p class="text-[14px] text-on-surface-variant mt-2 leading-relaxed"
+                   th:text="'Đơn hàng đã quá ' + ${soNgay} + ' ngày đổi/trả sẽ được bảo hành theo chính sách của hãng sản xuất. Vui lòng liên hệ hotline 1800-AT để được hướng dẫn.'">Bảo hành</p>
+            </section>
+
+            <!-- FAQ: dung details/summary, khong can JS -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">help</span>Câu hỏi thường gặp
+                </h2>
+                <div class="flex flex-col gap-3 mt-4">
+                    <details open class="group rounded-xl bg-surface-container-low px-4 py-3">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-[15px] group-open:text-primary">
+                            1. Tôi có thể đổi/trả hàng trong bao lâu?
+                            <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+                        </summary>
+                        <p class="text-[14px] text-on-surface-variant mt-2 leading-relaxed"
+                           th:text="'Trong vòng ' + ${soNgay} + ' ngày kể từ ngày nhận hàng. Sau thời hạn này, lỗi phát sinh được giải quyết theo chính sách bảo hành của hãng.'">Trong 7 ngày</p>
+                    </details>
+                    <details class="group rounded-xl bg-surface-container-low px-4 py-3">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-[15px] group-open:text-primary">
+                            2. Tại sao yêu cầu đổi/trả của tôi bị từ chối?
+                            <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+                        </summary>
+                        <p class="text-[14px] text-on-surface-variant mt-2 leading-relaxed">Thường do thiếu bằng chứng hoặc sản phẩm không đạt điều kiện. Lý do cụ thể được ghi trong chi tiết yêu cầu tại mục Yêu cầu đổi &amp; trả hàng.</p>
+                    </details>
+                    <details class="group rounded-xl bg-surface-container-low px-4 py-3">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-[15px] group-open:text-primary">
+                            3. Khi nào tôi được hoàn tiền?
+                            <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+                        </summary>
+                        <p class="text-[14px] text-on-surface-variant mt-2 leading-relaxed">Sau khi yêu cầu được duyệt và cửa hàng đã nhận lại hàng. Số tiền hoàn là giá đã mua, sau khi trừ phần giảm giá đã áp cho sản phẩm đó.</p>
+                    </details>
+                    <details class="group rounded-xl bg-surface-container-low px-4 py-3">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-[15px] group-open:text-primary">
+                            4. Không có video mở hàng thì có gửi yêu cầu được không?
+                            <span class="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+                        </summary>
+                        <p class="text-[14px] text-on-surface-variant mt-2 leading-relaxed"
+                           th:text="${gioiHan.batBuocVideo} ? 'Không. Video mở hàng là bắt buộc để cửa hàng xác minh tình trạng sản phẩm lúc nhận.' : 'Có, nhưng video mở hàng giúp cửa hàng xác minh tình trạng sản phẩm nhanh hơn.'">Không</p>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Keu goi -->
+            <section class="rounded-2xl bg-primary-fixed/40 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-bold text-[18px]">Cần gửi yêu cầu đổi / trả hàng?</h2>
+                    <p class="text-[14px] text-on-surface-variant mt-1">Vào Lịch sử đơn hàng để chọn sản phẩm và bắt đầu yêu cầu.</p>
+                </div>
+                <a th:href="@{/tai-khoan/don-hang}" class="shrink-0 px-5 py-3 rounded-full bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-primary-container">
+                    Đến Lịch sử đơn hàng<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
