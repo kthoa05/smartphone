@@ -11,4 +11,7 @@ public interface HangThanhVienRepository extends JpaRepository<HangThanhVien, In
     Optional<HangThanhVien> findFirstByOrderByThuTuAsc();
 
     Optional<HangThanhVien> findByMaHang(String maHang);
+
+    /** Hang ngay tren hang hien tai (de tinh tien do len hang). Rong = dang o hang cao nhat. */
+    Optional<HangThanhVien> findFirstByThuTuGreaterThanOrderByThuTuAsc(Integer thuTu);
 }

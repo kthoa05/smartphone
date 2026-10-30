@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+
+<!--
+  Sidebar khu vuc tai khoan khach hang. Dung lai cho cac trang /tai-khoan/**:
+  th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'ho-so')}"
+  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | doi-tra | dia-chi | uu-dai
+-->
+<aside th:fragment="sidebar(hoSo, active)" class="flex flex-col gap-4">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+        <!-- The thanh vien -->
+        <div class="p-6 flex flex-col items-center text-center border-b border-outline-variant/40"
+             th:with="tk=${hoSo.khach().taiKhoan}, hang=${hoSo.khach().hang}">
+            <div class="w-20 h-20 rounded-full bg-primary text-on-primary flex items-center justify-center font-display font-extrabold text-[28px]"
+                 th:text="${#strings.toUpperCase(#strings.substring(tk.hoTen, tk.hoTen.lastIndexOf(' ') + 1, tk.hoTen.lastIndexOf(' ') + 2))}">T</div>
+            <div class="font-display font-bold text-[18px] mt-3" th:text="${tk.hoTen}">Nguyễn Văn A</div>
+            <div class="text-[13px] text-on-surface-variant tabular-nums" th:text="${tk.soDienThoai}">0987654321</div>
+            <span class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider"
+                  th:classappend="${hang.maHang == 'KIM_CUONG'} ? 'bg-primary-fixed text-on-primary-fixed-variant'
+                                : (${hang.maHang == 'VANG'} ? 'bg-tertiary-fixed text-tertiary'
+                                : (${hang.maHang == 'BAC'} ? 'bg-surface-container-high text-on-surface-variant' : 'bg-[#f6e3d3] text-[#7a4a1e]'))">
+                <span class="material-symbols-outlined text-[14px]">workspace_premium</span>
+                <span th:text="'Hạng ' + ${hang.tenHang}">Hạng Vàng</span>
+            </span>
+
+            <div class="w-full mt-4 bg-surface-container-low rounded-xl p-3 text-left">
+                <div class="flex justify-between text-[12px] gap-2">
+                    <span class="text-on-surface-variant">Chi tiêu 12 tháng:
+                        <b class="text-on-surface tabular-nums" th:text="${#numbers.formatDecimal(hoSo.khach().tongTien12Thang, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</b></span>
+                    <span th:if="${hoSo.hangTiepTheo() != null}" class="text-tertiary font-semibold whitespace-nowrap"
+                          th:text="${hoSo.hangTiepTheo().tenHang}">Bạc</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-surface-container-high mt-2 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-tertiary-fixed-dim to-tertiary"
+                         th:style="'width:' + ${hoSo.phanTramLenHang()} + '%'"></div>
+                </div>
+                <div class="text-[11px] text-on-surface-variant mt-1.5">
+                    <span th:if="${hoSo.hangTiepTheo() != null}"
+                          th:text="'Còn ' + ${#numbers.formatDecimal(hoSo.conThieu(), 1, 'POINT', 0, 'COMMA')} + 'đ để lên hạng ' + ${hoSo.hangTiepTheo().tenHang}">Còn ...</span>
+                    <span th:unless="${hoSo.hangTiepTheo() != null}">Bạn đang ở hạng cao nhất</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu -->
+        <nav class="p-2 flex flex-col text-[14px]">
+            <a th:href="@{/tai-khoan/ho-so}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'ho-so'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
+                <span class="material-symbols-outlined text-[20px]">person</span>
+                <span class="flex-1">Hồ sơ tài khoản</span>
+                <span th:if="${active == 'ho-so'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
+            <!-- Cac muc chua lam: hien "Sap co" thay vi link 404 -->
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span class="flex-1">Lịch sử đơn hàng</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high tabular-nums" th:text="${hoSo.soDonHang()}">0</span>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+                <span class="material-symbols-outlined text-[20px]">sync_alt</span>
+                <span class="flex-1">Yêu cầu đổi &amp; trả hàng</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high">Sắp có</span>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+                <span class="material-symbols-outlined text-[20px]">location_on</span>
+                <span class="flex-1">Sổ địa chỉ nhận hàng</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high">Sắp có</span>
+            </div>
+            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+                <span class="material-symbols-outlined text-[20px]">loyalty</span>
+                <span class="flex-1">Ưu đãi AT Club &amp; Edu</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high">Sắp có</span>
+            </div>
+            <div class="border-t border-outline-variant/40 my-2 mx-2"></div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-error hover:bg-error-container/50">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>Đăng xuất
+                </button>
+            </form>
+        </nav>
+    </div>
+
+    <div class="rounded-2xl p-5 bg-gradient-to-br from-on-secondary-fixed to-[#1e3a8a] text-on-primary flex items-center gap-4">
+        <span class="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+            <span class="material-symbols-outlined">headset_mic</span>
+        </span>
+        <div>
+            <div class="text-[11px] uppercase tracking-wider text-secondary-container font-semibold">Hỗ trợ CSKH</div>
+            <div class="font-display font-bold text-[20px]">1800-AT</div>
+            <div class="text-[12px] text-secondary-container">Phục vụ 8:00 - 22:00 (miễn phí)</div>
+        </div>
+    </div>
+</aside>
+
+</body>
+</html>

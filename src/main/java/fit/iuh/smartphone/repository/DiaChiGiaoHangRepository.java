@@ -16,4 +16,7 @@ public interface DiaChiGiaoHangRepository extends JpaRepository<DiaChiGiaoHang, 
     Optional<DiaChiGiaoHang> findByIdAndKhachHangId(Long id, Long khachHangId);
 
     boolean existsByKhachHangId(Long khachHangId);
+
+    /** Dia chi mac dinh (moi khach toi da 1 - UNIQUE mac_dinh_key). */
+    Optional<DiaChiGiaoHang> findByKhachHangIdAndLaMacDinhTrue(Long khachHangId);
 }

@@ -120,7 +120,7 @@ public class CheckoutController {
             var don = datHangService.datHang(user.getId(), form, gioHangService.layGio(session));
             gioHangService.lamTrong(session);
             if (don.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY) {
-                return "redirect:" + vnPayService.taoUrlThanhToan(don.getMaDonHang(), user.getId(), ipKhach(request), returnUrl());
+                return "redirect:" + vnPayService.taoUrlThanhToan(don.getMaDonHang(), user.getId(), IpUtils.ipKhach(request), returnUrl());
             }
             return "redirect:/checkout/thanh-cong/" + don.getMaDonHang();
         } catch (NghiepVuException e) {
@@ -134,7 +134,7 @@ public class CheckoutController {
     public String thanhToanLai(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang,
                                HttpServletRequest request, RedirectAttributes ra) {
         try {
-            return "redirect:" + vnPayService.taoUrlThanhToan(maDonHang, user.getId(), ipKhach(request), returnUrl());
+            return "redirect:" + vnPayService.taoUrlThanhToan(maDonHang, user.getId(), IpUtils.ipKhach(request), returnUrl());
         } catch (NghiepVuException e) {
             ra.addFlashAttribute("error", e.getMessage());
             return "redirect:/checkout/cho-thanh-toan/" + maDonHang;
@@ -261,11 +261,5 @@ public class CheckoutController {
 
     private static String returnUrl() {
         return ServletUriComponentsBuilder.fromCurrentContextPath().path("/checkout/vnpay-return").toUriString();
-    }
-
-    private static String ipKhach(HttpServletRequest request) {
-        var forwarded = request.getHeader("X-Forwarded-For");
-        var ip = forwarded != null && !forwarded.isBlank() ? forwarded.split(",")[0].trim() : request.getRemoteAddr();
-        return "0:0:0:0:0:0:0:1".equals(ip) ? "127.0.0.1" : ip;
     }
 }
