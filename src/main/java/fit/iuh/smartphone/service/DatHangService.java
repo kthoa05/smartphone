@@ -226,12 +226,7 @@ public class DatHangService {
                 || don.getHanThanhToan() == null || now.isBefore(don.getHanThanhToan())) {
             return;
         }
-        for (var ct : don.getChiTiets()) {
-            phienBanRepository.congTon(ct.getPhienBan().getId(), ct.getSoLuong());
-        }
-        if (don.getKhuyenMai() != null) {
-            khuyenMaiRepository.hoanLuotDung(don.getKhuyenMai().getId());
-        }
+        hoanTonVaLuotMa(don);
         for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
             tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
         }
@@ -243,6 +238,16 @@ public class DatHangService {
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.DA_HUY, lyDo, null, now));
         ghiOutbox(don, "ORDER_CANCELLED", now);
         log.info("Da tu huy don qua han {}", don.getMaDonHang());
+    }
+
+    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (dung chung cho tu huy va khach huy). */
+    void hoanTonVaLuotMa(DonHang don) {
+        for (var ct : don.getChiTiets()) {
+            phienBanRepository.congTon(ct.getPhienBan().getId(), ct.getSoLuong());
+        }
+        if (don.getKhuyenMai() != null) {
+            khuyenMaiRepository.hoanLuotDung(don.getKhuyenMai().getId());
+        }
     }
 
     void ghiOutbox(DonHang don, String eventType, LocalDateTime now) {

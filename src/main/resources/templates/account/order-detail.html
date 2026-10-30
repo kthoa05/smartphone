@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Chi tiết đơn hàng')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12" th:with="don=${ct.don()}">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang}" class="hover:text-primary">Lịch sử đơn hàng</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold" th:text="'#' + ${don.maDonHang}">#DH</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'don-hang')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5">
+            <div class="flex flex-col gap-3">
+                <!-- Nut dieu huong + thao tac: nam ben trai, phia tren tieu de -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <a th:href="@{/tai-khoan/don-hang}" class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold flex items-center gap-1 hover:bg-surface-container-low">
+                        <span class="material-symbols-outlined text-[18px]">arrow_back</span>Danh sách đơn</a>
+                    <a th:if="${ct.choThanhToanLai()}" th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
+                       class="px-4 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-semibold hover:bg-primary">Thanh toán lại</a>
+                    <button th:if="${ct.choPhepHuy()}" type="button" id="btn-mo-huy"
+                            class="px-4 py-2 rounded-full border border-error text-error text-[13px] font-semibold hover:bg-error-container/50">Hủy đơn hàng</button>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-[28px] leading-tight flex flex-wrap items-center gap-3">
+                        <span th:text="'Đơn hàng #' + ${don.maDonHang}">Đơn hàng</span>
+                        <span th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}"></span>
+                    </h1>
+                    <p class="text-[13px] text-on-surface-variant mt-1" th:text="'Đặt lúc ' + ${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">--</p>
+                </div>
+            </div>
+
+            <!-- Thong bao huy -->
+            <div th:if="${don.trangThai.name() == 'DA_HUY'}" class="rounded-2xl bg-error-container/60 px-5 py-4 flex items-start gap-3 text-[13px]">
+                <span class="material-symbols-outlined text-error">cancel</span>
+                <div>
+                    <div class="font-semibold text-on-error-container"
+                         th:text="'Đơn đã hủy lúc ' + ${#temporals.format(don.ngayHuy, 'HH:mm dd/MM/yyyy')}">Đơn đã hủy</div>
+                    <div class="text-on-error-container" th:text="'Lý do: ' + ${don.lyDoHuy}">Lý do</div>
+                    <div th:if="${don.tongTienHoan.signum() > 0}" class="text-on-error-container mt-1"
+                         th:text="'Số tiền hoàn: ' + ${#numbers.formatDecimal(don.tongTienHoan, 1, 'POINT', 0, 'COMMA')} + '₫ (hoàn về phương thức thanh toán ban đầu)'"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+                <!-- San pham + tien -->
+                <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-display font-bold text-[18px]">Sản phẩm</h2>
+                        <a th:if="${ct.choPhepDanhGia()}" th:href="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
+                           class="px-4 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[13px] font-semibold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">star</span>Đánh giá sản phẩm</a>
+                    </div>
+                    <div class="divide-y divide-outline-variant/40">
+                        <div th:each="c : ${ct.chiTiets()}" th:with="dg=${ct.danhGia().get(c.id)}" class="flex gap-3 py-3 first:pt-0">
+                            <div class="w-16 h-16 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                                <img th:if="${ct.anh().get(c.id)}" th:src="${ct.anh().get(c.id)}" th:alt="${c.tenSanPham}" class="w-full h-full object-contain">
+                                <span th:unless="${ct.anh().get(c.id)}" class="material-symbols-outlined text-outline">smartphone</span>
+                            </div>
+                            <div class="flex-1 min-w-0 text-[13px]">
+                                <div class="font-semibold text-[14px]" th:text="${c.tenSanPham}">iPhone</div>
+                                <div class="text-on-surface-variant" th:text="${c.nhanPhienBan}">Đen / 8GB / 256GB</div>
+                                <div class="text-on-surface-variant tabular-nums"
+                                     th:text="${#numbers.formatDecimal(c.donGia, 1, 'POINT', 0, 'COMMA')} + '₫ x ' + ${c.soLuong}">0₫ x 1</div>
+                                <div th:if="${dg}" class="mt-1 flex items-center gap-2">
+                                    <span th:replace="~{fragments/account-layout :: sao(${dg.soSao}, 'text-[16px]')}"></span>
+                                    <span class="text-[11px] text-on-surface-variant">Đã đánh giá</span>
+                                </div>
+                            </div>
+                            <div class="text-right text-[13px] tabular-nums">
+                                <div class="font-semibold text-[14px]" th:text="${#numbers.formatDecimal(c.thanhTien, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+                                <div th:if="${c.giamGia.signum() > 0}" class="text-[#0f7a3d] text-[12px]"
+                                     th:text="'-' + ${#numbers.formatDecimal(c.giamGia, 1, 'POINT', 0, 'COMMA')} + '₫ voucher'"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <dl class="mt-4 pt-4 border-t border-outline-variant/40 flex flex-col gap-2 text-[14px]">
+                        <div class="flex justify-between"><dt class="text-on-surface-variant">Tạm tính</dt>
+                            <dd class="tabular-nums" th:text="${#numbers.formatDecimal(don.tongTienHang, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                        <div th:if="${don.tienGiam.signum() > 0}" class="flex justify-between">
+                            <dt class="text-[#0f7a3d]" th:text="'Giảm giá voucher' + (${don.khuyenMai != null} ? ' (' + ${don.khuyenMai.maKhuyenMai} + ')' : '')">Giảm giá</dt>
+                            <dd class="tabular-nums text-[#0f7a3d]" th:text="'-' + ${#numbers.formatDecimal(don.tienGiam, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                        <div class="flex justify-between"><dt class="text-on-surface-variant">Phí vận chuyển</dt>
+                            <dd class="tabular-nums" th:text="${don.phiVanChuyen.signum() == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                        <div class="flex justify-between items-end pt-2 border-t border-outline-variant/40">
+                            <dt class="font-semibold">Tổng thanh toán</dt>
+                            <dd class="font-display font-extrabold text-[22px] text-error tabular-nums"
+                                th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</dd></div>
+                    </dl>
+                </section>
+
+                <!-- Giao hang + thanh toan + lich su -->
+                <div class="flex flex-col gap-5">
+                    <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]">
+                        <h2 class="font-display font-bold text-[16px] mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">local_shipping</span>Giao hàng</h2>
+                        <div class="font-semibold text-[14px]" th:text="${don.tenNguoiNhan}">Người nhận</div>
+                        <div class="text-on-surface-variant tabular-nums" th:text="${don.soDienThoaiNhan}">SĐT</div>
+                        <div class="text-on-surface-variant mt-1" th:text="${don.diaChiGiao}">Địa chỉ</div>
+                        <div th:if="${don.ghiChu}" class="mt-2 text-on-surface-variant">Ghi chú: <span th:text="${don.ghiChu}"></span></div>
+                        <div th:if="${don.ngayGiao}" class="mt-2 text-[#0f7a3d] font-semibold"
+                             th:text="'Đã giao lúc ' + ${#temporals.format(don.ngayGiao, 'HH:mm dd/MM/yyyy')}"></div>
+                    </section>
+
+                    <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]">
+                        <h2 class="font-display font-bold text-[16px] mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">credit_card</span>Thanh toán</h2>
+                        <div class="font-semibold text-[14px]" th:text="${don.phuongThucThanhToan.nhan}">COD</div>
+                        <div th:classappend="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'} ? 'text-[#0f7a3d] font-semibold' : 'text-on-surface-variant'"
+                             th:text="${don.trangThaiThanhToan.nhan}">Chưa thanh toán</div>
+                        <div th:if="${ct.thanhToan() != null and ct.thanhToan().maGiaoDich != null}" class="text-on-surface-variant tabular-nums"
+                             th:text="'Mã GD: ' + ${ct.thanhToan().maGiaoDich}"></div>
+                        <div th:if="${ct.choThanhToanLai()}" class="text-error mt-1"
+                             th:text="'Hạn thanh toán: ' + ${#temporals.format(don.hanThanhToan, 'HH:mm dd/MM/yyyy')}"></div>
+                    </section>
+
+                    <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                        <h2 class="font-display font-bold text-[16px] mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">history</span>Lịch sử trạng thái</h2>
+                        <ol class="relative border-l-2 border-outline-variant/60 ml-2 flex flex-col gap-4">
+                            <li th:each="ls, st : ${ct.lichSu()}" class="ml-4">
+                                <span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full ring-4 ring-surface-container-lowest"
+                                      th:classappend="${st.last} ? (${ls.trangThai.name() == 'DA_HUY'} ? 'bg-error' : 'bg-primary') : 'bg-outline-variant'"></span>
+                                <div class="text-[13px] font-semibold" th:text="${ls.trangThai.nhan}">Chờ xác nhận</div>
+                                <div class="text-[12px] text-on-surface-variant tabular-nums" th:text="${#temporals.format(ls.thoiGian, 'HH:mm dd/MM/yyyy')}"></div>
+                                <div th:if="${ls.ghiChu}" class="text-[12px] text-on-surface-variant" th:text="${ls.ghiChu}"></div>
+                            </li>
+                            <li th:if="${#lists.isEmpty(ct.lichSu())}" class="ml-4 text-[13px] text-on-surface-variant">Chưa có cập nhật</li>
+                        </ol>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal huy don (bat buoc chon ly do) -->
+    <div th:if="${ct.choPhepHuy()}" id="modal-huy" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+         role="dialog" aria-modal="true" aria-labelledby="modal-huy-title">
+        <form th:action="@{/tai-khoan/don-hang/{ma}/huy(ma=${don.maDonHang})}" method="post"
+              class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-6">
+            <div class="flex items-start gap-4">
+                <span class="w-12 h-12 rounded-full bg-error-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-error">warning</span></span>
+                <div class="flex-1">
+                    <h3 id="modal-huy-title" class="font-display font-bold text-[20px]" th:text="'Hủy đơn #' + ${don.maDonHang} + '?'">Hủy đơn?</h3>
+                    <p class="text-[13px] text-on-surface-variant">Sản phẩm được hoàn lại kho, mã giảm giá được hoàn lượt dùng.</p>
+                </div>
+                <button type="button" data-dong-modal class="text-on-surface-variant" aria-label="Đóng"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="mt-4 rounded-xl bg-primary-fixed/50 px-4 py-3 text-[13px] text-on-primary-fixed-variant"
+                 th:text="'Đơn đã thanh toán VNPay: ' + ${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫ sẽ được hoàn về tài khoản của bạn.'"></div>
+            <fieldset class="mt-4 flex flex-col gap-2">
+                <legend class="text-[13px] font-semibold mb-2">Lý do hủy <span class="text-error">*</span></legend>
+                <label th:each="ld : ${lyDoHuy}" class="flex items-center gap-2 text-[14px] cursor-pointer">
+                    <input type="radio" name="lyDo" th:value="${ld}" required class="accent-[#006194]"><span th:text="${ld}">Lý do</span>
+                </label>
+                <textarea name="lyDoKhac" id="ly-do-khac" rows="2" maxlength="400" placeholder="Ghi rõ lý do..."
+                          class="hidden mt-1 w-full rounded-xl border border-outline-variant px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+            </fieldset>
+            <div class="mt-5 flex justify-end gap-3">
+                <button type="button" data-dong-modal class="px-5 py-2.5 rounded-full bg-surface-container-high font-semibold text-[14px]">Giữ đơn</button>
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-error text-on-error font-semibold text-[14px]">Xác nhận hủy</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+<script>
+    (function () {
+        var modal = document.getElementById('modal-huy');
+        if (!modal) return;
+        document.getElementById('btn-mo-huy').addEventListener('click', function () { modal.classList.remove('hidden'); });
+        modal.querySelectorAll('[data-dong-modal]').forEach(function (b) {
+            b.addEventListener('click', function () { modal.classList.add('hidden'); });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.classList.add('hidden'); });
+        var khac = document.getElementById('ly-do-khac');
+        modal.querySelectorAll('input[name="lyDo"]').forEach(function (r) {
+            r.addEventListener('change', function () {
+                var la = r.value === 'Khác' && r.checked;
+                khac.classList.toggle('hidden', !la);
+                khac.required = la;
+            });
+        });
+    })();
+</script>
+</body>
+</html>
