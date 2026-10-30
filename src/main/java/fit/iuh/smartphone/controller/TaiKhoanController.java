@@ -1,5 +1,6 @@
 package fit.iuh.smartphone.controller;
 
+import fit.iuh.smartphone.config.DoiTraProperties;
 import fit.iuh.smartphone.dto.DoiMatKhauForm;
 import fit.iuh.smartphone.dto.HoSoForm;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
@@ -33,6 +34,7 @@ public class TaiKhoanController {
     private static final Logger log = LoggerFactory.getLogger(TaiKhoanController.class);
 
     private final HoSoService hoSoService;
+    private final DoiTraProperties doiTraProperties;
 
     @GetMapping
     public String trangTaiKhoan() {
@@ -44,6 +46,14 @@ public class TaiKhoanController {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("cheDoSua", false);
         return "account/profile";
+    }
+
+    /** Chinh sach doi tra / bao hanh: so ngay va gioi han tep lay tu app.doi-tra.* (khong ghi cung tren trang). */
+    @GetMapping("/chinh-sach-bao-hanh")
+    public String chinhSachBaoHanh(@AuthenticationPrincipal TaiKhoanPrincipal user, Model model) {
+        model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
+        model.addAttribute("gioiHan", doiTraProperties);
+        return "account/warranty-policy";
     }
 
     @GetMapping("/ho-so/chinh-sua")
