@@ -1,6 +1,7 @@
 package fit.iuh.smartphone.controller;
 
 import fit.iuh.smartphone.config.DanhGiaProperties;
+import fit.iuh.smartphone.config.DoiTraProperties;
 import fit.iuh.smartphone.dto.DanhGiaForm;
 import fit.iuh.smartphone.dto.DongDanhGiaView;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
@@ -41,16 +42,19 @@ public class DonHangController {
     private final DanhGiaService danhGiaService;
     private final HoSoService hoSoService;
     private final DanhGiaProperties danhGiaProperties;
+    private final DoiTraProperties doiTraProperties;
 
     @GetMapping
     public String danhSach(@AuthenticationPrincipal TaiKhoanPrincipal user,
                            @RequestParam(required = false) String trangThai,
                            @RequestParam(defaultValue = "0") int trang, Model model) {
+        // Theo doi yeu cau doi / tra nam o tab rieng /tai-khoan/doi-tra, o day chi loc theo trang thai don
         var loc = Arrays.stream(TrangThaiDonHang.values()).filter(t -> t.name().equals(trangThai)).findFirst().orElse(null);
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("trangDon", lichSuDonHangService.danhSach(user.getId(), loc, trang));
         model.addAttribute("demTheoTrangThai", lichSuDonHangService.demTheoTrangThai(user.getId()));
         model.addAttribute("loc", loc);
+        model.addAttribute("soNgayDoiTra", doiTraProperties.getSoNgayDoiTra());
         model.addAttribute("cacTrangThai", TrangThaiDonHang.values());
         model.addAttribute("lyDoHuy", LichSuDonHangService.LY_DO_HUY);
         return "account/orders";
@@ -61,6 +65,7 @@ public class DonHangController {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("ct", lichSuDonHangService.chiTiet(ma, user.getId()));
         model.addAttribute("lyDoHuy", LichSuDonHangService.LY_DO_HUY);
+        model.addAttribute("soNgayDoiTra", doiTraProperties.getSoNgayDoiTra());
         return "account/order-detail";
     }
 

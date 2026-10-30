@@ -1,5 +1,6 @@
 package fit.iuh.smartphone.controller;
 
+import fit.iuh.smartphone.dto.DoiMatKhauForm;
 import fit.iuh.smartphone.dto.HoSoForm;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.HoSoService;
@@ -74,6 +75,41 @@ public class TaiKhoanController {
             model.addAttribute("loiHeThong", true);
         }
         return hienForm(user, form, soTruongLoi(br), model);
+    }
+
+    @GetMapping("/doi-mat-khau")
+    public String trangDoiMatKhau(@AuthenticationPrincipal TaiKhoanPrincipal user, Model model) {
+        model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
+        model.addAttribute("form", new DoiMatKhauForm());
+        return "account/change-password";
+    }
+
+    @PostMapping("/doi-mat-khau")
+    public String doiMatKhau(@AuthenticationPrincipal TaiKhoanPrincipal user,
+                             @Valid @ModelAttribute("form") DoiMatKhauForm form, BindingResult br,
+                             HttpServletRequest request, Model model, RedirectAttributes ra) {
+        if (!br.hasFieldErrors("matKhauMoi") && !br.hasFieldErrors("nhapLaiMatKhauMoi")) {
+            if (!form.getMatKhauMoi().equals(form.getNhapLaiMatKhauMoi())) {
+                br.rejectValue("nhapLaiMatKhauMoi", "khop", "Mật khẩu nhập lại không khớp");
+            } else if (form.getMatKhauMoi().equals(form.getMatKhauHienTai())) {
+                br.rejectValue("matKhauMoi", "trung", "Mật khẩu mới phải khác mật khẩu hiện tại");
+            }
+        }
+        if (!br.hasErrors()) {
+            try {
+                hoSoService.doiMatKhau(user.getId(), form.getMatKhauHienTai(), form.getMatKhauMoi(), IpUtils.ipKhach(request));
+                ra.addFlashAttribute("message", "Đã đổi mật khẩu. Lần đăng nhập sau hãy dùng mật khẩu mới.");
+                return "redirect:/tai-khoan/ho-so";
+            } catch (NghiepVuException e) {
+                br.rejectValue("matKhauHienTai", "sai", e.getMessage());
+            }
+        }
+        // Khong tra lai mat khau da nhap ve trinh duyet
+        form.setMatKhauHienTai(null);
+        form.setMatKhauMoi(null);
+        form.setNhapLaiMatKhauMoi(null);
+        model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
+        return "account/change-password";
     }
 
     /** So TRUONG bi loi (1 truong co the vi pham nhieu rang buoc). */

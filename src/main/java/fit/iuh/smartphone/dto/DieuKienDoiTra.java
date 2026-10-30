@@ -1,0 +1,29 @@
+package fit.iuh.smartphone.dto;
+
+import fit.iuh.smartphone.entity.DonHang;
+import fit.iuh.smartphone.entity.TrangThaiDonHang;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+/**
+ * Dieu kien doi / tra cua 1 don (dac ta 2.3.5): don DA_GIAO va con trong N ngay ke tu ngay nhan hang (ngay_giao).
+ * soNgayConLai lam tron len (con 1 gio cung tinh la "con 1 ngay").
+ */
+public record DieuKienDoiTra(boolean daGiao, LocalDateTime hanCuoi, long soNgayConLai, boolean conHan) {
+
+    public static DieuKienDoiTra tinh(DonHang don, int soNgay, LocalDateTime now) {
+        if (don.getTrangThai() != TrangThaiDonHang.DA_GIAO || don.getNgayGiao() == null) {
+            return new DieuKienDoiTra(false, null, 0, false);
+        }
+        var han = don.getNgayGiao().plusDays(soNgay);
+        var conLai = Duration.between(now, han);
+        var conHan = !conLai.isNegative() && !conLai.isZero();
+        var soNgayCon = conHan ? (conLai.toHours() + 23) / 24 : 0;
+        return new DieuKienDoiTra(true, han, soNgayCon, conHan);
+    }
+
+    public boolean quaHan() {
+        return daGiao && !conHan;
+    }
+}
