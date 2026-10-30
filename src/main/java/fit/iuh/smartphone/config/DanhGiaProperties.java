@@ -25,7 +25,7 @@ public class DanhGiaProperties {
     private int soAnhToiDa = 5;
     private int soVideoToiDa = 1;
     private DataSize anhToiDa = DataSize.ofMegabytes(10);
-    private DataSize videoToiDa = DataSize.ofMegabytes(100);
+    private DataSize videoToiDa = DataSize.ofMegabytes(20);
 
     @PostConstruct
     void kiemTra() {
