@@ -74,7 +74,7 @@
                            th:text="'#' + ${don.maDonHang}">#DH261029001</a>
                         <span class="text-on-surface-variant" th:text="${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">--</span>
                         <span class="text-on-surface-variant">•</span>
-                        <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.name() == 'VNPAY'} ? 'VNPay' : 'COD'">COD</span>
+                        <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.nhan}">COD</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="text-[11px] font-semibold text-[#0f7a3d]">• Đã thanh toán</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_HOAN_TIEN'}" class="text-[11px] font-semibold text-primary">• Đã hoàn tiền</span>
                     </div>
@@ -97,8 +97,8 @@
                     <div th:if="${#lists.size(t.chiTiets()) > 2}" class="text-[12px] text-on-surface-variant"
                          th:text="'+ ' + ${#lists.size(t.chiTiets()) - 2} + ' sản phẩm khác'">+ 1 sản phẩm khác</div>
 
-                    <!-- Dieu kien doi / tra -->
-                    <th:block th:with="dk=${t.dieuKien()}, ycMoi=${#lists.isEmpty(t.yeuCaus())} ? null : ${t.yeuCaus()[0]}">
+                    <!-- Yeu cau doi / tra da gui -->
+                    <th:block th:with="ycMoi=${#lists.isEmpty(t.yeuCaus())} ? null : ${t.yeuCaus()[0]}">
                         <div th:if="${ycMoi != null}" class="rounded-xl border border-primary-fixed bg-primary-fixed/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 text-[13px]">
                             <span class="material-symbols-outlined text-primary">sync_alt</span>
                             <div class="flex-1">
@@ -112,29 +112,6 @@
                             <a th:href="@{/tai-khoan/doi-tra/{m}(m=${ycMoi.maYeuCau})}"
                                class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold flex items-center gap-1 hover:bg-primary-container whitespace-nowrap">
                                 <span class="material-symbols-outlined text-[16px]">visibility</span>Xem yêu cầu</a>
-                        </div>
-                        <div th:if="${dk.conHan()}" class="rounded-xl border border-[#b7e4c7] bg-[#e7f6ec] px-4 py-3 flex items-start gap-3 text-[13px]">
-                            <span class="material-symbols-outlined text-[#0f7a3d]">check_circle</span>
-                            <div>
-                                <div class="font-semibold text-[#0f7a3d]"
-                                     th:text="${t.choPhepDoiTra()} ? 'Đủ điều kiện yêu cầu đổi/trả • Còn ' + ${dk.soNgayConLai()} + ' ngày' : 'Đã gửi yêu cầu cho toàn bộ sản phẩm'">Đủ điều kiện</div>
-                                <div class="text-on-surface-variant" th:text="'Hạn đổi/trả đến ' + ${#temporals.format(dk.hanCuoi(), 'HH:mm dd/MM/yyyy')} + '.'"></div>
-                            </div>
-                        </div>
-                        <div th:if="${dk.quaHan()}" class="rounded-xl border border-error-container bg-error-container/50 px-4 py-3 flex items-start gap-3 text-[13px]">
-                            <span class="material-symbols-outlined text-error">error</span>
-                            <div>
-                                <div class="font-semibold text-on-error-container">Thời hạn đổi/trả đã kết thúc</div>
-                                <div class="text-on-error-container" th:text="'Đơn đã quá ' + ${soNgayDoiTra} + ' ngày kể từ ngày nhận hàng (' + ${#temporals.format(don.ngayGiao, 'dd/MM/yyyy')} + '). Vui lòng dùng chế độ bảo hành chính hãng.'"></div>
-                            </div>
-                        </div>
-                        <div th:if="${!dk.daGiao() and don.trangThai.name() != 'DA_HUY'}"
-                             class="rounded-xl border border-tertiary-fixed bg-tertiary-fixed/40 px-4 py-3 flex items-start gap-3 text-[13px]">
-                            <span class="material-symbols-outlined text-tertiary">warning</span>
-                            <div>
-                                <div class="font-semibold text-on-tertiary-fixed-variant">Chưa đủ điều kiện đổi/trả</div>
-                                <div class="text-on-surface-variant">Đơn hàng chưa được giao tới quý khách.</div>
-                            </div>
                         </div>
                     </th:block>
                 </div>
@@ -154,8 +131,6 @@
                         <a th:if="${t.choPhepDoiTra()}" th:href="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang}, loai='TRA')}"
                            class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full border border-primary text-primary text-[13px] font-semibold flex items-center gap-1 hover:bg-primary-fixed/40">
                             <span class="material-symbols-outlined text-[16px]">undo</span>Yêu cầu trả hàng</a>
-                        <a th:if="${t.choThanhToanLai()}" th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
-                           class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-semibold hover:bg-primary">Thanh toán lại</a>
                         <a th:if="${t.soChuaDanhGia() > 0}" th:href="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
                            class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[13px] font-semibold hover:brightness-95 flex items-center gap-1">
                             <span class="material-symbols-outlined text-[16px]">star</span>Đánh giá
@@ -240,7 +215,7 @@
                 form.action = form.dataset.actionGoc + encodeURIComponent(ma) + '/huy';
                 document.getElementById('modal-huy-title').textContent = 'Hủy đơn #' + ma + '?';
                 hoanTien.textContent = b.dataset.hoanTien
-                    ? 'Đơn đã thanh toán VNPay: ' + b.dataset.hoanTien + ' sẽ được hoàn về tài khoản của bạn.' : '';
+                    ? 'Đơn đã thanh toán: ' + b.dataset.hoanTien + ' sẽ được hoàn về tài khoản của bạn.' : '';
                 hoanTien.classList.toggle('hidden', !b.dataset.hoanTien);
                 modal.classList.remove('hidden');
             });

@@ -14,7 +14,6 @@ import fit.iuh.smartphone.entity.OutboxEvent;
 import fit.iuh.smartphone.entity.PhuongThucThanhToan;
 import fit.iuh.smartphone.entity.SanPhamNoiDung;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
-import fit.iuh.smartphone.entity.TrangThaiGiaoDich;
 import fit.iuh.smartphone.entity.TrangThaiTaiKhoan;
 import fit.iuh.smartphone.entity.TrangThaiThanhToan;
 import fit.iuh.smartphone.repository.DiaChiGiaoHangRepository;
@@ -25,10 +24,7 @@ import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
 import fit.iuh.smartphone.repository.OutboxEventRepository;
 import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
-import fit.iuh.smartphone.repository.ThanhToanRepository;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,12 +44,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DatHangService {
 
-    private static final Logger log = LoggerFactory.getLogger(DatHangService.class);
-
     /** Don tu 3 trieu mien phi van chuyen, duoi muc nay 30.000d (khop du lieu seed). */
     static final BigDecimal NGUONG_MIEN_PHI_SHIP = BigDecimal.valueOf(3_000_000);
     static final BigDecimal PHI_SHIP = BigDecimal.valueOf(30_000);
-    static final int HAN_THANH_TOAN_VNPAY_PHUT = 15;
     private static final DateTimeFormatter NGAY_MA_DON = DateTimeFormatter.ofPattern("yyMMdd");
 
     private final KhachHangRepository khachHangRepository;
@@ -62,7 +55,6 @@ public class DatHangService {
     private final KhuyenMaiRepository khuyenMaiRepository;
     private final DiaChiGiaoHangRepository diaChiRepository;
     private final LichSuTrangThaiDonHangRepository lichSuRepository;
-    private final ThanhToanRepository thanhToanRepository;
     private final OutboxEventRepository outboxRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
     private final GioHangService gioHangService;
@@ -140,14 +132,11 @@ public class DatHangService {
         don.setSoDienThoaiNhan(diaChi.getSoDienThoai());
         don.setDiaChiGiao(diaChiDayDu(diaChi));
         don.setGhiChu(form.getGhiChu() == null || form.getGhiChu().isBlank() ? null : form.getGhiChu().trim());
-        don.setPhuongThucThanhToan(form.getPhuongThucThanhToan());
+        don.setPhuongThucThanhToan(PhuongThucThanhToan.COD);
         don.setTongTienHang(tomTat.tamTinh());
         don.setTienGiam(tomTat.tienGiam());
         don.setPhiVanChuyen(tomTat.phiVanChuyen());
         don.setTongThanhToan(tomTat.tongThanhToan());
-        if (form.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY) {
-            don.setHanThanhToan(now.plusMinutes(HAN_THANH_TOAN_VNPAY_PHUT));
-        }
 
         for (var d : dongs) {
             var ct = new ChiTietDonHang();
@@ -208,39 +197,7 @@ public class DatHangService {
         return ketQua;
     }
 
-    public List<Long> timDonQuaHan() {
-        return donHangRepository.timDonQuaHan(TrangThaiDonHang.CHO_XAC_NHAN, PhuongThucThanhToan.VNPAY,
-                TrangThaiThanhToan.CHUA_THANH_TOAN, LocalDateTime.now());
-    }
-
-    /**
-     * Tu huy don VNPay chua thanh toan sau 15 phut: hoan ton, hoan luot ma, danh dau lan thanh toan dang cho
-     * la that bai. Khoa dong don truoc de khong dung do voi IPN VNPay den cung luc.
-     */
-    @Transactional
-    public void huyDonQuaHan(Long donHangId) {
-        var don = donHangRepository.khoaTheoId(donHangId).orElse(null);
-        var now = LocalDateTime.now();
-        if (don == null || don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN
-                || don.getTrangThaiThanhToan() != TrangThaiThanhToan.CHUA_THANH_TOAN
-                || don.getHanThanhToan() == null || now.isBefore(don.getHanThanhToan())) {
-            return;
-        }
-        hoanTonVaLuotMa(don);
-        for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
-            tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
-        }
-        var lyDo = "Tự động hủy: quá hạn thanh toán VNPay " + HAN_THANH_TOAN_VNPAY_PHUT + " phút";
-        don.setTrangThai(TrangThaiDonHang.DA_HUY);
-        don.setLyDoHuy(lyDo);
-        don.setNgayHuy(now);
-        don.setNguoiHuyId(null);
-        lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.DA_HUY, lyDo, null, now));
-        ghiOutbox(don, "ORDER_CANCELLED", now);
-        log.info("Da tu huy don qua han {}", don.getMaDonHang());
-    }
-
-    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (dung chung cho tu huy va khach huy). */
+    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (khi khach huy don). */
     void hoanTonVaLuotMa(DonHang don) {
         for (var ct : don.getChiTiets()) {
             phienBanRepository.congTon(ct.getPhienBan().getId(), ct.getSoLuong());
@@ -277,7 +234,8 @@ public class DatHangService {
         dc.setDiaChiCuThe(form.getDiaChiCuThe().trim());
         dc.setPhuongXa(form.getPhuongXa().trim());
         dc.setTinhThanh(form.getTinhThanh().trim());
-        if (form.isLuuDiaChi()) {
+        // Du toi da thi van dat duoc, chi khong luu them vao so
+        if (form.isLuuDiaChi() && diaChiRepository.countByKhachHangId(khachId) < DiaChiService.SO_DIA_CHI_TOI_DA) {
             // So dia chi dang trong thi dia chi dau tien la mac dinh
             dc.setLaMacDinh(!diaChiRepository.existsByKhachHangId(khachId));
             diaChiRepository.save(dc);

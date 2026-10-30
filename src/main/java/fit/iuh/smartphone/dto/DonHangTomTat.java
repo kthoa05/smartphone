@@ -15,7 +15,6 @@ public record DonHangTomTat(
         Map<Long, String> anh,     // chiTietId -> url anh (Mongo)
         int soChuaDanhGia,         // dong chua danh gia (chi tinh khi don DA_GIAO)
         boolean choPhepHuy,
-        boolean choThanhToanLai,
         DieuKienDoiTra dieuKien,
         List<YeuCauDoiTra> yeuCaus  // yeu cau doi / tra cua don (moi nhat truoc)
 ) {

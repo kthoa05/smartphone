@@ -1,10 +1,13 @@
 package fit.iuh.smartphone.service;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import fit.iuh.smartphone.config.UploadConfig;
 import fit.iuh.smartphone.entity.DanhGiaMoRong.TepDinhKem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,9 +19,11 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
- * Luu / xoa anh-video upload (danh gia, doi tra) tren dia. Loai file xac dinh bang MAGIC BYTES (khong tin duoi file
+ * Luu / xoa anh-video upload (danh gia, doi tra): len Cloudinary khi co bien CLOUDINARY_URL, khong co thi ghi dia.
+ * Tep cu da nam tren dia van xem duoc qua /uploads/**. Loai file xac dinh bang MAGIC BYTES (khong tin duoi file
  * hay Content-Type trinh duyet gui). Ten file luu = UUID ngau nhien, khong dung ten nguoi dung lam duong dan.
  */
 @Service
@@ -28,10 +33,20 @@ public class LuuTepService {
 
     public enum LoaiTep { ANH_JPG, ANH_PNG, VIDEO_MP4 }
 
-    private final Path thuMucGoc;
+    /** Tach resource_type + public_id tu URL Cloudinary de xoa tep. */
+    private static final Pattern URL_CLOUDINARY = Pattern.compile("/(image|video)/upload/(?:v\\d+/)?(.+)\\.\\w+$");
+    private static final String THU_MUC_CLOUDINARY = "smartphone";
 
-    public LuuTepService(@Qualifier("thuMucUpload") Path thuMucGoc) {
+    private final Path thuMucGoc;
+    /** null = chua cau hinh key -> ghi dia. */
+    private final Cloudinary cloudinary;
+
+    public LuuTepService(@Qualifier("thuMucUpload") Path thuMucGoc, @Value("${CLOUDINARY_URL:}") String cloudinaryUrl) {
         this.thuMucGoc = thuMucGoc;
+        this.cloudinary = cloudinaryUrl.isBlank() ? null : new Cloudinary(cloudinaryUrl);
+        if (cloudinary == null) {
+            log.warn("Chua dat CLOUDINARY_URL: tep upload se ghi vao dia {}", thuMucGoc);
+        }
     }
 
     /** Nhan dien loai tep theo noi dung. null = khong phai JPG / PNG / MP4. */
@@ -87,6 +102,27 @@ public class LuuTepService {
         if (loai == null) {
             throw new NghiepVuException("Tệp không hợp lệ: " + tenHienThi(tep));
         }
+        var kq = new TepDinhKem();
+        kq.setUrl(cloudinary != null ? taiLenCloudinary(tep, loai, thuMucCon) : ghiDia(tep, loai, thuMucCon));
+        kq.setLoai(loai == LoaiTep.VIDEO_MP4 ? "VIDEO" : "ANH");
+        kq.setTenGoc(tenHienThi(tep));
+        kq.setKichThuoc(tep.getSize());
+        return kq;
+    }
+
+    private String taiLenCloudinary(MultipartFile tep, LoaiTep loai, Path thuMucCon) {
+        var loaiTaiNguyen = loai == LoaiTep.VIDEO_MP4 ? "video" : "image";
+        var thuMuc = THU_MUC_CLOUDINARY + "/" + thuMucCon.toString().replace('\\', '/');
+        try {
+            var kq = cloudinary.uploader().upload(tep.getBytes(), ObjectUtils.asMap("folder", thuMuc, "resource_type", loaiTaiNguyen));
+            return (String) kq.get("secure_url");
+        } catch (IOException | RuntimeException e) {
+            log.error("Khong tai duoc tep len Cloudinary: {}", tenHienThi(tep), e);
+            throw new NghiepVuException("Không tải được tệp " + tenHienThi(tep) + ", vui lòng thử lại");
+        }
+    }
+
+    private String ghiDia(MultipartFile tep, LoaiTep loai, Path thuMucCon) {
         var duoi = switch (loai) {
             case ANH_JPG -> ".jpg";
             case ANH_PNG -> ".png";
@@ -100,17 +136,28 @@ public class LuuTepService {
         } catch (IOException e) {
             throw new UncheckedIOException("Khong ghi duoc tep upload", e);
         }
-        var kq = new TepDinhKem();
-        kq.setUrl(UploadConfig.URL_PREFIX + tuongDoi.toString().replace('\\', '/'));
-        kq.setLoai(loai == LoaiTep.VIDEO_MP4 ? "VIDEO" : "ANH");
-        kq.setTenGoc(tenHienThi(tep));
-        kq.setKichThuoc(tep.getSize());
-        return kq;
+        return UploadConfig.URL_PREFIX + tuongDoi.toString().replace('\\', '/');
     }
 
-    /** Xoa tep theo url /uploads/... (dung khi transaction danh gia rollback). Chi xoa ben trong thu muc upload. */
+    private void xoaTrenCloudinary(String url) {
+        var khop = URL_CLOUDINARY.matcher(url);
+        if (cloudinary == null || !khop.find()) {
+            return;
+        }
+        try {
+            cloudinary.uploader().destroy(khop.group(2), ObjectUtils.asMap("resource_type", khop.group(1), "invalidate", true));
+        } catch (IOException | RuntimeException e) {
+            log.warn("Khong xoa duoc tep Cloudinary {}", url, e);
+        }
+    }
+
+    /** Xoa tep theo url Cloudinary hoac /uploads/... (dung khi transaction rollback). Chi xoa ben trong thu muc upload. */
     public void xoa(String url) {
-        if (url == null || !url.startsWith(UploadConfig.URL_PREFIX)) {
+        if (url == null) {
+            return;
+        }
+        if (!url.startsWith(UploadConfig.URL_PREFIX)) {
+            xoaTrenCloudinary(url);
             return;
         }
         var duongDan = thuMucGoc.resolve(url.substring(UploadConfig.URL_PREFIX.length())).normalize();

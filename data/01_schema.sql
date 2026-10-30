@@ -47,6 +47,7 @@ CREATE TABLE `dia_chi_giao_hang` (
   `dia_chi_cu_the` varchar(255) NOT NULL COMMENT 'So nha, duong',
   `phuong_xa` varchar(100) NOT NULL,
   `tinh_thanh` varchar(100) NOT NULL,
+  `loai_dia_chi` ENUM ('NHA_RIENG', 'VAN_PHONG', 'KHAC') NOT NULL DEFAULT 'NHA_RIENG',
   `la_mac_dinh` boolean NOT NULL DEFAULT false,
   `mac_dinh_key` bigint GENERATED ALWAYS AS (IF(`la_mac_dinh`, `khach_hang_id`, NULL)) VIRTUAL COMMENT 'Moi khach chi 1 dia chi mac dinh (UNIQUE)'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

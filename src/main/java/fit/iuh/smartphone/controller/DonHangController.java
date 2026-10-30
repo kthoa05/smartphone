@@ -89,7 +89,7 @@ public class DonHangController {
         var don = lichSuDonHangService.huyDon(ma, user.getId(), chon.equals("Khác") ? "Khác: " + khac : chon,
                 IpUtils.ipKhach(request));
         ra.addFlashAttribute("message", "Đã hủy đơn hàng #" + ma
-                + (don.getTongTienHoan().signum() > 0 ? ". Tiền đã thanh toán VNPay sẽ được hoàn về tài khoản của bạn." : ""));
+                + (don.getTongTienHoan().signum() > 0 ? ". Tiền đã thanh toán sẽ được hoàn về tài khoản của bạn." : ""));
         return quayVe;
     }
 

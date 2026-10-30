@@ -1,7 +1,6 @@
 package fit.iuh.smartphone.repository;
 
 import fit.iuh.smartphone.entity.DonHang;
-import fit.iuh.smartphone.entity.PhuongThucThanhToan;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
 import fit.iuh.smartphone.entity.TrangThaiThanhToan;
 import jakarta.persistence.LockModeType;
@@ -29,7 +28,7 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     /** Don cua dung khach (chong xem don nguoi khac qua URL). */
     Optional<DonHang> findByMaDonHangAndKhachHangTaiKhoanId(String maDonHang, Long khachHangId);
 
-    /** Khoa dong don (SELECT ... FOR UPDATE): chong tranh chap giua IPN VNPay va job tu huy don qua han. */
+    /** Khoa dong don (SELECT ... FOR UPDATE): chong tranh chap khi nhieu ben doi trang thai don. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM DonHang d WHERE d.id = :id")
     Optional<DonHang> khoaTheoId(@Param("id") Long id);
@@ -64,17 +63,6 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     /** So lan khach da dung 1 ma (khong tinh don huy vi da hoan luot). */
     long countByKhachHangTaiKhoanIdAndKhuyenMaiIdAndTrangThaiNot(Long khachHangId, Long khuyenMaiId,
                                                                    TrangThaiDonHang trangThai);
-
-    /** Don VNPay qua han thanh toan (index don_hang_index_9: trang_thai, han_thanh_toan). */
-    @Query("""
-            SELECT d.id FROM DonHang d
-            WHERE d.trangThai = :trangThai AND d.phuongThucThanhToan = :phuongThuc
-              AND d.trangThaiThanhToan = :trangThaiThanhToan AND d.hanThanhToan < :now
-            """)
-    List<Long> timDonQuaHan(@Param("trangThai") TrangThaiDonHang trangThai,
-                            @Param("phuongThuc") PhuongThucThanhToan phuongThuc,
-                            @Param("trangThaiThanhToan") TrangThaiThanhToan trangThaiThanhToan,
-                            @Param("now") LocalDateTime now);
 
     /** Tong chi tieu cua khach tu moc :tu (tinh theo ngay_giao): tong_thanh_toan - tong_tien_hoan. Khong co don = 0. */
     @Query("""
