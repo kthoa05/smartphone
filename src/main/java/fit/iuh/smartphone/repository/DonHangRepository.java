@@ -7,6 +7,7 @@ import fit.iuh.smartphone.entity.TrangThaiThanhToan;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -20,6 +21,10 @@ import java.util.Optional;
 public interface DonHangRepository extends JpaRepository<DonHang, Long> {
 
     Optional<DonHang> findByMaDonHang(String maDonHang);
+
+    @EntityGraph(attributePaths = {"khachHang", "khachHang.taiKhoan", "khuyenMai"})
+    @Query("SELECT d FROM DonHang d WHERE d.maDonHang = :maDonHang")
+    Optional<DonHang> findWithKhachHangByMaDonHang(@Param("maDonHang") String maDonHang);
 
     /** Don cua dung khach (chong xem don nguoi khac qua URL). */
     Optional<DonHang> findByMaDonHangAndKhachHangTaiKhoanId(String maDonHang, Long khachHangId);
@@ -40,6 +45,14 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
 
     Page<DonHang> findByKhachHangTaiKhoanIdAndTrangThaiOrderByNgayLapDesc(Long khachHangId, TrangThaiDonHang trangThai,
                                                                          Pageable pageable);
+
+    @EntityGraph(attributePaths = {"khachHang", "khachHang.taiKhoan"})
+    Page<DonHang> findAllByOrderByNgayLapDesc(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"khachHang", "khachHang.taiKhoan"})
+    Page<DonHang> findByTrangThaiOrderByNgayLapDesc(TrangThaiDonHang trangThai, Pageable pageable);
+
+    long countByTrangThai(TrangThaiDonHang trangThai);
 
     /** So don theo tung trang thai cua khach -> so tren cac tab loc. Moi phan tu: [TrangThaiDonHang, Long]. */
     @Query("SELECT d.trangThai, COUNT(d) FROM DonHang d WHERE d.khachHang.taiKhoanId = :khachHangId GROUP BY d.trangThai")
