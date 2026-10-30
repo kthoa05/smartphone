@@ -234,7 +234,8 @@ public class DatHangService {
         dc.setDiaChiCuThe(form.getDiaChiCuThe().trim());
         dc.setPhuongXa(form.getPhuongXa().trim());
         dc.setTinhThanh(form.getTinhThanh().trim());
-        if (form.isLuuDiaChi()) {
+        // Du toi da thi van dat duoc, chi khong luu them vao so
+        if (form.isLuuDiaChi() && diaChiRepository.countByKhachHangId(khachId) < DiaChiService.SO_DIA_CHI_TOI_DA) {
             // So dia chi dang trong thi dia chi dau tien la mac dinh
             dc.setLaMacDinh(!diaChiRepository.existsByKhachHangId(khachId));
             diaChiRepository.save(dc);
