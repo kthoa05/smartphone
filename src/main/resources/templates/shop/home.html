@@ -62,13 +62,13 @@
         </div>
     </section>
 
-    <!-- CATALOG: Grid with Sidebar -->
+    <!-- CATALOG -->
     <section id="catalog" class="mb-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- SIDEBAR FILTER (3 cols) -->
+            <!-- SIDEBAR FILTER -->
             <aside class="lg:col-span-3 flex flex-col gap-4">
-                <!-- Active Filters -->
+
                 <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
                     <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline-variant">
                         <span class="font-display font-bold text-[16px] flex items-center gap-2">
@@ -86,9 +86,9 @@
                     </div>
                 </div>
 
-                <!-- Filter Sections -->
+                <!-- FILTER SECTIONS -->
                 <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-4">
-                    <!-- Promotion Programs -->
+
                     <div>
                         <span class="font-display font-bold text-[16px] text-on-surface block mb-2.5">Chương trình ưu đãi</span>
                         <label class="flex items-center gap-2.5 cursor-pointer bg-tertiary-fixed/30 p-2 rounded-xl mb-2">
@@ -108,7 +108,7 @@
                         </label>
                     </div>
 
-                    <!-- Price Range -->
+                    <!-- PRICE RANGE -->
                     <div class="pt-2 border-t border-outline-variant/20">
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-display font-bold text-[16px]">Khoảng giá (VNĐ)</span>
@@ -128,7 +128,7 @@
                         </div>
                     </div>
 
-                    <!-- Phone Segment -->
+                    <!-- PHONE SEGMENT -->
                     <div class="pt-2 border-t border-outline-variant/20">
                         <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Phân khúc nhu cầu</span>
                         <div class="flex flex-col gap-1.5">
@@ -147,7 +147,7 @@
                         </div>
                     </div>
 
-                    <!-- Technical Specs -->
+                    <!-- TECHNICAL SPECS -->
                     <div class="pt-2 border-t border-outline-variant/20">
                         <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Cấu hình kỹ thuật</span>
                         <div class="flex flex-col gap-2">
@@ -174,9 +174,10 @@
                 </div>
             </aside>
 
-            <!-- MAIN PRODUCT AREA (9 cols) -->
+            <!-- MAIN PRODUCT AREA -->
             <main class="lg:col-span-9 flex flex-col gap-4">
-                <!-- Toolbar -->
+
+                <!-- TOOLBAR -->
                 <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
                     <div class="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-outline-variant/20">
                         <div class="text-[13px] text-on-surface-variant">
@@ -202,7 +203,7 @@
                         </div>
                     </div>
 
-                    <!-- Sorting Buttons -->
+                    <!-- SORTING BUTTONS -->
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         <span class="text-[12px] text-outline whitespace-nowrap">Sắp xếp:</span>
                         <button class="px-3 py-1.5 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[12px] font-bold whitespace-nowrap">Bán chạy nhất</button>
@@ -214,19 +215,19 @@
                     </div>
                 </div>
 
-                <!-- Product Grid -->
+                <!-- PRODUCT GRID -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div th:each="sp : ${sanPhams}"
                          class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group">
                         <div>
-                            <!-- Badges -->
+                            <!-- BADGES -->
                             <div class="flex flex-wrap gap-1.5 mb-2">
                                 <span th:if="${sp.soDanhGia() > 100}" class="px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Top Bán Chạy</span>
                                 <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">🎓 Giảm thêm 1.5Tr</span>
                                 <span th:if="${sp.coGiamGia()}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-[11px] font-bold ml-auto">Giảm giá</span>
                             </div>
 
-                            <!-- Image -->
+                            <!-- IMAGE -->
                             <div class="w-full h-48 bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden mb-3 relative">
                                 <img th:if="${sp.anhDaiDien() != null}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}"
                                      class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
@@ -242,11 +243,11 @@
                                 </div>
                             </div>
 
-                            <!-- Brand & Title -->
+                            <!-- BRAND & TITLE -->
                             <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
                             <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition" th:text="${sp.tenSanPham()}">iPhone</h3>
 
-                            <!-- Specs -->
+                            <!-- SPECS -->
                             <div class="bg-surface-container-low rounded-lg p-2 my-2.5 flex flex-col gap-1">
                                 <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
                                     <span class="material-symbols-outlined text-[15px] text-primary">memory</span>
@@ -258,7 +259,7 @@
                                 </div>
                             </div>
 
-                            <!-- Color Swatches -->
+                            <!-- COLOR SWATCHES -->
                             <div class="flex items-center gap-2 mb-3">
                                 <span class="text-[11px] text-outline">Màu:</span>
                                 <div class="w-4 h-4 rounded-full bg-[#d4c3b3] shadow-xs cursor-pointer ring-2 ring-primary"></div>
@@ -267,7 +268,7 @@
                                 <div class="w-4 h-4 rounded-full bg-[#3c3b37] shadow-xs cursor-pointer"></div>
                             </div>
 
-                            <!-- Pricing -->
+                            <!-- PRICING -->
                             <div class="flex flex-col gap-0.5">
                                 <div class="flex items-baseline gap-2">
                                     <span class="font-display font-bold text-[24px]" th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
@@ -280,42 +281,55 @@
                             </div>
                         </div>
 
-                        <!-- Actions -->
+                        <!-- ACTIONS -->
                         <div class="pt-4 mt-4 flex flex-col gap-2 border-t border-outline-variant/20">
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
                                 <span class="text-[12px] text-primary font-semibold">So sánh (0/3)</span>
                             </label>
+
                             <div class="grid grid-cols-2 gap-2">
-                                <!-- ĐÃ SỬA: thêm vào giỏ (POST /cart/them-nhanh/{id}) thay cho link /products/{id} -->
-                                <form th:action="@{/cart/them-nhanh/{id}(id=${sp.id()})}" method="post" class="contents">
+
+                                <!-- ADD TO CART: AJAX -->
+                                <form th:action="@{/cart/them-nhanh/{id}(id=${sp.id()})}"
+                                      method="post"
+                                      class="contents js-add-cart">
+
                                     <input type="hidden" name="trang" th:value="${trang.number}">
-                                    <button type="submit" th:disabled="${!sp.conHang()}"
+
+                                    <button type="submit"
+                                            th:disabled="${!sp.conHang()}"
                                             class="py-2 px-3 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold text-center hover:brightness-95 flex items-center justify-center gap-1 cursor-pointer border-0 disabled:opacity-50 disabled:cursor-not-allowed">
                                         <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                                         <span class="hidden sm:inline">Giỏ hàng</span>
                                     </button>
                                 </form>
+
+                                <!-- BUY NOW -->
                                 <form th:action="@{/cart/mua-ngay/{id}(id=${sp.id()})}" method="post" class="contents">
-                                    <button type="submit" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary cursor-pointer border-0">Mua ngay</button>
+                                    <button type="submit" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary cursor-pointer border-0">
+                                        Mua ngay
+                                    </button>
                                 </form>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Empty state -->
+                <!-- EMPTY STATE -->
                 <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
                     <span class="material-symbols-outlined text-[48px]">inventory_2</span>
                     <p class="mt-2">Chưa có sản phẩm nào đang bán.</p>
                 </div>
 
-                <!-- Pagination -->
+                <!-- PAGINATION -->
                 <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
                     <a th:if="${!trang.first}" th:href="@{/(page=${trang.number - 1})}"
                        class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
+
                     <span class="px-4 py-2 text-[14px] text-on-surface-variant"
                           th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
+
                     <a th:if="${!trang.last}" th:href="@{/(page=${trang.number + 1})}"
                        class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
                 </div>
@@ -323,5 +337,130 @@
         </div>
     </section>
 </main>
+<script>
+    /**
+     * Thêm sản phẩm vào giỏ hàng bằng AJAX.
+     * Không tải lại trang, không chuyển hướng.
+     */
+    document.addEventListener('submit', async function (event) {
+
+        const form = event.target.closest('form.js-add-cart');
+
+        if (!form) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const button = form.querySelector('button[type="submit"]');
+
+        if (!button || button.disabled) {
+            return;
+        }
+
+        const oldButtonHtml = button.innerHTML;
+
+        button.disabled = true;
+
+        button.innerHTML =
+            '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>' +
+            '<span>Đang thêm...</span>';
+
+        try {
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    'Không thể thêm sản phẩm vào giỏ hàng. Vui lòng thử lại.'
+                );
+            }
+
+            // Lấy HTML phản hồi từ server
+            const responseHtml = await response.text();
+
+            const parser = new DOMParser();
+
+            const newDocument = parser.parseFromString(
+                responseHtml,
+                'text/html'
+            );
+
+            // Cập nhật navbar để hiển thị số lượng giỏ hàng mới
+            const currentHeader = document.querySelector('header');
+
+            const updatedHeader = newDocument.querySelector('header');
+
+            if (currentHeader && updatedHeader) {
+                currentHeader.replaceWith(updatedHeader);
+            }
+
+            // Thông báo thành công
+            showCartToast('Đã thêm sản phẩm vào giỏ hàng!');
+
+        } catch (error) {
+
+            showCartToast(
+                error.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng!',
+                true
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+            button.innerHTML = oldButtonHtml;
+        }
+    });
+
+
+    /**
+     * Hiển thị thông báo thêm giỏ hàng
+     */
+    function showCartToast(message, isError = false) {
+
+        let toast = document.getElementById('cart-add-toast');
+
+        if (!toast) {
+
+            toast = document.createElement('div');
+
+            toast.id = 'cart-add-toast';
+
+            toast.className =
+                'fixed top-20 right-5 z-[9999] max-w-sm rounded-xl px-5 py-3 shadow-lg text-sm font-semibold';
+
+            toast.setAttribute('role', 'status');
+
+            document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+
+        toast.style.background = isError
+            ? '#fee2e2'
+            : '#e7f6ec';
+
+        toast.style.color = isError
+            ? '#b91c1c'
+            : '#0f7a3d';
+
+        toast.style.display = 'block';
+
+        clearTimeout(window.cartToastTimer);
+
+        window.cartToastTimer = setTimeout(function () {
+            toast.remove();
+        }, 2800);
+    }
+</script>
+
 </body>
 </html>
