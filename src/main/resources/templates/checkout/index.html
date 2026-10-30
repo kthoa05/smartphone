@@ -210,9 +210,7 @@
                         <input type="checkbox" th:field="*{luuDiaChi}" class="w-4 h-4 accent-[#006194]">
                         Lưu địa chỉ này vào sổ địa chỉ
                     </label>
-                    <datalist id="ds-tinh-thanh">
-                        <option th:each="t : ${ {'Hà Nội','TP. Hồ Chí Minh','Hải Phòng','Đà Nẵng','Cần Thơ','Huế','An Giang','Bắc Ninh','Cà Mau','Cao Bằng','Đắk Lắk','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Tĩnh','Hưng Yên','Khánh Hòa','Lai Châu','Lâm Đồng','Lạng Sơn','Lào Cai','Nghệ An','Ninh Bình','Phú Thọ','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sơn La','Tây Ninh','Thái Nguyên','Thanh Hóa','Tuyên Quang','Vĩnh Long'} }" th:value="${t}"></option>
-                    </datalist>
+                    <datalist th:replace="~{fragments/customer-layout :: ds-tinh-thanh}"></datalist>
                 </div>
 
                 <div class="mt-4">
