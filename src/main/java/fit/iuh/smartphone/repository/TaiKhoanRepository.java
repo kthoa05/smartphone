@@ -12,4 +12,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
     boolean existsByEmail(String email);
 
     boolean existsBySoDienThoai(String soDienThoai);
+
+    /** SDT da thuoc tai khoan KHAC (dung khi sua ho so). */
+    boolean existsBySoDienThoaiAndIdNot(String soDienThoai, Long id);
 }

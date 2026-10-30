@@ -104,11 +104,17 @@
             <!-- Da dang nhap -->
             <div sec:authorize="isAuthenticated()" class="flex items-center gap-2">
                 <div class="hidden sm:flex items-center gap-2 px-2">
-                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+                    <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tai-khoan/ho-so}" title="Hồ sơ tài khoản"
+                       class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary hover:bg-primary-container">
+                        <span class="material-symbols-outlined text-[18px]">person</span>
+                    </a>
+                    <div sec:authorize="!hasRole('CUSTOMER')" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
                         <span class="material-symbols-outlined text-[18px]">person</span>
                     </div>
                     <div class="flex flex-col leading-tight text-left">
-                        <span class="text-[13px] font-semibold text-on-surface" sec:authentication="principal.hoTen">Khách</span>
+                        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tai-khoan/ho-so}" class="text-[13px] font-semibold text-on-surface hover:text-primary"
+                           sec:authentication="principal.hoTen">Khách</a>
+                        <span sec:authorize="!hasRole('CUSTOMER')" class="text-[13px] font-semibold text-on-surface" sec:authentication="principal.hoTen">Khách</span>
                         <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders}" class="text-[11px] text-primary hover:underline">Đơn hàng của tôi</a>
                     </div>
                 </div>
@@ -146,6 +152,11 @@
         <span th:text="${error}"></span>
     </div>
 </div>
+
+<!-- ============ DANH SACH TINH / THANH (34 don vi sau sap nhap 2025) cho input list="ds-tinh-thanh" ============ -->
+<datalist th:fragment="ds-tinh-thanh" id="ds-tinh-thanh">
+                        <option th:each="t : ${ {'Hà Nội','TP. Hồ Chí Minh','Hải Phòng','Đà Nẵng','Cần Thơ','Huế','An Giang','Bắc Ninh','Cà Mau','Cao Bằng','Đắk Lắk','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Tĩnh','Hưng Yên','Khánh Hòa','Lai Châu','Lâm Đồng','Lạng Sơn','Lào Cai','Nghệ An','Ninh Bình','Phú Thọ','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sơn La','Tây Ninh','Thái Nguyên','Thanh Hóa','Tuyên Quang','Vĩnh Long'} }" th:value="${t}"></option>
+                    </datalist>
 
 <!-- ============ FOOTER ============ -->
 <footer th:fragment="footer" class="bg-surface-container-low border-t border-outline-variant/40 mt-12">
