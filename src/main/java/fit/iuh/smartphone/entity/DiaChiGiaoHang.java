@@ -35,6 +35,10 @@ public class DiaChiGiaoHang {
     @Column(name = "tinh_thanh", nullable = false, length = 100)
     private String tinhThanh;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loai_dia_chi", nullable = false)
+    private LoaiDiaChi loaiDiaChi = LoaiDiaChi.NHA_RIENG;
+
     @Column(name = "la_mac_dinh", nullable = false)
     private boolean laMacDinh = false;
 }
