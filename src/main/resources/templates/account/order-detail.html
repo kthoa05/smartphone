@@ -27,8 +27,6 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a th:href="@{/tai-khoan/don-hang}" class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold flex items-center gap-1 hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-[18px]">arrow_back</span>Danh sách đơn</a>
-                    <a th:if="${ct.choThanhToanLai()}" th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
-                       class="px-4 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-semibold hover:bg-primary">Thanh toán lại</a>
                     <button th:if="${ct.choPhepHuy()}" type="button" id="btn-mo-huy"
                             class="px-4 py-2 rounded-full border border-error text-error text-[13px] font-semibold hover:bg-error-container/50">Hủy đơn hàng</button>
                 </div>
@@ -153,8 +151,6 @@
                              th:text="${don.trangThaiThanhToan.nhan}">Chưa thanh toán</div>
                         <div th:if="${ct.thanhToan() != null and ct.thanhToan().maGiaoDich != null}" class="text-on-surface-variant tabular-nums"
                              th:text="'Mã GD: ' + ${ct.thanhToan().maGiaoDich}"></div>
-                        <div th:if="${ct.choThanhToanLai()}" class="text-error mt-1"
-                             th:text="'Hạn thanh toán: ' + ${#temporals.format(don.hanThanhToan, 'HH:mm dd/MM/yyyy')}"></div>
                     </section>
 
                     <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
@@ -191,7 +187,7 @@
                 <button type="button" data-dong-modal class="text-on-surface-variant" aria-label="Đóng"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="mt-4 rounded-xl bg-primary-fixed/50 px-4 py-3 text-[13px] text-on-primary-fixed-variant"
-                 th:text="'Đơn đã thanh toán VNPay: ' + ${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫ sẽ được hoàn về tài khoản của bạn.'"></div>
+                 th:text="'Đơn đã thanh toán: ' + ${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫ sẽ được hoàn về tài khoản của bạn.'"></div>
             <fieldset class="mt-4 flex flex-col gap-2">
                 <legend class="text-[13px] font-semibold mb-2">Lý do hủy <span class="text-error">*</span></legend>
                 <label th:each="ld : ${lyDoHuy}" class="flex items-center gap-2 text-[14px] cursor-pointer">

@@ -95,12 +95,12 @@ public class CartController {
         return "cart".equals(ve) ? "redirect:/cart" : "redirect:/?page=" + Math.max(trang, 0);
     }
 
-    /** "Mua ngay" tu the san pham -> them vao gio roi sang trang dat hang (Guest se bi yeu cau dang nhap). */
+    /** "Mua ngay" tu the san pham -> sang trang dat hang rieng, khong qua gio (Guest se bi yeu cau dang nhap). */
     @PostMapping("/mua-ngay/{sanPhamId}")
     public String muaNgay(@PathVariable Long sanPhamId, HttpSession session, RedirectAttributes ra) {
         try {
             gioHangService.muaNgay(session, sanPhamId);
-            return "redirect:/checkout";
+            return "redirect:/checkout/mua-ngay";
         } catch (NghiepVuException e) {
             ra.addFlashAttribute("error", e.getMessage());
             return "redirect:/";

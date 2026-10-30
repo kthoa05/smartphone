@@ -20,7 +20,6 @@ public record DonHangChiTietView(
         List<LichSuTrangThaiDonHang> lichSu, // dong thoi gian trang thai
         ThanhToan thanhToan,                 // lan thanh toan gan nhat (co the null)
         boolean choPhepHuy,
-        boolean choThanhToanLai,
         DieuKienDoiTra dieuKien,
         Map<Long, List<YeuCauDoiTra>> yeuCau  // chiTietId -> yeu cau doi / tra (moi nhat truoc)
 ) {
