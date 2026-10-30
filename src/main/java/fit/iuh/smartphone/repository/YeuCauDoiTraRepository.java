@@ -20,8 +20,20 @@ public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long
             "chiTietDonHang.phienBan.sanPham", "phienBanMoi", "donHangThayThe"})
     Optional<YeuCauDoiTra> findByMaYeuCauAndKhachHangId(String maYeuCau, Long khachHangId);
 
+    @EntityGraph(attributePaths = {"chiTietDonHang", "chiTietDonHang.donHang", "chiTietDonHang.phienBan",
+            "chiTietDonHang.phienBan.sanPham", "phienBanMoi", "donHangThayThe"})
+    Optional<YeuCauDoiTra> findByMaYeuCau(String maYeuCau);
+
     @EntityGraph(attributePaths = {"chiTietDonHang", "chiTietDonHang.donHang"})
     Page<YeuCauDoiTra> findByKhachHangIdOrderByNgayGuiDesc(Long khachHangId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"chiTietDonHang", "chiTietDonHang.donHang", "chiTietDonHang.phienBan",
+            "chiTietDonHang.phienBan.sanPham", "phienBanMoi"})
+    Page<YeuCauDoiTra> findAllByOrderByNgayGuiDesc(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"chiTietDonHang", "chiTietDonHang.donHang", "chiTietDonHang.phienBan",
+            "chiTietDonHang.phienBan.sanPham", "phienBanMoi"})
+    Page<YeuCauDoiTra> findByTrangThaiOrderByNgayGuiDesc(TrangThaiYeuCau trangThai, Pageable pageable);
 
     /** Yeu cau cua cac dong don (hien tren lich su / chi tiet don). Moi nhat truoc. */
     @EntityGraph(attributePaths = {"chiTietDonHang"})
@@ -39,4 +51,6 @@ public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long
     String timMaLonNhat(@Param("tienTo") String tienTo);
 
     long countByKhachHangIdAndTrangThaiIn(Long khachHangId, Collection<TrangThaiYeuCau> trangThais);
+
+    long countByTrangThai(TrangThaiYeuCau trangThai);
 }
