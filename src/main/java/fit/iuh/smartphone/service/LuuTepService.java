@@ -1,12 +1,12 @@
 package fit.iuh.smartphone.service;
 
-import fit.iuh.smartphone.config.DanhGiaProperties;
 import fit.iuh.smartphone.config.UploadConfig;
 import fit.iuh.smartphone.entity.DanhGiaMoRong.TepDinhKem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.UUID;
 
 /**
- * Luu / xoa anh-video danh gia tren dia. Loai file xac dinh bang MAGIC BYTES (khong tin duoi file
+ * Luu / xoa anh-video upload (danh gia, doi tra) tren dia. Loai file xac dinh bang MAGIC BYTES (khong tin duoi file
  * hay Content-Type trinh duyet gui). Ten file luu = UUID ngau nhien, khong dung ten nguoi dung lam duong dan.
  */
 @Service
@@ -29,11 +29,9 @@ public class LuuTepService {
     public enum LoaiTep { ANH_JPG, ANH_PNG, VIDEO_MP4 }
 
     private final Path thuMucGoc;
-    private final DanhGiaProperties props;
 
-    public LuuTepService(@Qualifier("thuMucUpload") Path thuMucGoc, DanhGiaProperties props) {
+    public LuuTepService(@Qualifier("thuMucUpload") Path thuMucGoc) {
         this.thuMucGoc = thuMucGoc;
-        this.props = props;
     }
 
     /** Nhan dien loai tep theo noi dung. null = khong phai JPG / PNG / MP4. */
@@ -58,30 +56,37 @@ public class LuuTepService {
         return null;
     }
 
-    /** Kiem tra 1 tep: dung loai + dung dung luong. Tra ve thong bao loi (hien cho khach) hoac null neu hop le. */
-    public String kiemTra(MultipartFile tep) {
+    /**
+     * Kiem tra 1 tep: dung loai + dung dung luong (gioi han do noi goi truyen vao, lay tu config).
+     * Tra ve thong bao loi (hien cho khach) hoac null neu hop le.
+     */
+    public String kiemTra(MultipartFile tep, DataSize anhToiDa, DataSize videoToiDa) {
         var loai = nhanDien(tep);
         var ten = tenHienThi(tep);
         if (loai == null) {
             return "Chỉ chấp nhận JPG/PNG hoặc MP4 (đã từ chối tệp: " + ten + ")";
         }
-        if (loai == LoaiTep.VIDEO_MP4 && tep.getSize() > props.getVideoToiDa().toBytes()) {
-            return "Video vượt quá " + props.videoToiDaHienThi() + ": " + ten;
+        if (loai == LoaiTep.VIDEO_MP4 && tep.getSize() > videoToiDa.toBytes()) {
+            return "Video vượt quá " + videoToiDa.toMegabytes() + "MB: " + ten;
         }
-        if (loai != LoaiTep.VIDEO_MP4 && tep.getSize() > props.getAnhToiDa().toBytes()) {
-            return "Ảnh vượt quá " + props.anhToiDaHienThi() + ": " + ten;
+        if (loai != LoaiTep.VIDEO_MP4 && tep.getSize() > anhToiDa.toBytes()) {
+            return "Ảnh vượt quá " + anhToiDa.toMegabytes() + "MB: " + ten;
         }
         return null;
     }
 
-    /** Ghi tep xuong dia (da kiem tra truoc). Tra ve thong tin tep de luu vao Mongo. */
+    /** Ghi tep danh gia vao danh-gia/yyyy/MM/ (da kiem tra truoc). */
     public TepDinhKem luu(MultipartFile tep) {
+        var homNay = LocalDate.now();
+        return luu(tep, Path.of("danh-gia", String.valueOf(homNay.getYear()), String.format("%02d", homNay.getMonthValue())));
+    }
+
+    /** Ghi tep vao thu muc con (tuong doi trong thu muc upload), ten = UUID ngau nhien. */
+    public TepDinhKem luu(MultipartFile tep, Path thuMucCon) {
         var loai = nhanDien(tep);
         if (loai == null) {
             throw new NghiepVuException("Tệp không hợp lệ: " + tenHienThi(tep));
         }
-        var homNay = LocalDate.now();
-        var thuMucCon = Path.of("danh-gia", String.valueOf(homNay.getYear()), String.format("%02d", homNay.getMonthValue()));
         var duoi = switch (loai) {
             case ANH_JPG -> ".jpg";
             case ANH_PNG -> ".png";

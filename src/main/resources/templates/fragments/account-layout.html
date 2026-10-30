@@ -20,6 +20,50 @@
     <span th:text="${tt.nhan}">Chờ xác nhận</span>
 </span>
 
+<!-- Badge trang thai yeu cau doi / tra: th:replace="~{fragments/account-layout :: badgeYeuCau(${yc})}" -->
+<span th:fragment="badgeYeuCau(yc)"
+      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap"
+      th:classappend="${yc.trangThai.name() == 'CHO_DUYET'} ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
+                    : (${yc.trangThai.name() == 'DA_DUYET'} ? 'bg-primary-fixed text-on-primary-fixed-variant'
+                    : (${yc.trangThai.name() == 'HOAN_TAT'} ? 'bg-[#e7f6ec] text-[#0f7a3d]' : 'bg-error-container text-on-error-container'))">
+    <span class="material-symbols-outlined text-[14px]"
+          th:text="${yc.trangThai.name() == 'CHO_DUYET'} ? 'hourglass_top' : (${yc.trangThai.name() == 'DA_DUYET'} ? (${yc.daNhanLaiHang} ? 'autorenew' : 'task_alt')
+                 : (${yc.trangThai.name() == 'HOAN_TAT'} ? 'done_all' : 'cancel'))">hourglass_top</span>
+    <span th:text="${yc.trangThai.name() == 'DA_DUYET' and yc.daNhanLaiHang} ? 'Đang xử lý' : ${yc.trangThai.nhan}">Chờ xét duyệt</span>
+</span>
+
+<!-- Tien trinh 4 buoc yeu cau doi / tra: th:replace="~{fragments/account-layout :: tienTrinhYeuCau(${yc})}" -->
+<ol th:fragment="tienTrinhYeuCau(yc)" class="grid grid-cols-2 md:grid-cols-4 gap-3" th:with="b=${yc.buocHienTai()}, tuChoi=${yc.trangThai.name() == 'TU_CHOI'}">
+    <li th:each="buoc : ${ {1, 2, 3, 4} }" class="rounded-xl p-4 border"
+        th:classappend="${tuChoi and buoc == 2} ? 'border-error bg-error-container/40' : (${buoc == b} ? 'border-primary bg-primary-fixed/40' : (${buoc < b} ? 'border-transparent bg-surface-container-low' : 'border-transparent bg-surface-container-low opacity-60'))">
+        <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-[14px] font-bold"
+                  th:classappend="${tuChoi and buoc == 2} ? 'bg-error text-on-error' : (${buoc <= b} ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant')">
+                <span th:if="${tuChoi and buoc == 2}" class="material-symbols-outlined text-[18px]">close</span>
+                <span th:if="${!(tuChoi and buoc == 2) and buoc < b}" class="material-symbols-outlined text-[18px]">check</span>
+                <span th:if="${!(tuChoi and buoc == 2) and buoc >= b}" th:text="${buoc}">1</span>
+            </span>
+            <span th:if="${buoc == b and !tuChoi and yc.trangThai.name() != 'HOAN_TAT'}" class="text-[10px] font-bold uppercase tracking-wider text-primary">Đang tiến hành</span>
+        </div>
+        <div class="font-semibold text-[14px] mt-2"
+             th:text="${buoc == 1} ? '1. Chờ xét duyệt' : (${buoc == 2} ? (${tuChoi} ? '2. Bị từ chối' : '2. Đã duyệt') : (${buoc == 3} ? '3. Đang xử lý' : '4. Hoàn tất'))">Bước</div>
+        <div class="text-[12px] text-on-surface-variant mt-0.5"
+             th:text="${buoc == 1} ? 'Kiểm tra ảnh, video và lý do yêu cầu.'
+                   : (${buoc == 2} ? (${tuChoi} ? 'Yêu cầu không đủ điều kiện.' : 'Nhận hướng dẫn gửi sản phẩm về cửa hàng.')
+                   : (${buoc == 3} ? 'Cửa hàng nhận và kiểm tra sản phẩm thực tế.'
+                   : (${yc.loai.name() == 'DOI'} ? 'Sản phẩm thay thế được gửi cho bạn.' : 'Tiền được hoàn về phương thức ban đầu.')))">Mô tả</div>
+    </li>
+</ol>
+
+<!-- Anh / video minh chung: th:replace="~{fragments/account-layout :: mediaYeuCau(${media})}" -->
+<div th:fragment="mediaYeuCau(media)" class="flex flex-wrap gap-2">
+    <th:block th:each="m : ${media}">
+        <a th:unless="${m.laVideo()}" th:href="${m.url}" target="_blank" rel="noopener" class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container-low block">
+            <img th:src="${m.url}" alt="Ảnh minh chứng" class="w-full h-full object-cover" loading="lazy"></a>
+        <video th:if="${m.laVideo()}" th:src="${m.url}" controls preload="metadata" class="h-20 rounded-lg bg-on-surface"></video>
+    </th:block>
+</div>
+
 <!-- Hang sao 1..5: th:replace="~{fragments/account-layout :: sao(${dg.soSao}, 'text-[18px]')}" -->
 <span th:fragment="sao(soSao, coChu)" class="inline-flex text-tertiary">
     <span th:each="n : ${#numbers.sequence(1, 5)}" class="material-symbols-outlined" th:classappend="${coChu}"
@@ -77,15 +121,15 @@
                th:classappend="${active == 'don-hang'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span class="flex-1">Lịch sử đơn hàng</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums"
-                      th:classappend="${active == 'don-hang'} ? 'bg-primary text-on-primary' : 'bg-surface-container-high'"
-                      th:text="${hoSo.soDonHang()}">0</span>
+                <span th:if="${active == 'don-hang'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
-            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+            <a th:href="@{/tai-khoan/doi-tra}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'doi-tra'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
                 <span class="material-symbols-outlined text-[20px]">sync_alt</span>
                 <span class="flex-1">Yêu cầu đổi &amp; trả hàng</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high">Sắp có</span>
-            </div>
+                <span th:if="${active == 'doi-tra'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
             <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
                 <span class="material-symbols-outlined text-[20px]">location_on</span>
                 <span class="flex-1">Sổ địa chỉ nhận hàng</span>

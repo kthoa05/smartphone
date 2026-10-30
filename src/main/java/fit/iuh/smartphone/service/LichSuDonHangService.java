@@ -1,5 +1,7 @@
 package fit.iuh.smartphone.service;
 
+import fit.iuh.smartphone.config.DoiTraProperties;
+import fit.iuh.smartphone.dto.DieuKienDoiTra;
 import fit.iuh.smartphone.dto.DonHangChiTietView;
 import fit.iuh.smartphone.dto.DonHangTomTat;
 import fit.iuh.smartphone.entity.ChiTietDonHang;
@@ -10,6 +12,7 @@ import fit.iuh.smartphone.entity.SanPhamNoiDung;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
 import fit.iuh.smartphone.entity.TrangThaiGiaoDich;
 import fit.iuh.smartphone.entity.TrangThaiThanhToan;
+import fit.iuh.smartphone.entity.YeuCauDoiTra;
 import fit.iuh.smartphone.event.AuditEvent;
 import fit.iuh.smartphone.repository.ChiTietDonHangRepository;
 import fit.iuh.smartphone.repository.DanhGiaRepository;
@@ -17,6 +20,7 @@ import fit.iuh.smartphone.repository.DonHangRepository;
 import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
 import fit.iuh.smartphone.repository.ThanhToanRepository;
+import fit.iuh.smartphone.repository.YeuCauDoiTraRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +68,8 @@ public class LichSuDonHangService {
     private final SanPhamNoiDungRepository noiDungRepository;
     private final DatHangService datHangService;
     private final ApplicationEventPublisher eventPublisher;
+    private final YeuCauDoiTraRepository yeuCauRepository;
+    private final DoiTraProperties doiTraProperties;
 
     @Transactional(readOnly = true)
     public Page<DonHangTomTat> danhSach(Long khachHangId, TrangThaiDonHang loc, int trang) {
@@ -82,13 +88,18 @@ public class LichSuDonHangService {
                 : danhGiaRepository.findByChiTietDonHangIdIn(tatCaCt.stream().map(ChiTietDonHang::getId).toList())
                 .stream().map(DanhGia::getChiTietDonHangId).collect(Collectors.toSet());
         var anh = layAnh(tatCaCt);
+        var ycTheoDon = tatCaCt.isEmpty() ? Map.<Long, List<YeuCauDoiTra>>of()
+                : yeuCauRepository.findByChiTietDonHangIdInOrderByNgayGuiDesc(tatCaCt.stream().map(ChiTietDonHang::getId).toList())
+                .stream().collect(Collectors.groupingBy(y -> y.getChiTietDonHang().getDonHang().getId()));
 
         var now = LocalDateTime.now();
         return page.map(don -> {
             var cts = ctTheoDon.getOrDefault(don.getId(), List.of());
             var chuaDanhGia = don.getTrangThai() == TrangThaiDonHang.DA_GIAO
                     ? (int) cts.stream().filter(ct -> !daDanhGia.contains(ct.getId())).count() : 0;
-            return new DonHangTomTat(don, cts, anh, chuaDanhGia, choPhepHuy(don), don.choPhepThanhToanVnPay(now));
+            return new DonHangTomTat(don, cts, anh, chuaDanhGia, choPhepHuy(don), don.choPhepThanhToanVnPay(now),
+                    DieuKienDoiTra.tinh(don, doiTraProperties.getSoNgayDoiTra(), now),
+                    ycTheoDon.getOrDefault(don.getId(), List.of()));
         });
     }
 
@@ -112,10 +123,15 @@ public class LichSuDonHangService {
         var danhGia = cts.isEmpty() ? Map.<Long, DanhGia>of()
                 : danhGiaRepository.findByChiTietDonHangIdIn(cts.stream().map(ChiTietDonHang::getId).toList()).stream()
                 .collect(Collectors.toMap(DanhGia::getChiTietDonHangId, Function.identity()));
+        var yeuCau = cts.isEmpty() ? Map.<Long, List<YeuCauDoiTra>>of()
+                : yeuCauRepository.findByChiTietDonHangIdInOrderByNgayGuiDesc(cts.stream().map(ChiTietDonHang::getId).toList())
+                .stream().collect(Collectors.groupingBy(y -> y.getChiTietDonHang().getId()));
+        var now = LocalDateTime.now();
         return new DonHangChiTietView(don, cts, layAnh(cts), danhGia,
                 lichSuRepository.findByDonHangIdOrderByThoiGianAscIdAsc(don.getId()),
                 thanhToanRepository.findFirstByDonHangIdOrderByIdDesc(don.getId()).orElse(null),
-                choPhepHuy(don), don.choPhepThanhToanVnPay(LocalDateTime.now()));
+                choPhepHuy(don), don.choPhepThanhToanVnPay(now),
+                DieuKienDoiTra.tinh(don, doiTraProperties.getSoNgayDoiTra(), now), yeuCau);
     }
 
     /**
