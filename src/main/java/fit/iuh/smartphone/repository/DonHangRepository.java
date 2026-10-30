@@ -5,6 +5,8 @@ import fit.iuh.smartphone.entity.PhuongThucThanhToan;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
 import fit.iuh.smartphone.entity.TrangThaiThanhToan;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -31,6 +33,16 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     String timMaLonNhat(@Param("tienTo") String tienTo);
 
     long countByKhachHangTaiKhoanId(Long khachHangId);
+
+    /** Lich su don cua khach, moi nhat truoc (index don_hang_index_7: khach_hang_id, ngay_lap). */
+    Page<DonHang> findByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId, Pageable pageable);
+
+    Page<DonHang> findByKhachHangTaiKhoanIdAndTrangThaiOrderByNgayLapDesc(Long khachHangId, TrangThaiDonHang trangThai,
+                                                                         Pageable pageable);
+
+    /** So don theo tung trang thai cua khach -> so tren cac tab loc. Moi phan tu: [TrangThaiDonHang, Long]. */
+    @Query("SELECT d.trangThai, COUNT(d) FROM DonHang d WHERE d.khachHang.taiKhoanId = :khachHangId GROUP BY d.trangThai")
+    List<Object[]> demTheoTrangThai(@Param("khachHangId") Long khachHangId);
 
     /** So don (khong tinh don huy) cua khach. 0 = chua co don dau tien. */
     long countByKhachHangTaiKhoanIdAndTrangThaiNot(Long khachHangId, TrangThaiDonHang trangThai);

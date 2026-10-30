@@ -115,7 +115,7 @@
                         <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tai-khoan/ho-so}" class="text-[13px] font-semibold text-on-surface hover:text-primary"
                            sec:authentication="principal.hoTen">Khách</a>
                         <span sec:authorize="!hasRole('CUSTOMER')" class="text-[13px] font-semibold text-on-surface" sec:authentication="principal.hoTen">Khách</span>
-                        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders}" class="text-[11px] text-primary hover:underline">Đơn hàng của tôi</a>
+                        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tai-khoan/don-hang}" class="text-[11px] text-primary hover:underline">Đơn hàng của tôi</a>
                     </div>
                 </div>
                 <form th:action="@{/logout}" method="post">
