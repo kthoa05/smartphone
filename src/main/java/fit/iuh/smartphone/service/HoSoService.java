@@ -11,6 +11,7 @@ import fit.iuh.smartphone.repository.KhachHangRepository;
 import fit.iuh.smartphone.repository.TaiKhoanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ public class HoSoService {
     private final HangThanhVienRepository hangRepository;
     private final DonHangRepository donHangRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public HoSoView layHoSo(Long khachHangId) {
@@ -130,6 +132,22 @@ public class HoSoService {
         eventPublisher.publishEvent(new AuditEvent(khachHangId, "CUSTOMER", "PROFILE_UPDATE", "TAI_KHOAN",
                 khachHangId, truoc, sau, ip));
         return true;
+    }
+
+    /**
+     * Doi mat khau: mat khau hien tai phai dung (BCrypt). Sai -> NghiepVuException (controller gan vao o mat khau hien tai).
+     * Ghi audit_log PASSWORD_CHANGE sau commit, KHONG kem gia tri mat khau.
+     */
+    @Transactional
+    public void doiMatKhau(Long khachHangId, String matKhauHienTai, String matKhauMoi, String ip) {
+        var tk = taiKhoanRepository.findById(khachHangId)
+                .orElseThrow(() -> new NghiepVuException("Không tìm thấy tài khoản"));
+        if (!passwordEncoder.matches(matKhauHienTai, tk.getMatKhauHash())) {
+            throw new NghiepVuException("Mật khẩu hiện tại không đúng");
+        }
+        tk.setMatKhauHash(passwordEncoder.encode(matKhauMoi));
+        eventPublisher.publishEvent(new AuditEvent(khachHangId, "CUSTOMER", "PASSWORD_CHANGE", "TAI_KHOAN",
+                khachHangId, Map.of(), Map.of(), ip));
     }
 
     private static void ghiThayDoi(Map<String, Object> truoc, Map<String, Object> sau, String truong,

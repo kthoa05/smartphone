@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Yêu cầu đổi & trả hàng')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold">Yêu cầu đổi &amp; trả hàng</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'doi-tra')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 class="font-display font-extrabold text-[30px] leading-tight">Yêu cầu đổi &amp; trả hàng</h1>
+                    <p class="text-[14px] text-on-surface-variant mt-1">Theo dõi tiến độ xét duyệt các yêu cầu đổi hàng và trả hàng hoàn tiền.</p>
+                </div>
+                <a th:href="@{/tai-khoan/don-hang(trangThai='DA_GIAO')}"
+                   class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold flex items-center gap-1 hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-[18px]">add</span>Tạo yêu cầu mới</a>
+            </div>
+
+            <div th:if="${trangYeuCau.isEmpty()}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-10 flex flex-col items-center text-center">
+                <span class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[32px]">sync_alt</span></span>
+                <div class="font-display font-bold text-[18px] mt-4">Bạn chưa có yêu cầu đổi / trả nào</div>
+                <p class="text-[13px] text-on-surface-variant mt-1">Đơn đã giao trong thời hạn đổi/trả sẽ có nút "Yêu cầu đổi hàng" / "Yêu cầu trả hàng".</p>
+            </div>
+
+            <a th:each="yc : ${trangYeuCau.content}" th:href="@{/tai-khoan/doi-tra/{m}(m=${yc.maYeuCau})}"
+               class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:ring-2 hover:ring-primary/30 transition">
+                <div class="w-16 h-16 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                    <img th:if="${anh.get(yc.id)}" th:src="${anh.get(yc.id)}" th:alt="${yc.chiTietDonHang.tenSanPham}" class="w-full h-full object-contain">
+                    <span th:unless="${anh.get(yc.id)}" class="material-symbols-outlined text-outline">smartphone</span>
+                </div>
+                <div class="flex-1 min-w-0 text-[13px]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-primary" th:text="'#' + ${yc.maYeuCau}">#YC</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high" th:text="${yc.loai.nhan}">Đổi hàng</span>
+                        <span th:replace="~{fragments/account-layout :: badgeYeuCau(${yc})}"></span>
+                    </div>
+                    <div class="font-semibold text-[14px] mt-1 truncate" th:text="${yc.chiTietDonHang.tenSanPham} + ' • SL: ' + ${yc.soLuong}">Sản phẩm</div>
+                    <div class="text-on-surface-variant truncate" th:text="${yc.lyDo}">Lý do</div>
+                </div>
+                <div class="text-[12px] text-on-surface-variant sm:text-right">
+                    <div th:text="'Gửi ' + ${#temporals.format(yc.ngayGui, 'HH:mm dd/MM/yyyy')}">--</div>
+                    <div th:text="'Đơn #' + ${yc.chiTietDonHang.donHang.maDonHang}">#DH</div>
+                </div>
+                <span class="material-symbols-outlined text-on-surface-variant hidden sm:block">chevron_right</span>
+            </a>
+
+            <nav th:if="${trangYeuCau.totalPages > 1}" class="flex items-center justify-center gap-1">
+                <a th:each="i : ${#numbers.sequence(0, trangYeuCau.totalPages - 1)}" th:href="@{/tai-khoan/doi-tra(trang=${i})}"
+                   class="w-9 h-9 rounded-full flex items-center justify-center text-[14px] font-semibold tabular-nums"
+                   th:classappend="${i == trangYeuCau.number} ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-low'"
+                   th:text="${i + 1}">1</a>
+            </nav>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
