@@ -30,6 +30,8 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     @Query("SELECT MAX(d.maDonHang) FROM DonHang d WHERE d.maDonHang LIKE CONCAT(:tienTo, '%')")
     String timMaLonNhat(@Param("tienTo") String tienTo);
 
+    long countByKhachHangTaiKhoanId(Long khachHangId);
+
     /** So don (khong tinh don huy) cua khach. 0 = chua co don dau tien. */
     long countByKhachHangTaiKhoanIdAndTrangThaiNot(Long khachHangId, TrangThaiDonHang trangThai);
 
