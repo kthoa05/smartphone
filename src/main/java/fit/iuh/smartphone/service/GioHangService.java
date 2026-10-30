@@ -35,6 +35,8 @@ public class GioHangService {
     static final Duration TTL = Duration.ofDays(1);
     /** Ma giam gia khach dang chon o trang gio (de trong Session). */
     static final String SESSION_KEY_MA = "GIO_HANG_MA";
+    /** San pham khach dang "Mua ngay" (de trong Session, tach khoi gio hang). */
+    static final String SESSION_KEY_MUA_NGAY = "MUA_NGAY";
 
     private final PhienBanSanPhamRepository phienBanRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
@@ -137,13 +139,33 @@ public class GioHangService {
                 .orElseThrow(() -> new NghiepVuException("Sản phẩm đã hết hàng"));
     }
 
-    /** "Mua ngay": them phien ban re nhat (neu chua co) roi sang dat hang. */
-    public Long muaNgay(HttpSession session, Long sanPhamId) {
+    /** "Mua ngay": dat 1 cai phien ban re nhat rieng trong Session, KHONG dung toi gio hang. */
+    public void muaNgay(HttpSession session, Long sanPhamId) {
         var pb = chonPhienBanMacDinh(sanPhamId);
-        if (!layGio(session).containsKey(pb.getId())) {
-            them(session, pb.getId(), 1);
+        session.setAttribute(SESSION_KEY_MUA_NGAY, new TreeMap<>(Map.of(pb.getId(), 1)));
+    }
+
+    /** San pham dang "Mua ngay" (phienBanId -> soLuong), cung dang voi layGio(). Rong = khong co. */
+    @SuppressWarnings("unchecked")
+    public Map<Long, Integer> layMuaNgay(HttpSession session) {
+        var muaNgay = (Map<Long, Integer>) session.getAttribute(SESSION_KEY_MUA_NGAY);
+        return muaNgay == null ? Map.of() : muaNgay;
+    }
+
+    /** Dat so luong moi cho san pham "Mua ngay". Toi thieu 1, khong vuot ton. */
+    public void capNhatMuaNgay(HttpSession session, Long phienBanId, int soLuong) {
+        if (!layMuaNgay(session).containsKey(phienBanId) || soLuong < 1) {
+            return;
         }
-        return pb.getId();
+        var ton = phienBanRepository.findById(phienBanId).map(PhienBanSanPham::getSoLuongTon).orElse(0);
+        if (soLuong > ton) {
+            throw new NghiepVuException("Phiên bản này chỉ còn " + ton + " sản phẩm");
+        }
+        session.setAttribute(SESSION_KEY_MUA_NGAY, new TreeMap<>(Map.of(phienBanId, soLuong)));
+    }
+
+    public void xoaMuaNgay(HttpSession session) {
+        session.removeAttribute(SESSION_KEY_MUA_NGAY);
     }
 
     /** Dat so luong moi cho 1 dong; <= 0 thi xoa dong. Khong vuot ton. */

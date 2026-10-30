@@ -84,10 +84,6 @@ public class DonHang {
     @Column(name = "tong_tien_hoan", nullable = false, precision = 15, scale = 0)
     private BigDecimal tongTienHoan = BigDecimal.ZERO;
 
-    /** VNPAY: ngay_lap + 15 phut; qua han -> tu huy + hoan ton. COD: null. */
-    @Column(name = "han_thanh_toan")
-    private LocalDateTime hanThanhToan;
-
     /** Ngay giao thanh cong = moc 7 ngay doi/tra. */
     @Column(name = "ngay_giao")
     private LocalDateTime ngayGiao;
@@ -108,13 +104,5 @@ public class DonHang {
     public void themChiTiet(ChiTietDonHang ct) {
         ct.setDonHang(this);
         chiTiets.add(ct);
-    }
-
-    /** Don VNPay chua thanh toan, chua huy, con trong han 15 phut -> cho phep thanh toan (lai). */
-    public boolean choPhepThanhToanVnPay(LocalDateTime now) {
-        return phuongThucThanhToan == PhuongThucThanhToan.VNPAY
-                && trangThai == TrangThaiDonHang.CHO_XAC_NHAN
-                && trangThaiThanhToan == TrangThaiThanhToan.CHUA_THANH_TOAN
-                && hanThanhToan != null && now.isBefore(hanThanhToan);
     }
 }
