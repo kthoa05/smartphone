@@ -60,6 +60,8 @@ public class SecurityConfig {
                         .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login").permitAll()
                         // IPN VNPay goi server-server (khong cookie): xac thuc bang chu ky HMAC trong VnPayService
                         .requestMatchers("/thanh-toan/vnpay/ipn").permitAll()
+                        // Anh/video danh gia la noi dung cong khai (ten file UUID ngau nhien)
+                        .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/register").hasRole("GUEST")
                         // Gio hang luu Session: Guest + Customer (Admin khong mua hang)
                         .requestMatchers("/cart/**").hasAnyRole("GUEST", "CUSTOMER")

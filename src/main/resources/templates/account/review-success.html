@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Gửi đánh giá thành công')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[1280px] mx-auto px-4 py-6 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'don-hang')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5">
+            <div class="rounded-2xl bg-primary-fixed/60 px-5 py-4 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined">check</span></span>
+                <span class="text-[15px] font-semibold text-on-primary-fixed-variant">Gửi đánh giá thành công! Cảm ơn bạn đã đóng góp ý kiến cho cộng đồng AT Mobile.</span>
+            </div>
+
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 sm:p-10 flex flex-col items-center text-center">
+                <span class="w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-primary text-[40px]">task_alt</span></span>
+                <h1 class="font-display font-extrabold text-[30px] mt-5">Cảm ơn bạn đã đánh giá!</h1>
+                <p class="text-[14px] text-on-surface-variant mt-2 max-w-xl">
+                    Đánh giá của bạn đã được đăng và hiển thị trên trang sản phẩm. Đội ngũ AT Mobile có thể ẩn các nội dung vi phạm quy chế cộng đồng.
+                </p>
+
+                <div class="w-full mt-6 rounded-xl bg-surface-container-low p-4 text-left">
+                    <div class="flex items-center justify-between text-[12px] mb-3">
+                        <span class="font-semibold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">fact_check</span>
+                            <span th:text="'Tóm tắt đánh giá đơn hàng #' + ${don.maDonHang}">Tóm tắt</span></span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div th:each="v : ${dongs}" class="flex items-center gap-3 bg-surface-container-lowest rounded-xl p-3">
+                            <div class="w-14 h-14 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                                <img th:if="${v.anh()}" th:src="${v.anh()}" th:alt="${v.chiTiet().tenSanPham}" class="w-full h-full object-contain">
+                                <span th:unless="${v.anh()}" class="material-symbols-outlined text-outline">smartphone</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-semibold text-[14px] truncate" th:text="${v.chiTiet().tenSanPham}">Sản phẩm</div>
+                                <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                    <span th:replace="~{fragments/account-layout :: sao(${v.daGui().soSao}, 'text-[16px]')}"></span>
+                                    <span th:if="${v.moRong() != null and !#lists.isEmpty(v.moRong().media)}"
+                                          class="text-[11px] px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant"
+                                          th:text="${#lists.size(v.moRong().media)} + ' tệp đính kèm'"></span>
+                                    <span th:if="${v.daGui().binhLuan}" class="text-[12px] italic text-on-surface-variant truncate max-w-[260px]"
+                                          th:text="'&quot;' + ${#strings.abbreviate(v.daGui().binhLuan, 40)} + '&quot;'"></span>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">Đã hiển thị</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                    <a th:href="@{/tai-khoan/don-hang/{ma}/danh-gia/da-gui(ma=${don.maDonHang})}"
+                       class="px-6 py-3 rounded-full bg-primary text-on-primary font-semibold flex items-center justify-center gap-2 hover:bg-primary-container">
+                        <span class="material-symbols-outlined">visibility</span>Xem đánh giá của tôi</a>
+                    <a th:href="@{/}" class="px-6 py-3 rounded-full bg-surface-container-high font-semibold flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">shopping_bag</span>Tiếp tục mua sắm</a>
+                </div>
+                <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="mt-4 text-[13px] text-primary font-semibold underline"
+                   th:text="'← Quay lại chi tiết đơn hàng #' + ${don.maDonHang}">Quay lại</a>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
