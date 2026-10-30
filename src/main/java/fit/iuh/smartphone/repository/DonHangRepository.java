@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -61,4 +62,15 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
                             @Param("phuongThuc") PhuongThucThanhToan phuongThuc,
                             @Param("trangThaiThanhToan") TrangThaiThanhToan trangThaiThanhToan,
                             @Param("now") LocalDateTime now);
+
+    /** Tong chi tieu cua khach tu moc :tu (tinh theo ngay_giao): tong_thanh_toan - tong_tien_hoan. Khong co don = 0. */
+    @Query("""
+            SELECT COALESCE(SUM(d.tongThanhToan - d.tongTienHoan), 0) FROM DonHang d
+            WHERE d.khachHang.taiKhoanId = :khachHangId AND d.trangThai = :trangThai
+              AND d.trangThaiThanhToan <> :chuaThanhToan AND d.ngayGiao >= :tu
+            """)
+    BigDecimal tinhTongChiTieu(@Param("khachHangId") Long khachHangId,
+                               @Param("trangThai") TrangThaiDonHang trangThai,
+                               @Param("chuaThanhToan") TrangThaiThanhToan chuaThanhToan,
+                               @Param("tu") LocalDateTime tu);
 }

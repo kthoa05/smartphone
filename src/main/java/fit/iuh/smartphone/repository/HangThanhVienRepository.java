@@ -3,6 +3,7 @@ package fit.iuh.smartphone.repository;
 import fit.iuh.smartphone.entity.HangThanhVien;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 public interface HangThanhVienRepository extends JpaRepository<HangThanhVien, Integer> {
@@ -14,4 +15,7 @@ public interface HangThanhVienRepository extends JpaRepository<HangThanhVien, In
 
     /** Hang ngay tren hang hien tai (de tinh tien do len hang). Rong = dang o hang cao nhat. */
     Optional<HangThanhVien> findFirstByThuTuGreaterThanOrderByThuTuAsc(Integer thuTu);
+
+    /** Hang cao nhat ma tong tien dat nguong toi thieu. */
+    Optional<HangThanhVien> findFirstByTongTienToiThieuLessThanEqualOrderByThuTuDesc(BigDecimal tongTien);
 }
