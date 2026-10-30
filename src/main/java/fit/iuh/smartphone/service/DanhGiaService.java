@@ -107,7 +107,8 @@ public class DanhGiaService {
                 br.rejectValue(p + "tags", "invalid", "Đặc điểm đã chọn không hợp lệ");
             }
             var teps = d.tepCoNoiDung();
-            var loiTep = teps.stream().map(luuTepService::kiemTra).filter(m -> m != null).toList();
+            var loiTep = teps.stream().map(f -> luuTepService.kiemTra(f, props.getAnhToiDa(), props.getVideoToiDa()))
+                    .filter(m -> m != null).toList();
             if (!loiTep.isEmpty()) {
                 br.rejectValue(p + "tepTin", "invalid", String.join(" • ", loiTep));
             } else {

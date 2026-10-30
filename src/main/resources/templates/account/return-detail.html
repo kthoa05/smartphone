@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Chi tiết yêu cầu đổi / trả')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12"
+      th:with="yc=${v.yc()}, ct=${v.yc().chiTietDonHang}, don=${v.yc().chiTietDonHang.donHang}, laDoi=${v.yc().loai.name() == 'DOI'}, tt=${v.yc().trangThai.name()}">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary">Trang chủ</a><span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a><span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/doi-tra}" class="hover:text-primary">Yêu cầu đổi &amp; trả hàng</a><span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold" th:text="'#' + ${yc.maYeuCau}">#YC</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 flex flex-col gap-5">
+            <!-- Tieu de -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <a th:href="@{/tai-khoan/doi-tra}" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline mb-3">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>Danh sách yêu cầu</a>
+                <h1 class="font-display font-extrabold text-[26px] leading-tight flex flex-wrap items-center gap-3">
+                    <span th:text="(${laDoi} ? 'Chi tiết yêu cầu đổi hàng #' : 'Chi tiết yêu cầu trả hàng #') + ${yc.maYeuCau}">Chi tiết</span>
+                    <span th:replace="~{fragments/account-layout :: badgeYeuCau(${yc})}"></span>
+                </h1>
+                <p class="text-[13px] text-on-surface-variant mt-1">
+                    Tạo lúc <b th:text="${#temporals.format(yc.ngayGui, 'HH:mm dd/MM/yyyy')}">--</b> • Đơn hàng gốc:
+                    <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="font-semibold text-primary" th:text="'#' + ${don.maDonHang}">#DH</a></p>
+            </section>
+
+            <!-- Tien trinh -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[17px]">Tiến trình giải quyết yêu cầu</h2>
+                    <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant"
+                          th:text="'Bước ' + ${yc.buocHienTai()} + ' / 4'">Bước 1 / 4</span>
+                </div>
+                <ol th:replace="~{fragments/account-layout :: tienTrinhYeuCau(${yc})}"></ol>
+            </section>
+
+            <!-- ===== Khoi theo trang thai ===== -->
+            <section th:if="${tt == 'CHO_DUYET'}" class="rounded-2xl bg-tertiary-fixed/40 border border-tertiary-fixed p-5 flex items-start gap-3">
+                <span class="material-symbols-outlined text-tertiary text-[28px]">hourglass_top</span>
+                <div class="text-[13px]">
+                    <div class="font-display font-bold text-[16px]">Yêu cầu đang chờ xét duyệt</div>
+                    <p class="text-on-surface-variant mt-1">Bộ phận chăm sóc khách hàng đang kiểm tra ảnh, video mở hàng và lý do của bạn. Kết quả sẽ được gửi qua email trong vòng 2 - 4 giờ làm việc.</p>
+                </div>
+            </section>
+
+            <section th:if="${tt == 'DA_DUYET' and !yc.daNhanLaiHang}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-primary">task_alt</span></span>
+                    <div class="text-[13px]">
+                        <div class="font-display font-bold text-[16px]">Yêu cầu đã được duyệt — vui lòng gửi sản phẩm về AT Mobile</div>
+                        <p class="text-on-surface-variant mt-1" th:text="'Duyệt lúc ' + ${#temporals.format(yc.ngayDuyet, 'HH:mm dd/MM/yyyy')} + '. Quý khách mang sản phẩm đến cửa hàng hoặc gửi qua đơn vị vận chuyển theo hướng dẫn trong email.'"></p>
+                    </div>
+                </div>
+                <div th:if="${yc.ghiChuAdmin}" class="mt-3 rounded-xl bg-surface-container-low px-4 py-3 text-[13px]">
+                    <b>Ghi chú từ AT Mobile:</b> <span th:text="${yc.ghiChuAdmin}"></span></div>
+                <div class="mt-4 text-[13px] font-semibold">Checklist đóng gói trước khi bàn giao</div>
+                <ul class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
+                    <li class="rounded-xl bg-surface-container-low px-3 py-2.5 flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">inventory_2</span>Đóng gói vào hộp gốc, đủ phụ kiện &amp; quà tặng</li>
+                    <li class="rounded-xl bg-surface-container-low px-3 py-2.5 flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">logout</span>Đăng xuất iCloud / Google, tắt Find My</li>
+                    <li class="rounded-xl bg-surface-container-low px-3 py-2.5 flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">sell</span>
+                        <span th:text="'Ghi rõ mã yêu cầu #' + ${yc.maYeuCau} + ' bên ngoài kiện hàng'">Ghi mã</span></li>
+                    <li class="rounded-xl bg-surface-container-low px-3 py-2.5 flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">verified</span>Giữ nguyên tem bảo hành, không tháo rời máy</li>
+                </ul>
+            </section>
+
+            <section th:if="${tt == 'DA_DUYET' and yc.daNhanLaiHang}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 flex items-start gap-3">
+                <span class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center"><span class="material-symbols-outlined text-primary">autorenew</span></span>
+                <div class="text-[13px]">
+                    <div class="font-display font-bold text-[16px]">Cửa hàng đã nhận và đang kiểm tra sản phẩm</div>
+                    <p class="text-on-surface-variant mt-1"
+                       th:text="'Sản phẩm được AT Mobile tiếp nhận lúc ' + ${#temporals.format(yc.ngayNhanLaiHang, 'HH:mm dd/MM/yyyy')} + '. '
+                                + (${laDoi} ? 'Chúng tôi đang chuẩn bị sản phẩm thay thế cho bạn.' : 'Sau khi kiểm tra đạt, tiền sẽ được hoàn về phương thức thanh toán ban đầu.')"></p>
+                </div>
+            </section>
+
+            <section th:if="${tt == 'HOAN_TAT'}" class="rounded-2xl bg-[#e7f6ec] border border-[#b7e4c7] p-5 sm:p-6 flex items-start gap-3">
+                <span class="w-10 h-10 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined">done_all</span></span>
+                <div class="text-[13px] flex-1">
+                    <div class="font-display font-bold text-[16px] text-[#0f7a3d]" th:text="${laDoi} ? 'Đổi hàng hoàn tất' : 'Hoàn tiền thành công'">Hoàn tất</div>
+                    <p class="text-on-surface-variant mt-1" th:if="${yc.ngayHoanTat}" th:text="'Hoàn tất lúc ' + ${#temporals.format(yc.ngayHoanTat, 'HH:mm dd/MM/yyyy')} + '.'"></p>
+                    <div th:if="${laDoi and yc.donHangThayThe != null}" class="mt-3">
+                        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${yc.donHangThayThe.maDonHang})}"
+                           class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-primary text-on-primary font-semibold hover:bg-primary-container">
+                            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+                            <span th:text="'Xem đơn thay thế #' + ${yc.donHangThayThe.maDonHang}">Đơn thay thế</span></a>
+                    </div>
+                    <div th:if="${!laDoi}" class="mt-2 font-display font-extrabold text-[24px] text-[#0f7a3d] tabular-nums"
+                         th:text="${#numbers.formatDecimal(yc.soTienHoan != null ? yc.soTienHoan : v.soTienHoanDuKien(), 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+                    <div th:if="${!laDoi and yc.ngayHoanTien != null}" class="text-on-surface-variant"
+                         th:text="'Đã hoàn lúc ' + ${#temporals.format(yc.ngayHoanTien, 'HH:mm dd/MM/yyyy')} + ' về ' + ${don.phuongThucThanhToan.nhan}"></div>
+                </div>
+            </section>
+
+            <section th:if="${tt == 'TU_CHOI'}" class="rounded-2xl bg-error-container/50 border border-error/30 p-5 sm:p-6">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 rounded-full bg-error text-on-error flex items-center justify-center"><span class="material-symbols-outlined">gpp_bad</span></span>
+                    <div class="text-[13px] flex-1">
+                        <div class="font-display font-bold text-[17px] text-error uppercase"
+                             th:text="${laDoi} ? 'Yêu cầu đổi hàng không được chấp thuận' : 'Yêu cầu trả hàng không được chấp thuận'">Từ chối</div>
+                        <p class="text-on-error-container mt-1" th:if="${yc.ngayDuyet}" th:text="'Kết luận lúc ' + ${#temporals.format(yc.ngayDuyet, 'HH:mm dd/MM/yyyy')}"></p>
+                    </div>
+                </div>
+                <div class="mt-4 rounded-xl bg-surface-container-lowest px-4 py-3 text-[13px]">
+                    <div class="font-semibold text-error flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">error</span>Lý do từ chối</div>
+                    <p class="mt-1" th:text="${yc.ghiChuAdmin != null} ? ${yc.ghiChuAdmin} : 'Yêu cầu không đủ điều kiện theo chính sách đổi/trả.'">Lý do</p>
+                </div>
+                <div class="mt-3 rounded-xl bg-surface-container-lowest px-4 py-3 text-[13px]">
+                    <div class="font-semibold">Phương án hỗ trợ</div>
+                    <p class="text-on-surface-variant mt-1">Sản phẩm vẫn được hưởng chế độ bảo hành chính hãng. Nếu chưa đồng ý với kết luận, quý khách vui lòng liên hệ CSKH để được hỗ trợ khiếu nại.</p>
+                    <a href="tel:1800" class="inline-flex items-center gap-1 mt-3 px-4 py-2 rounded-full bg-error text-on-error font-semibold">
+                        <span class="material-symbols-outlined text-[18px]">call</span>Khiếu nại / Gặp CSKH: 1800-AT</a>
+                </div>
+            </section>
+
+            <!-- Lich su xu ly (dung tu cac moc thoi gian trong yeu_cau_doi_tra) -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[17px] mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">history</span>Lịch sử xử lý yêu cầu</h2>
+                <ol class="relative border-l-2 border-outline-variant/60 ml-2 flex flex-col gap-4 text-[13px]">
+                    <li th:if="${!laDoi and yc.ngayHoanTien != null}" class="ml-4"><span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full bg-[#16a34a]"></span>
+                        <div class="flex justify-between gap-3"><b>Đã hoàn tiền</b><span class="text-on-surface-variant tabular-nums" th:text="${#temporals.format(yc.ngayHoanTien, 'HH:mm dd/MM/yyyy')}"></span></div></li>
+                    <li th:if="${yc.ngayHoanTat != null}" class="ml-4"><span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full bg-[#16a34a]"></span>
+                        <div class="flex justify-between gap-3"><b>Hoàn tất yêu cầu</b><span class="text-on-surface-variant tabular-nums" th:text="${#temporals.format(yc.ngayHoanTat, 'HH:mm dd/MM/yyyy')}"></span></div></li>
+                    <li th:if="${yc.ngayNhanLaiHang != null}" class="ml-4"><span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full bg-primary"></span>
+                        <div class="flex justify-between gap-3"><b>Cửa hàng đã nhận lại sản phẩm</b><span class="text-on-surface-variant tabular-nums" th:text="${#temporals.format(yc.ngayNhanLaiHang, 'HH:mm dd/MM/yyyy')}"></span></div></li>
+                    <li th:if="${yc.ngayDuyet != null}" class="ml-4"><span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full" th:classappend="${tt == 'TU_CHOI'} ? 'bg-error' : 'bg-primary'"></span>
+                        <div class="flex justify-between gap-3"><b th:text="${tt == 'TU_CHOI'} ? 'Từ chối yêu cầu' : 'Đã duyệt yêu cầu - gửi email hướng dẫn'">Duyệt</b>
+                            <span class="text-on-surface-variant tabular-nums" th:text="${#temporals.format(yc.ngayDuyet, 'HH:mm dd/MM/yyyy')}"></span></div></li>
+                    <li class="ml-4"><span class="absolute -left-[7px] mt-1 w-3 h-3 rounded-full bg-outline-variant"></span>
+                        <div class="flex justify-between gap-3"><b>Đã tiếp nhận yêu cầu</b><span class="text-on-surface-variant tabular-nums" th:text="${#temporals.format(yc.ngayGui, 'HH:mm dd/MM/yyyy')}"></span></div>
+                        <div class="text-on-surface-variant" th:text="'Hệ thống ghi nhận yêu cầu #' + ${yc.maYeuCau} + ' kèm ' + ${v.soAnh()} + ' ảnh, ' + ${v.soVideo()} + ' video.'"></div></li>
+                </ol>
+            </section>
+        </div>
+
+        <!-- Cot phai: thong tin yeu cau -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display font-bold text-[16px]">Thông tin yêu cầu</h2>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high" th:text="${yc.loai.nhan}">Đổi hàng</span>
+                </div>
+                <div class="rounded-xl bg-surface-container-low p-3 flex gap-3">
+                    <div class="w-14 h-14 shrink-0 rounded-lg bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+                        <img th:if="${v.anhSanPham()}" th:src="${v.anhSanPham()}" th:alt="${ct.tenSanPham}" class="w-full h-full object-contain">
+                        <span th:unless="${v.anhSanPham()}" class="material-symbols-outlined text-outline">smartphone</span></div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase text-tertiary" th:text="${laDoi} ? 'Sản phẩm đổi' : 'Sản phẩm trả'">Sản phẩm</div>
+                        <div class="font-semibold" th:text="${ct.tenSanPham}">Sản phẩm</div>
+                        <div class="text-on-surface-variant" th:text="${ct.nhanPhienBan} + ' • SL: ' + ${yc.soLuong}">Đen</div>
+                    </div>
+                </div>
+                <div th:if="${laDoi and yc.phienBanMoi != null}" class="mt-3 rounded-xl bg-primary-fixed/40 p-3">
+                    <div class="text-[11px] font-bold uppercase text-on-primary-fixed-variant">Đổi sang</div>
+                    <div class="font-semibold" th:text="${yc.phienBanMoi.mauSac} + (${yc.phienBanMoi.ram != null} ? ' / ' + ${yc.phienBanMoi.ram} : '') + (${yc.phienBanMoi.dungLuong != null} ? ' / ' + ${yc.phienBanMoi.dungLuong} : '')">Phiên bản</div>
+                    <div th:if="${yc.chenhLechGia != null}" class="text-on-surface-variant"
+                         th:text="${yc.chenhLechGia.signum() == 0} ? 'Đổi 1-1, không chênh lệch' : (${yc.chenhLechGia.signum() > 0} ? 'Bạn trả thêm: ' : 'Bạn được hoàn: ') + ${#numbers.formatDecimal(yc.chenhLechGia.abs(), 1, 'POINT', 0, 'COMMA')} + '₫'"></div>
+                </div>
+                <div th:unless="${laDoi}" class="mt-3 rounded-xl bg-primary-fixed/40 p-3">
+                    <div class="text-[11px] font-bold uppercase text-on-primary-fixed-variant" th:text="${yc.soTienHoan != null} ? 'Số tiền hoàn' : 'Số tiền dự kiến hoàn'">Hoàn</div>
+                    <div class="font-display font-extrabold text-[22px] text-primary tabular-nums"
+                         th:text="${#numbers.formatDecimal(yc.soTienHoan != null ? yc.soTienHoan : v.soTienHoanDuKien(), 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+                    <div class="text-[11px] text-on-surface-variant">Theo giá đã mua, sau khi trừ phần giảm giá voucher.</div>
+                </div>
+                <div class="mt-3 rounded-xl bg-surface-container-low p-3">
+                    <div class="text-[11px] font-bold uppercase text-on-surface-variant">Lý do yêu cầu</div>
+                    <div class="font-semibold text-error flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">warning</span><span th:text="${yc.lyDo}">Lý do</span></div>
+                </div>
+                <div th:if="${yc.moTaTinhTrang}" class="mt-3 rounded-xl bg-surface-container-low p-3">
+                    <div class="text-[11px] font-bold uppercase text-on-surface-variant">Mô tả chi tiết</div>
+                    <p class="whitespace-pre-line" th:text="${yc.moTaTinhTrang}">Mô tả</p>
+                </div>
+                <div class="mt-3">
+                    <div class="font-semibold mb-2" th:text="'Hình ảnh & video minh chứng (' + ${#lists.size(v.media())} + ')'">Minh chứng</div>
+                    <div th:replace="~{fragments/account-layout :: mediaYeuCau(${v.media()})}"></div>
+                </div>
+            </section>
+            <section class="rounded-2xl bg-primary-fixed/40 border border-primary-fixed p-4 text-[13px] text-on-primary-fixed-variant flex gap-2">
+                <span class="material-symbols-outlined text-[18px]">mail</span>Bạn sẽ nhận email thông báo ở mỗi bước xử lý của yêu cầu.</section>
+            <section class="rounded-2xl bg-surface-container-lowest shadow-sm p-4 flex items-center gap-3 text-[13px]">
+                <span class="material-symbols-outlined text-primary">support_agent</span>
+                <div class="flex-1"><div class="font-semibold">Cần hỗ trợ? Gọi 1800-AT</div><div class="text-on-surface-variant">8:00 - 22:00, miễn cước</div></div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>

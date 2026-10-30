@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head(${form.loai != null and form.loai.name() == 'TRA'} ? 'Yêu cầu trả hàng' : 'Yêu cầu đổi hàng')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12"
+      th:with="don=${view.don()}, dk=${view.dieuKien()}, laDoi=${form.loai == null or form.loai.name() == 'DOI'}">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang}" class="hover:text-primary">Lịch sử đơn hàng</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="hover:text-primary" th:text="'#' + ${don.maDonHang}">#DH</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold" th:text="${laDoi} ? 'Yêu cầu đổi hàng' : 'Yêu cầu trả hàng'">Yêu cầu</span>
+    </nav>
+
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant">Hậu mãi AT Mobile</span>
+            <h1 class="font-display font-extrabold text-[28px] leading-tight mt-2"
+                th:text="(${laDoi} ? 'Yêu cầu đổi hàng' : 'Yêu cầu trả hàng & hoàn tiền') + ' – Đơn #' + ${don.maDonHang}">Yêu cầu</h1>
+            <p class="text-[14px] text-on-surface-variant mt-1">Vui lòng cung cấp thông tin chi tiết và đính kèm ảnh, video mở hàng để được xét duyệt nhanh chóng.</p>
+        </div>
+        <!-- Chuyen loai yeu cau (doi danh sach ly do -> tai lai trang) -->
+        <div class="flex bg-surface-container-lowest rounded-full p-1 shadow-sm">
+            <a th:href="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang}, loai='DOI', ct=${form.chiTietId})}"
+               class="px-4 py-2 rounded-full text-[13px] font-semibold flex items-center gap-1"
+               th:classappend="${laDoi} ? 'bg-primary text-on-primary' : 'text-on-surface-variant'">
+                <span class="material-symbols-outlined text-[16px]">sync</span>Đổi hàng</a>
+            <a th:href="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang}, loai='TRA', ct=${form.chiTietId})}"
+               class="px-4 py-2 rounded-full text-[13px] font-semibold flex items-center gap-1"
+               th:classappend="${!laDoi} ? 'bg-primary text-on-primary' : 'text-on-surface-variant'">
+                <span class="material-symbols-outlined text-[16px]">undo</span>Trả hàng</a>
+        </div>
+    </div>
+
+    <form th:action="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang})}" th:object="${form}" method="post"
+          enctype="multipart/form-data" id="form-doi-tra" novalidate
+          class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          th:attr="data-so-anh-min=${gioiHan.soAnhToiThieu},data-so-anh-max=${gioiHan.soAnhToiDa},data-anh-max=${gioiHan.anhToiDa.toBytes()},data-video-max=${gioiHan.videoToiDa.toBytes()},data-la-doi=${laDoi}">
+        <input type="hidden" th:field="*{loai}">
+
+        <div class="lg:col-span-8 flex flex-col gap-5">
+            <!-- Loi tong -->
+            <div th:if="${#fields.hasAnyErrors()}" class="rounded-2xl bg-error-container px-5 py-4 flex items-start gap-3 text-[13px] text-on-error-container">
+                <span class="material-symbols-outlined text-error">error</span>
+                <div>
+                    <div class="font-semibold text-[14px]">Thông tin yêu cầu chưa hợp lệ</div>
+                    <div>Vui lòng kiểm tra các mục được đánh dấu màu đỏ. Vì lý do bảo mật, trình duyệt không giữ lại ảnh/video đã chọn — vui lòng chọn lại.</div>
+                </div>
+            </div>
+
+            <!-- 1. San pham -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">1</span>
+                        <span th:text="${laDoi} ? 'Thông tin đơn hàng & sản phẩm đổi' : 'Thông tin đơn hàng & sản phẩm trả'">Sản phẩm</span></h2>
+                    <div class="flex gap-2">
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#e7f6ec] text-[#0f7a3d]">Đã giao hàng</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant"
+                              th:text="'Còn ' + ${dk.soNgayConLai()} + ' ngày'">Còn 5 ngày</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-surface-container-low px-4 py-3 text-[13px]">
+                    <div><div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Mã đơn hàng</div>
+                        <div class="font-semibold text-primary" th:text="'#' + ${don.maDonHang}">#DH</div></div>
+                    <div><div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Ngày đặt</div>
+                        <div class="font-semibold" th:text="${#temporals.format(don.ngayLap, 'dd/MM/yyyy HH:mm')}">--</div></div>
+                    <div><div class="text-[11px] uppercase tracking-wider text-on-surface-variant">Ngày nhận hàng</div>
+                        <div class="font-semibold" th:text="${#temporals.format(don.ngayGiao, 'dd/MM/yyyy HH:mm')}">--</div></div>
+                </div>
+
+                <div class="mt-4 text-[13px] font-semibold"
+                     th:classappend="${#fields.hasErrors('chiTietId')} ? 'text-error'">Chọn sản phẩm <span class="text-error">*</span></div>
+                <div class="mt-2 flex flex-col gap-2">
+                    <label th:each="c : ${view.chiTiets()}" th:with="con=${view.conLai().get(c.id)}"
+                           class="dong-sp flex items-center gap-3 p-3 rounded-xl border-2 transition"
+                           th:classappend="${con > 0} ? 'cursor-pointer border-outline-variant/60 has-[:checked]:border-primary has-[:checked]:bg-primary-fixed/30' : 'opacity-50 border-outline-variant/40 cursor-not-allowed'"
+                           th:attr="data-con-lai=${con},data-gia-tra=${view.donGiaThucTra().get(c.id)}">
+                        <input type="radio" th:field="*{chiTietId}" th:value="${c.id}" th:disabled="${con <= 0}" class="accent-[#006194]">
+                        <div class="w-14 h-14 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                            <img th:if="${view.anh().get(c.id)}" th:src="${view.anh().get(c.id)}" th:alt="${c.tenSanPham}" class="w-full h-full object-contain">
+                            <span th:unless="${view.anh().get(c.id)}" class="material-symbols-outlined text-outline">smartphone</span>
+                        </div>
+                        <div class="flex-1 min-w-0 text-[13px]">
+                            <div class="font-semibold text-[14px] ten-sp" th:text="${c.tenSanPham}">iPhone</div>
+                            <div class="text-on-surface-variant" th:text="${c.nhanPhienBan} + ' • Đã mua: ' + ${c.soLuong}">Đen</div>
+                            <div th:if="${con <= 0}" class="text-error text-[12px]">Đã có yêu cầu cho toàn bộ số lượng</div>
+                        </div>
+                        <div class="text-right text-[13px]">
+                            <div class="font-semibold tabular-nums" th:text="${#numbers.formatDecimal(view.donGiaThucTra().get(c.id), 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+                            <div class="text-[11px] text-on-surface-variant">giá đã trả / sp</div>
+                        </div>
+                    </label>
+                </div>
+                <p th:if="${#fields.hasErrors('chiTietId')}" class="text-error text-[12px] mt-1" th:errors="*{chiTietId}"></p>
+
+                <div class="mt-4 flex items-center gap-3">
+                    <label for="soLuong" class="text-[13px] font-semibold">Số lượng <span class="text-error">*</span></label>
+                    <input th:field="*{soLuong}" type="number" min="1" step="1"
+                           class="w-24 rounded-lg border px-3 py-2 text-[14px] tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/40"
+                           th:classappend="${#fields.hasErrors('soLuong')} ? 'border-error' : 'border-outline-variant'">
+                    <span id="toi-da-sl" class="text-[12px] text-on-surface-variant"></span>
+                </div>
+                <p th:if="${#fields.hasErrors('soLuong')}" class="text-error text-[12px] mt-1" th:errors="*{soLuong}"></p>
+
+                <!-- Doi hang: chon phien ban moi (cung san pham, con hang) -->
+                <div th:if="${laDoi}" class="mt-4">
+                    <div class="text-[13px] font-semibold mb-1.5" th:classappend="${#fields.hasErrors('phienBanMoiId')} ? 'text-error'">
+                        Phiên bản muốn đổi sang <span class="text-error">*</span></div>
+                    <select th:each="c : ${view.chiTiets()}" name="phienBanMoiId" th:attr="data-ct=${c.id}"
+                            th:disabled="${form.chiTietId == null or form.chiTietId != c.id}"
+                            class="chon-pb w-full rounded-xl border px-4 py-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                            th:classappend="(${form.chiTietId == c.id} ? '' : 'hidden ') + (${#fields.hasErrors('phienBanMoiId')} ? 'border-error' : 'border-outline-variant')">
+                        <option value="">-- Chọn phiên bản --</option>
+                        <option th:each="pb : ${view.phienBanDoi().get(c.id)}" th:value="${pb.id}" th:selected="${form.phienBanMoiId == pb.id}"
+                                th:attr="data-gia=${pb.giaBan}"
+                                th:text="${pb.mauSac} + (${pb.ram != null} ? ' / ' + ${pb.ram} : '') + (${pb.dungLuong != null} ? ' / ' + ${pb.dungLuong} : '') + ' – ' + ${#numbers.formatDecimal(pb.giaBan, 1, 'POINT', 0, 'COMMA')} + '₫ (còn ' + ${pb.soLuongTon} + ')' + (${pb.id == c.phienBan.id} ? ' • cùng phiên bản' : '')">Phiên bản</option>
+                    </select>
+                    <p th:if="${#fields.hasErrors('phienBanMoiId')}" class="text-error text-[12px] mt-1" th:errors="*{phienBanMoiId}"></p>
+                    <p class="text-[12px] text-on-surface-variant mt-1">Đổi sang phiên bản đắt hơn: quý khách thanh toán phần chênh lệch; rẻ hơn: được hoàn phần chênh lệch.</p>
+                </div>
+                <div th:unless="${laDoi}" class="mt-4 rounded-xl bg-primary-fixed/40 px-4 py-3 text-[12px] text-on-primary-fixed-variant flex gap-2">
+                    <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                    <span th:text="'Tiền hoàn theo giá đã mua (sau khi trừ phần giảm giá voucher), về đúng phương thức thanh toán ban đầu ('
+                                   + ${don.phuongThucThanhToan.nhan} + ') sau khi cửa hàng nhận và kiểm tra sản phẩm.'">Hoàn tiền</span>
+                </div>
+            </section>
+
+            <!-- 2. Ly do -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[17px] flex items-center gap-2 mb-4">
+                    <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">2</span>
+                    <span th:text="${laDoi} ? 'Lý do đổi hàng & mô tả vấn đề' : 'Lý do trả hàng & mô tả vấn đề'">Lý do</span></h2>
+                <label for="lyDo" class="block text-[13px] font-semibold mb-1.5" th:classappend="${#fields.hasErrors('lyDo')} ? 'text-error'">
+                    Chọn lý do <span class="text-error">*</span></label>
+                <select th:field="*{lyDo}" class="w-full rounded-xl border px-4 py-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        th:classappend="${#fields.hasErrors('lyDo')} ? 'border-error' : 'border-outline-variant'">
+                    <option value="">-- Chọn lý do --</option>
+                    <option th:each="ld : ${lyDos}" th:value="${ld}" th:text="${ld}">Lý do</option>
+                </select>
+                <p th:if="${#fields.hasErrors('lyDo')}" class="text-error text-[12px] mt-1" th:errors="*{lyDo}"></p>
+
+                <div class="flex items-center justify-between mt-4 mb-1.5">
+                    <label for="moTa" class="text-[13px] font-semibold" th:classappend="${#fields.hasErrors('moTa')} ? 'text-error'">
+                        Mô tả chi tiết tình trạng <span class="text-error">*</span></label>
+                    <span class="text-[11px] text-on-surface-variant tabular-nums"><span id="dem-mo-ta">0</span> / <span th:text="${gioiHan.moTaToiDa}">1000</span> ký tự</span>
+                </div>
+                <textarea th:field="*{moTa}" rows="4" th:maxlength="${gioiHan.moTaToiDa}"
+                          placeholder="Ví dụ: Mở hộp kích hoạt thì màn hình xuất hiện sọc xanh dọc ở mép phải, cảm ứng đôi lúc bị đơ..."
+                          class="w-full rounded-xl border px-4 py-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                          th:classappend="${#fields.hasErrors('moTa')} ? 'border-error bg-error-container/40' : 'border-outline-variant'"></textarea>
+                <p th:if="${#fields.hasErrors('moTa')}" class="text-error text-[12px] mt-1" th:errors="*{moTa}"></p>
+                <p th:unless="${#fields.hasErrors('moTa')}" class="text-[12px] text-on-surface-variant mt-1"
+                   th:text="'Tối thiểu ' + ${gioiHan.moTaToiThieu} + ' ký tự. Mô tả càng chi tiết, yêu cầu được xử lý càng nhanh.'"></p>
+            </section>
+
+            <!-- 3. Anh minh chung -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">3</span>
+                        Hình ảnh minh chứng (ảnh chụp thực tế)</h2>
+                    <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-surface-container-high tabular-nums"><span id="so-anh">0</span>/<span th:text="${gioiHan.soAnhToiDa}">5</span> ảnh</span>
+                </div>
+                <p class="text-[12px] text-on-surface-variant mb-2"
+                   th:text="'JPG, PNG • từ ' + ${gioiHan.soAnhToiThieu} + ' đến ' + ${gioiHan.soAnhToiDa} + ' ảnh • mỗi ảnh ≤ ' + ${gioiHan.anhToiDaHienThi()} + '. Chụp cận cảnh vị trí lỗi, tem máy và vỏ hộp.'"></p>
+                <label class="block rounded-xl border-2 border-dashed px-4 py-6 text-center cursor-pointer hover:bg-surface-container-low"
+                       th:classappend="${#fields.hasErrors('anh')} ? 'border-error bg-error-container/30' : 'border-outline-variant'">
+                    <input type="file" name="anh" id="o-anh" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="sr-only">
+                    <span class="material-symbols-outlined text-primary text-[30px]">add_photo_alternate</span>
+                    <div class="text-[13px] font-semibold text-primary">Bấm để chọn ảnh từ thiết bị</div>
+                </label>
+                <div id="xem-anh" class="mt-3 flex flex-wrap gap-2"></div>
+                <p id="loi-anh" class="hidden text-error text-[12px] mt-1"></p>
+                <p th:if="${#fields.hasErrors('anh')}" class="text-error text-[12px] mt-1" th:errors="*{anh}"></p>
+            </section>
+
+            <!-- 4. Video mo hang -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">4</span>
+                        Video mở hàng &amp; bằng chứng đồng kiểm</h2>
+                    <span th:if="${gioiHan.batBuocVideo}" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-error-container text-error">BẮT BUỘC</span>
+                </div>
+                <div th:if="${gioiHan.batBuocVideo}" class="rounded-xl border border-error/40 bg-error-container/40 px-4 py-3 text-[12px] text-on-error-container mb-3">
+                    <b>Lưu ý:</b> video mở hàng là điều kiện tiên quyết. Yêu cầu sẽ không được duyệt nếu thiếu clip quay liền mạch quá trình mở hộp nguyên seal hoặc đồng kiểm cùng bưu tá.
+                </div>
+                <label class="flex items-center gap-3 rounded-xl border px-4 py-3 cursor-pointer hover:bg-surface-container-low"
+                       th:classappend="${#fields.hasErrors('video')} ? 'border-error bg-error-container/30' : 'border-outline-variant'">
+                    <span class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined">videocam</span></span>
+                    <span class="flex-1 text-[13px]">
+                        <span id="ten-video" class="font-semibold block">Chọn video MP4</span>
+                        <span class="text-on-surface-variant" th:text="'Tối đa ' + ${gioiHan.videoToiDaHienThi()}"></span>
+                    </span>
+                    <input type="file" name="video" id="o-video" accept=".mp4,video/mp4" class="sr-only">
+                    <span class="text-[12px] font-semibold text-primary">Chọn tệp</span>
+                </label>
+                <p id="loi-video" class="hidden text-error text-[12px] mt-1"></p>
+                <p th:if="${#fields.hasErrors('video')}" class="text-error text-[12px] mt-1" th:errors="*{video}"></p>
+            </section>
+
+            <!-- 5. Cam ket -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[17px] flex items-center gap-2 mb-3">
+                    <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">5</span>Cam kết &amp; thỏa thuận</h2>
+                <label class="flex items-start gap-3 text-[13px] cursor-pointer">
+                    <input type="checkbox" th:field="*{camKet}" class="w-4 h-4 mt-0.5 accent-[#006194]">
+                    <span>
+                        <span class="font-semibold">Tôi cam kết thông tin, hình ảnh và video cung cấp là chính xác.</span>
+                        <span class="block text-on-surface-variant">Sản phẩm gửi về còn nguyên vỏ hộp, đầy đủ phụ kiện, quà tặng kèm theo và đã đăng xuất khỏi tài khoản iCloud / Google cá nhân.</span>
+                    </span>
+                </label>
+                <p th:if="${#fields.hasErrors('camKet')}" class="text-error text-[12px] mt-1" th:errors="*{camKet}"></p>
+            </section>
+        </div>
+
+        <!-- Tom tat + gui -->
+        <aside class="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-36">
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display font-bold text-[17px]" th:text="${laDoi} ? 'Tóm tắt yêu cầu đổi' : 'Tóm tắt yêu cầu trả'">Tóm tắt</h2>
+                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant"
+                          th:text="${laDoi} ? 'Đổi hàng' : 'Hoàn tiền'">Đổi</span>
+                </div>
+                <dl class="flex flex-col gap-2">
+                    <div class="flex justify-between gap-3"><dt class="text-on-surface-variant">Sản phẩm</dt><dd id="tt-sp" class="font-semibold text-right">--</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-on-surface-variant">Số lượng</dt><dd id="tt-sl" class="font-semibold tabular-nums">1</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-on-surface-variant">Thời gian phản hồi</dt><dd class="font-semibold text-right">2 - 4 giờ làm việc</dd></div>
+                </dl>
+                <div class="mt-4 rounded-xl bg-primary-fixed/40 px-4 py-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-on-primary-fixed-variant"
+                         th:text="${laDoi} ? 'Chênh lệch giá dự kiến' : 'Số tiền dự kiến hoàn trả'">Dự kiến</div>
+                    <div id="tt-tien" class="font-display font-extrabold text-[26px] text-primary tabular-nums">--</div>
+                    <div id="tt-tien-ghi-chu" class="text-[11px] text-on-surface-variant">Số tiền chính thức được xác nhận sau khi cửa hàng kiểm tra sản phẩm.</div>
+                </div>
+                <div class="mt-4">
+                    <div class="font-semibold mb-2">Điều kiện hợp lệ</div>
+                    <ul class="flex flex-col gap-1.5 text-on-surface-variant">
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[#0f7a3d] text-[18px]">check_circle</span>
+                            <span th:text="'Còn trong hạn ' + ${gioiHan.soNgayDoiTra} + ' ngày (còn ' + ${dk.soNgayConLai()} + ' ngày)'">Còn hạn</span></li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[#0f7a3d] text-[18px]">check_circle</span>Đơn hàng đã giao thành công</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-outline">radio_button_unchecked</span>Có ảnh + video mở hàng</li>
+                        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-outline">radio_button_unchecked</span>Giữ nguyên tem, hộp và phụ kiện</li>
+                    </ul>
+                </div>
+                <button type="submit" id="btn-gui"
+                        class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[15px] flex items-center justify-center gap-2 hover:bg-primary disabled:opacity-50"
+                        th:text="${laDoi} ? 'GỬI YÊU CẦU ĐỔI HÀNG' : 'GỬI YÊU CẦU TRẢ HÀNG'">GỬI YÊU CẦU</button>
+                <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="block text-center mt-3 text-primary font-semibold">Hủy bỏ và quay lại đơn hàng</a>
+                <p class="mt-4 rounded-xl bg-surface-container-low px-3 py-2.5 text-[12px] text-on-surface-variant flex gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-primary">mail</span>Bạn sẽ nhận email cập nhật tiến độ ở từng bước xét duyệt.</p>
+            </section>
+        </aside>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+<script>
+    (function () {
+        var form = document.getElementById('form-doi-tra');
+        var d = form.dataset;
+        var laDoi = d.laDoi === 'true';
+        var fmt = function (n) { return Math.abs(Math.round(n)).toLocaleString('vi-VN') + '₫'; };
+        var sl = document.getElementById('soLuong');
+
+        function dongChon() { var r = form.querySelector('input[name="chiTietId"]:checked'); return r ? r.closest('.dong-sp') : null; }
+
+        function capNhat() {
+            var dong = dongChon();
+            var ctId = dong ? dong.querySelector('input').value : null;
+            // chi bat select phien ban cua dong dang chon (chi 1 phienBanMoiId duoc gui)
+            form.querySelectorAll('.chon-pb').forEach(function (s) {
+                var bat = s.dataset.ct === ctId;
+                s.disabled = !bat; s.classList.toggle('hidden', !bat);
+            });
+            var conLai = dong ? +dong.dataset.conLai : 1;
+            sl.max = conLai;
+            document.getElementById('toi-da-sl').textContent = dong ? 'Tối đa ' + conLai : '';
+            var n = Math.max(1, Math.min(+sl.value || 1, conLai));
+            document.getElementById('tt-sp').textContent = dong ? dong.querySelector('.ten-sp').textContent : '--';
+            document.getElementById('tt-sl').textContent = n;
+            var tien = document.getElementById('tt-tien'), ghiChu = document.getElementById('tt-tien-ghi-chu');
+            if (!dong) { tien.textContent = '--'; return; }
+            var daTra = +dong.dataset.giaTra * n;
+            if (!laDoi) { tien.textContent = fmt(daTra); return; }
+            var s = form.querySelector('.chon-pb:not([disabled])');
+            var opt = s && s.selectedOptions[0];
+            if (!opt || !opt.dataset.gia) { tien.textContent = '--'; ghiChu.textContent = 'Chọn phiên bản muốn đổi để xem chênh lệch.'; return; }
+            var chenh = +opt.dataset.gia * n - daTra;
+            tien.textContent = chenh === 0 ? '0₫' : (chenh > 0 ? '+' : '-') + fmt(chenh);
+            ghiChu.textContent = chenh > 0 ? 'Quý khách thanh toán thêm phần chênh lệch.' : (chenh < 0 ? 'Quý khách được hoàn phần chênh lệch.' : 'Đổi 1-1, không phát sinh chi phí.');
+        }
+        form.addEventListener('change', capNhat);
+        sl.addEventListener('input', capNhat);
+        capNhat();
+
+        var moTa = document.getElementById('moTa'), dem = document.getElementById('dem-mo-ta');
+        function demMoTa() { dem.textContent = moTa.value.length; }
+        moTa.addEventListener('input', demMoTa); demMoTa();
+
+        // Anh: xem truoc + kiem tra phia client (server kiem tra lai bang magic bytes)
+        var oAnh = document.getElementById('o-anh'), xem = document.getElementById('xem-anh'), loiAnh = document.getElementById('loi-anh');
+        oAnh.addEventListener('change', function () {
+            xem.innerHTML = '';
+            var ds = Array.prototype.slice.call(oAnh.files), loi = [];
+            ds.forEach(function (f) {
+                if (!/^image\/(jpeg|png)$/.test(f.type)) loi.push('Chỉ nhận JPG/PNG: ' + f.name);
+                else if (f.size > +d.anhMax) loi.push('Ảnh vượt quá giới hạn: ' + f.name);
+                var o = document.createElement('div');
+                o.className = 'w-24 h-24 rounded-lg overflow-hidden bg-surface-container-low';
+                if (/^image\//.test(f.type)) { var img = document.createElement('img'); img.className = 'w-full h-full object-cover'; img.src = URL.createObjectURL(f); o.appendChild(img); }
+                xem.appendChild(o);
+            });
+            if (ds.length > +d.soAnhMax) loi.push('Tối đa ' + d.soAnhMax + ' ảnh');
+            document.getElementById('so-anh').textContent = ds.length;
+            loiAnh.textContent = loi.join(' • '); loiAnh.classList.toggle('hidden', !loi.length);
+            nutGui();
+        });
+        var oVideo = document.getElementById('o-video'), loiVideo = document.getElementById('loi-video');
+        oVideo.addEventListener('change', function () {
+            var f = oVideo.files[0], loi = '';
+            document.getElementById('ten-video').textContent = f ? f.name + ' (' + (f.size / 1048576).toFixed(1) + 'MB)' : 'Chọn video MP4';
+            if (f && !(f.type === 'video/mp4' || /\.mp4$/i.test(f.name))) loi = 'Video phải là tệp MP4';
+            else if (f && f.size > +d.videoMax) loi = 'Video vượt quá giới hạn';
+            loiVideo.textContent = loi; loiVideo.classList.toggle('hidden', !loi);
+            nutGui();
+        });
+        function nutGui() {
+            document.getElementById('btn-gui').disabled = !loiAnh.classList.contains('hidden') || !loiVideo.classList.contains('hidden');
+        }
+        form.addEventListener('submit', function () {
+            var b = document.getElementById('btn-gui');
+            setTimeout(function () { b.disabled = true; b.textContent = 'ĐANG GỬI...'; }, 0);
+        });
+    })();
+</script>
+</body>
+</html>

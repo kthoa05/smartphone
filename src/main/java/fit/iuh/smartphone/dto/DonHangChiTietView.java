@@ -5,6 +5,8 @@ import fit.iuh.smartphone.entity.DanhGia;
 import fit.iuh.smartphone.entity.DonHang;
 import fit.iuh.smartphone.entity.LichSuTrangThaiDonHang;
 import fit.iuh.smartphone.entity.ThanhToan;
+import fit.iuh.smartphone.entity.TrangThaiYeuCau;
+import fit.iuh.smartphone.entity.YeuCauDoiTra;
 
 import java.util.List;
 import java.util.Map;
@@ -18,8 +20,20 @@ public record DonHangChiTietView(
         List<LichSuTrangThaiDonHang> lichSu, // dong thoi gian trang thai
         ThanhToan thanhToan,                 // lan thanh toan gan nhat (co the null)
         boolean choPhepHuy,
-        boolean choThanhToanLai
+        boolean choThanhToanLai,
+        DieuKienDoiTra dieuKien,
+        Map<Long, List<YeuCauDoiTra>> yeuCau  // chiTietId -> yeu cau doi / tra (moi nhat truoc)
 ) {
+    /** Con han va con dong chua bi yeu cau het so luong (khong tinh yeu cau bi tu choi). */
+    public boolean choPhepDoiTra() {
+        if (!dieuKien.conHan()) {
+            return false;
+        }
+        return chiTiets.stream().anyMatch(ct -> yeuCau.getOrDefault(ct.getId(), List.of()).stream()
+                .filter(y -> y.getTrangThai() != TrangThaiYeuCau.TU_CHOI)
+                .mapToInt(YeuCauDoiTra::getSoLuong).sum() < ct.getSoLuong());
+    }
+
     public boolean choPhepDanhGia() {
         return don.getTrangThai().name().equals("DA_GIAO") && danhGia.size() < chiTiets.size();
     }
