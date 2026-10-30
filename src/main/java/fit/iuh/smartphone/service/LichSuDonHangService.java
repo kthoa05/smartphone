@@ -97,7 +97,7 @@ public class LichSuDonHangService {
             var cts = ctTheoDon.getOrDefault(don.getId(), List.of());
             var chuaDanhGia = don.getTrangThai() == TrangThaiDonHang.DA_GIAO
                     ? (int) cts.stream().filter(ct -> !daDanhGia.contains(ct.getId())).count() : 0;
-            return new DonHangTomTat(don, cts, anh, chuaDanhGia, choPhepHuy(don), don.choPhepThanhToanVnPay(now),
+            return new DonHangTomTat(don, cts, anh, chuaDanhGia, choPhepHuy(don),
                     DieuKienDoiTra.tinh(don, doiTraProperties.getSoNgayDoiTra(), now),
                     ycTheoDon.getOrDefault(don.getId(), List.of()));
         });
@@ -130,18 +130,18 @@ public class LichSuDonHangService {
         return new DonHangChiTietView(don, cts, layAnh(cts), danhGia,
                 lichSuRepository.findByDonHangIdOrderByThoiGianAscIdAsc(don.getId()),
                 thanhToanRepository.findFirstByDonHangIdOrderByIdDesc(don.getId()).orElse(null),
-                choPhepHuy(don), don.choPhepThanhToanVnPay(now),
+                choPhepHuy(don),
                 DieuKienDoiTra.tinh(don, doiTraProperties.getSoNgayDoiTra(), now), yeuCau);
     }
 
     /**
      * Khach huy don (dac ta 2.3.3): chi don cua minh, dang CHO_XAC_NHAN / DA_XAC_NHAN, bat buoc ly do.
-     * Hoan ton, hoan luot ma; da thanh toan VNPay -> ghi nhan hoan tien + outbox REFUND_REQUESTED.
+     * Hoan ton, hoan luot ma; da thanh toan -> ghi nhan hoan tien + outbox REFUND_REQUESTED.
      */
     @Transactional
     public DonHang huyDon(String maDonHang, Long khachHangId, String lyDo, String ip) {
         var id = layDon(maDonHang, khachHangId).getId();
-        // Khoa dong don: tranh dung do voi IPN VNPay / job tu huy / admin doi trang thai cung luc
+        // Khoa dong don: tranh dung do voi admin doi trang thai cung luc
         var don = donHangRepository.khoaTheoId(id).orElseThrow();
         if (!choPhepHuy(don)) {
             throw new NghiepVuException(switch (don.getTrangThai()) {
@@ -159,7 +159,7 @@ public class LichSuDonHangService {
             tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
         }
         if (don.getTrangThaiThanhToan() == TrangThaiThanhToan.DA_THANH_TOAN) {
-            // Da tra qua VNPay: ghi nhan hoan tien; lenh hoan that qua API VNPay do worker / admin xu ly tu outbox
+            // Don da tra tien: ghi nhan hoan tien; viec hoan that do admin xu ly tu outbox
             for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.THANH_CONG)) {
                 tt.setTrangThai(TrangThaiGiaoDich.DA_HOAN_TIEN);
                 tt.setSoTienDaHoan(tt.getSoTien());

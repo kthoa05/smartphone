@@ -1,6 +1,5 @@
 package fit.iuh.smartphone.dto;
 
-import fit.iuh.smartphone.entity.PhuongThucThanhToan;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,8 +22,6 @@ public class DatHangForm {
     private boolean luuDiaChi = true;
 
     private String ghiChu;
-
-    private PhuongThucThanhToan phuongThucThanhToan = PhuongThucThanhToan.COD;
 
     private String maKhuyenMai;
 

@@ -119,10 +119,10 @@ Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_th
 (chi tiết trong `data/Mo_ta_quan_he_CSDL.docx`)
 
 - **MariaDB = nguồn sự thật** cho tiền, tồn kho, đơn, tài khoản, khuyến mãi. Chỉ MariaDB có `@Transactional`.
-- **MongoDB** = nội dung sản phẩm (`san_pham_noi_dung`: mô tả, thông số, ảnh), log (audit, VNPay, chat).
+- **MongoDB** = nội dung sản phẩm (`san_pham_noi_dung`: mô tả, thông số, ảnh), log (audit, chat).
   Liên kết: `san_pham_noi_dung.sanPhamId = san_pham.id` (không có FK thật giữa 2 DB).
 - **Redis** = dữ liệu tạm có TTL: `cart:{sessionId}` (giỏ), `auth:fail:{email}` / `auth:lock:{email}` (khóa 5-lần-sai),
-  `activate:{token}` (kích hoạt email), `order:pending-expire` (tự hủy đơn VNPay quá hạn).
+  `activate:{token}` (kích hoạt email).
 - **Thứ tự ghi:** MariaDB trước (trong transaction) → sau khi commit mới ghi Mongo/Redis
   (vd `@TransactionalEventListener(AFTER_COMMIT)` hoặc bảng `outbox_event`). Mongo/Redis KHÔNG rollback theo Maria.
 - Gộp dữ liệu nhiều DB ở **tầng service** (vd `ProductDetailService`), không ở controller/repository.
@@ -208,11 +208,11 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 - Login (customer + admin), logout, register.
 - Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
 - Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
-- **Đặt hàng + thanh toán** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `VnPayService`, `GioHangService`):
-  giỏ Session (`/cart/mua-ngay/{sanPhamId}`, `/cart/them`) → `/checkout` (sửa SL, sổ địa chỉ / địa chỉ mới, voucher, COD|VNPay)
-  → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`)
-  → VNPay: `/checkout/vnpay-return` + IPN `/thanh-toan/vnpay/ipn`, thanh toán lại trong 15 phút, `HuyDonQuaHanJob` tự hủy + hoàn tồn.
-  Dev: `app.vnpay.mock=true` dùng cổng giả lập `/checkout/vnpay-mock`; chạy sandbox thật thì đặt `mock=false` + `tmn-code`/`hash-secret`.
+- **Đặt hàng COD** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
+  giỏ → `/checkout`, hoặc nút Mua ngay (`/cart/mua-ngay/{sanPhamId}`) → `/checkout/mua-ngay` (lưu riêng trong Session, không đụng giỏ)
+  → sửa SL, sổ địa chỉ / địa chỉ mới, voucher → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`).
+  **Chỉ có COD:** đã gỡ toàn bộ VNPay; enum `PhuongThucThanhToan.VNPAY` + bảng `thanh_toan` chỉ giữ để đọc đơn cũ trong seed.
+- **Hạng thành viên** (`HangThanhVienService`, `TinhHangThanhVienJob`): tính lại lúc 00:05 mỗi ngày và khi khởi động. Luồng admin đổi đơn sang `DA_GIAO` phải đặt `DA_THANH_TOAN` + `ngay_giao` rồi gọi `tinhLaiHang()`.
 
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
 1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.

@@ -1,6 +1,7 @@
 package fit.iuh.smartphone.service;
 
 import fit.iuh.smartphone.dto.DongGioHang;
+import fit.iuh.smartphone.dto.VoucherView;
 import fit.iuh.smartphone.entity.KhachHang;
 import fit.iuh.smartphone.entity.KhuyenMai;
 import fit.iuh.smartphone.entity.LoaiGiam;
@@ -15,10 +16,12 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Kiem tra & tinh tien giam cua voucher (dac ta 2.3.2): con hieu luc, con luot, don toi thieu,
@@ -87,11 +90,32 @@ public class KhuyenMaiService {
 
     /** Voucher dang chay ma khach du dieu kien hang / sinh vien -> chip goi y. */
     public List<KhuyenMai> goiYChoKhach(KhachHang khach) {
+        return voucherCuaKhach(khach).limit(6).toList();
+    }
+
+    /** Ma khach dung duoc cho don hien tai, giam nhieu nhat truoc. maDangDung = ma dang ap tren don (co the null). */
+    public List<VoucherView> dsVoucher(KhachHang khach, List<DongGioHang> dongs, BigDecimal tamTinh, String maDangDung) {
+        return voucherCuaKhach(khach)
+                .map(km -> thuApMa(km, khach, dongs, tamTinh, maDangDung))
+                .filter(VoucherView::hopLe)
+                .sorted(Comparator.comparing(VoucherView::giam, Comparator.reverseOrder()))
+                .toList();
+    }
+
+    private VoucherView thuApMa(KhuyenMai km, KhachHang khach, List<DongGioHang> dongs, BigDecimal tamTinh, String maDangDung) {
+        var ma = km.getMaKhuyenMai();
+        try {
+            var giam = apMa(ma, khach, dongs, tamTinh).tienGiam();
+            return new VoucherView(ma, km.getTenKhuyenMai(), km.getMoTa(), true, null, giam, ma.equalsIgnoreCase(maDangDung));
+        } catch (NghiepVuException e) {
+            return new VoucherView(ma, km.getTenKhuyenMai(), km.getMoTa(), false, e.getMessage(), BigDecimal.ZERO, false);
+        }
+    }
+
+    private Stream<KhuyenMai> voucherCuaKhach(KhachHang khach) {
         return khuyenMaiRepository.timDangChay(TrangThaiKhuyenMai.DANG_CHAY, LocalDateTime.now()).stream()
                 .filter(km -> km.getHangToiThieu() == null || khach.getHang().getThuTu() >= km.getHangToiThieu().getThuTu())
-                .filter(km -> !km.isChiChoSinhVien() || khach.isLaSinhVien())
-                .limit(6)
-                .toList();
+                .filter(km -> !km.isChiChoSinhVien() || khach.isLaSinhVien());
     }
 
     private BigDecimal tinhTienGiam(KhuyenMai km, BigDecimal tienApDung) {

@@ -29,7 +29,7 @@ public class DoiTraProperties {
     /** Video mo hop bat buoc (theo quy trinh tren man hinh). */
     private boolean batBuocVideo = true;
     private DataSize anhToiDa = DataSize.ofMegabytes(10);
-    private DataSize videoToiDa = DataSize.ofMegabytes(100);
+    private DataSize videoToiDa = DataSize.ofMegabytes(20);
 
     @PostConstruct
     void kiemTra() {

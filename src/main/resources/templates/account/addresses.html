@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Địa chỉ nhận hàng')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Địa chỉ nhận hàng</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'dia-chi')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5 min-w-0">
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-display font-extrabold text-[26px] leading-tight">Địa chỉ nhận hàng</h1>
+                    <p class="text-[14px] text-on-surface-variant mt-1">Quản lý các địa chỉ nhận hàng đã lưu để đặt hàng nhanh hơn</p>
+                </div>
+                <div class="flex items-center gap-4 shrink-0">
+                    <span class="text-[13px] text-on-surface-variant">Đã lưu <b class="text-on-surface tabular-nums" th:text="${soDaLuu} + '/' + ${soToiDa}">3/10</b> địa chỉ</span>
+                    <a th:if="${soDaLuu < soToiDa}" th:href="@{/tai-khoan/dia-chi/them}"
+                       class="px-5 py-3 rounded-xl bg-primary text-on-primary text-[14px] font-semibold flex items-center gap-2 hover:bg-primary-container whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[20px]">add</span>Thêm địa chỉ mới
+                    </a>
+                    <span th:unless="${soDaLuu < soToiDa}" class="px-5 py-3 rounded-xl bg-surface-container-high text-on-surface-variant text-[14px] font-semibold cursor-not-allowed whitespace-nowrap">Đã đủ địa chỉ</span>
+                </div>
+            </section>
+
+            <div class="rounded-xl bg-primary-fixed/40 px-4 py-3 flex items-center gap-3 text-[14px] text-on-primary-fixed-variant">
+                <span class="material-symbols-outlined text-primary">info</span>
+                Địa chỉ mặc định sẽ được tự động chọn khi bạn đặt đơn hàng mới tại AT Mobile.
+            </div>
+
+            <!-- Chua co dia chi -->
+            <section th:if="${#lists.isEmpty(diaChis)}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-10 flex flex-col items-center text-center">
+                <span class="material-symbols-outlined text-outline text-[48px]">location_off</span>
+                <div class="font-semibold mt-3">Bạn chưa lưu địa chỉ nào</div>
+                <a th:href="@{/tai-khoan/dia-chi/them}" class="mt-4 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Thêm địa chỉ đầu tiên</a>
+            </section>
+
+            <section th:each="dc : ${diaChis}" class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden"
+                     th:classappend="${dc.laMacDinh} ? 'border-2 border-primary'">
+                <div class="p-5 sm:p-6 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                            <span class="font-semibold text-[16px]" th:text="${dc.tenNguoiNhan}">Nguyễn Văn A</span>
+                            <span class="text-outline-variant">|</span>
+                            <span class="text-[15px] text-on-surface-variant tabular-nums" th:text="${dc.soDienThoai}">0987654321</span>
+                            <span class="text-[12px] font-medium px-2.5 py-1 rounded-lg"
+                                  th:classappend="${dc.loaiDiaChi.name() == 'VAN_PHONG'} ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant' : 'bg-surface-container-high text-on-surface-variant'"
+                                  th:text="${dc.loaiDiaChi.nhan}">Nhà riêng</span>
+                            <span th:if="${dc.laMacDinh}" class="text-[12px] font-semibold px-2.5 py-1 rounded-lg bg-[#e7f6ec] text-[#0f7a3d] flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px]">check_circle</span>Mặc định
+                            </span>
+                        </div>
+                        <p class="text-[15px] text-on-surface-variant mt-2 break-words" th:text="${dc.diaChiCuThe + ', ' + dc.phuongXa + ', ' + dc.tinhThanh}">12 Lê Duẩn, Phường Sài Gòn, TP. Hồ Chí Minh</p>
+                    </div>
+                    <a th:if="${dc.laMacDinh}" th:href="@{/tai-khoan/dia-chi/{id}/sua(id=${dc.id})}" class="shrink-0 flex items-center gap-1 text-[14px] font-semibold text-primary hover:underline">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>Sửa
+                    </a>
+                </div>
+                <div th:unless="${dc.laMacDinh}" class="px-5 sm:px-6 py-3 bg-surface-container-low flex items-center justify-between gap-3">
+                    <form th:action="@{/tai-khoan/dia-chi/{id}/mac-dinh(id=${dc.id})}" method="post">
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-surface-container-high text-[13px] font-medium hover:bg-surface-container-highest">Đặt làm mặc định</button>
+                    </form>
+                    <div class="flex items-center gap-3 text-[14px] font-semibold">
+                        <a th:href="@{/tai-khoan/dia-chi/{id}/sua(id=${dc.id})}" class="flex items-center gap-1 text-primary hover:underline">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>Sửa
+                        </a>
+                        <span class="text-outline-variant">|</span>
+                        <button type="button" class="btn-xoa flex items-center gap-1 text-error hover:underline"
+                                th:attr="data-action=@{/tai-khoan/dia-chi/{id}/xoa(id=${dc.id})}">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>Xóa
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<!-- Modal xac nhan xoa dung chung -->
+<div id="modal-xoa" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+     role="dialog" aria-modal="true" aria-labelledby="modal-xoa-title">
+    <form id="form-xoa" method="post" th:action="@{/tai-khoan/dia-chi}" class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-6">
+        <h3 id="modal-xoa-title" class="font-display font-bold text-[20px]">Xóa địa chỉ này?</h3>
+        <p class="text-[14px] text-on-surface-variant mt-1">Các đơn hàng đã đặt không bị ảnh hưởng.</p>
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="btn-huy-xoa" class="px-5 py-2.5 rounded-xl bg-surface-container-high text-[14px] font-semibold">Hủy</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-error text-on-error text-[14px] font-semibold">Xóa địa chỉ</button>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+
+<script>
+    (function () {
+        var modal = document.getElementById('modal-xoa');
+        var form = document.getElementById('form-xoa');
+        document.querySelectorAll('.btn-xoa').forEach(function (b) {
+            b.addEventListener('click', function () {
+                form.action = b.dataset.action;
+                modal.classList.remove('hidden');
+            });
+        });
+        document.getElementById('btn-huy-xoa').addEventListener('click', function () {
+            modal.classList.add('hidden');
+        });
+    })();
+</script>
+</body>
+</html>
