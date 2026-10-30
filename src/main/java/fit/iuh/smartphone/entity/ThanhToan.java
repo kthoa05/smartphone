@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Mot LAN thanh toan cua don (bang thanh_toan). 1 don co the nhieu lan (VNPay thu lai).
+ * Mot LAN thanh toan cua don (bang thanh_toan). Chi con du lieu cu.
  * Phuong thuc nam o don_hang. ma_tham_chieu = vnp_TxnRef (vd DH261029001T1).
  */
 @Entity
@@ -33,7 +33,7 @@ public class ThanhToan {
     @Column(name = "ma_tham_chieu", nullable = false, unique = true, length = 60)
     private String maThamChieu;
 
-    /** Ma giao dich ben cong VNPay (vnp_TransactionNo). */
+    /** Ma giao dich ben cong thanh toan. */
     @Column(name = "ma_giao_dich", length = 60)
     private String maGiaoDich;
 

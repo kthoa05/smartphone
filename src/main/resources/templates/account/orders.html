@@ -74,7 +74,7 @@
                            th:text="'#' + ${don.maDonHang}">#DH261029001</a>
                         <span class="text-on-surface-variant" th:text="${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">--</span>
                         <span class="text-on-surface-variant">•</span>
-                        <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.name() == 'VNPAY'} ? 'VNPay' : 'COD'">COD</span>
+                        <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.nhan}">COD</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="text-[11px] font-semibold text-[#0f7a3d]">• Đã thanh toán</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_HOAN_TIEN'}" class="text-[11px] font-semibold text-primary">• Đã hoàn tiền</span>
                     </div>
@@ -154,8 +154,6 @@
                         <a th:if="${t.choPhepDoiTra()}" th:href="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang}, loai='TRA')}"
                            class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full border border-primary text-primary text-[13px] font-semibold flex items-center gap-1 hover:bg-primary-fixed/40">
                             <span class="material-symbols-outlined text-[16px]">undo</span>Yêu cầu trả hàng</a>
-                        <a th:if="${t.choThanhToanLai()}" th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
-                           class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-semibold hover:bg-primary">Thanh toán lại</a>
                         <a th:if="${t.soChuaDanhGia() > 0}" th:href="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
                            class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[13px] font-semibold hover:brightness-95 flex items-center gap-1">
                             <span class="material-symbols-outlined text-[16px]">star</span>Đánh giá
@@ -240,7 +238,7 @@
                 form.action = form.dataset.actionGoc + encodeURIComponent(ma) + '/huy';
                 document.getElementById('modal-huy-title').textContent = 'Hủy đơn #' + ma + '?';
                 hoanTien.textContent = b.dataset.hoanTien
-                    ? 'Đơn đã thanh toán VNPay: ' + b.dataset.hoanTien + ' sẽ được hoàn về tài khoản của bạn.' : '';
+                    ? 'Đơn đã thanh toán: ' + b.dataset.hoanTien + ' sẽ được hoàn về tài khoản của bạn.' : '';
                 hoanTien.classList.toggle('hidden', !b.dataset.hoanTien);
                 modal.classList.remove('hidden');
             });

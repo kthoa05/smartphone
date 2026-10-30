@@ -29,7 +29,7 @@ public class LichSuTrangThaiDonHang {
     @Column(name = "ghi_chu", length = 500)
     private String ghiChu;
 
-    /** NULL = he thong (vd tu dong huy don VNPay qua han). */
+    /** NULL = he thong. */
     @Column(name = "nguoi_cap_nhat_id")
     private Long nguoiCapNhatId;
 
