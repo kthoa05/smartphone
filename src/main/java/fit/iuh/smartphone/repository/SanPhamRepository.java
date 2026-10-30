@@ -6,6 +6,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Collection;
 
 public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
 
@@ -14,4 +19,15 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
     Page<SanPham> findByTrangThai(TrangThaiSanPham trangThai, Pageable pageable);
 
     long countByTrangThai(TrangThaiSanPham trangThai);
+
+    /** Tinh lai diem TB + so danh gia (chi tinh danh gia dang hien thi) sau khi co danh gia moi / bi an. */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            UPDATE san_pham sp SET
+              sp.so_danh_gia = (SELECT COUNT(*) FROM danh_gia d WHERE d.san_pham_id = sp.id AND d.hien_thi = 1),
+              sp.diem_danh_gia_tb = COALESCE((SELECT ROUND(AVG(d.so_sao), 2) FROM danh_gia d
+                                              WHERE d.san_pham_id = sp.id AND d.hien_thi = 1), 0)
+            WHERE sp.id IN (:ids)
+            """, nativeQuery = true)
+    int tinhLaiDiemDanhGia(@Param("ids") Collection<Long> sanPhamIds);
 }

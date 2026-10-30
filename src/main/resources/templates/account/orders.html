@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Lịch sử đơn hàng')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold">Lịch sử đơn hàng</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'don-hang')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5">
+            <div>
+                <h1 class="font-display font-extrabold text-[30px] leading-tight">Lịch sử đơn hàng</h1>
+                <p class="text-[14px] text-on-surface-variant mt-1">Theo dõi trạng thái, xem chi tiết, hủy đơn chưa giao và đánh giá sản phẩm đã nhận.</p>
+            </div>
+
+            <!-- Tab loc theo trang thai -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-2 flex gap-1 overflow-x-auto">
+                <a th:href="@{/tai-khoan/don-hang}"
+                   class="shrink-0 px-4 py-2 rounded-xl text-[14px] font-semibold flex items-center gap-2"
+                   th:classappend="${loc == null} ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low'">
+                    Tất cả <span class="text-[11px] px-1.5 rounded-full tabular-nums"
+                                 th:classappend="${loc == null} ? 'bg-white/20' : 'bg-surface-container-high'"
+                                 th:text="${hoSo.soDonHang()}">0</span>
+                </a>
+                <a th:each="tt : ${cacTrangThai}" th:href="@{/tai-khoan/don-hang(trangThai=${tt.name()})}"
+                   class="shrink-0 px-4 py-2 rounded-xl text-[14px] font-semibold flex items-center gap-2"
+                   th:classappend="${loc == tt} ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface-container-low'">
+                    <span th:text="${tt.nhan}">Chờ xác nhận</span>
+                    <span class="text-[11px] px-1.5 rounded-full tabular-nums"
+                          th:classappend="${loc == tt} ? 'bg-white/20' : 'bg-surface-container-high'"
+                          th:text="${demTheoTrangThai.get(tt)}">0</span>
+                </a>
+            </div>
+
+            <!-- Trong -->
+            <div th:if="${trangDon.isEmpty()}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-10 flex flex-col items-center text-center">
+                <span class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-surface-variant text-[32px]">receipt_long</span>
+                </span>
+                <div class="font-display font-bold text-[18px] mt-4"
+                     th:text="${loc == null} ? 'Bạn chưa có đơn hàng nào' : 'Không có đơn ở trạng thái ' + ${loc.nhan}">Bạn chưa có đơn hàng nào</div>
+                <a th:href="@{/}" class="mt-4 px-5 py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px] hover:bg-primary-container">Mua sắm ngay</a>
+            </div>
+
+            <!-- Danh sach don -->
+            <article th:each="t : ${trangDon.content}" th:with="don=${t.don()}"
+                     class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-5 py-3 bg-surface-container-low flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="font-bold text-primary hover:underline"
+                           th:text="'#' + ${don.maDonHang}">#DH261029001</a>
+                        <span class="text-on-surface-variant" th:text="${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">--</span>
+                        <span class="text-on-surface-variant">•</span>
+                        <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.name() == 'VNPAY'} ? 'VNPay' : 'COD'">COD</span>
+                        <span th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="text-[11px] font-semibold text-[#0f7a3d]">• Đã thanh toán</span>
+                        <span th:if="${don.trangThaiThanhToan.name() == 'DA_HOAN_TIEN'}" class="text-[11px] font-semibold text-primary">• Đã hoàn tiền</span>
+                    </div>
+                    <span th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}"></span>
+                </div>
+
+                <div class="px-5 py-4 flex flex-col gap-3">
+                    <div th:each="c, st : ${t.chiTiets()}" th:if="${st.index < 2}" class="flex items-center gap-3">
+                        <div class="w-14 h-14 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                            <img th:if="${t.anh().get(c.id)}" th:src="${t.anh().get(c.id)}" th:alt="${c.tenSanPham}" class="w-full h-full object-contain">
+                            <span th:unless="${t.anh().get(c.id)}" class="material-symbols-outlined text-outline">smartphone</span>
+                        </div>
+                        <div class="flex-1 min-w-0 text-[13px]">
+                            <div class="font-semibold text-[14px] truncate" th:text="${c.tenSanPham}">iPhone</div>
+                            <div class="text-on-surface-variant" th:text="${c.nhanPhienBan} + ' • x' + ${c.soLuong}">Đen • x1</div>
+                        </div>
+                        <div class="text-[14px] font-semibold tabular-nums"
+                             th:text="${#numbers.formatDecimal(c.donGia, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+                    </div>
+                    <div th:if="${#lists.size(t.chiTiets()) > 2}" class="text-[12px] text-on-surface-variant"
+                         th:text="'+ ' + ${#lists.size(t.chiTiets()) - 2} + ' sản phẩm khác'">+ 1 sản phẩm khác</div>
+                </div>
+
+                <div class="px-5 py-3 border-t border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-[13px]">
+                        <span class="text-on-surface-variant" th:text="${t.tongSoLuong()} + ' sản phẩm • Tổng thanh toán: '">2 sản phẩm</span>
+                        <span class="font-display font-extrabold text-[18px] text-error tabular-nums"
+                              th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a th:if="${t.choThanhToanLai()}" th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
+                           class="px-4 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-semibold hover:bg-primary">Thanh toán lại</a>
+                        <a th:if="${t.soChuaDanhGia() > 0}" th:href="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
+                           class="px-4 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[13px] font-semibold hover:brightness-95 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">star</span>Đánh giá
+                        </a>
+                        <a th:if="${don.trangThai.name() == 'DA_GIAO' and t.soChuaDanhGia() < #lists.size(t.chiTiets())}"
+                           th:href="@{/tai-khoan/don-hang/{ma}/danh-gia/da-gui(ma=${don.maDonHang})}"
+                           class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold hover:bg-surface-container-low">Đánh giá của tôi</a>
+                        <button th:if="${t.choPhepHuy()}" type="button" data-mo-huy
+                                th:attr="data-ma=${don.maDonHang},data-hoan-tien=${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'} ? ${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫' : ''"
+                                class="px-4 py-2 rounded-full border border-error text-error text-[13px] font-semibold hover:bg-error-container/50">Hủy đơn</button>
+                        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}"
+                           class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold hover:bg-surface-container-low">Xem chi tiết</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Phan trang -->
+            <nav th:if="${trangDon.totalPages > 1}" class="flex items-center justify-center gap-1">
+                <a th:if="${trangDon.hasPrevious()}"
+                   th:href="@{/tai-khoan/don-hang(trangThai=${loc != null ? loc.name() : null}, trang=${trangDon.number - 1})}"
+                   class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container-low" aria-label="Trang trước">
+                    <span class="material-symbols-outlined">chevron_left</span></a>
+                <a th:each="i : ${#numbers.sequence(0, trangDon.totalPages - 1)}"
+                   th:href="@{/tai-khoan/don-hang(trangThai=${loc != null ? loc.name() : null}, trang=${i})}"
+                   class="w-9 h-9 rounded-full flex items-center justify-center text-[14px] font-semibold tabular-nums"
+                   th:classappend="${i == trangDon.number} ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-low'"
+                   th:text="${i + 1}">1</a>
+                <a th:if="${trangDon.hasNext()}"
+                   th:href="@{/tai-khoan/don-hang(trangThai=${loc != null ? loc.name() : null}, trang=${trangDon.number + 1})}"
+                   class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-surface-container-low" aria-label="Trang sau">
+                    <span class="material-symbols-outlined">chevron_right</span></a>
+            </nav>
+        </div>
+    </div>
+</main>
+
+<!-- Modal huy don dung chung cho cac the don (bat buoc chon ly do) -->
+<div id="modal-huy" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+     role="dialog" aria-modal="true" aria-labelledby="modal-huy-title">
+    <form id="form-huy" method="post" th:attr="data-action-goc=@{/tai-khoan/don-hang/}"
+          class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-6">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="tuDanhSach" value="true">
+        <div class="flex items-start gap-4">
+            <span class="w-12 h-12 rounded-full bg-error-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-error">warning</span></span>
+            <div class="flex-1">
+                <h3 id="modal-huy-title" class="font-display font-bold text-[20px]">Hủy đơn?</h3>
+                <p class="text-[13px] text-on-surface-variant">Sản phẩm được hoàn lại kho, mã giảm giá được hoàn lượt dùng.</p>
+            </div>
+            <button type="button" data-dong-modal class="text-on-surface-variant" aria-label="Đóng"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="ghi-chu-hoan-tien" class="hidden mt-4 rounded-xl bg-primary-fixed/50 px-4 py-3 text-[13px] text-on-primary-fixed-variant"></div>
+        <fieldset class="mt-4 flex flex-col gap-2">
+            <legend class="text-[13px] font-semibold mb-2">Lý do hủy <span class="text-error">*</span></legend>
+            <label th:each="ld : ${lyDoHuy}" class="flex items-center gap-2 text-[14px] cursor-pointer">
+                <input type="radio" name="lyDo" th:value="${ld}" required class="accent-[#006194]"><span th:text="${ld}">Lý do</span>
+            </label>
+            <textarea name="lyDoKhac" id="ly-do-khac" rows="2" maxlength="400" placeholder="Ghi rõ lý do..."
+                      class="hidden mt-1 w-full rounded-xl border border-outline-variant px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+        </fieldset>
+        <div class="mt-5 flex justify-end gap-3">
+            <button type="button" data-dong-modal class="px-5 py-2.5 rounded-full bg-surface-container-high font-semibold text-[14px]">Giữ đơn</button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-error text-on-error font-semibold text-[14px]">Xác nhận hủy</button>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+<script>
+    (function () {
+        var modal = document.getElementById('modal-huy');
+        var form = document.getElementById('form-huy');
+        var hoanTien = document.getElementById('ghi-chu-hoan-tien');
+        var khac = document.getElementById('ly-do-khac');
+        document.querySelectorAll('[data-mo-huy]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var ma = b.dataset.ma;
+                form.reset();
+                khac.classList.add('hidden');
+                khac.required = false;
+                form.action = form.dataset.actionGoc + encodeURIComponent(ma) + '/huy';
+                document.getElementById('modal-huy-title').textContent = 'Hủy đơn #' + ma + '?';
+                hoanTien.textContent = b.dataset.hoanTien
+                    ? 'Đơn đã thanh toán VNPay: ' + b.dataset.hoanTien + ' sẽ được hoàn về tài khoản của bạn.' : '';
+                hoanTien.classList.toggle('hidden', !b.dataset.hoanTien);
+                modal.classList.remove('hidden');
+            });
+        });
+        modal.querySelectorAll('[data-dong-modal]').forEach(function (b) {
+            b.addEventListener('click', function () { modal.classList.add('hidden'); });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.classList.add('hidden'); });
+        modal.querySelectorAll('input[name="lyDo"]').forEach(function (r) {
+            r.addEventListener('change', function () {
+                var la = r.value === 'Khác' && r.checked;
+                khac.classList.toggle('hidden', !la);
+                khac.required = la;
+            });
+        });
+    })();
+</script>
+</body>
+</html>

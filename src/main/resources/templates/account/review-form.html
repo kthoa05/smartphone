@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Đánh giá sản phẩm')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang}" class="hover:text-primary">Lịch sử đơn hàng</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="hover:text-primary" th:text="'#' + ${don.maDonHang}">#DH</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Đánh giá sản phẩm</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'don-hang')}"></aside>
+        </div>
+
+        <form class="lg:col-span-9 flex flex-col gap-5" th:action="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
+              th:object="${form}" method="post" enctype="multipart/form-data" id="form-danh-gia" novalidate
+              th:attr="data-so-anh=${gioiHan.soAnhToiDa},data-so-video=${gioiHan.soVideoToiDa},data-anh-max=${gioiHan.anhToiDa.toBytes()},data-video-max=${gioiHan.videoToiDa.toBytes()},data-bl-min=${gioiHan.binhLuanToiThieu}">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h1 class="font-display font-extrabold text-[28px] leading-tight">Đánh giá sản phẩm</h1>
+                    <p class="text-[14px] text-on-surface-variant mt-1">Chia sẻ trải nghiệm của bạn để giúp khách hàng khác chọn mua dễ hơn.</p>
+                </div>
+                <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}"
+                   class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold flex items-center gap-1 hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>Quay lại đơn hàng</a>
+            </div>
+
+            <!-- Loi tong -->
+            <div th:if="${#fields.hasAnyErrors()}" class="rounded-2xl bg-error-container px-5 py-4 flex items-start gap-3">
+                <span class="material-symbols-outlined text-error">error</span>
+                <div class="text-[13px] text-on-error-container">
+                    <div class="font-semibold text-[14px]">Thông tin đánh giá chưa hợp lệ</div>
+                    <div>Vui lòng kiểm tra các mục được đánh dấu màu đỏ bên dưới trước khi gửi.</div>
+                    <div th:each="e : ${#fields.globalErrors()}" class="font-semibold mt-1" th:text="${e}"></div>
+                    <div class="mt-1">Lưu ý: vì lý do bảo mật, trình duyệt không giữ lại ảnh/video đã chọn — vui lòng chọn lại nếu cần.</div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-primary-fixed/40 px-5 py-3 text-[13px] text-on-primary-fixed-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+                <span th:text="'Đơn hàng #' + ${don.maDonHang} + (${don.ngayGiao != null} ? ' • Đã giao ngày ' + ${#temporals.format(don.ngayGiao, 'dd/MM/yyyy')} : '')">Đơn hàng</span>
+            </div>
+
+            <!-- Moi san pham chua danh gia -->
+            <section th:each="d, st : *{dongs}" th:with="v=${dongMap.get(d.chiTietId)}, i=${st.index}"
+                     class="dong-danh-gia bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+                <input type="hidden" th:field="*{dongs[__${i}__].chiTietId}">
+                <div class="px-5 py-4 bg-surface-container-low flex items-center gap-3">
+                    <div class="w-16 h-16 shrink-0 rounded-lg bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+                        <img th:if="${v.anh()}" th:src="${v.anh()}" th:alt="${v.chiTiet().tenSanPham}" class="w-full h-full object-contain">
+                        <span th:unless="${v.anh()}" class="material-symbols-outlined text-outline">smartphone</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-[15px]" th:text="${v.chiTiet().tenSanPham}">iPhone</div>
+                        <div class="text-[12px] text-on-surface-variant" th:text="${v.chiTiet().nhanPhienBan} + ' • SL: ' + ${v.chiTiet().soLuong}">Đen</div>
+                    </div>
+                    <span class="trang-thai text-[11px] font-semibold px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant">Chưa đánh giá</span>
+                </div>
+
+                <div class="p-5 flex flex-col gap-4">
+                    <!-- So sao -->
+                    <div>
+                        <div class="text-[13px] font-semibold mb-1.5"
+                             th:classappend="${#fields.hasErrors('dongs[__${i}__].soSao')} ? 'text-error'">Chất lượng sản phẩm <span class="text-error">*</span></div>
+                        <div class="flex items-center gap-1 chon-sao">
+                            <label th:each="n : ${#numbers.sequence(1, 5)}" class="cursor-pointer" th:title="${n} + ' sao'">
+                                <input type="radio" class="sr-only" th:field="*{dongs[__${i}__].soSao}" th:value="${n}">
+                                <span class="sao material-symbols-outlined text-[32px] text-outline-variant">star</span>
+                            </label>
+                            <span class="nhan-sao ml-2 text-[14px] font-semibold text-tertiary"></span>
+                        </div>
+                        <p th:if="${#fields.hasErrors('dongs[__${i}__].soSao')}" class="text-error text-[12px] mt-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">error</span><span th:errors="*{dongs[__${i}__].soSao}"></span></p>
+                    </div>
+
+                    <!-- Tag -->
+                    <div>
+                        <div class="text-[13px] font-semibold mb-1.5">Bạn ấn tượng điều gì nhất? <span class="font-normal text-on-surface-variant">(chọn nhiều mục)</span></div>
+                        <div class="flex flex-wrap gap-2">
+                            <label th:each="tag : ${v.tagGoiY()}" class="cursor-pointer">
+                                <input type="checkbox" class="peer sr-only" th:field="*{dongs[__${i}__].tags}" th:value="${tag}">
+                                <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[12px] font-semibold border-outline-variant text-on-surface-variant
+                                             peer-checked:border-primary peer-checked:bg-primary-fixed peer-checked:text-on-primary-fixed-variant peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"
+                                      th:text="${tag}">Đúng mô tả</span>
+                            </label>
+                        </div>
+                        <p th:if="${#fields.hasErrors('dongs[__${i}__].tags')}" class="text-error text-[12px] mt-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">error</span><span th:errors="*{dongs[__${i}__].tags}"></span></p>
+                    </div>
+
+                    <!-- Binh luan -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-[13px] font-semibold" th:for="|dongs${i}.binhLuan|"
+                                   th:classappend="${#fields.hasErrors('dongs[__${i}__].binhLuan')} ? 'text-error'">Nhận xét của bạn</label>
+                            <span class="text-[11px] text-on-surface-variant tabular-nums"><span class="dem-bl">0</span>/<span th:text="${gioiHan.binhLuanToiDa}">2000</span></span>
+                        </div>
+                        <textarea th:field="*{dongs[__${i}__].binhLuan}" rows="3" th:maxlength="${gioiHan.binhLuanToiDa}"
+                                  placeholder="Hãy chia sẻ cảm nhận về chất lượng, tính năng và trải nghiệm khi sử dụng sản phẩm..."
+                                  class="o-binh-luan w-full rounded-xl border px-4 py-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                  th:classappend="${#fields.hasErrors('dongs[__${i}__].binhLuan')} ? 'border-error bg-error-container/40' : 'border-outline-variant'"></textarea>
+                        <p th:if="${#fields.hasErrors('dongs[__${i}__].binhLuan')}" class="text-error text-[12px] mt-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">error</span><span th:errors="*{dongs[__${i}__].binhLuan}"></span></p>
+                        <p th:unless="${#fields.hasErrors('dongs[__${i}__].binhLuan')}" class="text-[11px] text-on-surface-variant mt-1"
+                           th:text="'Không bắt buộc. Nếu viết, tối thiểu ' + ${gioiHan.binhLuanToiThieu} + ' ký tự.'"></p>
+                    </div>
+
+                    <!-- Anh / video -->
+                    <div>
+                        <div class="text-[13px] font-semibold mb-1.5">Hình ảnh / Video thực tế
+                            <span class="font-normal text-on-surface-variant"
+                                  th:text="'(Không bắt buộc • tối đa ' + ${gioiHan.soAnhToiDa} + ' ảnh JPG/PNG ≤ ' + ${gioiHan.anhToiDaHienThi()} + ', ' + ${gioiHan.soVideoToiDa} + ' video MP4 ≤ ' + ${gioiHan.videoToiDaHienThi()} + ')'"></span></div>
+                        <label class="block rounded-xl border-2 border-dashed px-4 py-5 text-center cursor-pointer hover:bg-surface-container-low"
+                               th:classappend="${#fields.hasErrors('dongs[__${i}__].tepTin')} ? 'border-error bg-error-container/30' : 'border-outline-variant'">
+                            <input type="file" multiple accept=".jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4" class="o-tep sr-only"
+                                   th:name="|dongs[${i}].tepTin|">
+                            <span class="material-symbols-outlined text-primary text-[28px]">add_photo_alternate</span>
+                            <div class="text-[13px] font-semibold text-primary">Bấm để chọn ảnh / video</div>
+                        </label>
+                        <div class="xem-truoc mt-2 flex flex-wrap gap-2"></div>
+                        <p class="loi-tep-client hidden text-error text-[12px] mt-1"></p>
+                        <p th:if="${#fields.hasErrors('dongs[__${i}__].tepTin')}" class="text-error text-[12px] mt-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">error</span><span th:errors="*{dongs[__${i}__].tepTin}"></span></p>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                        <input type="checkbox" th:field="*{dongs[__${i}__].anDanh}" class="w-4 h-4 accent-[#006194]">
+                        Đánh giá ẩn danh (tên hiển thị:
+                        <b th:with="ten=${hoSo.khach().taiKhoan.hoTen}"
+                           th:text="${#strings.substring(ten, 0, 1)} + '***' + ${#strings.substring(ten, ten.length() - 1)}">N***n</b>)
+                    </label>
+                </div>
+            </section>
+
+            <!-- San pham da danh gia truoc do -->
+            <section th:if="${!#lists.isEmpty(daDanhGia)}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                <div class="text-[13px] font-semibold mb-3">Đã đánh giá trước đó</div>
+                <div th:each="v : ${daDanhGia}" class="flex items-center gap-3 py-1 text-[13px]">
+                    <span class="flex-1 truncate" th:text="${v.chiTiet().tenSanPham}">Sản phẩm</span>
+                    <span th:replace="~{fragments/account-layout :: sao(${v.daGui().soSao}, 'text-[16px]')}"></span>
+                </div>
+            </section>
+
+            <!-- Thanh gui -->
+            <div class="sticky bottom-4 bg-surface-container-lowest rounded-2xl shadow-lg px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary">rate_review</span>
+                    <div>
+                        <div class="text-[14px] font-semibold">Đã chọn sao <span id="so-da-chon">0</span>/<span th:text="${#lists.size(form.dongs)}">2</span> sản phẩm</div>
+                        <div class="h-1.5 w-40 rounded-full bg-surface-container-high mt-1 overflow-hidden"><div id="thanh-tien-do" class="h-full bg-primary" style="width:0"></div></div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="px-5 py-2.5 rounded-full bg-surface-container-high font-semibold text-[14px]">Hủy</a>
+                    <button type="submit" id="btn-gui" class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1 hover:bg-primary-container disabled:opacity-50">
+                        Gửi đánh giá<span class="material-symbols-outlined text-[18px]">send</span></button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+<script>
+    (function () {
+        var form = document.getElementById('form-danh-gia');
+        var gh = {
+            soAnh: +form.dataset.soAnh, soVideo: +form.dataset.soVideo,
+            anhMax: +form.dataset.anhMax, videoMax: +form.dataset.videoMax
+        };
+        var NHAN = ['', 'Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Tuyệt vời'];
+        var dongs = Array.prototype.slice.call(document.querySelectorAll('.dong-danh-gia'));
+
+        function capNhatTienDo() {
+            var n = dongs.filter(function (d) { return d.querySelector('.chon-sao input:checked'); }).length;
+            document.getElementById('so-da-chon').textContent = n;
+            document.getElementById('thanh-tien-do').style.width = (dongs.length ? n * 100 / dongs.length : 0) + '%';
+        }
+
+        dongs.forEach(function (dong) {
+            // Sao
+            var radios = dong.querySelectorAll('.chon-sao input');
+            var sao = dong.querySelectorAll('.chon-sao .sao');
+            var nhan = dong.querySelector('.nhan-sao');
+            var trangThai = dong.querySelector('.trang-thai');
+            function veSao() {
+                var chon = dong.querySelector('.chon-sao input:checked');
+                var v = chon ? +chon.value : 0;
+                sao.forEach(function (s, i) {
+                    s.style.fontVariationSettings = i < v ? "'FILL' 1" : "'FILL' 0";
+                    s.classList.toggle('text-tertiary', i < v);
+                    s.classList.toggle('text-outline-variant', i >= v);
+                });
+                nhan.textContent = v ? NHAN[v] : 'Chưa chọn số sao';
+                trangThai.textContent = v ? 'Đang đánh giá' : 'Chưa đánh giá';
+                capNhatTienDo();
+            }
+            radios.forEach(function (r) { r.addEventListener('change', veSao); });
+            veSao();
+
+            // Dem ky tu binh luan
+            var bl = dong.querySelector('.o-binh-luan');
+            var dem = dong.querySelector('.dem-bl');
+            function demBl() { dem.textContent = bl.value.length; }
+            bl.addEventListener('input', demBl);
+            demBl();
+
+            // Xem truoc + kiem tra tep phia client (server van kiem tra lai bang magic bytes)
+            var tep = dong.querySelector('.o-tep');
+            var xem = dong.querySelector('.xem-truoc');
+            var loi = dong.querySelector('.loi-tep-client');
+            tep.addEventListener('change', function () {
+                xem.innerHTML = '';
+                var ds = Array.prototype.slice.call(tep.files);
+                var soVideo = 0, soAnh = 0, loiDs = [];
+                ds.forEach(function (f) {
+                    var laVideo = f.type === 'video/mp4' || /\.mp4$/i.test(f.name);
+                    var laAnh = /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+                    if (laVideo) soVideo++; else if (laAnh) soAnh++;
+                    if (!laVideo && !laAnh) loiDs.push('Chỉ chấp nhận JPG/PNG hoặc MP4: ' + f.name);
+                    else if (laVideo && f.size > gh.videoMax) loiDs.push('Video vượt quá giới hạn: ' + f.name);
+                    else if (laAnh && f.size > gh.anhMax) loiDs.push('Ảnh vượt quá giới hạn: ' + f.name);
+
+                    var o = document.createElement('div');
+                    o.className = 'w-20 h-20 rounded-lg overflow-hidden bg-surface-container-low flex items-center justify-center text-[10px] text-center p-1';
+                    if (laAnh) {
+                        var img = document.createElement('img');
+                        img.className = 'w-full h-full object-cover';
+                        img.src = URL.createObjectURL(f);
+                        o.appendChild(img);
+                    } else {
+                        o.textContent = (laVideo ? '🎬 ' : '⚠ ') + f.name;
+                    }
+                    xem.appendChild(o);
+                });
+                if (soAnh > gh.soAnh || soVideo > gh.soVideo) {
+                    loiDs.push('Tối đa ' + gh.soAnh + ' ảnh và ' + gh.soVideo + ' video cho mỗi sản phẩm');
+                }
+                loi.textContent = loiDs.join(' • ');
+                loi.classList.toggle('hidden', loiDs.length === 0);
+                capNhatNutGui();
+            });
+        });
+
+        function capNhatNutGui() {
+            var coLoiTep = dongs.some(function (d) { return !d.querySelector('.loi-tep-client').classList.contains('hidden'); });
+            document.getElementById('btn-gui').disabled = coLoiTep;
+        }
+        form.addEventListener('submit', function () {
+            var btn = document.getElementById('btn-gui');
+            setTimeout(function () { btn.disabled = true; btn.firstChild.textContent = 'Đang gửi...'; }, 0);
+        });
+    })();
+</script>
+</body>
+</html>

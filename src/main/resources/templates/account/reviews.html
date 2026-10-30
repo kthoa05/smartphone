@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Đánh giá của bạn')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang}" class="hover:text-primary">Lịch sử đơn hàng</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}" class="hover:text-primary" th:text="'#' + ${don.maDonHang}">#DH</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-on-surface font-semibold">Xem đánh giá</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'don-hang')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h1 class="font-display font-extrabold text-[28px] leading-tight">Đánh giá của bạn</h1>
+                    <p class="text-[14px] text-on-surface-variant mt-1" th:text="'Xem lại các đánh giá và trạng thái hiển thị cho đơn hàng #' + ${don.maDonHang} + '.'"></p>
+                </div>
+                <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${don.maDonHang})}"
+                   class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold flex items-center gap-1 hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>Quay lại đơn hàng</a>
+            </div>
+
+            <div class="rounded-2xl bg-primary-fixed/40 px-5 py-3 text-[13px] text-on-primary-fixed-variant flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span class="font-semibold" th:text="'Mã đơn: #' + ${don.maDonHang}"></span>
+                <span th:if="${don.ngayGiao}" th:text="'Giao thành công: ' + ${#temporals.format(don.ngayGiao, 'dd/MM/yyyy')}"></span>
+                <span th:text="'Đã đánh giá: ' + ${soDaGui} + '/' + ${#lists.size(dongs)} + ' sản phẩm'"></span>
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">verified</span>Xác thực người mua thực tế</span>
+            </div>
+
+            <article th:each="v : ${dongs}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5"
+                     th:with="dg=${v.daGui()}, mr=${v.moRong()}">
+                <div class="flex items-start gap-3">
+                    <div class="w-16 h-16 shrink-0 rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
+                        <img th:if="${v.anh()}" th:src="${v.anh()}" th:alt="${v.chiTiet().tenSanPham}" class="w-full h-full object-contain">
+                        <span th:unless="${v.anh()}" class="material-symbols-outlined text-outline">smartphone</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-[15px]" th:text="${v.chiTiet().tenSanPham}">Sản phẩm</div>
+                        <div class="text-[12px] text-on-surface-variant" th:text="${v.chiTiet().nhanPhienBan}">Đen</div>
+                        <div th:if="${dg}" class="text-[12px] text-on-surface-variant mt-0.5">
+                            Gửi lúc <span th:text="${#temporals.format(dg.ngayTao, 'HH:mm dd/MM/yyyy')}"></span>
+                            <span th:if="${mr != null and mr.anDanh}">
+                                • <span class="material-symbols-outlined text-[14px] align-[-3px]">visibility_off</span> Ẩn danh
+                                (<span th:with="ten=${hoSo.khach().taiKhoan.hoTen}"
+                                       th:text="${#strings.substring(ten, 0, 1)} + '***' + ${#strings.substring(ten, ten.length() - 1)}">N***n</span>)</span>
+                        </div>
+                    </div>
+                    <!-- Trang thai: hien ngay sau khi gui; admin co the an -->
+                    <span th:if="${dg == null}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant">Chưa đánh giá</span>
+                    <span th:if="${dg != null and dg.hienThi}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">visibility</span>Đã hiển thị</span>
+                    <span th:if="${dg != null and !dg.hienThi}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-error-container text-on-error-container flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">visibility_off</span>Bị ẩn</span>
+                </div>
+
+                <div th:if="${dg == null}" class="mt-4">
+                    <a th:href="@{/tai-khoan/don-hang/{ma}/danh-gia(ma=${don.maDonHang})}"
+                       class="inline-flex px-4 py-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[13px] font-semibold items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">star</span>Đánh giá ngay</a>
+                </div>
+
+                <th:block th:if="${dg}">
+                    <div th:unless="${dg.hienThi}" class="mt-4 rounded-xl bg-error-container/60 px-4 py-3 text-[13px] text-on-error-container">
+                        <div class="font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">error</span>Lý do ẩn:</div>
+                        <div th:text="${dg.lyDoAn != null} ? ${dg.lyDoAn} : 'Vi phạm quy chế đánh giá'">Lý do</div>
+                    </div>
+                    <div class="mt-4 flex items-center gap-2">
+                        <span th:replace="~{fragments/account-layout :: sao(${dg.soSao}, 'text-[20px]')}"></span>
+                        <span class="text-[14px] font-semibold"
+                              th:text="${dg.soSao == 5} ? 'Tuyệt vời (5/5)' : (${dg.soSao == 4} ? 'Tốt (4/5)' : (${dg.soSao == 3} ? 'Bình thường (3/5)' : (${dg.soSao == 2} ? 'Tệ (2/5)' : 'Rất tệ (1/5)')))">5/5</span>
+                    </div>
+                    <div th:if="${mr != null and !#lists.isEmpty(mr.tags)}" class="mt-2 flex flex-wrap gap-1.5">
+                        <span th:each="tag : ${mr.tags}" class="px-2.5 py-1 rounded-full bg-primary-fixed/60 text-on-primary-fixed-variant text-[12px] font-semibold" th:text="${tag}">Tag</span>
+                    </div>
+                    <div th:if="${dg.binhLuan}" class="mt-3 rounded-xl bg-surface-container-low px-4 py-3 text-[14px] whitespace-pre-line" th:text="${dg.binhLuan}">Bình luận</div>
+                    <div th:if="${mr != null and !#lists.isEmpty(mr.media)}" class="mt-3">
+                        <div class="text-[12px] text-on-surface-variant mb-1.5" th:text="'Ảnh / video đính kèm (' + ${#lists.size(mr.media)} + '):'"></div>
+                        <div class="flex flex-wrap gap-2">
+                            <th:block th:each="m : ${mr.media}">
+                                <a th:unless="${m.laVideo()}" th:href="${m.url}" target="_blank" rel="noopener"
+                                   class="w-24 h-24 rounded-lg overflow-hidden bg-surface-container-low block">
+                                    <img th:src="${m.url}" th:alt="${m.tenGoc}" class="w-full h-full object-cover" loading="lazy"></a>
+                                <video th:if="${m.laVideo()}" th:src="${m.url}" controls preload="metadata"
+                                       class="h-24 rounded-lg bg-on-surface"></video>
+                            </th:block>
+                        </div>
+                    </div>
+                </th:block>
+            </article>
+
+            <section class="rounded-2xl bg-surface-container-lowest shadow-sm p-5 flex items-start gap-3 text-[13px]">
+                <span class="material-symbols-outlined text-primary">shield</span>
+                <div>
+                    <div class="font-semibold text-[14px]">Quy chế đánh giá</div>
+                    <div class="text-on-surface-variant">Mỗi sản phẩm trong một đơn chỉ đánh giá 1 lần và không chỉnh sửa sau khi gửi.
+                        Đánh giá chứa spam, quảng cáo, ngôn từ thô tục hoặc thông tin cá nhân có thể bị ẩn.</div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
