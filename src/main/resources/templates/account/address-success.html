@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Thêm địa chỉ thành công')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+    <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/dia-chi}" class="hover:text-primary">Địa chỉ nhận hàng</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Thêm địa chỉ mới</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'dia-chi')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5 min-w-0">
+            <div class="bg-surface-container-lowest rounded-xl shadow-sm px-5 py-3.5 flex items-center gap-3 text-[14px] font-medium">
+                <span class="material-symbols-outlined text-primary">check_circle</span>Đã lưu địa chỉ mới thành công
+            </div>
+
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 sm:p-10 flex flex-col items-center text-center">
+                <div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary text-[44px]">task_alt</span>
+                </div>
+                <h1 class="font-display font-extrabold text-[26px] mt-4">Thêm địa chỉ thành công!</h1>
+                <p class="text-[15px] text-on-surface-variant mt-2 max-w-xl">Địa chỉ mới đã được lưu vào sổ địa chỉ của bạn và sẵn sàng dùng cho đơn hàng tiếp theo.</p>
+
+                <div class="w-full max-w-2xl mt-6 rounded-xl bg-surface-container-low p-5 text-left">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                            <span class="font-semibold text-[16px]" th:text="${dc.tenNguoiNhan}">Nguyễn Văn A</span>
+                            <span class="text-[14px] text-on-surface-variant tabular-nums" th:text="${dc.soDienThoai}">0987654321</span>
+                            <span class="text-[12px] font-medium px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface-variant" th:text="${dc.loaiDiaChi.nhan}">Nhà riêng</span>
+                            <span th:if="${dc.laMacDinh}" class="text-[12px] font-semibold px-2.5 py-1 rounded-lg bg-primary text-on-primary flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">check</span>Mặc định
+                            </span>
+                        </div>
+                        <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant shrink-0">Mới thêm</span>
+                    </div>
+                    <p class="text-[14px] text-on-surface-variant mt-2 break-words" th:text="${dc.diaChiCuThe + ', ' + dc.phuongXa + ', ' + dc.tinhThanh}">Địa chỉ</p>
+                </div>
+
+                <div class="w-full max-w-2xl mt-5 text-[13px]">
+                    <div class="flex justify-between font-medium">
+                        <span th:text="'Đã có ' + ${soDaLuu} + '/' + ${soToiDa} + ' địa chỉ'">Đã lưu 4/10 địa chỉ</span>
+                        <span class="text-on-surface-variant" th:text="'Còn trống ' + ${soToiDa - soDaLuu} + ' địa chỉ'">Còn trống 6 địa chỉ</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-surface-container-high mt-2 overflow-hidden">
+                        <div class="h-full bg-primary rounded-full" th:style="'width:' + ${soDaLuu * 100 / soToiDa} + '%'"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row items-center gap-3">
+                    <a th:href="@{/tai-khoan/dia-chi}" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-primary-container">
+                        <span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>Xem danh sách địa chỉ
+                    </a>
+                    <a th:if="${soDaLuu < soToiDa}" th:href="@{/tai-khoan/dia-chi/them}" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-outline-variant text-primary text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-surface-container-low">
+                        <span class="material-symbols-outlined text-[20px]">add_location_alt</span>Thêm địa chỉ khác
+                    </a>
+                </div>
+                <a th:href="@{/}" class="mt-4 text-[14px] font-semibold text-primary flex items-center gap-1 hover:underline">
+                    Tiếp tục mua sắm<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <p class="w-full max-w-2xl mt-6 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant flex items-start gap-2 text-left">
+                    <span class="material-symbols-outlined text-primary text-[20px]">info</span>
+                    <span>Bạn có thể chỉnh sửa hoặc đổi địa chỉ mặc định bất cứ lúc nào trong mục <b>Địa chỉ nhận hàng</b>.</span>
+                </p>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+</body>
+</html>
