@@ -8,43 +8,102 @@ import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.HashOperations;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Gio hang luu trong Session (dac ta 2.2: khong luu CSDL), giu nguyen sau khi dang nhap.
- * Session chi chua phienBanId -> soLuong; gia & ton luon doc lai tu MariaDB khi hien thi / dat hang.
+ * Gio hang luu o Redis (CSDL 2.2): key cart:{sessionId}, kieu hash, field = phienBanId,
+ * value = soLuong. Chi giu id + so luong; gia & ton luon doc lai tu MariaDB khi hien thi / dat hang.
  */
 @Service
 @RequiredArgsConstructor
 public class GioHangService {
 
-    static final String SESSION_KEY = "GIO_HANG";
+    static final String KEY_PREFIX = "cart:";
+    static final Duration TTL = Duration.ofDays(1);
+    /** Ma giam gia khach dang chon o trang gio (de trong Session). */
+    static final String SESSION_KEY_MA = "GIO_HANG_MA";
 
     private final PhienBanSanPhamRepository phienBanRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
+    private final StringRedisTemplate redis;
 
-    @SuppressWarnings("unchecked")
+    private static String khoa(HttpSession session) {
+        return KEY_PREFIX + session.getId();
+    }
+
+    private HashOperations<String, String, String> hash() {
+        return redis.opsForHash();
+    }
+
     public Map<Long, Integer> layGio(HttpSession session) {
-        var gio = (Map<Long, Integer>) session.getAttribute(SESSION_KEY);
-        if (gio == null) {
-            gio = new LinkedHashMap<>();
-            session.setAttribute(SESSION_KEY, gio);
-        }
+        var gio = new TreeMap<Long, Integer>();
+        hash().entries(khoa(session)).forEach((field, value) -> {
+            try {
+                gio.put(Long.valueOf(field), Integer.valueOf(value));
+            } catch (NumberFormatException ignored) {
+            }
+        });
         return gio;
     }
 
     public boolean trong(HttpSession session) {
-        return layGio(session).isEmpty();
+        var n = hash().size(khoa(session));
+        return n == null || n == 0;
+    }
+
+    /** Tong so luong trong gio (badge header). Redis loi / session null thi tra 0. */
+    public int demSoLuong(HttpSession session) {
+        if (session == null) {
+            return 0;
+        }
+        try {
+            return hash().values(khoa(session)).stream().mapToInt(v -> {
+                try {
+                    return Integer.parseInt(v);
+                } catch (NumberFormatException e) {
+                    return 0;
+                }
+            }).sum();
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** Xoa gio theo id session (listener goi khi session bi huy). */
+    public void xoaTheoSessionId(String sessionId) {
+        try {
+            redis.delete(KEY_PREFIX + sessionId);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    public String layMa(HttpSession session) {
+        return (String) session.getAttribute(SESSION_KEY_MA);
+    }
+
+    public void datMa(HttpSession session, String ma) {
+        if (ma == null || ma.isBlank()) {
+            session.removeAttribute(SESSION_KEY_MA);
+        } else {
+            session.setAttribute(SESSION_KEY_MA, ma.trim().toUpperCase());
+        }
+    }
+
+    public void boMa(HttpSession session) {
+        session.removeAttribute(SESSION_KEY_MA);
     }
 
     /** Them phien ban vao gio (cong don so luong). So luong khong vuot ton kho. */
@@ -55,24 +114,32 @@ public class GioHangService {
         var pb = phienBanRepository.findByIdIn(List.of(phienBanId)).stream().findFirst()
                 .orElseThrow(() -> new NghiepVuException("Phiên bản sản phẩm không tồn tại"));
         kiemTraConBan(pb);
-        var gio = layGio(session);
-        var moi = gio.getOrDefault(phienBanId, 0) + soLuong;
+        var k = khoa(session);
+        var hienCo = hash().get(k, String.valueOf(phienBanId));
+        var moi = (hienCo == null ? 0 : Integer.parseInt(hienCo)) + soLuong;
         if (moi > pb.getSoLuongTon()) {
             throw new NghiepVuException("Phiên bản này chỉ còn " + pb.getSoLuongTon() + " sản phẩm");
         }
-        gio.put(phienBanId, moi);
-        session.setAttribute(SESSION_KEY, gio);
+        hash().put(k, String.valueOf(phienBanId), String.valueOf(moi));
+        redis.expire(k, TTL);
     }
 
-    /**
-     * "Mua ngay" tu the san pham: chua co trang chi tiet de chon phien ban nen tam lay
-     * phien ban con hang re nhat. Tra ve phienBanId da them.
-     */
-    public Long muaNgay(HttpSession session, Long sanPhamId) {
-        var pb = phienBanRepository.findBySanPhamIdOrderByGiaAsc(sanPhamId).stream()
+    /** "Them vao gio" tu the san pham: them 1 cai cua phien ban con hang re nhat. */
+    public void themNhanh(HttpSession session, Long sanPhamId) {
+        var pb = chonPhienBanMacDinh(sanPhamId);
+        them(session, pb.getId(), 1);
+    }
+
+    private PhienBanSanPham chonPhienBanMacDinh(Long sanPhamId) {
+        return phienBanRepository.findBySanPhamIdOrderByGiaAsc(sanPhamId).stream()
                 .filter(p -> p.isDangBan() && p.getSoLuongTon() > 0)
                 .min(Comparator.comparing(PhienBanSanPham::getGiaBan))
                 .orElseThrow(() -> new NghiepVuException("Sản phẩm đã hết hàng"));
+    }
+
+    /** "Mua ngay": them phien ban re nhat (neu chua co) roi sang dat hang. */
+    public Long muaNgay(HttpSession session, Long sanPhamId) {
+        var pb = chonPhienBanMacDinh(sanPhamId);
         if (!layGio(session).containsKey(pb.getId())) {
             them(session, pb.getId(), 1);
         }
@@ -81,34 +148,33 @@ public class GioHangService {
 
     /** Dat so luong moi cho 1 dong; <= 0 thi xoa dong. Khong vuot ton. */
     public void capNhat(HttpSession session, Long phienBanId, int soLuong) {
-        var gio = layGio(session);
-        if (!gio.containsKey(phienBanId)) {
+        var k = khoa(session);
+        var field = String.valueOf(phienBanId);
+        if (!hash().hasKey(k, field)) {
             return;
         }
         if (soLuong <= 0) {
-            gio.remove(phienBanId);
-        } else {
-            var ton = phienBanRepository.findById(phienBanId).map(PhienBanSanPham::getSoLuongTon).orElse(0);
-            if (soLuong > ton) {
-                throw new NghiepVuException("Phiên bản này chỉ còn " + ton + " sản phẩm");
-            }
-            gio.put(phienBanId, soLuong);
+            hash().delete(k, field);
+            return;
         }
-        session.setAttribute(SESSION_KEY, gio);
+        var ton = phienBanRepository.findById(phienBanId).map(PhienBanSanPham::getSoLuongTon).orElse(0);
+        if (soLuong > ton) {
+            throw new NghiepVuException("Phiên bản này chỉ còn " + ton + " sản phẩm");
+        }
+        hash().put(k, field, String.valueOf(soLuong));
+        redis.expire(k, TTL);
     }
 
     public void xoa(HttpSession session, Long phienBanId) {
-        var gio = layGio(session);
-        gio.remove(phienBanId);
-        session.setAttribute(SESSION_KEY, gio);
+        hash().delete(khoa(session), String.valueOf(phienBanId));
     }
 
-    /** Dat hang xong: Session gio = null (dac ta 2.3.2). */
+    /** Dat hang xong / xoa tat ca: xoa key Redis cua gio va ma giam gia dang chon. */
     public void lamTrong(HttpSession session) {
-        session.removeAttribute(SESSION_KEY);
+        redis.delete(khoa(session));
+        session.removeAttribute(SESSION_KEY_MA);
     }
 
-    /** Gop gio Session voi gia/ton hien tai (MariaDB) + anh (MongoDB). Phien ban bi xoa khoi DB thi bo qua. */
     public List<DongGioHang> layDong(HttpSession session) {
         return taoDong(layGio(session));
     }

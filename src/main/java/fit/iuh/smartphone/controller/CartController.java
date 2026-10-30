@@ -1,16 +1,24 @@
 package fit.iuh.smartphone.controller;
 
-import fit.iuh.smartphone.service.GioHangService;
-import fit.iuh.smartphone.service.NghiepVuException;
+import fit.iuh.smartphone.dto.DongGioHang;
+import fit.iuh.smartphone.dto.SanPhamCardView;
+import fit.iuh.smartphone.security.TaiKhoanPrincipal;
+import fit.iuh.smartphone.service.*;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Gio hang (Guest + Customer, luu Session). Trang gio rieng chua lam: gio duoc xem / sua ngay tren trang dat hang.
@@ -21,12 +29,44 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CartController {
 
     private final GioHangService gioHangService;
+    private final DatHangService datHangService;
+    private final KhuyenMaiService khuyenMaiService;
+    private final CatalogService catalogService;
+
+
+    // ---------- Xem gio ----------
 
     @GetMapping
-    public String xemGio() {
-        return "redirect:/checkout";
+    public String xemGio(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
+        var dongs = gioHangService.layDong(session);
+        var khach = user == null ? null : datHangService.layKhach(user.getId());
+
+        // Guest khong ap duoc ma (can hang thanh vien / sinh vien / lich su don) nen bo qua ma.
+        var ma = khach == null ? null : gioHangService.layMa(session);
+        var tomTat = datHangService.tinhTomTat(khach, dongs, ma);
+        if (ma != null && tomTat.loiKhuyenMai() != null) {
+            // Gio doi (xoa bot san pham...) lam ma het du dieu kien -> go ma va bao ro ly do.
+            gioHangService.boMa(session);
+            model.addAttribute("error", tomTat.loiKhuyenMai() + " — mã đã được gỡ khỏi giỏ hàng");
+            ma = null;
+        }
+
+        model.addAttribute("tomTat", tomTat);
+        model.addAttribute("daDangNhap", khach != null);
+        model.addAttribute("maDangDung", ma);
+        model.addAttribute("goiYMa", khach == null ? List.of() : khuyenMaiService.goiYChoKhach(khach));
+        model.addAttribute("goiYSanPham", goiYSanPham(dongs));
+        return "shop/cart";
     }
 
+    /** San pham goi y (chua co trong gio) de them nhanh. */
+    private List<SanPhamCardView> goiYSanPham(List<DongGioHang> dongs) {
+        Set<Long> daCo = dongs.stream().map(DongGioHang::sanPhamId).collect(Collectors.toSet());
+        return catalogService.trangSanPhamDangBan(0, 12).getContent().stream()
+                .filter(sp -> !daCo.contains(sp.id()) && sp.conHang())
+                .limit(4)
+                .toList();
+    }
     /** Them 1 phien ban (dung cho trang chi tiet san pham khi co chon phien ban). */
     @PostMapping("/them")
     public String them(@RequestParam Long phienBanId, @RequestParam(defaultValue = "1") int soLuong,
@@ -38,6 +78,21 @@ public class CartController {
             ra.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/";
+    }
+    /**
+     * "Them vao gio" tu the san pham (chua co trang chi tiet): them 1 phien ban con hang re nhat.
+     * ve=cart -> quay lai trang gio, mac dinh quay lai trang chu dung trang dang xem.
+     */
+    @PostMapping("/them-nhanh/{sanPhamId}")
+    public String themNhanh(@PathVariable Long sanPhamId, @RequestParam(defaultValue = "home") String ve,
+                            @RequestParam(defaultValue = "0") int trang, HttpSession session, RedirectAttributes ra) {
+        try {
+            gioHangService.themNhanh(session, sanPhamId);
+            ra.addFlashAttribute("message", "Đã thêm vào giỏ hàng");
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "cart".equals(ve) ? "redirect:/cart" : "redirect:/?page=" + Math.max(trang, 0);
     }
 
     /** "Mua ngay" tu the san pham -> them vao gio roi sang trang dat hang (Guest se bi yeu cau dang nhap). */
@@ -51,4 +106,62 @@ public class CartController {
             return "redirect:/";
         }
     }
+// ---------- Sua / xoa ----------
+
+    /** Dat so luong moi cho 1 dong (nut +/-); <= 0 thi xoa dong. */
+    @PostMapping("/cap-nhat")
+    public String capNhat(@RequestParam Long phienBanId, @RequestParam int soLuong,
+                          HttpSession session, RedirectAttributes ra) {
+        try {
+            gioHangService.capNhat(session, phienBanId, soLuong);
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/xoa")
+    public String xoa(@RequestParam Long phienBanId, HttpSession session, RedirectAttributes ra) {
+        gioHangService.xoa(session, phienBanId);
+        ra.addFlashAttribute("message", "Đã xóa sản phẩm khỏi giỏ hàng");
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/xoa-tat-ca")
+    public String xoaTatCa(HttpSession session, RedirectAttributes ra) {
+        gioHangService.lamTrong(session);
+        ra.addFlashAttribute("message", "Đã xóa toàn bộ giỏ hàng");
+        return "redirect:/cart";
+    }
+
+    // ---------- Ma giam gia (chi Customer) ----------
+
+    @PostMapping("/ma")
+    public String apMa(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam String ma,
+                       HttpSession session, RedirectAttributes ra) {
+        if (user == null) {
+            ra.addFlashAttribute("error", "Vui lòng đăng nhập để dùng mã giảm giá");
+            return "redirect:/cart";
+        }
+        if (ma.isBlank()) {
+            ra.addFlashAttribute("error", "Vui lòng nhập mã giảm giá");
+            return "redirect:/cart";
+        }
+        var khach = datHangService.layKhach(user.getId());
+        var tomTat = datHangService.tinhTomTat(khach, gioHangService.layDong(session), ma);
+        if (tomTat.loiKhuyenMai() != null) {
+            ra.addFlashAttribute("error", tomTat.loiKhuyenMai());
+        } else {
+            gioHangService.datMa(session, ma);
+            ra.addFlashAttribute("message", "Đã áp dụng mã " + tomTat.khuyenMai().getMaKhuyenMai());
+        }
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/bo-ma")
+    public String boMa(HttpSession session) {
+        gioHangService.boMa(session);
+        return "redirect:/cart";
+    }
 }
+

@@ -92,9 +92,11 @@
             </a>
             <!-- Gio hang: Guest + Customer thay -->
             <a sec:authorize="!hasRole('ADMIN')" th:href="@{/cart}"
-               class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-full hover:bg-surface-container">
+               class="relative flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-full hover:bg-surface-container">
                 <span class="material-symbols-outlined text-on-surface-variant">shopping_bag</span>
                 <span class="hidden sm:inline text-[13px] text-on-surface-variant">Giỏ hàng</span>
+                <span th:if="${soLuongGio != null and soLuongGio > 0}" th:text="${soLuongGio > 99 ? '99+' : soLuongGio}"
+                      class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-error text-on-error text-[11px] font-bold flex items-center justify-center">1</span>
             </a>
             <!-- Guest: dang nhap / dang ky -->
             <div sec:authorize="hasRole('GUEST')" class="flex items-center gap-2">
