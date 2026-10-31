@@ -43,6 +43,7 @@ public class RedisChatMemoryRepository implements ChatMemoryRepository {
         redis.delete(khoa);
         var dong = messages.stream()
                 .filter(m -> m.getMessageType() == MessageType.USER || m.getMessageType() == MessageType.ASSISTANT)
+                .filter(m -> m.getText() != null && !m.getText().isBlank())
                 .map(this::ghiTinNhan).toList();
         if (!dong.isEmpty()) {
             redis.opsForList().rightPushAll(khoa, dong);
