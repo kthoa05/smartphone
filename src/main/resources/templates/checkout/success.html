@@ -80,8 +80,9 @@
                 <div class="font-semibold text-[15px] mt-3" th:text="${don.phuongThucThanhToan.nhan}">Thanh toán khi nhận hàng (COD)</div>
                 <div th:if="${don.phuongThucThanhToan.name() == 'COD'}" class="text-on-surface-variant mt-1 leading-relaxed">
                     Quý khách vui lòng chuẩn bị
-                    <span class="font-semibold tabular-nums" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
+                    <span class="font-semibold tabular-nums" th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
                     khi nhận hàng từ nhân viên giao nhận.
+                    <span th:if="${don.tienAtPay.signum() > 0}" th:text="'(Đã trừ ' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫ từ AT Pay)'"></span>
                 </div>
             </div>
         </div>
@@ -115,11 +116,17 @@
                 <div class="flex justify-between"><dt class="text-on-surface-variant">Phí vận chuyển</dt>
                     <dd class="tabular-nums" th:classappend="${don.phiVanChuyen.signum() == 0} ? 'text-[#0f7a3d]'"
                         th:text="${don.phiVanChuyen.signum() == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between">
+                    <dt class="text-on-surface-variant">Tổng đơn hàng</dt>
+                    <dd class="tabular-nums" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between">
+                    <dt class="text-[#0f7a3d]">Trừ AT Pay</dt>
+                    <dd class="tabular-nums text-[#0f7a3d]" th:text="'-' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
             </dl>
             <div class="border-t border-outline-variant/50 mt-3 pt-3 flex items-center justify-between gap-3">
-                <span class="font-semibold text-[15px]">Tổng thanh toán</span>
+                <span class="font-semibold text-[15px]" th:text="${don.tienAtPay.signum() > 0} ? 'Cần thanh toán' : 'Tổng thanh toán'">Tổng thanh toán</span>
                 <span class="font-display font-extrabold text-[26px] sm:text-[30px] text-error tabular-nums"
-                      th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
+                      th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
             </div>
         </div>
 
