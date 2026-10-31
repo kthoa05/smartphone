@@ -76,4 +76,20 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
                                @Param("trangThai") TrangThaiDonHang trangThai,
                                @Param("chuaThanhToan") TrangThaiThanhToan chuaThanhToan,
                                @Param("tu") LocalDateTime tu);
+    boolean existsByKhuyenMaiId(Long id);
+    List<DonHang> findByNgayLapGreaterThanEqualAndNgayLapLessThan(LocalDateTime tu, LocalDateTime den);
+    List<DonHang> findByNgayGiaoGreaterThanEqualAndNgayGiaoLessThanAndTrangThaiAndTrangThaiThanhToanNot(
+        LocalDateTime tu,LocalDateTime den,TrangThaiDonHang trangThai,TrangThaiThanhToan thanhToan);
+    @EntityGraph(attributePaths={"khachHang","khachHang.taiKhoan"})
+    @Query("""
+       SELECT d FROM DonHang d WHERE
+       (:trangThai IS NULL OR d.trangThai = :trangThai)
+       AND d.ngayLap >= :tu AND d.ngayLap < :den
+       AND (:q = '' OR LOWER(d.maDonHang) LIKE CONCAT('%', LOWER(:q), '%')
+       OR LOWER(d.khachHang.taiKhoan.hoTen) LIKE CONCAT('%', LOWER(:q), '%')
+       OR d.soDienThoaiNhan LIKE CONCAT('%', :q, '%'))
+       ORDER BY d.ngayLap DESC, d.id DESC
+    """)
+    Page<DonHang> locDonHang(@Param("trangThai") TrangThaiDonHang trangThai,
+         @Param("tu") LocalDateTime tu,@Param("den") LocalDateTime den,@Param("q") String q,Pageable pageable);
 }

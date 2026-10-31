@@ -11,4 +11,5 @@ public interface DanhMucRepository extends JpaRepository<DanhMuc, Integer> {
     List<DanhMuc> findByDanhMucChaIsNullAndHienThiTrueOrderByIdAsc();
 
     List<DanhMuc> findByHienThiTrueOrderByIdAsc();
+    boolean existsByDanhMucChaId(Integer id);
 }

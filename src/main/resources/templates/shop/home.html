@@ -50,7 +50,6 @@
             <aside class="lg:col-span-3 flex flex-col gap-4">
                 <form id="loc-form" th:action="@{/products}" method="get" class="flex flex-col gap-4">
                     <input type="hidden" name="keyword" th:value="${boLoc.keyword}">
-                    <input type="hidden" name="dm" th:if="${boLoc.dm != null}" th:value="${boLoc.dm}">
 
                     <!-- Dieu kien dang ap dung -->
                     <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
@@ -85,6 +84,18 @@
                                        onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
                                 <span class="text-[13px] text-on-surface">Đang giảm giá</span>
                             </label>
+                        </div>
+
+                        <!-- DANH MUC: lay tu CSDL, chon danh muc cha van loc duoc con -->
+                        <div class="pt-2 border-t border-outline-variant/20">
+                            <label for="shop-danh-muc" class="font-display font-bold text-[16px] text-on-surface block mb-2">Danh mục sản phẩm</label>
+                            <select id="shop-danh-muc" name="dm" onchange="this.form.submit()"
+                                    class="w-full bg-surface-container-low px-3 py-2 rounded-lg text-[13px]">
+                                <option value="">Tất cả danh mục</option>
+                                <option th:each="d : ${menuDanhMucs}" th:value="${d.id()}"
+                                        th:selected="${boLoc.dm == d.id()}"
+                                        th:text="${d.cap() > 0 ? '↳ ' + d.ten() : d.ten()}">Điện thoại</option>
+                            </select>
                         </div>
 
                         <!-- THUONG HIEU -->
@@ -208,7 +219,6 @@
                             <!-- BADGES -->
                             <div class="flex flex-wrap gap-1.5 mb-2">
                                 <span th:if="${sp.soDanhGia() > 100}" class="px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Top Bán Chạy</span>
-                                <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">🎓 Giảm thêm 1.5Tr</span>
                                 <span th:if="${sp.coGiamGia()}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-[11px] font-bold ml-auto">Giảm giá</span>
                             </div>
 
@@ -232,25 +242,20 @@
                             <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
                             <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition"><a th:href="@{/products/{id}(id=${sp.id()})}" th:text="${sp.tenSanPham()}">iPhone</a></h3>
 
-                            <!-- SPECS -->
+                            <!-- THONG TIN THUC TU CSDL (khong lap thong so iPhone cho moi sp) -->
                             <div class="bg-surface-container-low rounded-lg p-2 my-2.5 flex flex-col gap-1">
                                 <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
-                                    <span class="material-symbols-outlined text-[15px] text-primary">memory</span>
-                                    <span>A18 Pro • Super Retina XDR 120Hz</span>
+                                    <span class="material-symbols-outlined text-[15px] text-primary">category</span>
+                                    <span th:text="${sp.tenDanhMuc()}">Danh mục sản phẩm</span>
                                 </div>
                                 <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
-                                    <span class="material-symbols-outlined text-[15px] text-primary">photo_camera</span>
-                                    <span>48MP Fusion • 5X Zoom • 4685 mAh</span>
+                                    <span class="material-symbols-outlined text-[15px] text-primary">barcode_scanner</span>
+                                    <span th:text="${'Mã: ' + sp.maSanPham()}">Mã sản phẩm</span>
                                 </div>
-                            </div>
-
-                            <!-- COLOR SWATCHES -->
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="text-[11px] text-outline">Màu:</span>
-                                <div class="w-4 h-4 rounded-full bg-[#d4c3b3] shadow-xs cursor-pointer ring-2 ring-primary"></div>
-                                <div class="w-4 h-4 rounded-full bg-[#9e9b97] shadow-xs cursor-pointer"></div>
-                                <div class="w-4 h-4 rounded-full bg-[#f2f1ed] shadow-xs cursor-pointer"></div>
-                                <div class="w-4 h-4 rounded-full bg-[#3c3b37] shadow-xs cursor-pointer"></div>
+                                <div class="flex items-center gap-1.5 text-[12px]" th:classappend="${sp.conHang()} ? 'text-emerald-700' : 'text-error'">
+                                    <span class="material-symbols-outlined text-[15px]">inventory_2</span>
+                                    <span th:text="${sp.conHang()} ? 'Còn hàng' : 'Hết hàng'">Còn hàng</span>
+                                </div>
                             </div>
 
                             <!-- PRICING -->
@@ -258,10 +263,6 @@
                                 <div class="flex items-baseline gap-2">
                                     <span class="font-display font-bold text-[24px]" th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
                                     <span th:if="${sp.coGiamGia()}" class="text-[13px] text-outline line-through" th:text="${#numbers.formatInteger(sp.giaMin(),1,'POINT')} + '₫'"></span>
-                                </div>
-                                <div class="bg-tertiary-fixed/30 px-2 py-1 rounded-md flex items-center justify-between">
-                                    <span class="text-[11px] text-tertiary font-bold">Giá Edu:</span>
-                                    <span class="text-[14px] font-bold text-tertiary">29.290.000₫</span>
                                 </div>
                             </div>
                         </div>

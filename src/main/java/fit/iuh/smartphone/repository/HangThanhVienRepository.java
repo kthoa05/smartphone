@@ -21,4 +21,5 @@ public interface HangThanhVienRepository extends JpaRepository<HangThanhVien, In
 
     /** Hang cao nhat ma tong tien dat nguong toi thieu. */
     Optional<HangThanhVien> findFirstByTongTienToiThieuLessThanEqualOrderByThuTuDesc(BigDecimal tongTien);
+    boolean existsByThuTuAndIdNot(Integer thuTu,Integer id);
 }

@@ -36,4 +36,5 @@ public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, Long> {
     @Modifying(flushAutomatically = true)
     @Query("UPDATE KhuyenMai k SET k.soLuotDaDung = k.soLuotDaDung - 1 WHERE k.id = :id AND k.soLuotDaDung > 0")
     int hoanLuotDung(@Param("id") Long id);
+    boolean existsByHangToiThieuId(Integer id);
 }
