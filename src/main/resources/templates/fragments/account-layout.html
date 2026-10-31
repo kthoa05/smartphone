@@ -5,7 +5,7 @@
 <!--
   Sidebar khu vuc tai khoan khach hang. Dung lai cho cac trang /tai-khoan/**:
   th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'ho-so')}"
-  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | doi-tra | dia-chi | uu-dai | bao-hanh
+  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | thong-ke | doi-tra | dia-chi | uu-dai | bao-hanh
 -->
 <!-- Badge trang thai don: th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}" -->
 <span th:fragment="badgeTrangThai(tt)"
@@ -123,6 +123,13 @@
                 <span class="flex-1">Lịch sử đơn hàng</span>
                 <span th:if="${active == 'don-hang'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
+            <a th:href="@{/tai-khoan/thong-ke}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'thong-ke'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
+                <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+                <span class="flex-1">Thống kê</span>
+                <span th:if="${active == 'thong-ke'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
             <a th:href="@{/tai-khoan/doi-tra}"
                class="flex items-center gap-3 px-4 py-3 rounded-xl"
                th:classappend="${active == 'doi-tra'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
@@ -137,11 +144,13 @@
                 <span class="flex-1">Địa chỉ nhận hàng</span>
                 <span th:if="${active == 'dia-chi'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
-            <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant cursor-not-allowed" title="Sắp ra mắt">
+            <a th:href="@{/tai-khoan/uu-dai}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'uu-dai'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
                 <span class="material-symbols-outlined text-[20px]">loyalty</span>
                 <span class="flex-1">Ưu đãi AT Club &amp; Edu</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-container-high">Sắp có</span>
-            </div>
+                <span th:if="${active == 'uu-dai'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
             <a th:href="@{/tai-khoan/chinh-sach-bao-hanh}"
                class="flex items-center gap-3 px-4 py-3 rounded-xl"
                th:classappend="${active == 'bao-hanh'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">

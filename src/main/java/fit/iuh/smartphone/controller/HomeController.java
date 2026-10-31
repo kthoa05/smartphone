@@ -1,13 +1,22 @@
 package fit.iuh.smartphone.controller;
 
+import fit.iuh.smartphone.dto.ChipLoc;
+import fit.iuh.smartphone.dto.LocSanPhamForm;
 import fit.iuh.smartphone.service.CatalogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** Trang chu / cua hang cho Guest + Customer. */
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Trang chu + tim kiem / loc san pham cho Guest + Customer.
+ * "/" va "/products" dung chung 1 view (shop/home); "/" khong co dieu kien thi hien hero + thanh hang.
+ */
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
@@ -17,11 +26,63 @@ public class HomeController {
     private final CatalogService catalogService;
 
     @GetMapping("/")
-    public String home(@RequestParam(defaultValue = "0") int page, Model model) {
-        var trang = catalogService.trangSanPhamDangBan(page, PAGE_SIZE);
+    public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br, Model model) {
+        return hienThi(loc, true, model);
+    }
+
+    @GetMapping("/products")
+    public String products(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br, Model model) {
+        return hienThi(loc, false, model);
+    }
+
+    // BindingResult nhan loi bind (vd page=abc) de khong bi 400; field loi giu gia tri mac dinh.
+    private String hienThi(LocSanPhamForm loc, boolean trangChu, Model model) {
+        loc.chuanHoa();
+        var kq = catalogService.timKiem(loc, PAGE_SIZE);
+        var trang = kq.trang();
+
         model.addAttribute("sanPhams", trang.getContent());
         model.addAttribute("trang", trang);
-        model.addAttribute("tongSanPham", catalogService.demSanPhamDangBan());
+        model.addAttribute("kq", kq);
+        model.addAttribute("keyword", loc.getKeyword());       // giu chu trong o tim tren navbar
+        var q = loc.queryString(null, null);
+        model.addAttribute("qs", q.isEmpty() ? "" : q + "&"); // query giu bo loc khi chuyen trang (da co & cuoi)
+        model.addAttribute("chips", taoChip(loc, kq.tenDanhMuc()));
+        model.addAttribute("hienHero", trangChu && !loc.coLoc() && loc.sortLaMacDinh());
+        model.addAttribute("dangLoc", loc.coLoc());
         return "shop/home";
+    }
+
+    /** Cac the dieu kien dang ap dung; bam X de bo dung dieu kien do. */
+    private List<ChipLoc> taoChip(LocSanPhamForm f, String tenDanhMuc) {
+        var chips = new ArrayList<ChipLoc>();
+        if (!f.getKeyword().isEmpty()) chips.add(chip("Từ khóa: " + f.getKeyword(), f, "keyword", null));
+        for (var b : f.getBrand()) chips.add(chip(b, f, "brand", b));
+        for (var p : f.getPhanLoai()) {
+            try {
+                chips.add(chip(CatalogService.nhanPhanLoai(
+                        fit.iuh.smartphone.entity.PhanLoaiSanPham.valueOf(p.toUpperCase())), f, "phanLoai", p));
+            } catch (IllegalArgumentException ignored) {
+                // gia tri la -> bo qua
+            }
+        }
+        if (!f.getRam().isEmpty()) chips.add(chip("RAM " + f.getRam(), f, "ram", null));
+        if (!f.getRom().isEmpty()) chips.add(chip("ROM " + f.getRom(), f, "rom", null));
+        if (!f.getGiaTu().isEmpty() || !f.getGiaDen().isEmpty()) {
+            var tu = f.getGiaTu().isEmpty() ? "0" : f.getGiaTu();
+            var den = f.getGiaDen().isEmpty() ? "∞" : f.getGiaDen();
+            chips.add(chip("Giá " + tu + " - " + den + " triệu", f, "gia", null));
+        }
+        if (f.isConHang()) chips.add(chip("Còn hàng", f, "conHang", null));
+        if (f.isGiamGia()) chips.add(chip("Đang giảm giá", f, "giamGia", null));
+        if (f.getDm() != null) {
+            chips.add(chip("Danh mục: " + (tenDanhMuc != null ? tenDanhMuc : f.getDm()), f, "dm", null));
+        }
+        return chips;
+    }
+
+    private ChipLoc chip(String nhan, LocSanPhamForm f, String loai, String giaTri) {
+        var q = f.queryString(loai, giaTri);
+        return new ChipLoc(nhan, q.isEmpty() ? "/products" : "/products?" + q);
     }
 }

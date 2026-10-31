@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Noi dung san pham luu o MongoDB (collection san_pham_noi_dung):
@@ -33,6 +34,7 @@ public class SanPhamNoiDung {
     private List<String> mauSac;
 
     private List<String> tags;
+    private Map<String, Object> thongSoKyThuat;
 
     /** Anh dai dien (anh dau tien), null neu khong co. */
     public String anhDaiDien() {
