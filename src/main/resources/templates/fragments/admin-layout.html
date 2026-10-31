@@ -93,6 +93,9 @@
                     <a th:href="@{/admin/thong-ke}" th:classappend="${active == 'thong-ke'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
                         <span class="material-symbols-outlined text-[20px]">monitoring</span><span>Thống kê</span>
                     </a>
+                    <a th:href="@{/admin/hanh-vi}" th:classappend="${active == 'hanh-vi'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
+                        <span class="material-symbols-outlined text-[20px]">query_stats</span><span>Hành vi khách</span>
+                    </a>
                 </div>
             </div>
         </nav>
