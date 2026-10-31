@@ -230,7 +230,7 @@
 
                             <!-- BRAND & TITLE -->
                             <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
-                            <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition" th:text="${sp.tenSanPham()}">iPhone</h3>
+                            <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition"><a th:href="@{/products/{id}(id=${sp.id()})}" th:text="${sp.tenSanPham()}">iPhone</a></h3>
 
                             <!-- SPECS -->
                             <div class="bg-surface-container-low rounded-lg p-2 my-2.5 flex flex-col gap-1">
@@ -269,8 +269,8 @@
                         <!-- ACTIONS -->
                         <div class="pt-4 mt-4 flex flex-col gap-2 border-t border-outline-variant/20">
                             <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
-                                <span class="text-[12px] text-primary font-semibold">So sánh (0/3)</span>
+                                <input type="checkbox" class="cmp-check w-4 h-4 rounded text-primary focus:ring-0" th:attr="data-id=${sp.id()}">
+                                <span class="cmp-label text-[12px] text-primary font-semibold">So sánh (0/3)</span>
                             </label>
 
                             <div class="grid grid-cols-2 gap-2">
@@ -461,5 +461,7 @@
     }
 </script>
 
+<script th:src="@{/js/compare.js}" th:attr="data-compare-url=@{/products/compare}"></script>
+
 </body>
-</html>câp
+</html>

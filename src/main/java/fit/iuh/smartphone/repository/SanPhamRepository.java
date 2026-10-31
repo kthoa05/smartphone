@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
 
@@ -20,7 +21,14 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
     Page<SanPham> findByTrangThai(TrangThaiSanPham trangThai, Pageable pageable);
 
     long countByTrangThai(TrangThaiSanPham trangThai);
+    @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
+    Optional<SanPham> findByIdAndTrangThai(Long id, TrangThaiSanPham trangThai);
 
+    @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
+    List<SanPham> findByIdInAndTrangThai(Collection<Long> ids, TrangThaiSanPham trangThai);
+
+    @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
+    List<SanPham> findByTrangThaiAndDanhMucIdAndIdNot(TrangThaiSanPham trangThai, Integer danhMucId, Long id);
     /** Tinh lai diem TB + so danh gia (chi tinh danh gia dang hien thi) sau khi co danh gia moi / bi an. */
     @Modifying(flushAutomatically = true)
     @Query(value = """

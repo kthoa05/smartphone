@@ -14,7 +14,7 @@ import java.util.List;
 public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham, Long> {
 
     List<PhienBanSanPham> findBySanPhamIdOrderByGiaAsc(Long sanPhamId);
-
+    List<PhienBanSanPham> findBySanPhamIdIn(Collection<Long> sanPhamIds);
     /** Nap phien ban kem san pham (ten, trang thai) cho gio hang / dat hang. */
     @EntityGraph(attributePaths = {"sanPham"})
     List<PhienBanSanPham> findByIdIn(Collection<Long> ids);

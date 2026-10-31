@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('So sánh điện thoại')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12">
+
+    <nav class="flex items-center gap-2 text-[13px] text-on-surface-variant py-4">
+        <a th:href="@{/}" class="hover:text-primary">Trang chủ</a><span>/</span>
+        <span class="text-on-surface font-semibold">So sánh điện thoại</span>
+    </nav>
+
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+            <h1 class="font-display font-extrabold text-[30px]">So sánh điện thoại</h1>
+            <p class="text-[14px] text-on-surface-variant">Đối chiếu cấu hình, camera, pin và giá theo dung lượng của tối đa 3 sản phẩm.</p>
+        </div>
+        <label th:unless="${ss.rong()}" class="flex items-center gap-2 bg-surface-container-lowest rounded-full px-4 py-2 shadow-sm cursor-pointer text-[13px] font-semibold">
+            <input id="chi-khac" type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
+            Chỉ hiện điểm khác biệt
+        </label>
+    </div>
+
+    <!-- Chon them san pham -->
+    <form th:unless="${ss.duToiDa()}" th:action="@{/products/compare}" method="get"
+          class="flex flex-wrap items-center gap-3 bg-surface-container-lowest rounded-2xl shadow-sm p-4 mb-5">
+        <input type="hidden" name="ids" th:value="${ss.idsCsv()}">
+        <span class="material-symbols-outlined text-primary">add_circle</span>
+        <select name="them" required class="flex-1 min-w-[220px] rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-[14px]">
+            <option value="">— Chọn sản phẩm để thêm vào so sánh —</option>
+            <option th:each="l : ${ss.luaChon()}" th:value="${l.id()}" th:text="${l.ten()}">iPhone</option>
+        </select>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px] hover:bg-primary-container">Thêm vào so sánh</button>
+    </form>
+
+    <!-- Trang thai rong -->
+    <section th:if="${ss.rong()}" class="bg-surface-container-lowest rounded-2xl shadow-sm py-16 px-6 text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-outline-variant" style="font-size:72px">compare_arrows</span>
+        <h2 class="font-display font-bold text-[20px]">Chưa có sản phẩm nào để so sánh</h2>
+        <p class="text-[14px] text-on-surface-variant">Chọn sản phẩm ở ô phía trên, hoặc tick "So sánh" trên thẻ sản phẩm ở trang chủ.</p>
+        <a th:href="@{/}" class="mt-2 px-6 py-3 rounded-full bg-on-secondary-fixed text-on-primary font-semibold hover:bg-primary">Về trang chủ</a>
+    </section>
+
+    <!-- Bang so sanh -->
+    <section th:unless="${ss.rong()}" class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-x-auto">
+        <table class="w-full min-w-[720px] table-fixed border-collapse text-[13px]">
+            <colgroup>
+                <col class="w-48">
+                <col th:each="c : ${ss.cots()}">
+            </colgroup>
+            <thead>
+            <tr>
+                <th class="p-4 text-left align-bottom text-on-surface-variant font-semibold">Thông tin</th>
+                <th th:each="c : ${ss.cots()}" class="p-4 align-top text-center border-l border-outline-variant/30">
+                    <div class="flex justify-end -mb-2">
+                        <a th:href="@{/products/compare(ids=${c.idsKhiBo()})}" title="Gỡ khỏi so sánh"
+                           class="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[18px]">close</span></a>
+                    </div>
+                    <div class="h-32 flex items-center justify-center mb-3">
+                        <img th:if="${c.anh() != null}" th:src="${c.anh()}" alt="" class="max-h-32 object-contain" onerror="this.style.display='none'">
+                        <span th:if="${c.anh() == null}" class="material-symbols-outlined text-outline-variant" style="font-size:56px">smartphone</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-primary uppercase tracking-wider" th:text="${c.thuongHieu()}">Apple</div>
+                    <a th:href="@{/products/{id}(id=${c.id()})}" class="font-display font-bold text-[16px] hover:text-primary line-clamp-2 block" th:text="${c.ten()}">Tên</a>
+                    <div class="mt-1 font-display font-extrabold text-[20px] text-primary tabular-nums"
+                         th:text="${c.giaBanMin() != null} ? ${#numbers.formatInteger(c.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">0₫</div>
+                    <div th:if="${c.coGiamGia()}" class="text-[12px] text-outline line-through tabular-nums" th:text="${#numbers.formatInteger(c.giaMin(), 1, 'POINT')} + '₫'"></div>
+                    <div class="flex flex-col gap-2 mt-3">
+                        <form th:action="@{/cart/them-nhanh/{id}(id=${c.id()})}" method="post" class="contents">
+                            <input type="hidden" name="ve" value="cart">
+                            <button type="submit" th:disabled="${!c.conHang()}"
+                                    class="py-2 rounded-full bg-on-secondary-fixed text-on-primary font-semibold text-[13px] hover:bg-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                                    th:text="${c.conHang()} ? 'Thêm vào giỏ' : 'Hết hàng'">Thêm vào giỏ</button>
+                        </form>
+                        <a th:href="@{/products/{id}(id=${c.id()})}" class="py-2 rounded-full border border-primary text-primary font-semibold text-[13px] hover:bg-primary-fixed">Xem chi tiết</a>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:each="nhom : ${ss.nhoms()}">
+                <tr class="bg-surface-container-low">
+                    <td th:colspan="${#lists.size(ss.cots()) + 1}" class="px-4 py-2.5 font-display font-bold text-[14px] text-primary">
+                        <span class="material-symbols-outlined text-[18px] mr-1" th:text="${nhom.icon()}">info</span><span th:text="${nhom.ten()}">Nhóm</span>
+                    </td>
+                </tr>
+                <tr th:each="dong : ${nhom.dongs()}" th:attr="data-same=${dong.giongNhau()}" class="cmp-row border-t border-outline-variant/30">
+                    <td class="px-4 py-3 font-semibold text-on-surface-variant" th:text="${dong.nhan()}">Nhãn</td>
+                    <td th:each="v : ${dong.giaTri()}" class="px-4 py-3 text-center border-l border-outline-variant/30"
+                        th:classappend="${v == '—'} ? 'text-outline'" th:text="${v}">Giá trị</td>
+                </tr>
+            </th:block>
+
+            <!-- Gia theo dung luong -->
+            <tr th:if="${!#lists.isEmpty(ss.bangGia())}" class="bg-surface-container-low">
+                <td th:colspan="${#lists.size(ss.cots()) + 1}" class="px-4 py-2.5 font-display font-bold text-[14px] text-primary">
+                    <span class="material-symbols-outlined text-[18px] mr-1">sell</span>Giá theo dung lượng &amp; tình trạng kho
+                </td>
+            </tr>
+            <tr th:each="dg : ${ss.bangGia()}" class="border-t border-outline-variant/30">
+                <td class="px-4 py-3 font-semibold text-on-surface-variant" th:text="${dg.dungLuong()}">256GB</td>
+                <td th:each="o : ${dg.o()}" class="px-4 py-3 text-center border-l border-outline-variant/30">
+                    <span th:if="${o.gia() == null}" class="text-outline">—</span>
+                    <th:block th:if="${o.gia() != null}">
+                        <div class="font-bold tabular-nums" th:text="${#numbers.formatInteger(o.gia(), 1, 'POINT')} + '₫'">0₫</div>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                              th:classappend="${o.conHang()} ? 'bg-[#e7f6ec] text-[#0f7a3d]' : 'bg-error-container text-on-error-container'"
+                              th:text="${o.conHang()} ? 'Còn hàng' : 'Hết hàng'">Còn hàng</span>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- CTA -->
+    <section class="mt-8 rounded-2xl bg-gradient-to-r from-on-secondary-fixed to-primary text-on-primary p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="font-display font-bold text-[20px]">Bạn phân vân chưa biết chọn máy nào?</h2>
+            <p class="text-[13px] opacity-90">Nhân viên AT Mobile sẽ tư vấn theo nhu cầu và ngân sách của bạn.</p>
+        </div>
+        <span class="px-5 py-3 rounded-full bg-surface-container-lowest text-on-secondary-fixed font-semibold flex items-center gap-2">
+            <span class="material-symbols-outlined">call</span>Hotline: 1800-AT
+        </span>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+
+<script>
+    (function () {
+        var cb = document.getElementById('chi-khac');
+        if (!cb) { return; }
+        cb.addEventListener('change', function () {
+            document.querySelectorAll('.cmp-row').forEach(function (r) {
+                r.classList.toggle('hidden', cb.checked && r.getAttribute('data-same') === 'true');
+            });
+        });
+    })();
+</script>
+</body>
+</html>
