@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Quản lý hạng thành viên')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('hang-thanh-vien')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Quản lý hạng thành viên')}"></header>
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Quản lý hạng thành viên</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+    <section class="admin-panel">
+        <h2>Thêm hạng thành viên</h2>
+        <p class="panel-note">Hạng sắp xếp theo thứ tự và ngưỡng chi tiêu. Hạng đã có khách hàng/voucher không thể xóa.</p>
+        <form th:action="@{/admin/hang-thanh-vien/luu}" method="post" class="admin-form">
+            <div class="field">
+                <label>Mã hạng</label>
+                <input name="maHang" required maxlength="20" placeholder="KIM_CUONG">
+            </div>
+            <div class="field">
+                <label>Tên hạng</label>
+                <input name="tenHang" required maxlength="50">
+            </div>
+            <div class="field">
+                <label>Thứ tự</label>
+                <input type="number" min="0" name="thuTu" required>
+            </div>
+            <div class="field">
+                <label>Ngưỡng chi tiêu (₫)</label>
+                <input type="number" step="1" min="0" name="tongTienToiThieu" required>
+            </div>
+            <div class="field full">
+                <label>Mô tả quyền lợi</label>
+                <textarea name="moTaQuyenLoi" maxlength="1000"></textarea>
+            </div>
+            <button class="admin-btn">+ Thêm hạng</button>
+        </form>
+    </section>
+    <section class="admin-panel">
+        <h2>Các cấp hạng thành viên</h2>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Thứ tự</th>
+                <th>Mã hạng</th>
+                <th>Tên hạng</th>
+                <th>Ngưỡng chi tiêu</th>
+                <th>Quyền lợi</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h:${hangs}">
+                <td><span class="tag" th:text="${h.thuTu}"></span></td>
+                <td th:text="${h.maHang}"></td>
+                <td><strong th:text="${h.tenHang}"></strong></td>
+                <td th:text="${#numbers.formatDecimal(h.tongTienToiThieu,1,'POINT',0,'COMMA')}+' ₫'"></td>
+                <td th:text="${h.moTaQuyenLoi}"></td>
+                <td>
+                    <details class="editor">
+                        <summary>Sửa / Xóa</summary>
+                        <form th:action="@{/admin/hang-thanh-vien/luu}" class="admin-form" method="post">
+                            <input type="hidden" name="id" th:value="${h.id}">
+                            <div class="field">
+                                <label>Mã hạng</label>
+                                <input name="maHang" th:value="${h.maHang}" required>
+                            </div>
+                            <div class="field">
+                                <label>Tên hạng</label>
+                                <input name="tenHang" th:value="${h.tenHang}" required>
+                            </div>
+                            <div class="field">
+                                <label>Thứ tự</label>
+                                <input name="thuTu" type="number" th:value="${h.thuTu}" required>
+                            </div>
+                            <div class="field">
+                                <label>Ngưỡng</label>
+                                <input name="tongTienToiThieu" type="number" th:value="${h.tongTienToiThieu}" required>
+                            </div>
+                            <div class="field full">
+                                <label>Quyền lợi</label>
+                                <textarea name="moTaQuyenLoi" th:text="${h.moTaQuyenLoi}"></textarea>
+                            </div>
+                            <button class="admin-btn sm">Lưu</button>
+                        </form>
+                        <form
+                                th:action="@{/admin/hang-thanh-vien/{id}/xoa(id=${h.id})}"
+                                method="post"
+                                data-confirm="Chỉ xóa hạng chưa có người dùng hay voucher tham chiếu.">
+                            <button class="admin-btn danger sm">Xóa</button>
+                        </form>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

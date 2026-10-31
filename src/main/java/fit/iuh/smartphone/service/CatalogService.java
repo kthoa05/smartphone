@@ -4,11 +4,7 @@ import fit.iuh.smartphone.dto.KetQuaLoc;
 import fit.iuh.smartphone.dto.LocSanPhamForm;
 import fit.iuh.smartphone.dto.MucDem;
 import fit.iuh.smartphone.dto.SanPhamCardView;
-import fit.iuh.smartphone.entity.DanhMuc;
-import fit.iuh.smartphone.entity.PhanLoaiSanPham;
-import fit.iuh.smartphone.entity.PhienBanSanPham;
-import fit.iuh.smartphone.entity.SanPham;
-import fit.iuh.smartphone.entity.TrangThaiSanPham;
+import fit.iuh.smartphone.entity.*;
 import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -36,35 +32,42 @@ public class CatalogService {
     private final PhienBanSanPhamRepository phienBanSanPhamRepository;
     private final SanPhamNoiDungRepository sanPhamNoiDungRepository;
     private final DanhMucRepository danhMucRepository;
+    private final ThuongHieuRepository thuongHieuRepository;
 
-    /** Mot trang san pham DANG_BAN, kem gia co ban + anh, san sang hien thi. */
+    /** Trang goi y san pham: cung chinh sach hien thi voi /products. */
+    @Transactional(readOnly = true)
     public Page<SanPhamCardView> trangSanPhamDangBan(int page, int size) {
-        var pageable = PageRequest.of(Math.max(page, 0), size, Sort.by("id").ascending());
-        Page<SanPham> trang = sanPhamRepository.findByTrangThai(TrangThaiSanPham.DANG_BAN, pageable);
+        int pageSize = Math.max(1, size);
+        var pageable = PageRequest.of(Math.max(page, 0), pageSize, Sort.by("id").ascending());
+        var active = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
+                .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
+                .sorted(Comparator.comparing(SanPham::getId))
+                .toList();
 
-        var ids = trang.getContent().stream().map(SanPham::getId).toList();
-        if (ids.isEmpty()) {
-            return trang.map(sp -> toCard(sp, null, null, null, 0L));
+        var allIds = active.stream().map(SanPham::getId).toList();
+        Map<Long, GiaCoBanProjection> priceMap = new HashMap<>();
+        if (!allIds.isEmpty()) {
+            for (var g : phienBanSanPhamRepository.timGiaCoBan(allIds)) {
+                priceMap.put(g.getSanPhamId(), g);
+            }
         }
-
-        // Gia co ban (min) + tong ton theo san pham
-        Map<Long, GiaCoBanProjection> giaMap = new HashMap<>();
-        for (GiaCoBanProjection g : phienBanSanPhamRepository.timGiaCoBan(ids)) {
-            giaMap.put(g.getSanPhamId(), g);
+        var available = active.stream().filter(sp -> priceMap.containsKey(sp.getId())).toList();
+        int total = available.size();
+        int from = Math.min(pageable.getPageNumber() * pageSize, total);
+        int to = Math.min(from + pageSize, total);
+        var selected = available.subList(from, to);
+        var ids = selected.stream().map(SanPham::getId).toList();
+        Map<Long, String> images = new HashMap<>();
+        if (!ids.isEmpty()) {
+            sanPhamNoiDungRepository.findBySanPhamIdIn(ids)
+                    .forEach(nd -> images.put(nd.getSanPhamId(), nd.anhDaiDien()));
         }
-
-        // Anh dai dien tu MongoDB
-        Map<Long, String> anhMap = new HashMap<>();
-        sanPhamNoiDungRepository.findBySanPhamIdIn(ids)
-                .forEach(nd -> anhMap.put(nd.getSanPhamId(), nd.anhDaiDien()));
-
-        return trang.map(sp -> {
-            var g = giaMap.get(sp.getId());
-            BigDecimal giaMin = g != null ? g.getGiaMin() : null;
-            BigDecimal giaBanMin = g != null ? g.getGiaBanMin() : null;
-            long tongTon = (g != null && g.getTongTon() != null) ? g.getTongTon() : 0L;
-            return toCard(sp, giaMin, giaBanMin, anhMap.get(sp.getId()), tongTon);
-        });
+        var cards = selected.stream().map(sp -> {
+            var g = priceMap.get(sp.getId());
+            return toCard(sp, g.getGiaMin(), g.getGiaBanMin(), images.get(sp.getId()),
+                    g.getTongTon() == null ? 0L : g.getTongTon());
+        }).toList();
+        return new PageImpl<>(cards, pageable, total);
     }
 
     private SanPhamCardView toCard(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin,
@@ -74,6 +77,7 @@ public class CatalogService {
                 sp.getMaSanPham(),
                 sp.getTenSanPham(),
                 sp.getThuongHieu() != null ? sp.getThuongHieu().getTenThuongHieu() : "",
+                sp.getDanhMuc() != null ? sp.getDanhMuc().getTenDanhMuc() : "",
                 sp.getPhanLoai() != null ? sp.getPhanLoai().name() : null,
                 giaMin,
                 giaBanMin,
@@ -101,6 +105,12 @@ public class CatalogService {
         var pbTheoSp = phienBanSanPhamRepository
                 .findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
+        // San pham phai duoc mo ban, danh muc (va tat ca cha) dang hien thi,
+        // dong thoi phai co it nhat mot phien ban dang ban.
+        sanPhams = sanPhams.stream()
+                .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
+                .filter(sp -> pbTheoSp.containsKey(sp.getId()))
+                .toList();
 
         // ---- Dieu kien ----
         var tuKhoa = tachTuKhoa(loc.getKeyword());
@@ -169,10 +179,13 @@ public class CatalogService {
         Page<SanPhamCardView> trang = new PageImpl<>(cards, PageRequest.of(trangHienTai, size), tong);
 
         // ---- Lua chon cho sidebar (dem tren toan bo san pham dang ban) ----
-        var hang = sanPhams.stream()
-                .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), TreeMap::new, Collectors.counting()))
-                .entrySet().stream()
-                .map(e -> new MucDem(e.getKey(), e.getKey(), e.getValue()))
+        // Lay HANG tu bang thuong_hieu, khong phai chi tu hang co san pham.
+        // Hang moi tao chua co san pham van hien ra voi so luong = 0.
+        var demHang = sanPhams.stream()
+                .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), Collectors.counting()));
+        var hang = thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
+                .map(h -> new MucDem(h.getTenThuongHieu(), h.getTenThuongHieu(),
+                        demHang.getOrDefault(h.getTenThuongHieu(), 0L)))
                 .toList();
 
         var demPhanLoai = sanPhams.stream().filter(sp -> sp.getPhanLoai() != null)
@@ -231,11 +244,22 @@ public class CatalogService {
         };
     }
 
+    /** Nhom danh muc co the long nhieu cap, khong chi 1 cap cha-con. */
     private static boolean thuocDanhMuc(DanhMuc dm, Integer id) {
-        if (dm == null) return false;
-        if (id.equals(dm.getId())) return true;
-        var cha = dm.getDanhMucCha();
-        return cha != null && id.equals(cha.getId());
+        var seen = new HashSet<Integer>();
+        for (var current = dm; current != null && seen.add(current.getId()); current = current.getDanhMucCha()) {
+            if (id.equals(current.getId())) return true;
+        }
+        return false;
+    }
+
+    /** Danh muc bi an (hoac co cha bi an) khong duoc xuat hien ben Customer. */
+    private static boolean danhMucDangHienThi(DanhMuc dm) {
+        var seen = new HashSet<Integer>();
+        for (var current = dm; current != null; current = current.getDanhMucCha()) {
+            if (!seen.add(current.getId()) || !current.isHienThi()) return false;
+        }
+        return dm != null;
     }
 
     /** "15" / "15,5" (trieu) -> VND; rong / sai dinh dang / am -> null (bo qua dieu kien). */

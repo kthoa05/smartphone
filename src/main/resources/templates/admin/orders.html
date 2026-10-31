@@ -13,11 +13,17 @@
                 <h2 class="font-display font-extrabold text-[28px]">Quản lý đơn hàng</h2>
                 <p class="text-[13px] text-on-surface-variant">Xác nhận đơn mới, cập nhật vận chuyển và trạng thái giao hàng.</p>
             </div>
-            <form method="get" th:action="@{/admin/don-hang}" class="flex items-center gap-2">
+            <form method="get" th:action="@{/admin/don-hang}" class="flex items-center gap-2 flex-wrap">
                 <select name="trangThai" class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[14px]">
                     <option value="">Tất cả trạng thái</option>
                     <option th:each="tt : ${tatCaTrangThai}" th:value="${tt.name()}" th:selected="${tt == trangThaiDangChon}" th:text="${tt.nhan}">Trạng thái</option>
                 </select>
+                <input type="search" name="q" th:value="${q}" placeholder="Mã đơn, tên khách, SĐT"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[13px] w-48" />
+                <input type="date" name="tu" th:value="${tu}" title="Từ ngày"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-2 text-[13px]" />
+                <input type="date" name="den" th:value="${den}" title="Đến ngày"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-2 text-[13px]" />
                 <button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1">
                     <span class="material-symbols-outlined text-[18px]">filter_alt</span>Lọc
                 </button>
@@ -71,7 +77,7 @@
 
         <nav th:if="${trangDon.totalPages > 1}" class="mt-5 flex justify-center gap-1">
             <a th:each="i : ${#numbers.sequence(0, trangDon.totalPages - 1)}"
-               th:href="@{/admin/don-hang(trang=${i}, trangThai=${trangThaiDangChon})}"
+               th:href="@{/admin/don-hang(trang=${i}, trangThai=${trangThaiDangChon}, q=${q}, tu=${tu}, den=${den})}"
                class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-[14px]"
                th:classappend="${i == trangDon.number} ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-high'"
                th:text="${i + 1}">1</a>

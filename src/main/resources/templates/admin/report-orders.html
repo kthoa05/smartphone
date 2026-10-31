@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Thống kê đơn hàng')}"></head><body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('thong-ke')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Thống kê đơn hàng')}"></header>
+<main class="admin-main"><div class="admin-heading"><div><span class="eyebrow">AT MOBILE / ADMIN PORTAL</span><h1>Thống kê đơn hàng</h1><p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p></div></div>
+<div th:if="${success}" th:text="${success}" class="admin-flash success"></div><div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+<div class="admin-tabs"><a th:href="@{/admin/thong-ke/don-hang}" class="active">Đơn hàng</a><a th:href="@{/admin/thong-ke/doanh-thu}" >Doanh thu</a><a th:href="@{/admin/thong-ke/ban-chay}" >Sản phẩm bán chạy</a></div><section class="admin-panel"><h2>Bộ lọc thời gian &amp; điều kiện</h2><form class="admin-filter report-filter" method="get" th:action="@{/admin/thong-ke/don-hang}">
+ <div class="field"><label>Từ ngày</label><input type="date" name="tu" th:value="${tu}" required></div>
+ <div class="field"><label>Đến ngày</label><input type="date" name="den" th:value="${den}" required></div>
+ <div class="field"><label>Nhóm biểu đồ theo</label><select name="nhom"><option value="NGAY" th:selected="${nhom=='NGAY'}">Ngày</option><option value="THANG" th:selected="${nhom=='THANG'}">Tháng</option><option value="NAM" th:selected="${nhom=='NAM'}">Năm</option></select></div>
+ 
+ <button class="admin-btn">Xem thống kê</button>
+ <div class="admin-inline full" style="width:100%;margin-top:5px"><span class="subtext">Lọc nhanh:</span><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'month')">Tháng này</button><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'year')">Năm nay</button></div>
+ </form></section>
+<div class="metric-grid">
+<div class="metric"><span class="metric-name">Tổng đơn hàng</span><div class="metric-value" th:text="${report.total()}">0</div><span class="metric-icon material-symbols-outlined">receipt_long</span></div>
+<div class="metric"><span class="metric-name">Chờ xác nhận</span><div class="metric-value" th:text="${report.pending()}">0</div><span class="metric-icon material-symbols-outlined">pending_actions</span></div>
+<div class="metric"><span class="metric-name">Đang xử lý / giao</span><div class="metric-value" th:text="${report.processing()}">0</div><span class="metric-icon material-symbols-outlined">local_shipping</span></div>
+<div class="metric"><span class="metric-name">Đã giao / Đã hủy</span><div class="metric-value"><span th:text="${report.delivered()}">0</span><small style="font-size:14px;color:#a2adbc"> / </small><span th:text="${report.cancelled()}">0</span></div><span class="metric-icon material-symbols-outlined">fact_check</span></div></div>
+<div class="chart-grid"><section class="chart-card"><h2>Số đơn hàng theo thời gian</h2><div class="chart-wrapper"><canvas id="orderTimeline"></canvas></div></section>
+<section class="chart-card"><h2>Tỷ trọng đơn theo trạng thái</h2><div class="chart-wrapper"><canvas id="orderStatus"></canvas></div></section></div>
+<section class="admin-panel" style="margin-top:20px"><h2>Bảng thống kê trạng thái</h2><table class="admin-table"><thead><tr><th>Trạng thái</th><th>Số lượng đơn</th><th>Tỷ lệ</th></tr></thead><tbody>
+<tr th:each="s:${report.statusTable()}"><td th:text="${s.key}"></td><td th:text="${s.value}"></td><td th:text="${report.total()>0?#numbers.formatDecimal(s.value*100.0/report.total(),1,1)+'%':'0%'}"></td></tr></tbody></table>
+<h2 style="margin-top:23px">Số đơn theo thời gian</h2><table class="admin-table"><thead><tr><th>Ngày / Tháng / Năm</th><th>Đơn hàng</th></tr></thead><tbody><tr th:each="t,i:${report.series().labels()}"><td th:text="${t}"></td><td th:text="${report.series().values()[i.index]}"></td></tr></tbody></table></section>
+</main><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script th:inline="javascript">
+const oLabels=/*[[${report.series().labels()}]]*/[]; const oValues=/*[[${report.series().values()}]]*/[];
+const sLabels=/*[[${report.statusLabels()}]]*/[];const sValues=/*[[${report.statusValues()}]]*/[];
+adminLine(document.getElementById('orderTimeline'),oLabels,oValues);
+adminDonut(document.getElementById('orderStatus'),sLabels,sValues);
+</script><script>
+function adminPreset(el,range){let form=el.closest('form'),now=new Date(),d=new Date(now);if(range==='month')d.setDate(1);if(range==='year'){d.setMonth(0);d.setDate(1)}const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;form.elements['tu'].value=fmt(d);form.elements['den'].value=fmt(now);form.elements['nhom'].value=range==='year'?'THANG':'NGAY';}
+</script></body></html>
