@@ -1,6 +1,7 @@
 package fit.iuh.smartphone.repository;
 
 import fit.iuh.smartphone.entity.PhienBanSanPham;
+import fit.iuh.smartphone.entity.TrangThaiSanPham;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -45,4 +46,6 @@ public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham
     @Modifying(flushAutomatically = true)
     @Query("UPDATE PhienBanSanPham p SET p.soLuongTon = p.soLuongTon + :soLuong, p.version = p.version + 1 WHERE p.id = :id")
     int congTon(@Param("id") Long id, @Param("soLuong") int soLuong);
+    @EntityGraph(attributePaths = {"sanPham"})
+    List<PhienBanSanPham> findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham trangThai);
 }

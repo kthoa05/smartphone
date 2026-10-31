@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
 
@@ -30,4 +31,6 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
             WHERE sp.id IN (:ids)
             """, nativeQuery = true)
     int tinhLaiDiemDanhGia(@Param("ids") Collection<Long> sanPhamIds);
+    @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
+    List<SanPham> findAllByTrangThai(TrangThaiSanPham trangThai);
 }
