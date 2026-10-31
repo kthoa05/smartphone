@@ -39,6 +39,8 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
 
     long countByKhachHangTaiKhoanId(Long khachHangId);
 
+    List<DonHang> findByKhachHangTaiKhoanId(Long khachHangId);
+
     /** Lich su don cua khach, moi nhat truoc (index don_hang_index_7: khach_hang_id, ngay_lap). */
     Page<DonHang> findByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId, Pageable pageable);
 
