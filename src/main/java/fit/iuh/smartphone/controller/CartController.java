@@ -70,14 +70,22 @@ public class CartController {
     /** Them 1 phien ban (dung cho trang chi tiet san pham khi co chon phien ban). */
     @PostMapping("/them")
     public String them(@RequestParam Long phienBanId, @RequestParam(defaultValue = "1") int soLuong,
+                       @RequestParam(defaultValue = "false") boolean muaNgay,
+                       @RequestParam(required = false) String quayLai,
                        HttpSession session, RedirectAttributes ra) {
         try {
+            if (muaNgay) {
+                if (!gioHangService.layGio(session).containsKey(phienBanId)) {
+                    gioHangService.them(session, phienBanId, soLuong);
+                }
+                return "redirect:/checkout";
+            }
             gioHangService.them(session, phienBanId, soLuong);
             ra.addFlashAttribute("message", "Đã thêm vào giỏ hàng");
         } catch (NghiepVuException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/";
+        return quayLai != null && quayLai.matches("/products/\\d+") ? "redirect:" + quayLai : "redirect:/";
     }
     /**
      * "Them vao gio" tu the san pham (chua co trang chi tiet): them 1 phien ban con hang re nhat.

@@ -80,13 +80,13 @@
             <div class="flex items-center w-full bg-surface-container-low rounded-full px-2 py-1.5">
                 <span class="material-symbols-outlined text-on-surface-variant pl-2 text-[20px]">search</span>
                 <input name="keyword" th:value="${keyword}" type="text"
-                       placeholder="Tìm điện thoại, chip, RAM..."
+                       placeholder="Tìm điện thoại, hãng, RAM, dung lượng..." maxlength="100"
                        class="flex-1 bg-transparent px-3 text-[14px] focus:outline-none">
                 <button class="h-9 px-4 rounded-full bg-secondary-container text-on-secondary-fixed text-[14px] font-semibold">Tìm</button>
             </div>
         </form>
         <div class="flex items-center gap-3 ml-auto shrink-0">
-            <a th:href="@{/products}" class="hidden md:flex flex-col items-center text-on-surface-variant hover:text-primary">
+            <a th:href="@{/products/compare}" class="hidden md:flex flex-col items-center text-on-surface-variant hover:text-primary">
                 <span class="material-symbols-outlined">compare_arrows</span>
                 <span class="text-[11px]">So sánh</span>
             </a>
@@ -129,6 +129,15 @@
             </div>
         </div>
     </div>
+    <!-- Tim kiem tren mobile (o tim tren hang chinh chi hien tu sm tro len) -->
+    <form th:action="@{/products}" method="get" class="sm:hidden max-w-[1280px] mx-auto px-4 pb-3">
+        <div class="flex items-center w-full bg-surface-container-low rounded-full px-2 py-1">
+            <span class="material-symbols-outlined text-on-surface-variant pl-2 text-[20px]">search</span>
+            <input name="keyword" th:value="${keyword}" type="text" maxlength="100" placeholder="Tìm điện thoại..."
+                   class="flex-1 bg-transparent px-3 text-[14px] focus:outline-none">
+            <button class="h-8 px-4 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold">Tìm</button>
+        </div>
+    </form>
     <!-- Category nav -->
     <div class="bg-surface-container-low border-t border-outline-variant/30">
         <div class="max-w-[1280px] mx-auto px-4 flex items-center gap-5 overflow-x-auto py-2.5 text-[14px]">
@@ -137,7 +146,7 @@
             <a th:href="@{/products(brand='Samsung')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Samsung Galaxy</a>
             <a th:href="@{/products(brand='Xiaomi')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Xiaomi</a>
             <a th:href="@{/products(brand='OPPO')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">OPPO</a>
-            <a th:href="@{/products}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Phụ kiện</a>
+            <a th:href="@{/products(dm=10)}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Phụ kiện</a>
             <a th:href="@{/products}" class="text-tertiary font-semibold whitespace-nowrap">Ưu đãi Edu (HSSV)</a>
         </div>
     </div>
@@ -157,8 +166,8 @@
 
 <!-- ============ DANH SACH TINH / THANH (34 don vi sau sap nhap 2025) cho input list="ds-tinh-thanh" ============ -->
 <datalist th:fragment="ds-tinh-thanh" id="ds-tinh-thanh">
-                        <option th:each="t : ${ {'Hà Nội','TP. Hồ Chí Minh','Hải Phòng','Đà Nẵng','Cần Thơ','Huế','An Giang','Bắc Ninh','Cà Mau','Cao Bằng','Đắk Lắk','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Tĩnh','Hưng Yên','Khánh Hòa','Lai Châu','Lâm Đồng','Lạng Sơn','Lào Cai','Nghệ An','Ninh Bình','Phú Thọ','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sơn La','Tây Ninh','Thái Nguyên','Thanh Hóa','Tuyên Quang','Vĩnh Long'} }" th:value="${t}"></option>
-                    </datalist>
+    <option th:each="t : ${T(java.util.List).of('Hà Nội','TP. Hồ Chí Minh','Hải Phòng','Đà Nẵng','Cần Thơ','Huế','An Giang','Bắc Ninh','Cà Mau','Cao Bằng','Đắk Lắk','Điện Biên','Đồng Nai','Đồng Tháp','Gia Lai','Hà Tĩnh','Hưng Yên','Khánh Hòa','Lai Châu','Lâm Đồng','Lạng Sơn','Lào Cai','Nghệ An','Ninh Bình','Phú Thọ','Quảng Ngãi','Quảng Ninh','Quảng Trị','Sơn La','Tây Ninh','Thái Nguyên','Thanh Hóa','Tuyên Quang','Vĩnh Long')}" th:value="${t}"></option>
+</datalist>
 
 <!-- ============ FOOTER ============ -->
 <footer th:fragment="footer" class="bg-surface-container-low border-t border-outline-variant/40 mt-12">

@@ -25,9 +25,12 @@ public class DanhGia {
 
     @Column(name = "chi_tiet_don_hang_id", nullable = false, unique = true)
     private Long chiTietDonHangId;
-
     @Column(name = "khach_hang_id", nullable = false)
     private Long khachHangId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "khach_hang_id", insertable = false, updatable = false)
+    private KhachHang khachHang;
 
     /** Denormalize de truy van nhanh theo san pham. */
     @Column(name = "san_pham_id", nullable = false)
@@ -53,4 +56,9 @@ public class DanhGia {
 
     @Column(name = "ngay_an")
     private LocalDateTime ngayAn;
+    public void setKhachHang(KhachHang kh) {
+        this.khachHang = kh;
+        this.khachHangId = (kh == null) ? null : kh.getTaiKhoanId();
+    }
+
 }

@@ -1,19 +1,27 @@
 package fit.iuh.smartphone.service;
 
+import fit.iuh.smartphone.dto.KetQuaLoc;
+import fit.iuh.smartphone.dto.LocSanPhamForm;
+import fit.iuh.smartphone.dto.MucDem;
 import fit.iuh.smartphone.dto.SanPhamCardView;
+import fit.iuh.smartphone.entity.DanhMuc;
+import fit.iuh.smartphone.entity.PhanLoaiSanPham;
+import fit.iuh.smartphone.entity.PhienBanSanPham;
 import fit.iuh.smartphone.entity.SanPham;
 import fit.iuh.smartphone.entity.TrangThaiSanPham;
 import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.text.Normalizer;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Gop du lieu san pham cho trang khach (home / danh sach):
@@ -27,6 +35,7 @@ public class CatalogService {
     private final SanPhamRepository sanPhamRepository;
     private final PhienBanSanPhamRepository phienBanSanPhamRepository;
     private final SanPhamNoiDungRepository sanPhamNoiDungRepository;
+    private final DanhMucRepository danhMucRepository;
 
     /** Mot trang san pham DANG_BAN, kem gia co ban + anh, san sang hien thi. */
     public Page<SanPhamCardView> trangSanPhamDangBan(int page, int size) {
@@ -73,6 +82,197 @@ public class CatalogService {
                 anh,
                 tongTon
         );
+    }
+
+    // =====================================================================
+    //  TIM KIEM + LOC (Guest + Customer)
+    //  Du lieu catalog nho (vai chuc - vai tram may) nen nap 1 lan roi loc/sap xep/phan trang
+    //  tren bo nho: ho tro tim khong dau, nhieu tu khoa, loc theo tung phien ban (gia/RAM/ROM).
+    //  Khi catalog lon (hang nghin san pham) thi doi sang truy van SQL co phan trang.
+    // =====================================================================
+
+    /** Ket qua tinh san cho 1 san pham sau khi loc: chi tinh tren cac phien ban KHOP bo loc. */
+    private record SpKhop(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin, long tongTon, BigDecimal giamMax) {
+    }
+
+    @Transactional(readOnly = true)
+    public KetQuaLoc timKiem(LocSanPhamForm loc, int size) {
+        var sanPhams = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN);
+        var pbTheoSp = phienBanSanPhamRepository
+                .findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN).stream()
+                .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
+
+        // ---- Dieu kien ----
+        var tuKhoa = tachTuKhoa(loc.getKeyword());
+        var giaTu = trieuRaDong(loc.getGiaTu());
+        var giaDen = trieuRaDong(loc.getGiaDen());
+        var hangChon = loc.getBrand().stream().map(CatalogService::boDau).collect(Collectors.toSet());
+        var phanLoaiChon = loc.getPhanLoai().stream().map(String::toUpperCase).collect(Collectors.toSet());
+        var ram = loc.getRam();
+        var rom = loc.getRom();
+        boolean locBienThe = giaTu != null || giaDen != null || !ram.isEmpty() || !rom.isEmpty()
+                || loc.isConHang() || loc.isGiamGia();
+
+        var khop = new ArrayList<SpKhop>();
+        for (var sp : sanPhams) {
+            // -- loc cap san pham --
+            if (!hangChon.isEmpty() && !hangChon.contains(boDau(sp.getThuongHieu().getTenThuongHieu()))) continue;
+            if (!phanLoaiChon.isEmpty()
+                    && (sp.getPhanLoai() == null || !phanLoaiChon.contains(sp.getPhanLoai().name()))) continue;
+            if (loc.getDm() != null && !thuocDanhMuc(sp.getDanhMuc(), loc.getDm())) continue;
+
+            // -- loc cap phien ban (gia / RAM / ROM / con hang / giam gia phai cung 1 phien ban) --
+            var pbs = pbTheoSp.getOrDefault(sp.getId(), List.of()).stream()
+                    .filter(pb -> giaTu == null || pb.getGiaBan().compareTo(giaTu) >= 0)
+                    .filter(pb -> giaDen == null || pb.getGiaBan().compareTo(giaDen) <= 0)
+                    .filter(pb -> ram.isEmpty() || ram.equalsIgnoreCase(pb.getRam()))
+                    .filter(pb -> rom.isEmpty() || rom.equalsIgnoreCase(pb.getDungLuong()))
+                    .filter(pb -> !loc.isConHang() || pb.getSoLuongTon() > 0)
+                    .filter(pb -> !loc.isGiamGia() || pb.getGiaGiam() != null)
+                    .toList();
+            if (locBienThe && pbs.isEmpty()) continue;
+
+            // -- tim tu khoa (khong dau, tat ca tu khoa deu phai xuat hien) --
+            if (!tuKhoa.isEmpty()) {
+                var sb = new StringBuilder();
+                sb.append(sp.getTenSanPham()).append(' ').append(sp.getMaSanPham()).append(' ')
+                        .append(sp.getThuongHieu().getTenThuongHieu()).append(' ')
+                        .append(sp.getDanhMuc().getTenDanhMuc());
+                for (var pb : pbs) {
+                    sb.append(' ').append(pb.getRam()).append(' ').append(pb.getDungLuong())
+                            .append(' ').append(pb.getMauSac());
+                }
+                var kho = boDau(sb.toString());
+                if (!tuKhoa.stream().allMatch(kho::contains)) continue;
+            }
+            khop.add(tinhKhop(sp, pbs));
+        }
+
+        // ---- Sap xep ----
+        khop.sort(boSoSanh(loc.getSort()));
+
+        // ---- Phan trang ----
+        int tong = khop.size();
+        int tongTrang = (int) Math.ceil(tong / (double) size);
+        int trangHienTai = Math.min(Math.max(loc.getPage(), 0), Math.max(tongTrang - 1, 0));
+        var cacTrang = khop.subList(Math.min(trangHienTai * size, tong), Math.min((trangHienTai + 1) * size, tong));
+
+        var ids = cacTrang.stream().map(k -> k.sp().getId()).toList();
+        Map<Long, String> anhMap = new HashMap<>();
+        if (!ids.isEmpty()) {
+            sanPhamNoiDungRepository.findBySanPhamIdIn(ids)
+                    .forEach(nd -> anhMap.put(nd.getSanPhamId(), nd.anhDaiDien()));
+        }
+        var cards = cacTrang.stream()
+                .map(k -> toCard(k.sp(), k.giaMin(), k.giaBanMin(), anhMap.get(k.sp().getId()), k.tongTon()))
+                .toList();
+        Page<SanPhamCardView> trang = new PageImpl<>(cards, PageRequest.of(trangHienTai, size), tong);
+
+        // ---- Lua chon cho sidebar (dem tren toan bo san pham dang ban) ----
+        var hang = sanPhams.stream()
+                .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), TreeMap::new, Collectors.counting()))
+                .entrySet().stream()
+                .map(e -> new MucDem(e.getKey(), e.getKey(), e.getValue()))
+                .toList();
+
+        var demPhanLoai = sanPhams.stream().filter(sp -> sp.getPhanLoai() != null)
+                .collect(Collectors.groupingBy(SanPham::getPhanLoai, Collectors.counting()));
+        var phanLoai = new ArrayList<MucDem>();
+        for (var pl : PhanLoaiSanPham.values()) {
+            phanLoai.add(new MucDem(pl.name(), nhanPhanLoai(pl), demPhanLoai.getOrDefault(pl, 0L)));
+        }
+
+        var tatCaPb = pbTheoSp.values().stream().flatMap(List::stream).toList();
+        var rams = tatCaPb.stream().map(PhienBanSanPham::getRam).filter(x -> x != null && !x.isBlank())
+                .distinct().sorted(Comparator.comparingLong(CatalogService::dungLuongRaMB)).toList();
+        var roms = tatCaPb.stream().map(PhienBanSanPham::getDungLuong).filter(x -> x != null && !x.isBlank())
+                .distinct().sorted(Comparator.comparingLong(CatalogService::dungLuongRaMB)).toList();
+
+        String tenDanhMuc = loc.getDm() == null ? null
+                : danhMucRepository.findById(loc.getDm()).map(DanhMuc::getTenDanhMuc).orElse(null);
+
+        return new KetQuaLoc(trang, hang, phanLoai, rams, roms, tenDanhMuc);
+    }
+
+    public static String nhanPhanLoai(PhanLoaiSanPham pl) {
+        return switch (pl) {
+            case ENTRY_LEVEL -> "Phổ thông / Entry-level";
+            case MID_RANGE -> "Tầm trung / Mid-range";
+            case FLAGSHIP -> "Cao cấp / Flagship";
+        };
+    }
+
+    private SpKhop tinhKhop(SanPham sp, List<PhienBanSanPham> pbs) {
+        if (pbs.isEmpty()) {
+            return new SpKhop(sp, null, null, 0L, null);
+        }
+        var giaMin = pbs.stream().map(PhienBanSanPham::getGia).min(Comparator.naturalOrder()).orElse(null);
+        var giaBanMin = pbs.stream().map(PhienBanSanPham::getGiaBan).min(Comparator.naturalOrder()).orElse(null);
+        long tongTon = pbs.stream().mapToLong(PhienBanSanPham::getSoLuongTon).sum();
+        var giamMax = pbs.stream().map(pb -> pb.getGia().subtract(pb.getGiaBan()))
+                .max(Comparator.naturalOrder()).orElse(BigDecimal.ZERO);
+        return new SpKhop(sp, giaMin, giaBanMin, tongTon, giamMax);
+    }
+
+    private Comparator<SpKhop> boSoSanh(String sort) {
+        Comparator<SpKhop> theoId = Comparator.comparing(k -> k.sp().getId());
+        Comparator<BigDecimal> tang = Comparator.nullsLast(Comparator.<BigDecimal>naturalOrder());
+        Comparator<BigDecimal> giam = Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder());
+        return switch (sort) {
+            case "gia-tang" -> Comparator.comparing(SpKhop::giaBanMin, tang).thenComparing(theoId);
+            case "gia-giam" -> Comparator.comparing(SpKhop::giaBanMin, giam).thenComparing(theoId);
+            case "giam-nhieu" -> Comparator.comparing(SpKhop::giamMax, giam).thenComparing(theoId);
+            case "rating" -> Comparator.<SpKhop, BigDecimal>comparing(k -> k.sp().getDiemDanhGiaTb(), giam)
+                    .thenComparing(Comparator.<SpKhop>comparingInt(k -> k.sp().getSoDanhGia()).reversed())
+                    .thenComparing(theoId);
+            case "moi" -> Comparator.<SpKhop, java.time.LocalDateTime>comparing(k -> k.sp().getNgayTao(),
+                    Comparator.nullsLast(Comparator.<java.time.LocalDateTime>reverseOrder())).thenComparing(theoId);
+            default -> theoId;
+        };
+    }
+
+    private static boolean thuocDanhMuc(DanhMuc dm, Integer id) {
+        if (dm == null) return false;
+        if (id.equals(dm.getId())) return true;
+        var cha = dm.getDanhMucCha();
+        return cha != null && id.equals(cha.getId());
+    }
+
+    /** "15" / "15,5" (trieu) -> VND; rong / sai dinh dang / am -> null (bo qua dieu kien). */
+    private static BigDecimal trieuRaDong(String trieu) {
+        if (trieu == null || trieu.isBlank()) return null;
+        try {
+            var v = new BigDecimal(trieu.trim().replace(',', '.'));
+            return v.signum() < 0 ? null : v.multiply(BigDecimal.valueOf(1_000_000));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Toi da 6 tu khoa, da bo dau + chu thuong. */
+    private static List<String> tachTuKhoa(String keyword) {
+        if (keyword == null || keyword.isBlank()) return List.of();
+        return Arrays.stream(boDau(keyword).split("\\s+")).filter(t -> !t.isEmpty()).limit(6).toList();
+    }
+
+    /** Bo dau tieng Viet + chu thuong de tim "dien thoai" ra "Điện thoại". */
+    static String boDau(String s) {
+        if (s == null) return "";
+        var n = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+        return n.replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);
+    }
+
+    /** "8GB" -> 8192, "1TB" -> 1048576 de sap xep tang dan dung thu tu. */
+    private static long dungLuongRaMB(String s) {
+        var m = java.util.regex.Pattern.compile("(\\d+)\\s*(TB|GB|MB)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(s);
+        if (!m.find()) return Long.MAX_VALUE;
+        long so = Long.parseLong(m.group(1));
+        var dv = m.group(2) == null ? "GB" : m.group(2).toUpperCase(Locale.ROOT);
+        return switch (dv) {
+            case "TB" -> so * 1024 * 1024;
+            case "GB" -> so * 1024;
+            default -> so;
+        };
     }
 
     public long demSanPhamDangBan() {
