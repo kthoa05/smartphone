@@ -80,6 +80,10 @@ public class DonHang {
     @Column(name = "tong_thanh_toan", nullable = false, precision = 15, scale = 0)
     private BigDecimal tongThanhToan;
 
+    /** Phan AT Pay da tru vao tong_thanh_toan luc dat; khach chi tra phan con lai. */
+    @Column(name = "tien_at_pay", nullable = false, precision = 15, scale = 0)
+    private BigDecimal tienAtPay = BigDecimal.ZERO;
+
     /** Tru vao doanh thu va tong chi tieu 12 thang. */
     @Column(name = "tong_tien_hoan", nullable = false, precision = 15, scale = 0)
     private BigDecimal tongTienHoan = BigDecimal.ZERO;
@@ -100,6 +104,11 @@ public class DonHang {
     @OneToMany(mappedBy = "donHang", cascade = CascadeType.ALL)
     @OrderBy("id ASC")
     private List<ChiTietDonHang> chiTiets = new ArrayList<>();
+
+    /** So tien khach con phai tra khi nhan hang (COD) = tong thanh toan - AT Pay. */
+    public BigDecimal getTienCanThu() {
+        return tongThanhToan.subtract(tienAtPay == null ? BigDecimal.ZERO : tienAtPay).max(BigDecimal.ZERO);
+    }
 
     public void themChiTiet(ChiTietDonHang ct) {
         ct.setDonHang(this);

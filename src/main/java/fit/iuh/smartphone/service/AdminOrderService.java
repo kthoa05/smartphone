@@ -53,6 +53,7 @@ public class AdminOrderService {
     private final DatHangService datHangService;
     private final DoiTraService doiTraService;
     private final LichSuDonHangService lichSuDonHangService;
+    private final AtPayService atPayService;
 
     @Transactional(readOnly = true)
     public Page<DonHang> danhSachDon(TrangThaiDonHang trangThai, int trang) {
@@ -88,6 +89,7 @@ public class AdminOrderService {
         var now = LocalDateTime.now();
         if (trangThaiMoi == TrangThaiDonHang.DA_HUY) {
             datHangService.hoanTonVaLuotMa(don);
+            atPayService.hoanTuHuyDon(don, now);
             for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
                 tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
             }
@@ -192,6 +194,7 @@ public class AdminOrderService {
             yc.setSoTienHoan(soTienHoan);
             yc.setNgayHoanTien(now);
             hoanThanhToan(yc.getChiTietDonHang().getDonHang(), soTienHoan, now);
+            atPayService.congTuTraHang(yc, soTienHoan, now);   // <-- THÊM DÒNG NÀY
             phienBanRepository.congTon(yc.getChiTietDonHang().getPhienBan().getId(), yc.getSoLuong());
         } else {
             yc.setDonHangThayThe(taoDonThayThe(yc, adminId, now));

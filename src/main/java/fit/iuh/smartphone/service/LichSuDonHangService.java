@@ -4,23 +4,9 @@ import fit.iuh.smartphone.config.DoiTraProperties;
 import fit.iuh.smartphone.dto.DieuKienDoiTra;
 import fit.iuh.smartphone.dto.DonHangChiTietView;
 import fit.iuh.smartphone.dto.DonHangTomTat;
-import fit.iuh.smartphone.entity.ChiTietDonHang;
-import fit.iuh.smartphone.entity.DanhGia;
-import fit.iuh.smartphone.entity.DonHang;
-import fit.iuh.smartphone.entity.LichSuTrangThaiDonHang;
-import fit.iuh.smartphone.entity.SanPhamNoiDung;
-import fit.iuh.smartphone.entity.TrangThaiDonHang;
-import fit.iuh.smartphone.entity.TrangThaiGiaoDich;
-import fit.iuh.smartphone.entity.TrangThaiThanhToan;
-import fit.iuh.smartphone.entity.YeuCauDoiTra;
+import fit.iuh.smartphone.entity.*;
 import fit.iuh.smartphone.event.AuditEvent;
-import fit.iuh.smartphone.repository.ChiTietDonHangRepository;
-import fit.iuh.smartphone.repository.DanhGiaRepository;
-import fit.iuh.smartphone.repository.DonHangRepository;
-import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
-import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
-import fit.iuh.smartphone.repository.ThanhToanRepository;
-import fit.iuh.smartphone.repository.YeuCauDoiTraRepository;
+import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,11 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -67,6 +49,7 @@ public class LichSuDonHangService {
     private final ThanhToanRepository thanhToanRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
     private final DatHangService datHangService;
+    private final AtPayService atPayService;
     private final ApplicationEventPublisher eventPublisher;
     private final YeuCauDoiTraRepository yeuCauRepository;
     private final DoiTraProperties doiTraProperties;
@@ -155,6 +138,7 @@ public class LichSuDonHangService {
         var trangThaiCu = don.getTrangThai();
 
         datHangService.hoanTonVaLuotMa(don);
+        atPayService.hoanTuHuyDon(don, now); // don da tru AT Pay -> tra lai vao vi
         for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
             tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
         }
