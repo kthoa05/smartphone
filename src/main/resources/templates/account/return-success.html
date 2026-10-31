@@ -31,7 +31,7 @@
             <a th:href="@{/tai-khoan/don-hang/{ma}(ma=${ct.donHang.maDonHang})}" class="font-semibold text-primary" th:text="'#' + ${ct.donHang.maDonHang}">#DH</a></p>
         <div class="mt-5 w-full rounded-xl bg-primary-fixed/40 px-4 py-3 text-[13px] text-on-primary-fixed-variant flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-[18px]">mail</span>
-            <span>Thông báo xác nhận sẽ được gửi đến <b th:text="${email}">email</b>. Bạn sẽ nhận email ở từng bước xử lý.</span>
+            <span>Email xác nhận đã nhận yêu cầu sẽ được gửi đến <b th:text="${email}">email</b>. Bạn theo dõi tiến độ tại trang chi tiết yêu cầu.</span>
         </div>
     </section>
 
