@@ -5,7 +5,7 @@
 <!--
   Sidebar khu vuc tai khoan khach hang. Dung lai cho cac trang /tai-khoan/**:
   th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'ho-so')}"
-  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | doi-tra | dia-chi | uu-dai | bao-hanh
+  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | thong-ke | doi-tra | dia-chi | uu-dai | bao-hanh
 -->
 <!-- Badge trang thai don: th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}" -->
 <span th:fragment="badgeTrangThai(tt)"
@@ -122,6 +122,13 @@
                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
                 <span class="flex-1">Lịch sử đơn hàng</span>
                 <span th:if="${active == 'don-hang'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
+            <a th:href="@{/tai-khoan/thong-ke}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'thong-ke'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
+                <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+                <span class="flex-1">Thống kê</span>
+                <span th:if="${active == 'thong-ke'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
             <a th:href="@{/tai-khoan/doi-tra}"
                class="flex items-center gap-3 px-4 py-3 rounded-xl"
