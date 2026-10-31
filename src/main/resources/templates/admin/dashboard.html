@@ -19,6 +19,15 @@
         </div>
 
         <!-- KPI cards -->
+        <div th:if="${message}" class="mb-4 bg-primary-fixed text-on-primary-fixed px-4 py-3 rounded-xl" th:text="${message}"></div>
+        <div th:if="${error}" class="mb-4 bg-error-container text-on-error-container px-4 py-3 rounded-xl" th:text="${error}"></div>
+        <form th:action="@{/admin/ai/nap-vector}" method="post" class="mb-6 bg-surface-container-lowest rounded-xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="font-semibold text-[14px]">Dữ liệu AI</div>
+                <div class="text-[13px] text-on-surface-variant">Nạp lại nội dung sản phẩm vào vector store, dùng cho gợi ý và trợ lý AI.</div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">Nạp lại vector</button>
+        </form>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
             <div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm">
                 <div class="flex items-start justify-between">
