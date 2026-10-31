@@ -18,11 +18,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 public class AiConfig {
 
     @Bean
-    public VectorStore vectorStore(EmbeddingModel embeddingModel,
-                                   @Value("${app.ai.vector.url:jdbc:postgresql://localhost:5433/smartphone_ai}") String url,
-                                   @Value("${app.ai.vector.username:smartphone}") String username,
-                                   @Value("${app.ai.vector.password:dev_only}") String password,
-                                   @Value("${app.ai.vector.so-chieu:768}") int soChieu) {
+    public VectorJdbc vectorJdbc(@Value("${app.ai.vector.url:jdbc:postgresql://localhost:5433/smartphone_ai}") String url,
+                                 @Value("${app.ai.vector.username:smartphone}") String username,
+                                 @Value("${app.ai.vector.password:dev_only}") String password) {
         var cauHinh = new HikariConfig();
         cauHinh.setJdbcUrl(url);
         cauHinh.setUsername(username);
@@ -30,8 +28,14 @@ public class AiConfig {
         cauHinh.setPoolName("pgvector");
         cauHinh.setMaximumPoolSize(3);
         cauHinh.setInitializationFailTimeout(-1);
-        cauHinh.setConnectionTimeout(3000);
-        return PgVectorStore.builder(new JdbcTemplate(new HikariDataSource(cauHinh)), embeddingModel)
+        cauHinh.setConnectionTimeout(1000);
+        return new VectorJdbc(new JdbcTemplate(new HikariDataSource(cauHinh)));
+    }
+
+    @Bean
+    public VectorStore vectorStore(EmbeddingModel embeddingModel, VectorJdbc vectorJdbc,
+                                   @Value("${app.ai.vector.so-chieu:768}") int soChieu) {
+        return PgVectorStore.builder(vectorJdbc.jdbc(), embeddingModel)
                 .dimensions(soChieu)
                 .distanceType(PgVectorStore.PgDistanceType.COSINE_DISTANCE)
                 .indexType(PgVectorStore.PgIndexType.HNSW)
