@@ -1,0 +1,32 @@
+Chính sách đổi trả hàng
+Khách được gửi yêu cầu đổi hoặc trả hàng cho từng sản phẩm trong đơn đã giao, trong vòng 7 ngày kể từ ngày nhận hàng. Yêu cầu cần ghi loại đổi hay trả, số lượng, lý do, mô tả tình trạng, hình ảnh minh chứng JPG hoặc PNG và video mở hàng MP4. Khách gửi yêu cầu tại Lịch sử đơn hàng trong tài khoản và theo dõi tại mục Yêu cầu đổi và trả hàng. Trạng thái gồm chờ duyệt, đã duyệt, từ chối, hoàn tất.
+---
+Đổi hàng và chênh lệch giá
+Khi yêu cầu đổi hàng được duyệt, hệ thống tạo đơn giao hàng mới cho phiên bản khách đổi sang. Nếu phiên bản mới đắt hơn, khách thanh toán phần chênh lệch. Nếu rẻ hơn, khách được hoàn phần chênh lệch.
+---
+Trả hàng và hoàn tiền
+Khi yêu cầu trả hàng được duyệt và cửa hàng đã nhận lại hàng, khách được hoàn tiền theo giá đã mua, sau khi trừ phần giảm giá đã áp cho sản phẩm đó.
+---
+Bảo hành
+Sau 7 ngày đổi trả, sản phẩm được bảo hành theo chính sách của hãng sản xuất. Khách liên hệ hotline 1800-AT từ 8:00 đến 22:00 để được hướng dẫn.
+---
+Thanh toán
+AT Mobile hiện chỉ nhận thanh toán khi nhận hàng COD. Khách kiểm tra hàng cùng nhân viên giao hàng trước khi thanh toán. Đơn được ghi nhận đã thanh toán khi giao hàng thành công.
+---
+Phí vận chuyển
+Đơn từ 3.000.000 đồng được miễn phí vận chuyển. Đơn dưới mức này có phí vận chuyển 30.000 đồng.
+---
+Hủy đơn hàng
+Khách tự hủy được đơn của mình khi đơn đang ở trạng thái Chờ xác nhận hoặc Đã xác nhận, và phải chọn lý do hủy. Đơn đang vận chuyển không hủy được. Đơn đã giao thì dùng chức năng trả hàng. Khi hủy, tồn kho và lượt dùng mã giảm giá được hoàn lại.
+---
+Quy trình đơn hàng
+Đơn đi theo thứ tự Chờ xác nhận, Đã xác nhận, Đang vận chuyển, Đã giao. Khách đăng nhập để đặt hàng và theo dõi đơn trong Lịch sử đơn hàng.
+---
+Hạng thành viên AT Club
+Hạng dựa trên tổng tiền mua hàng trong 12 tháng gần nhất, chỉ tính đơn đã thanh toán và nhận hàng thành công, không tính đơn hủy và trừ tiền đã hoàn. Hạng Đồng từ 0, hạng Bạc từ 15 triệu đồng, hạng Vàng từ 50 triệu đồng, hạng Kim cương từ 100 triệu đồng. Hạng được tính lại mỗi ngày nên có thể lên hoặc xuống. Mỗi hạng có voucher riêng, hạng càng cao quyền lợi càng lớn.
+---
+Ưu đãi Edu học sinh sinh viên
+Dành cho học sinh, sinh viên đã được cửa hàng xác minh. Giảm 5% cho đơn hàng đầu tiên, tối đa 1.000.000 đồng, mỗi khách dùng 1 lần. Ưu đãi Edu không phải là một hạng. Khách liên hệ hotline 1800-AT để được xác minh.
+---
+Voucher giảm giá
+Mỗi đơn dùng tối đa 1 mã. Mã phải còn hiệu lực, còn lượt dùng, đơn đạt giá trị tối thiểu, khách đủ hạng và đúng đối tượng áp dụng. Khách chọn hoặc nhập mã ở trang đặt hàng và xem mã của mình ở mục Ưu đãi AT Club và Edu.

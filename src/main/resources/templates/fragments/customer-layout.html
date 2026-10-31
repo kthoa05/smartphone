@@ -204,6 +204,7 @@
     <div class="border-t border-outline-variant/30 py-4 text-center text-[13px] text-on-surface-variant">
         © 2026 AT Mobile. Đồ án môn Lập trình Web.
     </div>
+    <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
 </footer>
 
 </body>
