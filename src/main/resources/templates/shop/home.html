@@ -7,8 +7,8 @@
 
 <main class="max-w-[1280px] mx-auto px-4">
 
-    <!-- HERO -->
-    <section class="mt-6 rounded-3xl overflow-hidden bg-gradient-to-r from-on-secondary-fixed via-primary to-primary-container text-on-primary p-8 sm:p-12 relative">
+    <!-- HERO (chi hien o trang chu khi chua co dieu kien loc) -->
+    <section th:if="${hienHero}" class="mt-6 rounded-3xl overflow-hidden bg-gradient-to-r from-on-secondary-fixed via-primary to-primary-container text-on-primary p-8 sm:p-12 relative">
         <div class="relative z-10 max-w-2xl flex flex-col gap-4">
             <span class="inline-flex items-center gap-1.5 w-fit bg-white/15 px-3 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider text-primary-fixed">
                 <span class="material-symbols-outlined text-[16px]">verified_user</span> Flagship Festival 2026
@@ -26,36 +26,16 @@
         </div>
     </section>
 
-    <!-- BRAND SHORTCUTS BAR -->
-    <section class="mt-8 mb-8">
+    <!-- BRAND SHORTCUTS BAR (so mau that theo hang) -->
+    <section th:if="${hienHero}" class="mt-8 mb-8">
         <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
             <div class="flex items-center gap-3 overflow-x-auto pb-1">
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
-                    <span class="material-symbols-outlined text-[18px]">smartphone</span>
+                <a th:each="h : ${kq.hang}" th:href="@{/products(brand=${h.ma()})}"
+                   class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
+                    <span class="material-symbols-outlined text-[18px] text-primary">smartphone</span>
                     <div class="flex flex-col">
-                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Apple</span>
-                        <span class="text-[11px] text-on-surface-variant">42 mẫu</span>
-                    </div>
-                </a>
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
-                    <span class="material-symbols-outlined text-[18px] text-primary">phone_android</span>
-                    <div class="flex flex-col">
-                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Samsung</span>
-                        <span class="text-[11px] text-on-surface-variant">56 mẫu</span>
-                    </div>
-                </a>
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
-                    <span class="material-symbols-outlined text-[18px] text-tertiary">bolt</span>
-                    <div class="flex flex-col">
-                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">Xiaomi</span>
-                        <span class="text-[11px] text-on-surface-variant">38 mẫu</span>
-                    </div>
-                </a>
-                <a href="#" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-secondary-container/40 transition shrink-0 group">
-                    <span class="material-symbols-outlined text-[18px] text-primary-container">photo_camera</span>
-                    <div class="flex flex-col">
-                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary">OPPO</span>
-                        <span class="text-[11px] text-on-surface-variant">29 mẫu</span>
+                        <span class="text-[13px] font-bold text-on-surface group-hover:text-primary" th:text="${h.nhan()}">Apple</span>
+                        <span class="text-[11px] text-on-surface-variant" th:text="${h.soLuong()} + ' mẫu'">42 mẫu</span>
                     </div>
                 </a>
             </div>
@@ -63,115 +43,134 @@
     </section>
 
     <!-- CATALOG -->
-    <section id="catalog" class="mb-12">
+    <section id="catalog" class="mb-12" th:classappend="${hienHero} ? '' : 'mt-6'">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- SIDEBAR FILTER -->
+            <!-- SIDEBAR FILTER (GET /products - Guest + Customer) -->
             <aside class="lg:col-span-3 flex flex-col gap-4">
+                <form id="loc-form" th:action="@{/products}" method="get" class="flex flex-col gap-4">
+                    <input type="hidden" name="keyword" th:value="${boLoc.keyword}">
+                    <input type="hidden" name="dm" th:if="${boLoc.dm != null}" th:value="${boLoc.dm}">
 
-                <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
-                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline-variant">
-                        <span class="font-display font-bold text-[16px] flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary">filter_alt</span>Bộ lọc
-                        </span>
-                        <button class="text-[12px] text-error hover:underline font-semibold">Xoá tất cả</button>
+                    <!-- Dieu kien dang ap dung -->
+                    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
+                        <div class="flex items-center justify-between" th:classappend="${#lists.isEmpty(chips)} ? '' : 'pb-3 mb-3 border-b border-outline-variant'">
+                            <span class="font-display font-bold text-[16px] flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">filter_alt</span>Bộ lọc
+                            </span>
+                            <a th:if="${dangLoc}" th:href="@{/products}" class="text-[12px] text-error hover:underline font-semibold">Xoá tất cả</a>
+                        </div>
+                        <div th:if="${!#lists.isEmpty(chips)}" class="flex flex-wrap gap-1.5">
+                            <span th:each="c : ${chips}" class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px] flex items-center gap-1">
+                                <span th:text="${c.nhan()}">Apple</span>
+                                <a th:href="@{${c.url()}}" title="Bỏ điều kiện này">
+                                    <span class="material-symbols-outlined text-[14px] hover:text-error">close</span>
+                                </a>
+                            </span>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px] flex items-center gap-1">
-                            Apple <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error">close</span>
-                        </span>
-                        <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px] flex items-center gap-1">
-                            15-25Tr <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error">close</span>
-                        </span>
-                    </div>
-                </div>
 
-                <!-- FILTER SECTIONS -->
-                <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+                    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-4">
 
-                    <div>
-                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2.5">Chương trình ưu đãi</span>
-                        <label class="flex items-center gap-2.5 cursor-pointer bg-tertiary-fixed/30 p-2 rounded-xl mb-2">
-                            <input type="checkbox" checked class="w-4 h-4 rounded text-tertiary focus:ring-0">
-                            <div class="flex flex-col">
-                                <span class="text-[13px] font-bold text-on-surface">Đặc quyền Sinh viên (Edu) 🎓</span>
-                                <span class="text-[11px] text-tertiary font-semibold">Giảm thêm đến 1.500.000₫</span>
+                        <!-- TINH TRANG -->
+                        <div>
+                            <span class="font-display font-bold text-[16px] text-on-surface block mb-2.5">Tình trạng</span>
+                            <label class="flex items-center gap-2.5 cursor-pointer p-1 mb-1">
+                                <input type="checkbox" name="conHang" value="true" th:checked="${boLoc.conHang}"
+                                       onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
+                                <span class="text-[13px] text-on-surface">Chỉ hiện sản phẩm còn hàng</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer p-1">
+                                <input type="checkbox" name="giamGia" value="true" th:checked="${boLoc.giamGia}"
+                                       onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
+                                <span class="text-[13px] text-on-surface">Đang giảm giá</span>
+                            </label>
+                        </div>
+
+                        <!-- THUONG HIEU -->
+                        <div class="pt-2 border-t border-outline-variant/20">
+                            <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Thương hiệu</span>
+                            <div class="flex flex-col gap-0.5">
+                                <label th:each="h : ${kq.hang}" class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="checkbox" name="brand" th:value="${h.ma()}" th:checked="${boLoc.coBrand(h.ma())}"
+                                               onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
+                                        <span th:text="${h.nhan()}">Apple</span>
+                                    </span>
+                                    <span class="text-outline text-[12px]" th:text="${h.soLuong()}">0</span>
+                                </label>
                             </div>
-                        </label>
-                        <label class="flex items-center gap-2.5 cursor-pointer p-1 mb-2">
-                            <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
-                            <span class="text-[13px] text-on-surface">Thu cũ đổi mới</span>
-                        </label>
-                        <label class="flex items-center gap-2.5 cursor-pointer p-1">
-                            <input type="checkbox" class="w-4 h-4 rounded text-primary focus:ring-0">
-                            <span class="text-[13px] text-on-surface">Trả góp 0% duyệt 5 phút</span>
-                        </label>
-                    </div>
+                        </div>
 
-                    <!-- PRICE RANGE -->
-                    <div class="pt-2 border-t border-outline-variant/20">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="font-display font-bold text-[16px]">Khoảng giá (VNĐ)</span>
-                            <span class="text-primary font-bold text-[14px]">15 - 35 Tr</span>
+                        <!-- KHOANG GIA (don vi: trieu dong) -->
+                        <div class="pt-2 border-t border-outline-variant/20">
+                            <span class="font-display font-bold text-[16px] block mb-2">Khoảng giá (triệu ₫)</span>
+                            <div class="flex items-center gap-2 mb-2">
+                                <input type="number" name="giaTu" th:value="${boLoc.giaTu}" min="0" step="any" placeholder="Từ"
+                                       class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-low text-[13px] focus:outline-none focus:ring-2 focus:ring-primary">
+                                <span class="text-outline">–</span>
+                                <input type="number" name="giaDen" th:value="${boLoc.giaDen}" min="0" step="any" placeholder="Đến"
+                                       class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-surface-container-low text-[13px] focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <button type="button" data-tu="" data-den="5" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Dưới 5tr</button>
+                                <button type="button" data-tu="5" data-den="10" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">5-10tr</button>
+                                <button type="button" data-tu="10" data-den="15" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">10-15tr</button>
+                                <button type="button" data-tu="15" data-den="25" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">15-25tr</button>
+                                <button type="button" data-tu="25" data-den="" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Trên 25tr</button>
+                            </div>
+                            <button type="submit" class="w-full py-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">Áp dụng</button>
                         </div>
-                        <div class="w-full h-1.5 bg-surface-container rounded-full relative mb-3">
-                            <div class="absolute left-[30%] right-[30%] h-full bg-primary rounded-full"></div>
-                            <div class="absolute left-[30%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md cursor-pointer"></div>
-                            <div class="absolute right-[30%] -top-1.5 w-4 h-4 bg-surface-container-lowest rounded-full shadow-md cursor-pointer"></div>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Dưới 5tr</button>
-                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">5-10tr</button>
-                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">10-15tr</button>
-                            <button class="px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed text-[12px] font-bold">15-25tr</button>
-                            <button class="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Trên 25tr</button>
-                        </div>
-                    </div>
 
-                    <!-- PHONE SEGMENT -->
-                    <div class="pt-2 border-t border-outline-variant/20">
-                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Phân khúc nhu cầu</span>
-                        <div class="flex flex-col gap-1.5">
-                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
-                                <span>Phổ thông / Entry-level</span>
-                                <span class="text-outline text-[12px]">18</span>
-                            </label>
-                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
-                                <span>Tầm trung / Mid-range</span>
-                                <span class="text-outline text-[12px]">42</span>
-                            </label>
-                            <label class="flex items-center justify-between cursor-pointer py-1 text-[13px] bg-surface-container-low px-2 rounded-lg">
-                                <span class="text-primary font-bold">Flagship Đỉnh cao</span>
-                                <span class="text-primary font-bold text-[12px]">36</span>
-                            </label>
+                        <!-- PHAN KHUC -->
+                        <div class="pt-2 border-t border-outline-variant/20">
+                            <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Phân khúc nhu cầu</span>
+                            <div class="flex flex-col gap-0.5">
+                                <label th:each="pl : ${kq.phanLoai}" class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="checkbox" name="phanLoai" th:value="${pl.ma()}" th:checked="${boLoc.coPhanLoai(pl.ma())}"
+                                               onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
+                                        <span th:text="${pl.nhan()}">Flagship</span>
+                                    </span>
+                                    <span class="text-outline text-[12px]" th:text="${pl.soLuong()}">0</span>
+                                </label>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- TECHNICAL SPECS -->
-                    <div class="pt-2 border-t border-outline-variant/20">
-                        <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Cấu hình kỹ thuật</span>
-                        <div class="flex flex-col gap-2">
-                            <div>
-                                <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Dung lượng RAM</span>
-                                <div class="grid grid-cols-4 gap-1.5">
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">8GB</button>
-                                    <button class="py-1 rounded bg-primary-fixed text-on-primary-fixed text-[12px] font-bold">12GB</button>
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">16GB</button>
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">24GB</button>
+                        <!-- CAU HINH -->
+                        <div class="pt-2 border-t border-outline-variant/20">
+                            <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Cấu hình kỹ thuật</span>
+                            <div class="flex flex-col gap-3">
+                                <div>
+                                    <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Dung lượng RAM</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="ram" value="" th:checked="${boLoc.ram == ''}" onchange="this.form.submit()" class="peer sr-only">
+                                            <span class="block px-2.5 py-1 rounded bg-surface-container-low text-on-surface text-[12px] peer-checked:bg-primary-fixed peer-checked:text-on-primary-fixed peer-checked:font-bold">Tất cả</span>
+                                        </label>
+                                        <label th:each="r : ${kq.rams}" class="cursor-pointer">
+                                            <input type="radio" name="ram" th:value="${r}" th:checked="${boLoc.ram == r}" onchange="this.form.submit()" class="peer sr-only">
+                                            <span th:text="${r}" class="block px-2.5 py-1 rounded bg-surface-container-low text-on-surface text-[12px] peer-checked:bg-primary-fixed peer-checked:text-on-primary-fixed peer-checked:font-bold">8GB</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Bộ nhớ trong (ROM)</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="rom" value="" th:checked="${boLoc.rom == ''}" onchange="this.form.submit()" class="peer sr-only">
+                                            <span class="block px-2.5 py-1 rounded bg-surface-container-low text-on-surface text-[12px] peer-checked:bg-primary peer-checked:text-on-primary peer-checked:font-bold">Tất cả</span>
+                                        </label>
+                                        <label th:each="r : ${kq.roms}" class="cursor-pointer">
+                                            <input type="radio" name="rom" th:value="${r}" th:checked="${boLoc.rom == r}" onchange="this.form.submit()" class="peer sr-only">
+                                            <span th:text="${r}" class="block px-2.5 py-1 rounded bg-surface-container-low text-on-surface text-[12px] peer-checked:bg-primary peer-checked:text-on-primary peer-checked:font-bold">256GB</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
-                            <div>
-                                <span class="text-[12px] text-on-surface-variant font-semibold block mb-1.5">Bộ nhớ trong (ROM)</span>
-                                <div class="grid grid-cols-4 gap-1.5">
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">128GB</button>
-                                    <button class="py-1 rounded bg-primary text-on-primary text-[12px] font-bold">256GB</button>
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">512GB</button>
-                                    <button class="py-1 rounded bg-surface-container-low text-on-surface text-[12px] hover:bg-surface-container">1TB</button>
-                                </div>
-                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </aside>
 
             <!-- MAIN PRODUCT AREA -->
@@ -181,37 +180,23 @@
                 <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
                     <div class="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-outline-variant/20">
                         <div class="text-[13px] text-on-surface-variant">
-                            Trang chủ <span class="text-outline">/</span> Điện thoại <span class="text-outline">/</span>
-                            <span class="font-bold text-on-surface" th:text="'Tất cả (' + ${tongSanPham} + ' sản phẩm)'">Tất cả (142 sản phẩm)</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-2 bg-tertiary-fixed px-3 py-1.5 rounded-full">
-                                <span class="material-symbols-outlined text-[18px] text-on-tertiary-fixed">school</span>
-                                <span class="text-[12px] font-bold text-on-tertiary-fixed">Chế độ Edu: Bật</span>
-                            </div>
-                            <div class="hidden sm:flex items-center bg-surface-container-low p-1 rounded-xl">
-                                <button class="p-1 rounded-lg bg-surface-container-lowest text-primary">
-                                    <span class="material-symbols-outlined text-[18px]">grid_view</span>
-                                </button>
-                                <button class="p-1 rounded-lg text-outline hover:text-on-surface">
-                                    <span class="material-symbols-outlined text-[18px]">view_module</span>
-                                </button>
-                                <button class="p-1 rounded-lg text-outline hover:text-on-surface">
-                                    <span class="material-symbols-outlined text-[18px]">view_list</span>
-                                </button>
-                            </div>
+                            <a th:href="@{/}" class="hover:text-primary">Trang chủ</a> <span class="text-outline">/</span>
+                            <span th:text="${dangLoc} ? 'Kết quả' : 'Điện thoại'">Điện thoại</span> <span class="text-outline">/</span>
+                            <span class="font-bold text-on-surface"
+                                  th:text="${#strings.isEmpty(boLoc.keyword)} ? (${trang.totalElements} + ' sản phẩm') : ('Tìm “' + ${boLoc.keyword} + '”: ' + ${trang.totalElements} + ' sản phẩm')">142 sản phẩm</span>
                         </div>
                     </div>
 
-                    <!-- SORTING BUTTONS -->
+                    <!-- SORT (radio thuoc form#loc-form qua thuoc tinh form=) -->
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         <span class="text-[12px] text-outline whitespace-nowrap">Sắp xếp:</span>
-                        <button class="px-3 py-1.5 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[12px] font-bold whitespace-nowrap">Bán chạy nhất</button>
-                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Mới 2025</button>
-                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giá thấp→cao</button>
-                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giá cao→thấp</button>
-                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Rating cao</button>
-                        <button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container">Giảm nhiều</button>
+                        <label th:each="o : ${ {'mac-dinh:Mặc định','moi:Mới nhất','gia-tang:Giá thấp→cao','gia-giam:Giá cao→thấp','rating:Rating cao','giam-nhieu:Giảm nhiều'} }"
+                               class="cursor-pointer">
+                            <input type="radio" name="sort" form="loc-form" th:value="${#strings.arraySplit(o, ':')[0]}"
+                                   th:checked="${boLoc.sort == #strings.arraySplit(o, ':')[0]}" onchange="this.form.submit()" class="peer sr-only">
+                            <span th:text="${#strings.arraySplit(o, ':')[1]}"
+                                  class="block px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px] whitespace-nowrap hover:bg-surface-container peer-checked:bg-on-secondary-fixed peer-checked:text-surface-container-lowest peer-checked:font-bold">Mặc định</span>
+                        </label>
                     </div>
                 </div>
 
@@ -319,24 +304,38 @@
                 <!-- EMPTY STATE -->
                 <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
                     <span class="material-symbols-outlined text-[48px]">inventory_2</span>
-                    <p class="mt-2">Chưa có sản phẩm nào đang bán.</p>
+                    <p class="mt-2" th:text="${dangLoc} ? 'Không tìm thấy sản phẩm phù hợp. Hãy thử bỏ bớt điều kiện lọc hoặc đổi từ khóa.' : 'Chưa có sản phẩm nào đang bán.'">Chưa có sản phẩm nào đang bán.</p>
+                    <a th:if="${dangLoc}" th:href="@{/products}" class="inline-block mt-4 px-5 py-2 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Xoá bộ lọc</a>
                 </div>
 
-                <!-- PAGINATION -->
+                <!-- PAGINATION (giu nguyen bo loc qua ${qs}) -->
                 <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
-                    <a th:if="${!trang.first}" th:href="@{/(page=${trang.number - 1})}"
+                    <a th:if="${!trang.first}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number - 1}}"
                        class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
 
                     <span class="px-4 py-2 text-[14px] text-on-surface-variant"
                           th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
 
-                    <a th:if="${!trang.last}" th:href="@{/(page=${trang.number + 1})}"
+                    <a th:if="${!trang.last}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number + 1}}"
                        class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
                 </div>
             </main>
         </div>
     </section>
 </main>
+
+<script>
+    // Nut chon nhanh khoang gia -> dien 2 o roi gui form loc
+    document.querySelectorAll('.js-gia').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var f = document.getElementById('loc-form');
+            f.elements['giaTu'].value = btn.dataset.tu;
+            f.elements['giaDen'].value = btn.dataset.den;
+            f.submit();
+        });
+    });
+</script>
+
 <script>
     /**
      * Thêm sản phẩm vào giỏ hàng bằng AJAX.
@@ -463,4 +462,4 @@
 </script>
 
 </body>
-</html>
+</html>câp
