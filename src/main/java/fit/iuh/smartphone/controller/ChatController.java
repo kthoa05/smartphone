@@ -46,7 +46,7 @@ public class ChatController {
         }
         try {
             troLyService.kiemTraLuot(user != null ? "u:" + user.getId() : "ip:" + IpUtils.ipKhach(request), user != null);
-            var traLoi = troLyService.traLoi(session.getId(), cauHoi);
+            var traLoi = troLyService.traLoi(session.getId(), cauHoi, user == null ? null : user.getId());
             if (user != null) {
                 var phienId = (String) session.getAttribute(SESSION_PHIEN);
                 session.setAttribute(SESSION_PHIEN, troLyService.luuLichSu(phienId, user.getId(), cauHoi, traLoi));
