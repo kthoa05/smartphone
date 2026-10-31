@@ -203,8 +203,10 @@
     </div>
     <div class="border-t border-outline-variant/30 py-4 text-center text-[13px] text-on-surface-variant">
         © 2026 AT Mobile. Đồ án môn Lập trình Web.
+        <button type="button" id="tracking-cai-dat" sec:authorize="!hasRole('ADMIN')" class="ml-2 underline hover:text-primary">Quyền riêng tư</button>
     </div>
     <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
+    <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/tracking :: tracking}"></div>
 </footer>
 
 </body>

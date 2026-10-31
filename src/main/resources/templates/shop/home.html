@@ -43,6 +43,8 @@
     </section>
 
     <!-- CATALOG -->
+    <th:block th:if="${hienHero}"><section th:replace="~{fragments/goi-y :: luoi('Có thể bạn thích', ${coTheThich})}"></section></th:block>
+
     <section id="catalog" class="mb-12" th:classappend="${hienHero} ? '' : 'mt-6'">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -459,5 +461,6 @@
 <script th:src="@{/js/compare.js}" th:attr="data-compare-url=@{/products/compare}"></script>
 
 <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
+<div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/tracking :: tracking}"></div>
 </body>
 </html>
