@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
 <head th:replace="~{fragments/customer-layout :: head('Trang chủ')}"></head>
 <body class="bg-background text-on-surface">
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
@@ -463,5 +463,6 @@
 
 <script th:src="@{/js/compare.js}" th:attr="data-compare-url=@{/products/compare}"></script>
 
+<div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
 </body>
 </html>
