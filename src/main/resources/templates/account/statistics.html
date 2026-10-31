@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head('Thống kê cá nhân')}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-12" th:with="k=${hoSo.khach()}, hangTiep=${hoSo.hangTiepTheo()}">
+    <nav class="flex items-center gap-1 text-[13px] text-on-surface-variant py-5">
+        <a th:href="@{/}" class="hover:text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">home</span>Trang chủ</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <a th:href="@{/tai-khoan/ho-so}" class="hover:text-primary">Tài khoản</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Thống kê</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-3">
+            <aside th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'thong-ke')}"></aside>
+        </div>
+
+        <div class="lg:col-span-9 flex flex-col gap-5 min-w-0">
+            <div>
+                <h1 class="font-display font-extrabold text-[30px] leading-tight">Thống kê cá nhân</h1>
+                <p class="text-[14px] text-on-surface-variant mt-1">Theo dõi hoạt động mua sắm và chi tiêu của bạn tại AT Mobile</p>
+            </div>
+
+            <!-- Bo loc -->
+            <form th:action="@{/tai-khoan/thong-ke}" method="get" class="bg-surface-container-lowest rounded-2xl shadow-sm p-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <label class="block text-[12px] font-medium text-on-surface-variant mb-1" for="tu">Từ ngày</label>
+                    <input id="tu" name="tu" type="date" th:value="${tk.tu()}" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40">
+                </div>
+                <div>
+                    <label class="block text-[12px] font-medium text-on-surface-variant mb-1" for="den">Đến ngày</label>
+                    <input id="den" name="den" type="date" th:value="${tk.den()}" class="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40">
+                </div>
+                <button type="submit" class="px-4 py-2.5 rounded-lg bg-primary text-on-primary text-[14px] font-semibold flex items-center gap-1 hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-[18px]">filter_alt</span>Áp dụng
+                </button>
+                <a th:href="@{/tai-khoan/thong-ke}" class="px-4 py-2.5 rounded-lg bg-surface-container-high text-[14px] font-semibold flex items-center gap-1 hover:bg-surface-container-highest">
+                    <span class="material-symbols-outlined text-[18px]">refresh</span>Xóa bộ lọc
+                </a>
+            </form>
+
+            <!-- Chi so chinh -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <div class="text-[13px] text-on-surface-variant">Tổng số đơn hàng</div>
+                    <div class="font-display font-extrabold text-[28px] tabular-nums mt-1" th:text="${tk.tongDon()}">0</div>
+                    <div class="text-[12px] text-on-surface-variant mt-1" th:text="${tk.soDonThanhCong()} + ' đơn giao thành công'">0 đơn</div>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <div class="text-[13px] text-on-surface-variant">Tổng tiền đã chi</div>
+                    <div class="font-display font-extrabold text-[24px] tabular-nums mt-1" th:text="${#numbers.formatDecimal(tk.tongChi(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    <div class="text-[12px] text-on-surface-variant mt-1">Đã trừ tiền hoàn</div>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <div class="text-[13px] text-on-surface-variant">Giá trị TB / đơn</div>
+                    <div class="font-display font-extrabold text-[24px] tabular-nums mt-1" th:text="${#numbers.formatDecimal(tk.giaTriTrungBinh(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    <div class="text-[12px] text-on-surface-variant mt-1">Tính trên đơn đã giao</div>
+                </section>
+                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                    <div class="text-[13px] text-on-surface-variant">Đơn hàng bị hủy</div>
+                    <div class="font-display font-extrabold text-[28px] tabular-nums mt-1" th:text="${tk.soDonHuy()}">0</div>
+                    <div class="text-[12px] text-on-surface-variant mt-1" th:text="'Tỷ lệ ' + ${tk.tyLeHuy()} + '%'">Tỷ lệ 0%</div>
+                </section>
+            </div>
+
+            <!-- Bieu do so don -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px]">Số đơn giao thành công theo tháng</h2>
+                <p class="text-[13px] text-on-surface-variant mt-0.5" th:text="${#temporals.format(tk.tu(), 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(tk.den(), 'dd/MM/yyyy')}">Khoảng thời gian</p>
+                <div id="bieu-do-don" class="relative mt-4 h-[260px]" role="img" aria-label="Biểu đồ cột số đơn giao thành công theo tháng, số liệu chi tiết ở bảng bên dưới"></div>
+                <div class="mt-3 rounded-lg bg-surface-container-low px-4 py-2.5 text-[13px] text-on-surface-variant flex flex-wrap justify-between gap-2">
+                    <span th:if="${tk.thangNhieuDon() != null}" th:text="'Nhiều đơn nhất: ' + ${tk.thangNhieuDon().thang()} + ' (' + ${tk.thangNhieuDon().soDon()} + ' đơn)'">Nhiều đơn nhất</span>
+                    <span th:unless="${tk.thangNhieuDon() != null}">Chưa có đơn giao thành công trong khoảng này</span>
+                    <span class="font-semibold" th:text="'Trung bình: ' + ${#numbers.formatDecimal(tk.donMoiThang(), 1, 1, 'POINT')} + ' đơn/tháng'">Trung bình</span>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 xl:grid-cols-5 gap-5 items-stretch">
+                <!-- Bieu do tien -->
+                <section class="xl:col-span-3 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 min-w-0">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-[18px]">Tổng tiền đã chi theo tháng</h2>
+                            <p class="text-[13px] text-on-surface-variant mt-0.5">Đã trừ tiền hoàn của đơn trả hàng</p>
+                        </div>
+                        <span class="text-[12px] font-medium px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant shrink-0">Đơn vị: triệu đ</span>
+                    </div>
+                    <div id="bieu-do-tien" class="relative mt-4 h-[260px]" role="img" aria-label="Biểu đồ đường tổng tiền đã chi theo tháng, số liệu chi tiết ở bảng bên dưới"></div>
+                    <div th:if="${tk.thangChiNhieu() != null}" class="mt-3 rounded-lg bg-surface-container-low px-4 py-2.5 text-[13px] text-on-surface-variant"
+                         th:text="'Tháng chi nhiều nhất: ' + ${tk.thangChiNhieu().thang()} + ' (' + ${#numbers.formatDecimal(tk.thangChiNhieu().tien(), 1, 'POINT', 0, 'COMMA')} + 'đ)'">Tháng chi nhiều nhất</div>
+                </section>
+
+                <!-- Hang -->
+                <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-display font-bold text-[18px]">Hạng thành viên</h2>
+                        <span class="text-[12px] font-bold uppercase px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary shrink-0" th:text="'Hạng ' + ${k.hang.tenHang}">Hạng Vàng</span>
+                    </div>
+                    <div class="mt-4 rounded-xl bg-surface-container-low p-4">
+                        <div class="text-[13px] text-on-surface-variant">Chi tiêu 12 tháng gần nhất</div>
+                        <div class="font-display font-extrabold text-[24px] text-primary tabular-nums mt-1" th:text="${#numbers.formatDecimal(k.tongTien12Thang, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    </div>
+                    <th:block th:if="${hangTiep != null}">
+                        <div class="mt-4 flex justify-between gap-2 text-[13px] font-semibold">
+                            <span th:text="'Tiến độ lên hạng ' + ${hangTiep.tenHang}">Tiến độ</span>
+                            <span class="tabular-nums" th:text="${hoSo.phanTramLenHang()} + '%'">0%</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-surface-container-high mt-2 overflow-hidden">
+                            <div class="h-full rounded-full bg-primary" th:style="'width:' + ${hoSo.phanTramLenHang()} + '%'"></div>
+                        </div>
+                        <div class="text-[13px] text-on-surface-variant mt-2" th:text="'Còn ' + ${#numbers.formatDecimal(hoSo.conThieu(), 1, 'POINT', 0, 'COMMA')} + 'đ để lên hạng ' + ${hangTiep.tenHang}">Còn</div>
+                    </th:block>
+                    <p th:unless="${hangTiep != null}" class="mt-4 text-[14px] font-semibold">Bạn đang ở hạng cao nhất của AT Club.</p>
+                    <p class="mt-4 text-[12px] text-on-surface-variant">Hạng luôn tính theo 12 tháng gần nhất, không đổi theo bộ lọc ngày.</p>
+                </section>
+            </div>
+
+            <!-- Bang -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <h2 class="font-display font-bold text-[18px]">Chi tiết mua sắm theo tháng</h2>
+                <div class="overflow-x-auto mt-4">
+                    <table class="w-full min-w-[480px] text-[14px]">
+                        <thead>
+                            <tr class="bg-surface-container-low text-left text-[13px] text-on-surface-variant">
+                                <th scope="col" class="px-4 py-2.5 font-semibold rounded-l-lg">Tháng</th>
+                                <th scope="col" class="px-4 py-2.5 font-semibold text-right">Đơn thành công</th>
+                                <th scope="col" class="px-4 py-2.5 font-semibold text-right">Tổng tiền</th>
+                                <th scope="col" class="px-4 py-2.5 font-semibold text-right rounded-r-lg">Đơn đã hủy</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/40 tabular-nums">
+                            <tr th:each="i : ${#numbers.sequence(#lists.size(tk.cacThang()) - 1, 0, -1)}" th:with="t=${tk.cacThang()[i]}">
+                                <td class="px-4 py-3 font-semibold" th:text="${t.thang()}">10/2026</td>
+                                <td class="px-4 py-3 text-right" th:text="${t.soDon()}">0</td>
+                                <td class="px-4 py-3 text-right font-semibold" th:text="${#numbers.formatDecimal(t.tien(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                                <td class="px-4 py-3 text-right" th:text="${t.soHuy()}">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    (function () {
+        var cacThang = /*[[${tk.cacThang()}]]*/ [];
+        var MAU = '#006194', LUOI = '#e0e3e5', CHU = '#3f4850';
+        var VND = new Intl.NumberFormat('vi-VN');
+
+        // Moc truc Y tron: 1, 2, 5 x 10^n; soNguyen = khong cho moc le (dem don)
+        var buocTron = function (max, soNguyen) {
+            var tho = Math.max(max, soNguyen ? 1 : 1000000) / 4;
+            var mu = Math.pow(10, Math.floor(Math.log10(tho)));
+            var buoc = [1, 2, 5, 10].map(function (b) { return b * mu; }).find(function (b) { return b >= tho; });
+            return soNguyen ? Math.max(1, Math.ceil(buoc)) : buoc;
+        };
+
+        var ve = function (o) {
+            var el = document.getElementById(o.id);
+            var R = el.clientWidth, C = el.clientHeight, T = 44, P = 8, Tr = 10, D = 24;
+            var cao = C - Tr - D, rong = R - T - P, n = cacThang.length;
+            var ds = cacThang.map(o.giaTri);
+            var buoc = buocTron(Math.max.apply(null, ds), o.soNguyen);
+            var dinh = Math.max(buoc, Math.ceil(Math.max.apply(null, ds) / buoc) * buoc);
+            var bang = rong / n;
+            var x = function (i) { return T + bang * i + bang / 2; };
+            var y = function (v) { return Tr + cao - v / dinh * cao; };
+            var cachNhan = Math.ceil(44 / bang);
+            var s = '';
+            for (var v = 0; v <= dinh + 1e-6; v += buoc) {
+                s += '<line x1="' + T + '" x2="' + (R - P) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + LUOI + '"/>';
+                s += '<text x="' + (T - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="' + CHU + '">' + o.nhanTruc(v) + '</text>';
+            }
+            cacThang.forEach(function (t, i) {
+                if ((n - 1 - i) % cachNhan === 0) {
+                    s += '<text x="' + x(i) + '" y="' + (C - 6) + '" text-anchor="middle" font-size="11" fill="' + CHU + '">' + t.nhanTruc + '</text>';
+                }
+            });
+            if (o.kieu === 'cot') {
+                var w = Math.min(28, bang * 0.6), r = Math.min(4, w / 2);
+                ds.forEach(function (v, i) {
+                    if (v > 0) {
+                        var a = x(i) - w / 2, b = a + w, tren = y(v), day = y(0);
+                        s += '<path class="net" data-i="' + i + '" fill="' + MAU + '" d="M' + a + ' ' + day + 'V' + (tren + r) + 'Q' + a + ' ' + tren + ' ' + (a + r) + ' ' + tren
+                            + 'H' + (b - r) + 'Q' + b + ' ' + tren + ' ' + b + ' ' + (tren + r) + 'V' + day + 'Z"/>';
+                    }
+                });
+            } else {
+                var diem = ds.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ');
+                s += '<polygon fill="' + MAU + '" fill-opacity="0.08" points="' + x(0) + ',' + y(0) + ' ' + diem + ' ' + x(n - 1) + ',' + y(0) + '"/>';
+                s += '<polyline fill="none" stroke="' + MAU + '" stroke-width="2" stroke-linejoin="round" points="' + diem + '"/>';
+                s += '<line class="truc-do hidden" y1="' + Tr + '" y2="' + y(0) + '" stroke="' + CHU + '" stroke-dasharray="3 3"/>';
+                s += '<circle class="diem-do hidden" r="5" fill="' + MAU + '" stroke="#fff" stroke-width="2"/>';
+            }
+            cacThang.forEach(function (t, i) {
+                s += '<rect class="vung" data-i="' + i + '" x="' + (T + bang * i) + '" y="' + Tr + '" width="' + bang + '" height="' + cao + '" fill="transparent"/>';
+            });
+            el.innerHTML = '<svg width="' + R + '" height="' + C + '">' + s + '</svg>'
+                + '<div class="tip hidden absolute z-10 pointer-events-none rounded-lg bg-on-surface text-white text-[12px] px-3 py-2 whitespace-nowrap"></div>';
+
+            var tip = el.querySelector('.tip'), truc = el.querySelector('.truc-do'), diem2 = el.querySelector('.diem-do');
+            el.querySelectorAll('.vung').forEach(function (vung) {
+                vung.addEventListener('mouseenter', function () {
+                    var i = Number(vung.dataset.i), t = cacThang[i];
+                    tip.textContent = 'Tháng ' + t.thang + ': ' + t.soDon + ' đơn, ' + VND.format(t.tien) + 'đ';
+                    tip.classList.remove('hidden');
+                    tip.style.left = Math.min(Math.max(0, x(i) - tip.offsetWidth / 2), R - tip.offsetWidth) + 'px';
+                    tip.style.top = Math.max(0, y(ds[i]) - tip.offsetHeight - 10) + 'px';
+                    if (truc) {
+                        truc.setAttribute('x1', x(i)); truc.setAttribute('x2', x(i)); truc.classList.remove('hidden');
+                        diem2.setAttribute('cx', x(i)); diem2.setAttribute('cy', y(ds[i])); diem2.classList.remove('hidden');
+                    }
+                });
+            });
+            el.querySelector('svg').addEventListener('mouseleave', function () {
+                tip.classList.add('hidden');
+                if (truc) { truc.classList.add('hidden'); diem2.classList.add('hidden'); }
+            });
+        };
+
+        var veTatCa = function () {
+            ve({id: 'bieu-do-don', kieu: 'cot', soNguyen: true,
+                giaTri: function (t) { return t.soDon; }, nhanTruc: function (v) { return v; }});
+            ve({id: 'bieu-do-tien', kieu: 'duong', soNguyen: false,
+                giaTri: function (t) { return Number(t.tien); },
+                nhanTruc: function (v) { return v === 0 ? '0' : (v / 1000000) + 'tr'; }});
+        };
+        veTatCa();
+        var hen;
+        window.addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(veTatCa, 150); });
+    })();
+</script>
+</body>
+</html>
