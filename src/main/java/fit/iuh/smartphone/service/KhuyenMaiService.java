@@ -112,6 +112,19 @@ public class KhuyenMaiService {
         }
     }
 
+    /** Ma khach con dung duoc o trang Uu dai (chua gan voi don nao), sap het han truoc. */
+    public List<KhuyenMai> voucherCuaTaiKhoan(KhachHang khach) {
+        var khachId = khach.getTaiKhoanId();
+        var coDon = donHangRepository.countByKhachHangTaiKhoanIdAndTrangThaiNot(khachId, TrangThaiDonHang.DA_HUY) > 0;
+        return voucherCuaKhach(khach)
+                .filter(km -> km.getSoLuotDaDung() < km.getSoLuotToiDa())
+                .filter(km -> !km.isChiDonDauTien() || !coDon)
+                .filter(km -> donHangRepository.countByKhachHangTaiKhoanIdAndKhuyenMaiIdAndTrangThaiNot(
+                        khachId, km.getId(), TrangThaiDonHang.DA_HUY) < km.getSoLuotMoiKhach())
+                .sorted(Comparator.comparing(KhuyenMai::getNgayKetThuc))
+                .toList();
+    }
+
     private Stream<KhuyenMai> voucherCuaKhach(KhachHang khach) {
         return khuyenMaiRepository.timDangChay(TrangThaiKhuyenMai.DANG_CHAY, LocalDateTime.now()).stream()
                 .filter(km -> km.getHangToiThieu() == null || khach.getHang().getThuTu() >= km.getHangToiThieu().getThuTu())
