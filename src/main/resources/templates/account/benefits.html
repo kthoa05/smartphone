@@ -94,7 +94,7 @@
 
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
                 <!-- Edu -->
-                <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
+                <section id="edu" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 scroll-mt-40">
                     <h2 class="font-display font-bold text-[18px] border-l-4 border-tertiary pl-3">Ưu đãi AT Edu (HSSV)</h2>
                     <div class="mt-4 rounded-xl bg-tertiary-fixed/40 p-4 flex items-start gap-3">
                         <span class="material-symbols-outlined text-tertiary">school</span>
@@ -104,8 +104,43 @@
                             <div class="font-semibold" th:if="${!k.laSinhVien and k.emailSinhVien == null}">Trạng thái: Chưa xác minh</div>
                             <div class="text-[13px] text-on-surface-variant mt-0.5" th:if="${k.laSinhVien and k.ngayXacMinhSinhVien != null}"
                                  th:text="'Xác minh ngày ' + ${#temporals.format(k.ngayXacMinhSinhVien, 'dd/MM/yyyy')}">Ngày</div>
-                            <div class="text-[13px] text-on-surface-variant mt-0.5" th:unless="${k.laSinhVien}">Liên hệ hotline 1800-AT để được cửa hàng xác minh học sinh - sinh viên.</div>
+                            <div class="text-[13px] text-on-surface-variant mt-0.5" th:unless="${k.laSinhVien}">Xác minh tự động trong vài giây, không cần chờ nhân viên duyệt. Chọn 1 trong 2 cách bên dưới.</div>
                         </div>
+                    </div>
+
+                    <!-- Dang ky Edu: 2 cach (chi hien khi chua xac minh) -->
+                    <div th:unless="${k.laSinhVien}" class="mt-3 grid grid-cols-1 gap-3">
+                        <!-- Cach 1: anh the sinh vien + AI -->
+                        <form th:action="@{/tai-khoan/uu-dai/edu/the-sv}" method="post" enctype="multipart/form-data"
+                              class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
+                            <div class="flex items-center gap-2 font-display font-bold text-[15px]">
+                                <span class="w-7 h-7 rounded-full bg-primary text-on-primary text-[13px] flex items-center justify-center">1</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]">badge</span>Chụp ảnh thẻ sinh viên
+                            </div>
+                            <ul class="text-[13px] text-on-surface-variant list-disc pl-5 flex flex-col gap-0.5">
+                                <li>Chụp trực tiếp thẻ thật, đủ sáng, rõ họ tên, mã số và tên trường.</li>
+                                <li>Họ tên trên thẻ phải khớp với tên tài khoản: <b class="text-on-surface" th:text="${k.taiKhoan.hoTen}">Nguyễn Văn A</b></li>
+                                <li>Ảnh JPG/PNG tối đa 5MB, chỉ dùng để nhận diện tức thì và <b>không được lưu lại</b>.</li>
+                            </ul>
+                            <input type="file" name="anh" accept="image/jpeg,image/png" capture="environment" required
+                                   class="block w-full text-[13px] file:mr-3 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:font-semibold">
+                            <button type="submit" class="self-start px-5 py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Gửi ảnh để xác minh</button>
+                        </form>
+
+                        <!-- Cach 2: email truong -->
+                        <form th:action="@{/tai-khoan/uu-dai/edu/email}" method="post"
+                              class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
+                            <div class="flex items-center gap-2 font-display font-bold text-[15px]">
+                                <span class="w-7 h-7 rounded-full bg-primary text-on-primary text-[13px] flex items-center justify-center">2</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]">mark_email_read</span>Xác minh bằng email trường
+                            </div>
+                            <p class="text-[13px] text-on-surface-variant">Nhập email do trường cấp (đuôi <b>.edu.vn</b> hoặc <b>.edu</b>). Chúng tôi gửi một liên kết, bạn bấm vào liên kết (khi đang đăng nhập tài khoản này) là xác minh xong.</p>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="email" name="emailTruong" required maxlength="150" placeholder="vd: 21012345@student.iuh.edu.vn"
+                                       class="flex-1 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40">
+                                <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Gửi liên kết xác minh</button>
+                            </div>
+                        </form>
                     </div>
                     <div class="mt-3 rounded-xl bg-surface-container-low p-4 flex items-start gap-3">
                         <span class="material-symbols-outlined text-primary">percent</span>

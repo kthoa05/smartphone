@@ -12,6 +12,9 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Long> {
 
     boolean existsByMaKhachHang(String maKhachHang);
 
+    /** Email truong da dung xac minh cho tai khoan khac (moi email edu chi gan cho 1 tai khoan). */
+    boolean existsByEmailSinhVienIgnoreCaseAndTaiKhoanIdNot(String emailSinhVien, Long taiKhoanId);
+
     Optional<KhachHang> findByTaiKhoan(TaiKhoan taiKhoan);
 
     @Query("SELECT k.taiKhoanId FROM KhachHang k")
