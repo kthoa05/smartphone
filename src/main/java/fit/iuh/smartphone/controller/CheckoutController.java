@@ -8,6 +8,7 @@ import fit.iuh.smartphone.service.DatHangService;
 import fit.iuh.smartphone.service.GioHangService;
 import fit.iuh.smartphone.service.KhuyenMaiService;
 import fit.iuh.smartphone.service.NghiepVuException;
+import fit.iuh.smartphone.service.TrackingService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -40,6 +42,7 @@ public class CheckoutController {
     private static final String SDT_PATTERN = "^0\\d{9}$";
 
     private final GioHangService gioHangService;
+    private final TrackingService trackingService;
     private final DatHangService datHangService;
     private final KhuyenMaiService khuyenMaiService;
     private final DiaChiGiaoHangRepository diaChiRepository;
@@ -87,6 +90,7 @@ public class CheckoutController {
                        @ModelAttribute("form") DatHangForm form, BindingResult br,
                        @RequestParam(defaultValue = "cap-nhat") String hanhDong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
+                       @CookieValue(name = TrackingController.COOKIE_TAT, required = false) String caiDatTheoDoi,
                        HttpSession session, Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) { // vd bam Back quay lai trang da dat xong
             ra.addFlashAttribute("error", "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng");
@@ -110,7 +114,7 @@ public class CheckoutController {
             } else if (hanhDong.equals("bo-ma")) {
                 form.setMaKhuyenMai(null);
             } else if (hanhDong.equals("dat-hang")) {
-                return datHang(user, khach, form, br, muaNgay, session, model);
+                return datHang(user, khach, form, br, muaNgay, caiDatTheoDoi, session, model);
             }
         } catch (NghiepVuException | NumberFormatException e) {
             model.addAttribute("error", e.getMessage());
@@ -126,7 +130,7 @@ public class CheckoutController {
     }
 
     private String datHang(TaiKhoanPrincipal user, KhachHang khach, DatHangForm form, BindingResult br, boolean muaNgay,
-                           HttpSession session, Model model) {
+                           String caiDatTheoDoi, HttpSession session, Model model) {
         kiemTraForm(form, br);
         if (br.hasErrors()) {
             model.addAttribute("error", "Vui lòng kiểm tra lại thông tin đặt hàng");
@@ -134,6 +138,9 @@ public class CheckoutController {
         }
         try {
             var don = datHangService.datHang(user.getId(), form, gioDat(session, muaNgay));
+            if (!TrackingController.GIA_TRI_TAT.equals(caiDatTheoDoi)) {
+                trackingService.ghiMuaHang(user.getId(), session.getId());
+            }
             if (muaNgay) {
                 gioHangService.xoaMuaNgay(session);
             } else {

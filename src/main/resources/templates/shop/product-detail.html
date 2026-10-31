@@ -223,22 +223,7 @@
     </section>
 
     <!-- ================= SAN PHAM TUONG TU (tim bang vector) ================= -->
-    <section th:unless="${#lists.isEmpty(tuongTu)}" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6">
-        <h2 class="font-display font-bold text-[20px] mb-5">Sản phẩm tương tự</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <a th:each="g : ${tuongTu}" th:href="@{/products/{id}(id=${g.id()})}"
-               class="group rounded-xl border border-outline-variant/40 p-3 flex flex-col hover:border-primary transition">
-                <div class="aspect-square rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
-                    <img th:if="${g.anhDaiDien() != null}" th:src="${g.anhDaiDien()}" th:alt="${g.tenSanPham()}" loading="lazy" class="w-full h-full object-contain">
-                    <span th:unless="${g.anhDaiDien() != null}" class="material-symbols-outlined text-outline text-[40px]">smartphone</span>
-                </div>
-                <div class="text-[12px] text-on-surface-variant mt-3" th:text="${g.tenThuongHieu()}">Apple</div>
-                <div class="font-semibold text-[14px] leading-snug mt-0.5 group-hover:text-primary" th:text="${g.tenSanPham()}">iPhone</div>
-                <div class="font-bold text-[15px] text-error tabular-nums mt-auto pt-2"
-                     th:text="${g.giaBanMin() != null} ? 'Từ ' + ${#numbers.formatDecimal(g.giaBanMin(), 1, 'POINT', 0, 'COMMA')} + '₫' : 'Liên hệ'">Từ 0₫</div>
-            </a>
-        </div>
-    </section>
+    <section th:replace="~{fragments/goi-y :: luoi('Sản phẩm tương tự', ${tuongTu})}"></section>
 
     <!-- ================= DANH GIA ================= -->
     <section id="danh-gia" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6 scroll-mt-40">

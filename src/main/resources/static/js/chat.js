@@ -22,12 +22,76 @@
         return o;
     };
 
+    var tien = function (v) { return Number(v).toLocaleString('vi-VN') + 'đ'; };
+    var goiApi = function (duongDan) {
+        var thamSo = new URLSearchParams();
+        var csrf = form.querySelector('input[type="hidden"]');
+        thamSo.set(csrf.name, csrf.value);
+        return fetch(form.action.replace('/tin-nhan', duongDan), {method: 'POST', body: thamSo});
+    };
+    var dongThe = function (nhan, giaTri) {
+        var d = document.createElement('div');
+        d.className = 'flex justify-between gap-3';
+        var a = document.createElement('span'), b = document.createElement('span');
+        a.textContent = nhan;
+        b.textContent = giaTri;
+        b.className = 'font-semibold tabular-nums text-right';
+        d.append(a, b);
+        return d;
+    };
+    var taoNut = function (chu, chinh, xuLy) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = chu;
+        b.className = 'flex-1 px-3 py-2 rounded-lg text-[13px] font-semibold ' + (chinh ? 'bg-primary text-on-primary' : 'bg-surface-container-high');
+        b.addEventListener('click', xuLy);
+        return b;
+    };
+    // The xac nhan don nhap. Don that chi tao khi khach bam nut nay.
+    var hienThe = function (n) {
+        var the = document.createElement('div');
+        the.className = 'don-nhap self-stretch rounded-2xl border-2 border-primary bg-surface-container-lowest p-3.5 text-[13px] flex flex-col gap-1.5';
+        var tieuDe = document.createElement('div');
+        tieuDe.className = 'font-bold text-[14px]';
+        tieuDe.textContent = 'Xác nhận đơn hàng';
+        var sp = document.createElement('div');
+        sp.textContent = n.soLuong + ' x ' + n.tenSanPham + ' (' + n.phienBan + ')';
+        var diaChi = document.createElement('div');
+        diaChi.className = 'text-on-surface-variant';
+        diaChi.textContent = 'Giao đến: ' + n.nguoiNhan + ', ' + n.diaChi;
+        var hang = document.createElement('div');
+        hang.className = 'flex gap-2 mt-2';
+        the.append(tieuDe, sp, dongThe('Tạm tính', tien(n.tamTinh)), dongThe('Phí vận chuyển', tien(n.phiVanChuyen)),
+            dongThe('Tổng thanh toán', tien(n.tongThanhToan)), dongThe('Thanh toán', 'Khi nhận hàng (COD)'), diaChi, hang);
+        hang.append(taoNut('Hủy', false, function () {
+            goiApi('/don-nhap/huy').finally(function () { the.remove(); });
+        }), taoNut('Xác nhận đặt hàng', true, function () {
+            hang.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            goiApi('/don-nhap/xac-nhan')
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    the.remove();
+                    if (d.loi) { themTin('loi', d.loi); return; }
+                    themTin('troLy', 'Đã đặt đơn #' + d.maDon + '. Bạn theo dõi trong Lịch sử đơn hàng nhé.');
+                })
+                .catch(function () { themTin('loi', 'Chưa đặt được đơn, bạn kiểm tra Lịch sử đơn hàng trước khi thử lại nhé'); });
+        }));
+        tin.querySelectorAll('.don-nhap').forEach(function (cu) { cu.remove(); });
+        tin.appendChild(the);
+        requestAnimationFrame(function () { tin.scrollTop = tin.scrollHeight; });
+    };
+
     var napLichSu = function () {
         if (daNap) { return; }
         daNap = true;
         fetch(form.dataset.lichSu)
             .then(function (r) { return r.ok ? r.json() : []; })
-            .then(function (ds) { ds.forEach(function (m) { themTin(m.vaiTro, m.noiDung); }); })
+            .then(function (ds) {
+                ds.forEach(function (m) { themTin(m.vaiTro, m.noiDung); });
+                return fetch(form.action.replace('/tin-nhan', '/don-nhap'));
+            })
+            .then(function (r) { return r.status === 200 ? r.json() : null; })
+            .then(function (n) { if (n) { hienThe(n); } })
             .catch(function () { daNap = false; });
     };
 
@@ -59,6 +123,7 @@
             .then(function (d) {
                 dangGo.remove();
                 themTin(d.loi ? 'loi' : 'troLy', d.loi || d.traLoi);
+                if (d.donNhap) { hienThe(d.donNhap); }
             })
             .catch(function () {
                 dangGo.remove();
