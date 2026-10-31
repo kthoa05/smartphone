@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head th:replace="~{fragments/customer-layout :: head(${sp.tenSanPham()})}"></head>
+<body class="bg-background text-on-surface">
+<header th:replace="~{fragments/customer-layout :: navbar}"></header>
+<div th:replace="~{fragments/customer-layout :: alerts}"></div>
+
+<main class="max-w-[1280px] mx-auto px-4 pb-28">
+
+    <!-- Breadcrumb -->
+    <nav class="flex flex-wrap items-center gap-2 text-[13px] text-on-surface-variant py-4">
+        <a th:href="@{/}" class="hover:text-primary">Trang chủ</a><span>/</span>
+        <a th:href="@{/}" class="hover:text-primary">Điện thoại</a><span>/</span>
+        <span th:text="${sp.thuongHieu()}">Apple</span><span>/</span>
+        <span class="text-on-surface font-semibold" th:text="${sp.tenSanPham()}">iPhone</span>
+    </nav>
+
+    <!-- Tieu de -->
+    <div class="mb-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold uppercase tracking-wider" th:text="${sp.phanLoai()}">Flagship</span>
+            <span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">Chính hãng VN/A</span>
+            <span class="text-[12px] text-on-surface-variant">Mã: <span th:text="${sp.maSanPham()}">SP001</span></span>
+        </div>
+        <h1 class="font-display font-extrabold text-[28px] sm:text-[34px] leading-tight" th:text="${sp.tenSanPham()}">iPhone 16 Pro Max</h1>
+        <div class="flex flex-wrap items-center gap-3 mt-2 text-[14px]">
+            <span class="flex items-center gap-1 font-bold">
+                <span class="text-tertiary-fixed-dim text-[18px]">★</span>
+                <span th:text="${sp.soDanhGia() == 0} ? 'Chưa có' : ${#numbers.formatDecimal(sp.diemDanhGiaTb(), 1, 1)}">4.9</span>
+            </span>
+            <a href="#danh-gia" class="text-primary hover:underline" th:text="'(' + ${sp.soDanhGia()} + ' đánh giá)'">(0 đánh giá)</a>
+            <span class="flex items-center gap-1 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px] text-primary">verified</span>Nhà phân phối ủy quyền
+            </span>
+        </div>
+    </div>
+
+    <!-- ================= KHU VUC MUA HANG ================= -->
+    <section id="buy-box" th:attr="data-default=${sp.phienBanMacDinhId()}"
+             class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Gallery -->
+        <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl shadow-sm p-4 sm:p-6">
+            <div class="relative w-full h-[320px] sm:h-[440px] bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden">
+                <span class="material-symbols-outlined text-outline-variant absolute" style="font-size:96px">smartphone</span>
+                <img th:if="${!#lists.isEmpty(sp.hinhAnh())}" id="main-img" th:src="${sp.hinhAnh()[0]}" th:alt="${sp.tenSanPham()}"
+                     class="relative w-full h-full object-contain">
+            </div>
+            <div th:if="${#lists.size(sp.hinhAnh()) > 1}" class="flex gap-2 mt-3 overflow-x-auto">
+                <button type="button" th:each="url, st : ${sp.hinhAnh()}" th:attr="data-src=${url}"
+                        class="thumb shrink-0 w-20 h-20 rounded-xl bg-surface-container-low overflow-hidden border-2 transition"
+                        th:classappend="${st.first} ? 'border-primary' : 'border-transparent'">
+                    <img th:src="${url}" alt="" class="w-full h-full object-contain" onerror="this.style.display='none'">
+                </button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4 text-[12px]">
+                <div class="flex items-center gap-2 bg-surface-container-low rounded-xl p-3"><span class="material-symbols-outlined text-primary">bolt</span>Giao hàng siêu tốc 1H</div>
+                <div class="flex items-center gap-2 bg-surface-container-low rounded-xl p-3"><span class="material-symbols-outlined text-primary">sync</span>Đổi / trả trong 7 ngày</div>
+                <div class="flex items-center gap-2 bg-surface-container-low rounded-xl p-3"><span class="material-symbols-outlined text-primary">verified_user</span>Bảo hành chính hãng</div>
+            </div>
+        </div>
+
+        <!-- Cot mua hang -->
+        <div class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-36">
+            <!-- Gia -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                <div class="flex items-end gap-3 flex-wrap">
+                    <span id="gia-ban" class="font-display font-extrabold text-[32px] text-primary leading-none tabular-nums">0₫</span>
+                    <span id="gia-goc" class="text-[15px] text-outline line-through tabular-nums hidden"></span>
+                    <span id="giam-pt" class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[12px] font-bold hidden"></span>
+                </div>
+                <div id="edu-box" th:if="${sp.maEdu() != null}" class="mt-4 bg-tertiary-fixed/40 rounded-xl p-3 hidden">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[12px] font-bold text-tertiary flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[18px]">school</span>Giá ưu đãi HSSV (mã <span th:text="${sp.maEdu()}">EDU5</span>)
+                        </span>
+                        <span id="gia-edu" class="font-display font-bold text-[20px] text-tertiary tabular-nums"></span>
+                    </div>
+                    <p class="text-[11px] text-on-surface-variant mt-1">Giá dự kiến cho sinh viên đã xác minh, áp dụng khi nhập mã ở bước giỏ hàng.</p>
+                </div>
+            </div>
+
+            <!-- Chon phien ban -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 flex flex-col gap-5">
+                <div>
+                    <h2 class="font-display font-bold text-[15px] mb-2">1. Chọn dung lượng bộ nhớ</h2>
+                    <div id="opt-dl" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-[15px] mb-2">2. Chọn màu sắc</h2>
+                    <div id="opt-mau" class="grid grid-cols-2 gap-2"></div>
+                </div>
+                <div id="ton-kho" class="flex items-center gap-2 text-[13px]"></div>
+            </div>
+
+            <!-- Nut mua -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <form th:action="@{/cart/them}" method="post" class="contents">
+                        <input type="hidden" name="phienBanId" class="pb-input" th:value="${sp.phienBanMacDinhId()}">
+                        <input type="hidden" name="soLuong" value="1">
+                        <input type="hidden" name="muaNgay" value="true">
+                        <button type="submit"
+                                class="buy-btn sm:col-span-2 py-4 rounded-full bg-on-secondary-fixed text-on-primary font-display font-extrabold text-[17px] tracking-wide hover:bg-primary transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            MUA NGAY
+                            <span class="block text-[11px] font-normal opacity-80">Giao nhanh tận nơi hoặc nhận tại cửa hàng</span>
+                        </button>
+                    </form>
+                    <form th:action="@{/cart/them}" method="post" class="contents">
+                        <input type="hidden" name="phienBanId" class="pb-input" th:value="${sp.phienBanMacDinhId()}">
+                        <input type="hidden" name="soLuong" value="1">
+                        <input type="hidden" name="quayLai" th:value="'/products/' + ${sp.id()}">
+                        <button type="submit"
+                                class="buy-btn py-3 rounded-full border-2 border-primary text-primary font-semibold text-[14px] hover:bg-primary-fixed transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>Thêm giỏ hàng
+                        </button>
+                    </form>
+                    <a th:href="@{/products/compare(ids=${sp.idsSoSanh()})}"
+                       class="py-3 rounded-full bg-surface-container text-on-surface font-semibold text-[14px] hover:bg-surface-container-high transition flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">compare_arrows</span>So sánh cấu hình
+                    </a>
+                </div>
+            </div>
+
+            <!-- Chinh sach -->
+            <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
+                <h2 class="font-display font-bold text-[15px] mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-primary">workspace_premium</span>Ưu đãi &amp; chính sách</h2>
+                <ul class="flex flex-col gap-2.5 text-[13px]">
+                    <li class="flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">school</span><span>Ưu đãi Edu cho học sinh – sinh viên giảm đến 15%.</span></li>
+                    <li class="flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">military_tech</span><span>Hạng thành viên AT Club (Đồng – Bạc – Vàng – Kim Cương) có mã giảm giá riêng.</span></li>
+                    <li class="flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">sync</span><span>Đổi / trả hàng trong 7 ngày kể từ ngày nhận hàng.</span></li>
+                    <li class="flex gap-2"><span class="material-symbols-outlined text-primary text-[18px]">local_shipping</span><span>Miễn phí vận chuyển cho đơn từ 3.000.000₫.</span></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mo ta -->
+    <section th:if="${sp.moTa() != null and !#strings.isEmpty(sp.moTa())}" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6">
+        <h2 class="font-display font-bold text-[20px] mb-3">Giới thiệu sản phẩm</h2>
+        <p class="text-[14px] leading-relaxed text-on-surface-variant whitespace-pre-line" th:text="${sp.moTa()}"></p>
+    </section>
+
+    <!-- ================= THONG SO KY THUAT ================= -->
+    <section th:if="${!#lists.isEmpty(sp.thongSo())}" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6">
+        <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined">memory</span></div>
+            <div>
+                <h2 class="font-display font-bold text-[20px]">Bảng thông số kỹ thuật chi tiết</h2>
+                <p class="text-[12px] text-on-surface-variant">Dữ liệu cấu hình theo công bố của nhà sản xuất</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div th:each="nhom : ${sp.thongSo()}" class="border border-outline-variant/50 rounded-xl p-4">
+                <h3 class="font-display font-bold text-[15px] flex items-center gap-2 mb-2 text-primary">
+                    <span class="material-symbols-outlined text-[20px]" th:text="${nhom.icon()}">info</span><span th:text="${nhom.ten()}">Nhóm</span>
+                </h3>
+                <dl class="divide-y divide-outline-variant/30 text-[13px]">
+                    <div th:each="dong : ${nhom.dongs()}" class="flex justify-between gap-4 py-2">
+                        <dt class="text-on-surface-variant shrink-0" th:text="${dong.nhan()}">Nhãn</dt>
+                        <dd class="font-semibold text-right" th:text="${dong.giaTri()}">Giá trị</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SO SANH NHANH ================= -->
+    <section th:if="${#lists.size(sp.soSanhNhanh()) > 1}" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+                <h2 class="font-display font-bold text-[20px]">So sánh cấu hình thực tế</h2>
+                <p class="text-[12px] text-on-surface-variant">Đối chiếu với các mẫu cùng phân khúc của hãng khác</p>
+            </div>
+            <a th:href="@{/products/compare(ids=${sp.idsSoSanh()})}" class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">So sánh chi tiết</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-[13px] border-separate border-spacing-0">
+                <thead>
+                <tr>
+                    <th class="w-40 text-left p-3 text-on-surface-variant font-semibold">Tiêu chí</th>
+                    <th th:each="c : ${sp.soSanhNhanh()}" class="p-3 align-bottom text-center"
+                        th:classappend="${c.hienTai()} ? 'bg-primary-fixed/40 rounded-t-xl'">
+                        <div class="h-24 flex items-center justify-center mb-2">
+                            <img th:if="${c.anh() != null}" th:src="${c.anh()}" alt="" class="max-h-24 object-contain" onerror="this.style.display='none'">
+                            <span th:if="${c.anh() == null}" class="material-symbols-outlined text-outline-variant" style="font-size:48px">smartphone</span>
+                        </div>
+                        <span th:if="${c.hienTai()}" class="inline-block px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold mb-1">Đang xem</span>
+                        <div class="font-display font-bold" th:text="${c.ten()}">Tên</div>
+                        <div class="text-primary font-bold tabular-nums mt-0.5"
+                             th:text="${c.giaBanMin() != null} ? ${#numbers.formatInteger(c.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">0₫</div>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="border-t">
+                    <td class="p-3 font-semibold text-on-surface-variant border-t border-outline-variant/30">Chipset</td>
+                    <td th:each="c : ${sp.soSanhNhanh()}" class="p-3 text-center border-t border-outline-variant/30" th:text="${c.chip() != null} ? ${c.chip()} : '—'">—</td>
+                </tr>
+                <tr>
+                    <td class="p-3 font-semibold text-on-surface-variant border-t border-outline-variant/30">Màn hình</td>
+                    <td th:each="c : ${sp.soSanhNhanh()}" class="p-3 text-center border-t border-outline-variant/30" th:text="${c.manHinh() != null} ? ${c.manHinh()} : '—'">—</td>
+                </tr>
+                <tr>
+                    <td class="p-3 font-semibold text-on-surface-variant border-t border-outline-variant/30">Camera chính</td>
+                    <td th:each="c : ${sp.soSanhNhanh()}" class="p-3 text-center border-t border-outline-variant/30" th:text="${c.cameraChinh() != null} ? ${c.cameraChinh()} : '—'">—</td>
+                </tr>
+                <tr>
+                    <td class="p-3 font-semibold text-on-surface-variant border-t border-outline-variant/30">Pin</td>
+                    <td th:each="c : ${sp.soSanhNhanh()}" class="p-3 text-center border-t border-outline-variant/30" th:text="${c.pin() != null} ? ${c.pin()} : '—'">—</td>
+                </tr>
+                <tr>
+                    <td class="p-3 border-t border-outline-variant/30"></td>
+                    <td th:each="c : ${sp.soSanhNhanh()}" class="p-3 text-center border-t border-outline-variant/30">
+                        <span th:if="${c.hienTai()}" class="text-[12px] font-semibold text-primary">Sản phẩm đang xem</span>
+                        <a th:unless="${c.hienTai()}" th:href="@{/products/{id}(id=${c.id()})}" class="inline-block px-4 py-1.5 rounded-full border border-primary text-primary font-semibold hover:bg-primary-fixed">Xem chi tiết</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= DANH GIA ================= -->
+    <section id="danh-gia" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6 scroll-mt-40">
+        <h2 class="font-display font-bold text-[20px] mb-5">Đánh giá &amp; nhận xét</h2>
+
+        <!-- Tong quan -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 bg-surface-container-low rounded-2xl p-5">
+            <div class="md:col-span-4 flex flex-col items-center justify-center text-center">
+                <div class="font-display font-extrabold text-[52px] leading-none text-primary"
+                     th:text="${sp.soDanhGia() == 0} ? '–' : ${#numbers.formatDecimal(sp.diemDanhGiaTb(), 1, 1)}">4.9</div>
+                <div class="text-tertiary-fixed-dim text-[22px] tracking-widest mt-1">★★★★★</div>
+                <div class="text-[12px] text-on-surface-variant mt-1" th:text="'Dựa trên ' + ${sp.soDanhGia()} + ' đánh giá'">Dựa trên 0 đánh giá</div>
+            </div>
+            <div class="md:col-span-8 flex flex-col gap-1.5 justify-center">
+                <a th:each="t : ${sp.tomTatDanhGia().thanhSao()}" th:href="@{/products/{id}(id=${sp.id()}, sao=${t.sao()}, _fragment='danh-gia')}"
+                   class="flex items-center gap-3 text-[13px] hover:opacity-80">
+                    <span class="w-8 shrink-0 font-semibold" th:text="${t.sao()} + ' ★'">5 ★</span>
+                    <span class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden"><span class="block h-full bg-primary rounded-full" th:style="'width:' + ${t.phanTram()} + '%'"></span></span>
+                    <span class="w-10 shrink-0 text-right text-on-surface-variant tabular-nums" th:text="${t.soLuong()}">0</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Loc -->
+        <div class="flex flex-wrap items-center gap-2 mt-5 text-[13px]">
+            <span class="text-on-surface-variant">Lọc theo:</span>
+            <a th:href="@{/products/{id}(id=${sp.id()}, _fragment='danh-gia')}" class="px-3 py-1.5 rounded-full font-semibold"
+               th:classappend="${sp.saoLoc() == null} ? 'bg-primary text-on-primary' : 'bg-surface-container-low hover:bg-surface-container'">Tất cả</a>
+            <a th:each="s : ${#numbers.sequence(5, 1, -1)}" th:href="@{/products/{id}(id=${sp.id()}, sao=${s}, _fragment='danh-gia')}"
+               class="px-3 py-1.5 rounded-full font-semibold"
+               th:classappend="${sp.saoLoc() != null and sp.saoLoc() == s} ? 'bg-primary text-on-primary' : 'bg-surface-container-low hover:bg-surface-container'"
+               th:text="${s} + ' sao'">5 sao</a>
+        </div>
+
+        <!-- Danh sach -->
+        <div class="mt-4 flex flex-col gap-4">
+            <p th:if="${#lists.isEmpty(sp.danhGias())}" class="text-center text-on-surface-variant py-8">Chưa có đánh giá nào.</p>
+            <article th:each="d : ${sp.danhGias()}" class="bg-surface-container-low rounded-2xl p-5">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-full bg-primary-fixed text-primary font-bold flex items-center justify-center shrink-0" th:text="${d.chuCai()}">TQ</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold text-[14px]" th:text="${d.ten()}">Trần Quang H.</span>
+                            <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[10px] font-bold">Đã mua tại AT Mobile</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-[12px] text-on-surface-variant mt-0.5">
+                            <span class="text-[14px] tracking-widest">
+                                <span th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= d.soSao()} ? 'text-tertiary-fixed-dim' : 'text-outline-variant'">★</span>
+                            </span>
+                            <span th:if="${!#strings.isEmpty(d.phienBan())}" th:text="'Phân loại: ' + ${d.phienBan()}"></span>
+                            <span th:text="${d.ngay()}">01/01/2026</span>
+                        </div>
+                        <p class="text-[14px] leading-relaxed mt-2 whitespace-pre-line" th:text="${d.binhLuan()}">Nội dung</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- Form danh gia -->
+        <div class="mt-6 bg-surface-container-low rounded-2xl p-5">
+            <h3 class="font-display font-bold text-[16px] mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-primary">rate_review</span>Đánh giá sản phẩm <span th:text="${sp.tenSanPham()}"></span></h3>
+
+            <div th:if="${sp.coTheDanhGia()}">
+                <form th:action="@{/products/{id}/danh-gia(id=${sp.id()})}" method="post" class="flex flex-col gap-4 mt-3">
+                    <div>
+                        <span class="text-[13px] font-semibold block mb-2">Mức độ hài lòng</span>
+                        <div class="flex flex-wrap gap-2">
+                            <label th:each="s : ${#numbers.sequence(5, 1, -1)}" class="cursor-pointer">
+                                <input type="radio" name="soSao" th:value="${s}" th:checked="${s == 5}" class="peer sr-only">
+                                <span class="inline-block px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary" th:text="${s} + ' ★'">5 ★</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="binhLuan" class="text-[13px] font-semibold block mb-1">Nội dung đánh giá *</label>
+                        <textarea id="binhLuan" name="binhLuan" rows="4" minlength="10" maxlength="2000" required
+                                  placeholder="Chia sẻ cảm nhận về thiết kế, hiệu năng, camera, thời lượng pin... (tối thiểu 10 ký tự)"
+                                  class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-6 py-3 rounded-full bg-primary text-on-primary font-semibold hover:bg-primary-container">Gửi đánh giá ngay</button>
+                    </div>
+                </form>
+            </div>
+            <div th:unless="${sp.coTheDanhGia()}" class="text-[13px] text-on-surface-variant mt-2">
+                <span sec:authorize="hasRole('GUEST')">Vui lòng <a th:href="@{/login}" class="text-primary font-semibold hover:underline">đăng nhập</a> để đánh giá sản phẩm bạn đã mua.</span>
+                <span sec:authorize="isAuthenticated()">Chỉ khách hàng đã nhận sản phẩm này (đơn ở trạng thái "Đã giao") và chưa đánh giá mới có thể gửi đánh giá.</span>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Thanh mua nhanh co dinh phia duoi -->
+<div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-surface-container-lowest shadow-xl rounded-full px-5 py-2 flex items-center gap-4 border border-outline-variant/40">
+    <div class="hidden sm:flex flex-col leading-tight">
+        <span class="text-[12px] font-semibold max-w-[220px] truncate" th:text="${sp.tenSanPham()}">Tên</span>
+        <span id="bar-gia" class="text-primary font-bold text-[14px] tabular-nums"></span>
+    </div>
+    <span id="bar-gia-mobile" class="sm:hidden text-primary font-bold text-[14px] tabular-nums"></span>
+    <a th:href="@{/products/compare(ids=${sp.idsSoSanh()})}" class="px-4 py-2 rounded-full bg-surface-container text-[13px] font-semibold">So sánh</a>
+    <form th:action="@{/cart/them}" method="post">
+        <input type="hidden" name="phienBanId" class="pb-input" th:value="${sp.phienBanMacDinhId()}">
+        <input type="hidden" name="soLuong" value="1">
+        <input type="hidden" name="muaNgay" value="true">
+        <button type="submit" class="buy-btn px-5 py-2 rounded-full bg-on-secondary-fixed text-on-primary text-[13px] font-bold hover:bg-primary disabled:opacity-40 disabled:cursor-not-allowed">Mua ngay</button>
+    </form>
+</div>
+
+<footer th:replace="~{fragments/customer-layout :: footer}"></footer>
+
+<!-- Du lieu phien ban (JSON, da escape '<') -->
+<script type="application/json" id="pb-data" th:utext="${pbJson}">[]</script>
+<script>
+    (function () {
+        var PB = JSON.parse(document.getElementById('pb-data').textContent || '[]');
+        if (!PB.length) { return; }
+        var root = document.getElementById('buy-box');
+        var selId = parseInt(root.getAttribute('data-default'), 10);
+        var byId = {};
+        PB.forEach(function (p) { byId[p.id] = p; });
+        if (!byId[selId]) { selId = PB[0].id; }
+
+        var fmt = function (n) { return Number(n).toLocaleString('vi-VN') + '₫'; };
+        var dlOf = function (p) { return p.dungLuong || 'Mặc định'; };
+        var dungLuongs = [];
+        PB.forEach(function (p) { if (dungLuongs.indexOf(dlOf(p)) < 0) { dungLuongs.push(dlOf(p)); } });
+
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            if (cls) { e.className = cls; }
+            if (text != null) { e.textContent = text; }
+            return e;
+        }
+
+        function render() {
+            var cur = byId[selId];
+            var curDl = dlOf(cur);
+
+            // --- Dung luong ---
+            var boxDl = document.getElementById('opt-dl');
+            boxDl.innerHTML = '';
+            dungLuongs.forEach(function (dl) {
+                var items = PB.filter(function (p) { return dlOf(p) === dl; });
+                var min = Math.min.apply(null, items.map(function (p) { return p.giaBan; }));
+                var b = el('button', 'text-left rounded-xl border p-3 transition ' +
+                    (dl === curDl ? 'border-primary bg-primary-fixed/40 ring-1 ring-primary' : 'border-outline-variant hover:border-primary'));
+                b.type = 'button';
+                b.appendChild(el('div', 'font-bold text-[14px]', dl));
+                b.appendChild(el('div', 'text-primary font-semibold text-[13px] tabular-nums', fmt(min)));
+                if (items[0].ram) { b.appendChild(el('div', 'text-[11px] text-on-surface-variant', items[0].ram + ' RAM')); }
+                b.onclick = function () {
+                    var cungMau = items.filter(function (p) { return p.mauSac === cur.mauSac; })[0];
+                    var chon = (cungMau && cungMau.ton > 0) ? cungMau
+                        : (items.filter(function (p) { return p.ton > 0; })[0] || items[0]);
+                    selId = chon.id;
+                    render();
+                };
+                boxDl.appendChild(b);
+            });
+
+            // --- Mau (trong dung luong dang chon) ---
+            var boxMau = document.getElementById('opt-mau');
+            boxMau.innerHTML = '';
+            PB.filter(function (p) { return dlOf(p) === curDl; }).forEach(function (p) {
+                var het = p.ton <= 0;
+                var b = el('button', 'text-left rounded-xl border p-3 transition ' +
+                    (p.id === selId ? 'border-primary bg-primary-fixed/40 ring-1 ring-primary' : 'border-outline-variant hover:border-primary') +
+                    (het ? ' opacity-60' : ''));
+                b.type = 'button';
+                b.appendChild(el('div', 'font-semibold text-[13px]', p.mauSac || 'Mặc định'));
+                b.appendChild(el('div', 'text-[11px] ' + (het ? 'text-error' : 'text-on-surface-variant'), het ? 'Hết hàng' : 'Còn hàng'));
+                b.onclick = function () { selId = p.id; render(); };
+                boxMau.appendChild(b);
+            });
+
+            // --- Gia ---
+            document.getElementById('gia-ban').textContent = fmt(cur.giaBan);
+            var goc = document.getElementById('gia-goc'), pt = document.getElementById('giam-pt');
+            if (cur.gia > cur.giaBan) {
+                goc.textContent = fmt(cur.gia); goc.classList.remove('hidden');
+                pt.textContent = '-' + Math.round((1 - cur.giaBan / cur.gia) * 100) + '%'; pt.classList.remove('hidden');
+            } else { goc.classList.add('hidden'); pt.classList.add('hidden'); }
+            var edu = document.getElementById('edu-box');
+            if (edu) {
+                if (cur.giaEdu != null) { document.getElementById('gia-edu').textContent = fmt(cur.giaEdu); edu.classList.remove('hidden'); }
+                else { edu.classList.add('hidden'); }
+            }
+            document.getElementById('bar-gia').textContent = fmt(cur.giaBan);
+            document.getElementById('bar-gia-mobile').textContent = fmt(cur.giaBan);
+
+            // --- Ton kho ---
+            var ton = document.getElementById('ton-kho');
+            ton.innerHTML = '';
+            var ico = el('span', 'material-symbols-outlined text-[20px] ' + (cur.ton > 0 ? 'text-primary' : 'text-error'), cur.ton > 0 ? 'inventory_2' : 'remove_shopping_cart');
+            var msg = cur.ton <= 0 ? 'Phiên bản này tạm hết hàng' : (cur.ton <= 5 ? 'Chỉ còn ' + cur.ton + ' sản phẩm' : 'Còn hàng (' + cur.ton + ' sản phẩm)');
+            ton.appendChild(ico);
+            ton.appendChild(el('span', cur.ton > 0 ? 'text-on-surface' : 'text-error font-semibold', msg + (cur.sku ? '  •  SKU: ' + cur.sku : '')));
+
+            // --- Form: phienBanId + nut mua ---
+            document.querySelectorAll('.pb-input').forEach(function (i) { i.value = cur.id; });
+            document.querySelectorAll('.buy-btn').forEach(function (b) { b.disabled = cur.ton <= 0; });
+        }
+        render();
+
+        // --- Gallery ---
+        var main = document.getElementById('main-img');
+        if (main) {
+            main.onerror = function () { this.style.display = 'none'; };
+            document.querySelectorAll('.thumb').forEach(function (t) {
+                t.onclick = function () {
+                    main.style.display = 'block';
+                    main.src = t.getAttribute('data-src');
+                    document.querySelectorAll('.thumb').forEach(function (x) { x.classList.remove('border-primary'); x.classList.add('border-transparent'); });
+                    t.classList.remove('border-transparent'); t.classList.add('border-primary');
+                };
+            });
+        }
+    })();
+</script>
+</body>
+</html>
