@@ -10,10 +10,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -43,13 +47,33 @@ public class NoiDungVectorService {
         return UUID.nameUUIDFromBytes(("san-pham:" + sanPhamId).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Nhung lai toan bo san pham dang ban, xoa vector cua san pham da an. Tra ve so san pham da nap. */
+    /** Id vector cua 1 muc chinh sach, co dinh theo tieu de. */
+    private static String idChinhSach(String tieuDe) {
+        return UUID.nameUUIDFromBytes(("chinh-sach:" + tieuDe).getBytes(StandardCharsets.UTF_8)).toString();
+    }
+
+    /** ai/chinh-sach.txt: moi muc cach nhau bang ---, dong dau la tieu de. */
+    private List<Document> docChinhSach() {
+        try (var luong = new ClassPathResource("ai/chinh-sach.txt").getInputStream()) {
+            var noiDung = new String(luong.readAllBytes(), StandardCharsets.UTF_8);
+            return Arrays.stream(noiDung.split("(?m)^---$")).map(String::strip).filter(m -> !m.isEmpty()).map(muc -> {
+                var tieuDe = muc.lines().findFirst().orElse("");
+                return new Document(idChinhSach(tieuDe), muc, Map.<String, Object>of("loai", "CHINH_SACH", "tieuDe", tieuDe));
+            }).toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Khong doc duoc ai/chinh-sach.txt", e);
+        }
+    }
+
+    /** Nhung lai toan bo san pham dang ban va chinh sach, xoa vector san pham da an. Tra ve so san pham da nap. */
     public int napLaiTatCa() {
         var dangBan = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN);
         var noiDung = noiDungRepository.findBySanPhamIdIn(dangBan.stream().map(SanPham::getId).toList()).stream()
                 .collect(Collectors.toMap(SanPhamNoiDung::getSanPhamId, Function.identity(), (a, b) -> a));
 
-        var taiLieu = dangBan.stream().map(sp -> taoTaiLieu(sp, noiDung.get(sp.getId()))).toList();
+        var taiLieu = new ArrayList<>(dangBan.stream().map(sp -> taoTaiLieu(sp, noiDung.get(sp.getId()))).toList());
+        var soChinhSach = docChinhSach();
+        taiLieu.addAll(soChinhSach);
         for (var i = 0; i < taiLieu.size(); i += SO_TAI_LIEU_MOI_LO) {
             vectorStore.add(taiLieu.subList(i, Math.min(i + SO_TAI_LIEU_MOI_LO, taiLieu.size())));
         }
@@ -60,8 +84,9 @@ public class NoiDungVectorService {
         if (!daAn.isEmpty()) {
             vectorStore.delete(daAn);
         }
-        log.info("Da nap {} san pham vao vector store, xoa {} san pham khong ban", taiLieu.size(), daAn.size());
-        return taiLieu.size();
+        log.info("Da nap {} san pham, {} chinh sach vao vector store, xoa {} san pham khong ban",
+                dangBan.size(), soChinhSach.size(), daAn.size());
+        return dangBan.size();
     }
 
     private static Document taoTaiLieu(SanPham sp, SanPhamNoiDung nd) {
