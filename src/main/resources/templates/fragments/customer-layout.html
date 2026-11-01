@@ -148,7 +148,20 @@
             <a th:href="@{/products(brand='OPPO')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">OPPO</a>
             <a th:href="@{/tai-khoan/uu-dai}" class="text-tertiary font-semibold whitespace-nowrap">Ưu đãi Edu (HSSV)</a>
         </div>
-    </div>
+        <div class="border-t border-outline-variant/20">
+            <div class="max-w-[1280px] mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto text-[13px]">
+                <span class="flex items-center gap-1 text-primary font-semibold shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">verified</span>Thương hiệu
+                </span>
+                <a th:each="h : ${menuThuongHieus}" th:href="@{/products(brand=${h.ten()})}"
+                   th:text="${h.ten()}"
+                   class="shrink-0 whitespace-nowrap text-on-surface-variant hover:text-primary font-medium">
+                    Apple
+                </a>
+                <a th:href="@{/products}" class="shrink-0 whitespace-nowrap text-primary font-semibold ml-auto">Tất cả sản phẩm</a>
+            </div>
+        </div>
+    </nav>
 </header>
 
 <!-- ============ ALERTS ============ -->

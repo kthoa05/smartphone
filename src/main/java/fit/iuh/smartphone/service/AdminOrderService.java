@@ -2,24 +2,8 @@ package fit.iuh.smartphone.service;
 
 import fit.iuh.smartphone.dto.AdminDonHangChiTietView;
 import fit.iuh.smartphone.dto.AdminYeuCauChiTietView;
-import fit.iuh.smartphone.entity.ChiTietDonHang;
-import fit.iuh.smartphone.entity.DonHang;
-import fit.iuh.smartphone.entity.LichSuTrangThaiDonHang;
-import fit.iuh.smartphone.entity.LoaiYeuCau;
-import fit.iuh.smartphone.entity.PhuongThucThanhToan;
-import fit.iuh.smartphone.entity.TrangThaiDonHang;
-import fit.iuh.smartphone.entity.TrangThaiGiaoDich;
-import fit.iuh.smartphone.entity.TrangThaiThanhToan;
-import fit.iuh.smartphone.entity.TrangThaiYeuCau;
-import fit.iuh.smartphone.entity.YeuCauDoiTra;
-import fit.iuh.smartphone.repository.ChiTietDonHangRepository;
-import fit.iuh.smartphone.repository.DonHangRepository;
-import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
-import fit.iuh.smartphone.repository.OutboxEventRepository;
-import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
-import fit.iuh.smartphone.repository.ThanhToanRepository;
-import fit.iuh.smartphone.repository.YeuCauDoiTraRepository;
-import fit.iuh.smartphone.repository.YeuCauHinhAnhRepository;
+import fit.iuh.smartphone.entity.*;
+import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -61,6 +45,15 @@ public class AdminOrderService {
         return trangThai == null
                 ? donHangRepository.findAllByOrderByNgayLapDesc(pageable)
                 : donHangRepository.findByTrangThaiOrderByNgayLapDesc(trangThai, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DonHang> locDon(TrangThaiDonHang trangThai,int trang,String q,java.time.LocalDate tu,java.time.LocalDate den){
+        var start=tu==null?java.time.LocalDate.of(2000,1,1):tu;
+        var end=den==null?java.time.LocalDate.of(2100,1,1):den.plusDays(1);
+        if(!start.isBefore(end))throw new NghiepVuException("Khoảng ngày lọc không hợp lệ.");
+        return donHangRepository.locDonHang(trangThai,start.atStartOfDay(),end.atStartOfDay(),
+            q==null?"":q.strip(),PageRequest.of(Math.max(0,trang),SO_DONG_MOI_TRANG));
     }
 
     @Transactional(readOnly = true)

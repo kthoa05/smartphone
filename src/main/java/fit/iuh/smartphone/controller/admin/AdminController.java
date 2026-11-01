@@ -3,6 +3,7 @@ package fit.iuh.smartphone.controller.admin;
 import fit.iuh.smartphone.repository.DanhMucRepository;
 import fit.iuh.smartphone.repository.KhachHangRepository;
 import fit.iuh.smartphone.repository.ThuongHieuRepository;
+import fit.iuh.smartphone.service.AdminReportService;
 import fit.iuh.smartphone.service.CatalogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -20,6 +21,8 @@ public class AdminController {
     private final KhachHangRepository khachHangRepository;
     private final ThuongHieuRepository thuongHieuRepository;
     private final DanhMucRepository danhMucRepository;
+    private final AdminReportService reports;
+    private final fit.iuh.smartphone.repository.DonHangRepository donHangRepository;
 
     @GetMapping({"", "/", "/dashboard"})
     public String dashboard(Model model) {
@@ -27,6 +30,12 @@ public class AdminController {
         model.addAttribute("soKhachHang", khachHangRepository.count());
         model.addAttribute("soThuongHieu", thuongHieuRepository.count());
         model.addAttribute("soDanhMuc", danhMucRepository.count());
+        var today=java.time.LocalDate.now();
+        var period=reports.period(today.minusDays(29),today,"NGAY");
+        model.addAttribute("donHangKpi",reports.orders(period));
+        model.addAttribute("doanhThuKpi",reports.revenue(period));
+        model.addAttribute("topSanPham",reports.top(period,null,null,5));
+        model.addAttribute("tatCaDonHang",donHangRepository.count());
         return "admin/dashboard";
     }
 }

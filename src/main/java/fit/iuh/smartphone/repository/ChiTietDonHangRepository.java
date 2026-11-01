@@ -1,9 +1,9 @@
 package fit.iuh.smartphone.repository;
 
 import fit.iuh.smartphone.entity.ChiTietDonHang;
+import fit.iuh.smartphone.entity.TrangThaiDonHang;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import fit.iuh.smartphone.entity.TrangThaiDonHang;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -27,4 +27,19 @@ public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, 
     List<ChiTietDonHang> timDongChoDanhGia(@Param("khachHangId") Long khachHangId,
                                            @Param("sanPhamId") Long sanPhamId,
                                            @Param("trangThai") TrangThaiDonHang trangThai);
+    boolean existsByPhienBanId(Long id);
+    @Query("""
+        SELECT c.phienBan.sanPham.id, SUM(c.soLuong), SUM(c.thanhTien)
+        FROM ChiTietDonHang c
+        WHERE c.donHang.ngayGiao >= :tu AND c.donHang.ngayGiao < :den
+          AND c.donHang.trangThai = :trangThai AND c.donHang.trangThaiThanhToan <> :chuaThanhToan
+          AND (:danhMuc IS NULL OR c.phienBan.sanPham.danhMuc.id = :danhMuc)
+          AND (:thuongHieu IS NULL OR c.phienBan.sanPham.thuongHieu.id = :thuongHieu)
+        GROUP BY c.phienBan.sanPham.id
+        ORDER BY SUM(c.soLuong) DESC, SUM(c.thanhTien) DESC
+    """)
+    List<Object[]> topSanPham(@Param("tu") java.time.LocalDateTime tu,@Param("den") java.time.LocalDateTime den,
+        @Param("trangThai") TrangThaiDonHang trangThai,
+        @Param("chuaThanhToan") fit.iuh.smartphone.entity.TrangThaiThanhToan chuaThanhToan,
+        @Param("danhMuc") Integer danhMuc,@Param("thuongHieu") Integer thuongHieu);
 }

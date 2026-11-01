@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Thống kê doanh thu')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('thong-ke')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Thống kê doanh thu')}"></header>
+
+<main class="admin-main">
+ <div class="admin-heading">
+  <div>
+   <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+   <h1>Thống kê doanh thu</h1>
+   <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+  </div>
+ </div>
+
+ <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+ <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+
+ <div class="admin-tabs">
+  <a th:href="@{/admin/thong-ke/don-hang}">Đơn hàng</a>
+  <a th:href="@{/admin/thong-ke/doanh-thu}" class="active">Doanh thu</a>
+  <a th:href="@{/admin/thong-ke/ban-chay}">Sản phẩm bán chạy</a>
+ </div>
+
+ <section class="admin-panel">
+  <h2>Bộ lọc thời gian &amp; điều kiện</h2>
+  <form class="admin-filter report-filter" method="get" th:action="@{/admin/thong-ke/doanh-thu}">
+   <div class="field">
+    <label>Từ ngày</label>
+    <input type="date" name="tu" th:value="${tu}" required>
+   </div>
+   <div class="field">
+    <label>Đến ngày</label>
+    <input type="date" name="den" th:value="${den}" required>
+   </div>
+   <div class="field">
+    <label>Nhóm biểu đồ theo</label>
+    <select name="nhom">
+     <option value="NGAY" th:selected="${nhom=='NGAY'}">Ngày</option>
+     <option value="THANG" th:selected="${nhom=='THANG'}">Tháng</option>
+     <option value="NAM" th:selected="${nhom=='NAM'}">Năm</option>
+    </select>
+   </div>
+   <button class="admin-btn">Xem thống kê</button>
+   <div class="admin-inline full" style="width:100%;margin-top:5px">
+    <span class="subtext">Lọc nhanh:</span>
+    <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button>
+    <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'month')">Tháng này</button>
+    <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'year')">Năm nay</button>
+   </div>
+  </form>
+ </section>
+
+ <div class="metric-grid">
+  <div class="metric">
+   <span class="metric-name">Doanh thu thuần</span>
+   <div class="metric-value" th:text="${#numbers.formatDecimal(report.total(),1,'POINT',0,'COMMA')}+' ₫'">0</div>
+   <span class="metric-icon material-symbols-outlined">payments</span>
+  </div>
+  <div class="metric">
+   <span class="metric-name">Số đơn được tính doanh thu</span>
+   <div class="metric-value" th:text="${report.count()}">0</div>
+   <span class="metric-icon material-symbols-outlined">shopping_bag</span>
+  </div>
+  <div class="metric">
+   <span class="metric-name">Từ ngày</span>
+   <div class="metric-value" style="font-size:18px" th:text="${#temporals.format(tu,'dd/MM/yyyy')}"></div>
+   <span class="metric-icon material-symbols-outlined">calendar_month</span>
+  </div>
+  <div class="metric">
+   <span class="metric-name">Đến ngày</span>
+   <div class="metric-value" style="font-size:18px" th:text="${#temporals.format(den,'dd/MM/yyyy')}"></div>
+   <span class="metric-icon material-symbols-outlined">event_available</span>
+  </div>
+ </div>
+
+ <section class="chart-card" style="margin-bottom:20px">
+  <h2>Biểu đồ doanh thu theo thời gian</h2>
+  <p class="panel-note">Chỉ tính đơn đã giao, đã ghi nhận thanh toán. Doanh thu thuần = tổng thanh toán − tiền hoàn (không âm).</p>
+  <div class="chart-wrapper" style="height:350px">
+   <canvas id="revenueTimeline"></canvas>
+  </div>
+ </section>
+
+ <section class="admin-panel">
+  <h2>Bảng thống kê doanh thu</h2>
+  <table class="admin-table">
+   <thead>
+   <tr>
+    <th>Thời gian thống kê</th>
+    <th>Số đơn hàng được tính</th>
+    <th>Doanh thu thuần</th>
+   </tr>
+   </thead>
+   <tbody>
+   <tr th:each="t,i:${report.series().labels()}">
+    <td th:text="${t}"></td>
+    <td th:text="${report.orderCounts()[i.index]}"></td>
+    <td><strong th:text="${#numbers.formatDecimal(report.series().values()[i.index],1,'POINT',0,'COMMA')}+' ₫'"></strong></td>
+   </tr>
+   <tr th:if="${#lists.isEmpty(report.series().labels())}">
+    <td colspan="3" class="empty">Không có dữ liệu</td>
+   </tr>
+   </tbody>
+  </table>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+ const rLabels = /*[[${report.series().labels()}]]*/ [];
+ const rValues = /*[[${report.series().values()}]]*/ [];
+ adminLine(document.getElementById('revenueTimeline'), rLabels, rValues, 'Doanh thu', true);
+</script>
+<script>
+ function adminPreset(el, range) {
+  const form = el.closest('form');
+  const now = new Date();
+  const d = new Date(now);
+
+  if (range === 'month') {
+   d.setDate(1);
+  }
+  if (range === 'year') {
+   d.setMonth(0);
+   d.setDate(1);
+  }
+
+  const fmt = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  form.elements['tu'].value = fmt(d);
+  form.elements['den'].value = fmt(now);
+  form.elements['nhom'].value = range === 'year' ? 'THANG' : 'NGAY';
+ }
+</script>
+</body>
+</html>

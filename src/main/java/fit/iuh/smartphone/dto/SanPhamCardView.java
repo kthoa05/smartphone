@@ -11,6 +11,7 @@ public record SanPhamCardView(
         String maSanPham,
         String tenSanPham,
         String tenThuongHieu,
+        String tenDanhMuc,
         String phanLoai,
         BigDecimal giaMin,      // gia niem yet thap nhat
         BigDecimal giaBanMin,   // gia ban thuc te thap nhat (da tinh gia_giam)

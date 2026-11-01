@@ -6,6 +6,7 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title th:text="${title} + ' | AT Mobile Admin'">AT Mobile Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +31,8 @@
             }}
         };
     </script>
+    <link rel="stylesheet" th:href="@{/css/admin-pro.css}">
+    <script th:src="@{/js/admin-pro.js}"></script>
     <style>
         body { font-family: "Inter", sans-serif; }
         .font-display { font-family: "Plus Jakarta Sans", sans-serif; }
@@ -41,7 +44,7 @@
 
 <!-- ============ SIDEBAR ============ -->
 <aside th:fragment="sidebar(active)"
-       class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-sm z-50 flex flex-col overflow-y-auto">
+       class="admin-sidebar fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-sm z-50 flex flex-col overflow-y-auto">
     <div class="p-5">
         <div class="flex items-center gap-2 mb-1">
             <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary">
@@ -71,7 +74,10 @@
                 <div class="text-[11px] text-on-surface-variant uppercase tracking-wider px-2 mb-1.5 opacity-70 font-semibold">Quản lý bán hàng</div>
                 <div class="flex flex-col gap-1">
                     <a th:href="@{/admin/san-pham}" th:classappend="${active == 'san-pham'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">smartphone</span><span>Sản phẩm &amp; Danh mục</span>
+                        <span class="material-symbols-outlined text-[20px]">smartphone</span><span>Quản lý sản phẩm</span>
+                    </a>
+                    <a th:href="@{/admin/danh-muc}" th:classappend="${active == 'danh-muc'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
+                        <span class="material-symbols-outlined text-[20px]">category</span><span>Danh mục &amp; Hãng</span>
                     </a>
                     <a th:href="@{/admin/don-hang}" th:classappend="${active == 'don-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
                         <span class="material-symbols-outlined text-[20px]">local_shipping</span><span>Đơn hàng &amp; Vận chuyển</span>
@@ -85,13 +91,19 @@
                 <div class="text-[11px] text-on-surface-variant uppercase tracking-wider px-2 mb-1.5 opacity-70 font-semibold">Khách hàng &amp; Khuyến mãi</div>
                 <div class="flex flex-col gap-1">
                     <a th:href="@{/admin/khach-hang}" th:classappend="${active == 'khach-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">badge</span><span>Khách hàng &amp; Hạng</span>
+                        <span class="material-symbols-outlined text-[20px]">badge</span><span>Tài khoản người dùng</span>
+                    </a>
+                    <a th:href="@{/admin/hang-thanh-vien}" th:classappend="${active == 'hang-thanh-vien'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
+                       <span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>Hạng thành viên</span>
                     </a>
                     <a th:href="@{/admin/khuyen-mai}" th:classappend="${active == 'khuyen-mai'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
                         <span class="material-symbols-outlined text-[20px]">confirmation_number</span><span>Voucher &amp; Edu</span>
                     </a>
+                    <a th:href="@{/admin/danh-gia}" th:classappend="${active == 'danh-gia'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
+                        <span class="material-symbols-outlined text-[20px]">rate_review</span><span>Quản lý đánh giá</span>
+                    </a>
                     <a th:href="@{/admin/thong-ke}" th:classappend="${active == 'thong-ke'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">monitoring</span><span>Thống kê</span>
+                        <span class="material-symbols-outlined text-[20px]">monitoring</span><span>Thống kê &amp; Biểu đồ</span>
                     </a>
                     <a th:href="@{/admin/hanh-vi}" th:classappend="${active == 'hanh-vi'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
                         <span class="material-symbols-outlined text-[20px]">query_stats</span><span>Hành vi khách</span>
@@ -111,14 +123,15 @@
 
 <!-- ============ TOPBAR ============ -->
 <header th:fragment="topbar(title)"
-        class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur shadow-sm z-40 flex items-center justify-between px-6">
+        class="admin-topbar fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur shadow-sm z-40 flex items-center justify-between px-6">
+    <button type="button" class="mobile-nav-toggle" aria-label="Mở menu" onclick="document.querySelector('.admin-sidebar').classList.toggle('open')"><span class="material-symbols-outlined">menu</span></button>
     <div class="flex items-center gap-3">
         <h1 class="font-display font-bold text-[18px] text-on-surface" th:text="${title}">Dashboard</h1>
     </div>
     <div class="flex items-center gap-3">
-        <button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+        <a th:href="@{/admin/doi-tra}" title="Yêu cầu đổi trả" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
             <span class="material-symbols-outlined">notifications</span>
-        </button>
+        </a>
         <div class="h-6 w-px bg-outline-variant"></div>
         <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">

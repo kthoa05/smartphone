@@ -57,7 +57,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**",
                                 "/favicon.ico", "/error", "/403").permitAll()
-                        .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login").permitAll()
+                        .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login", "/admin/quen-mat-khau", "/admin/dat-lai-mat-khau").permitAll()
                         // Anh/video danh gia la noi dung cong khai (ten file UUID ngau nhien)
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/register").hasRole("GUEST")

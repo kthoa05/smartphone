@@ -1,39 +1,11 @@
-package fit.iuh.smartphone.service;
+    package fit.iuh.smartphone.service;
 
 import fit.iuh.smartphone.dto.SanPhamChiTietView;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.CotSoSanhNhanh;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.DanhGiaView;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.DongThongSo;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.NhomThongSo;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.PhienBanView;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.SaoThanh;
-import fit.iuh.smartphone.dto.SanPhamChiTietView.TomTatDanhGia;
+import fit.iuh.smartphone.dto.SanPhamChiTietView.*;
 import fit.iuh.smartphone.dto.SoSanhView;
-import fit.iuh.smartphone.dto.SoSanhView.CotSoSanh;
-import fit.iuh.smartphone.dto.SoSanhView.DongGiaDungLuong;
-import fit.iuh.smartphone.dto.SoSanhView.DongSoSanh;
-import fit.iuh.smartphone.dto.SoSanhView.LuaChon;
-import fit.iuh.smartphone.dto.SoSanhView.NhomSoSanh;
-import fit.iuh.smartphone.dto.SoSanhView.OGia;
-import fit.iuh.smartphone.entity.ChiTietDonHang;
-import fit.iuh.smartphone.entity.DanhGia;
-import fit.iuh.smartphone.entity.KhuyenMai;
-import fit.iuh.smartphone.entity.LoaiGiam;
-import fit.iuh.smartphone.entity.PhanLoaiSanPham;
-import fit.iuh.smartphone.entity.PhienBanSanPham;
-import fit.iuh.smartphone.entity.SanPham;
-import fit.iuh.smartphone.entity.SanPhamNoiDung;
-import fit.iuh.smartphone.entity.TrangThaiDonHang;
-import fit.iuh.smartphone.entity.TrangThaiKhuyenMai;
-import fit.iuh.smartphone.entity.TrangThaiSanPham;
-import fit.iuh.smartphone.repository.ChiTietDonHangRepository;
-import fit.iuh.smartphone.repository.DanhGiaRepository;
-import fit.iuh.smartphone.repository.GiaCoBanProjection;
-import fit.iuh.smartphone.repository.KhachHangRepository;
-import fit.iuh.smartphone.repository.KhuyenMaiRepository;
-import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
-import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
-import fit.iuh.smartphone.repository.SanPhamRepository;
+import fit.iuh.smartphone.dto.SoSanhView.*;
+import fit.iuh.smartphone.entity.*;
+import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -46,15 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -166,6 +130,14 @@ public class ProductService {
     public SanPhamChiTietView chiTiet(Long id, Integer sao, Long khachHangId) {
         var sp = sanPhamRepository.findByIdAndTrangThai(id, TrangThaiSanPham.DANG_BAN)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"));
+        // Danh muc an: khong cho vao trang chi tiet bang URL truc tiep.
+        var dm = sp.getDanhMuc();
+        var visited = new HashSet<Integer>();
+        for (var current = dm; current != null; current = current.getDanhMucCha()) {
+            if (!visited.add(current.getId()) || !current.isHienThi()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Danh mục sản phẩm đang bị ẩn");
+            }
+        }
         var nd = noiDungRepository.findBySanPhamId(id).orElse(null);
 
         // --- Phien ban + gia Edu du kien ---
@@ -175,6 +147,9 @@ public class ProductService {
                 .map(pb -> new PhienBanView(pb.getId(), pb.getSku(), pb.getMauSac(), pb.getRam(), pb.getDungLuong(),
                         pb.getGia(), pb.getGiaBan(), giaEdu(edu, id, pb.getGiaBan()), pb.getSoLuongTon()))
                 .toList();
+        if (phienBans.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sản phẩm chưa có phiên bản đang bán");
+        }
         var macDinh = phienBans.stream().filter(p -> p.ton() > 0)
                 .min(Comparator.comparing(PhienBanView::giaBan))
                 .or(() -> phienBans.stream().findFirst())

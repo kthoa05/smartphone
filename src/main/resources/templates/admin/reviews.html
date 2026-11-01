@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Kiểm duyệt đánh giá')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('danh-gia')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Kiểm duyệt đánh giá')}"></header>
+
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Kiểm duyệt đánh giá</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+
+    <section class="admin-panel">
+        <h2>Bộ lọc đánh giá</h2>
+        <form th:action="@{/admin/danh-gia}" method="get" class="admin-filter">
+            <div class="field wide">
+                <label>Tìm trong nội dung</label>
+                <input name="q" th:value="${q}" placeholder="Từ khóa bình luận">
+            </div>
+            <div class="field">
+                <label>Số sao</label>
+                <select name="sao">
+                    <option value="">Mọi mức sao</option>
+                    <option th:each="n:${#numbers.sequence(1,5)}" th:value="${n}" th:text="${n}+' sao'" th:selected="${n==sao}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Hiển thị</label>
+                <select name="hienThi">
+                    <option value="">Tất cả</option>
+                    <option value="true" th:selected="${hienThi != null and hienThi}">Đang hiển thị</option>
+                    <option value="false" th:selected="${hienThi != null and !hienThi}">Đã ẩn</option>
+                </select>
+            </div>
+            <button class="admin-btn">Lọc đánh giá</button>
+        </form>
+    </section>
+
+    <section class="admin-panel">
+        <h2>Danh sách đánh giá</h2>
+        <p class="panel-note">Để giữ tính xác thực, Admin chỉ duyệt hiển thị/ẩn; không sửa điểm sao hoặc tạo đánh giá thay khách.</p>
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Mã đánh giá</th>
+                <th>Sản phẩm</th>
+                <th>Số sao</th>
+                <th>Nội dung</th>
+                <th>Ngày tạo</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r:${reviews}">
+                <td th:text="'#'+${r.id}"></td>
+                <td>
+                    <strong th:text="${tenSanPham.get(r.sanPhamId)}?:'Sản phẩm đã xóa'"></strong>
+                    <div class="subtext" th:text="'KH #'+${r.khachHangId}"></div>
+                </td>
+                <td>
+                    <span style="color:#e6a12a" th:text="${r.soSao}+' ★'"></span>
+                </td>
+                <td style="min-width:250px;max-width:420px;white-space:normal" th:text="${r.binhLuan}"></td>
+                <td th:text="${#temporals.format(r.ngayTao,'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <span class="tag" th:classappend="${r.hienThi}?'green':'red'" th:text="${r.hienThi?'Công khai':'Đã ẩn'}"></span>
+                    <details class="review-reason" th:if="${!r.hienThi and r.lyDoAn != null and !r.lyDoAn.isBlank()}">
+                        <summary>Xem lý do ẩn</summary>
+                        <p th:text="${r.lyDoAn}"></p>
+                    </details>
+                </td>
+                <td>
+                    <form th:action="@{/admin/danh-gia/{id}/duyet(id=${r.id})}" method="post" data-confirm="Xác nhận thay đổi hiển thị đánh giá?" class="admin-form">
+                        <input type="hidden" name="hienThi" th:value="${!r.hienThi}">
+                        <div class="field" th:if="${r.hienThi}">
+                            <label>Lý do ẩn</label>
+                            <input name="lyDo" maxlength="500" required placeholder="Nội dung vi phạm quy định...">
+                        </div>
+                        <button class="admin-btn sm" th:classappend="${r.hienThi}?'danger':'secondary'" th:text="${r.hienThi?'Ẩn đánh giá':'Hiện lại'}"></button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}">
+                <td colspan="7" class="empty">Không có đánh giá phù hợp</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

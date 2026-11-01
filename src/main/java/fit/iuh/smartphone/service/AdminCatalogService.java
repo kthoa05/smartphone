@@ -1,0 +1,139 @@
+package fit.iuh.smartphone.service;
+
+import fit.iuh.smartphone.entity.*;
+import fit.iuh.smartphone.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class AdminCatalogService {
+    private final DanhMucRepository danhMucRepo;
+    private final ThuongHieuRepository thuongHieuRepo;
+    private final SanPhamRepository sanPhamRepo;
+    private final PhienBanSanPhamRepository phienBanRepo;
+    private final SanPhamNoiDungRepository noiDungRepo;
+    private final ChiTietDonHangRepository chiTietRepo;
+    private final LuuTepService uploadService;
+
+    private String required(String s, int max, String field) {
+        if (s == null || s.isBlank() || s.strip().length()>max) throw new NghiepVuException(field+" không hợp lệ (tối đa "+max+" ký tự).");
+        return s.strip();
+    }
+    private String optional(String s, int max, String field) {
+        if (s!=null && s.length()>max) throw new NghiepVuException(field+" vượt quá "+max+" ký tự.");
+        return s==null ? null : s.strip();
+    }
+    private void amount(BigDecimal n, String field, boolean zero) {
+        if(n==null || n.signum()<0 || (!zero && n.signum()==0) || n.scale()>0) throw new NghiepVuException(field+" phải là số tiền nguyên hợp lệ.");
+    }
+    @Transactional
+    public void luuDanhMuc(Integer id, String ten, String moTa, Integer chaId, boolean hienThi) {
+        var d=id==null?new DanhMuc():danhMucRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy danh mục."));
+        d.setTenDanhMuc(required(ten,150,"Tên danh mục")); d.setMoTa(optional(moTa,1000,"Mô tả"));
+        if(chaId!=null){
+            if(chaId.equals(id)) throw new NghiepVuException("Không thể chọn chính mình làm danh mục cha.");
+            var cha=danhMucRepo.findById(chaId).orElseThrow(()->new NghiepVuException("Danh mục cha không tồn tại."));
+            for(var x=cha; x!=null; x=x.getDanhMucCha()) if(x.getId().equals(id)) throw new NghiepVuException("Danh mục cha tạo vòng lặp.");
+            d.setDanhMucCha(cha);
+        } else d.setDanhMucCha(null);
+        d.setHienThi(hienThi); danhMucRepo.save(d);
+    }
+    @Transactional
+    public void xoaDanhMuc(Integer id){
+        if(sanPhamRepo.existsByDanhMucId(id) || danhMucRepo.existsByDanhMucChaId(id)) throw new NghiepVuException("Danh mục đang được sử dụng. Hãy ẩn thay vì xóa.");
+        danhMucRepo.deleteById(id);
+    }
+    @Transactional
+    public void luuThuongHieu(Integer id,String ten,String logo){
+        var h=id==null?new ThuongHieu():thuongHieuRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy thương hiệu."));
+        String value=required(ten,100,"Tên thương hiệu");
+        if(thuongHieuRepo.existsByTenThuongHieuIgnoreCaseAndIdNot(value,id==null?-1:id)) throw new NghiepVuException("Thương hiệu đã tồn tại.");
+        h.setTenThuongHieu(value);h.setLogoUrl(optional(logo,500,"Logo"));thuongHieuRepo.save(h);
+    }
+    @Transactional
+    public void xoaThuongHieu(Integer id){
+        if(sanPhamRepo.existsByThuongHieuId(id)) throw new NghiepVuException("Thương hiệu đã có sản phẩm, không thể xóa.");
+        thuongHieuRepo.deleteById(id);
+    }
+    @Transactional
+    public Long luuSanPham(Long id,String ma,String ten,Integer thuongHieuId,Integer danhMucId,PhanLoaiSanPham loai,TrangThaiSanPham trangThai){
+        var sp=id==null?new SanPham():sanPhamRepo.findById(id).orElseThrow(()->new NghiepVuException("Sản phẩm không tồn tại."));
+        ma=required(ma,30,"Mã sản phẩm").toUpperCase(Locale.ROOT);
+        if(sanPhamRepo.existsByMaSanPhamAndIdNot(ma,id==null?-1L:id)) throw new NghiepVuException("Mã sản phẩm đã tồn tại.");
+        sp.setMaSanPham(ma);sp.setTenSanPham(required(ten,255,"Tên sản phẩm"));
+        sp.setThuongHieu(thuongHieuRepo.findById(thuongHieuId).orElseThrow(()->new NghiepVuException("Chọn thương hiệu hợp lệ.")));
+        var dm=danhMucRepo.findById(danhMucId).orElseThrow(()->new NghiepVuException("Chọn danh mục hợp lệ."));
+        sp.setDanhMuc(dm);
+        sp.setPhanLoai(loai);
+        if(trangThai==TrangThaiSanPham.DANG_BAN){
+            if(id==null || phienBanRepo.countBySanPhamIdAndDangBanTrue(id)==0)
+                throw new NghiepVuException("Cần thêm ít nhất một phiên bản đang bán trước khi mở bán sản phẩm.");
+            var visited=new HashSet<Integer>();
+            for(var d=dm;d!=null;d=d.getDanhMucCha()){
+                if(!visited.add(d.getId()) || !d.isHienThi())
+                    throw new NghiepVuException("Danh mục đang bị ẩn. Hãy bật Hiển thị danh mục (bao gồm danh mục cha) trước khi mở bán.");
+            }
+        }
+        sp.setTrangThai(trangThai==null?TrangThaiSanPham.NHAP:trangThai);
+        return sanPhamRepo.save(sp).getId();
+    }
+    @Transactional
+    public void anSanPham(Long id){
+        var sp=sanPhamRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy sản phẩm."));
+        sp.setTrangThai(TrangThaiSanPham.DA_AN);
+    }
+    @Transactional
+    public void luuPhienBan(Long id,Long sanPhamId,String sku,String mau,String ram,String dungLuong,BigDecimal gia,BigDecimal giaGiam,Integer ton,boolean dangBan){
+        var pb=id==null?new PhienBanSanPham():phienBanRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy phiên bản."));
+        var sanPham=sanPhamRepo.findById(sanPhamId).orElseThrow(()->new NghiepVuException("Không tìm thấy sản phẩm."));
+        if(id!=null && !pb.getSanPham().getId().equals(sanPhamId)) throw new NghiepVuException("Không được chuyển phiên bản sang sản phẩm khác.");
+        sku=required(sku,50,"SKU").toUpperCase(Locale.ROOT);
+        if(phienBanRepo.existsBySkuAndIdNot(sku,id==null?-1L:id))throw new NghiepVuException("SKU đã tồn tại.");
+        amount(gia,"Giá",false);
+        // 0 nghia la khong co khuyen mai; giaGiam la GIA BAN SAU GIAM (khong phai so tien giam).
+        if(giaGiam!=null && giaGiam.signum()==0) giaGiam=null;
+        if(giaGiam!=null){amount(giaGiam,"Giá giảm",false);if(giaGiam.compareTo(gia)>=0)throw new NghiepVuException("Giá giảm phải nhỏ hơn giá gốc.");}
+        if(ton==null||ton<0)throw new NghiepVuException("Tồn kho không thể âm.");
+        pb.setSanPham(sanPham);pb.setSku(sku);pb.setMauSac(required(mau,50,"Màu sắc"));pb.setRam(optional(ram,20,"RAM"));pb.setDungLuong(optional(dungLuong,20,"Dung lượng"));
+        pb.setGia(gia);pb.setGiaGiam(giaGiam);pb.setSoLuongTon(ton);pb.setDangBan(dangBan);phienBanRepo.save(pb);
+    }
+    @Transactional
+    public void xoaPhienBan(Long id){
+        if(chiTietRepo.existsByPhienBanId(id)) throw new NghiepVuException("Phiên bản đã có giao dịch. Hãy tắt 'Đang bán'.");
+        phienBanRepo.deleteById(id);
+    }
+    /** Mongo noi dung duoc luu rieng; tranh vo tinh ghi de tai lieu giua hai CSDL. */
+    public void luuNoiDung(Long sanPhamId,String moTa,String dsAnh){
+        var sp=sanPhamRepo.findById(sanPhamId).orElseThrow(()->new NghiepVuException("Sản phẩm không tồn tại."));
+        if(moTa!=null&&moTa.length()>20000)throw new NghiepVuException("Mô tả quá dài.");
+        List<String> urls=dsAnh==null?List.of():Arrays.stream(dsAnh.split("[\\r\\n]+"))
+            .map(String::trim).filter(s->!s.isBlank()).distinct().toList();
+        if(urls.size()>12||urls.stream().anyMatch(s->s.length()>1000||!(s.startsWith("https://")||s.startsWith("/uploads/")))) throw new NghiepVuException("Tối đa 12 ảnh, URL HTTPS hoặc /uploads/.");
+        var nd=noiDungRepo.findBySanPhamId(sanPhamId).orElseGet(SanPhamNoiDung::new);
+        nd.setSanPhamId(sanPhamId);nd.setMaSanPham(sp.getMaSanPham());nd.setMoTa(moTa);nd.setHinhAnh(urls);
+        var saved=noiDungRepo.save(nd);
+        sp.setNoiDungId(saved.getId());sanPhamRepo.save(sp);
+    }
+    public void taiAnh(Long sanPhamId, org.springframework.web.multipart.MultipartFile file){
+        if(file==null||file.isEmpty())throw new NghiepVuException("Vui lòng chọn ảnh để tải lên.");
+        var loai=uploadService.nhanDien(file);
+        if(loai!=LuuTepService.LoaiTep.ANH_JPG && loai!=LuuTepService.LoaiTep.ANH_PNG)
+            throw new NghiepVuException("Chỉ hỗ trợ ảnh JPG hoặc PNG.");
+        var error=uploadService.kiemTra(file,org.springframework.util.unit.DataSize.ofMegabytes(10),org.springframework.util.unit.DataSize.ofMegabytes(1));
+        if(error!=null)throw new NghiepVuException(error);
+        var sp=sanPhamRepo.findById(sanPhamId).orElseThrow(()->new NghiepVuException("Không tìm thấy sản phẩm."));
+        var nd=noiDungRepo.findBySanPhamId(sanPhamId).orElseGet(SanPhamNoiDung::new);
+        var urls=new ArrayList<>(nd.getHinhAnh()==null?List.<String>of():nd.getHinhAnh());
+        if(urls.size()>=12)throw new NghiepVuException("Một sản phẩm tối đa 12 ảnh.");
+        var result=uploadService.luu(file,java.nio.file.Path.of("san-pham",sanPhamId.toString()));
+        try{
+            urls.add(result.getUrl());nd.setSanPhamId(sanPhamId);nd.setMaSanPham(sp.getMaSanPham());nd.setHinhAnh(urls);
+            var saved=noiDungRepo.save(nd);sp.setNoiDungId(saved.getId());sanPhamRepo.save(sp);
+        }catch(RuntimeException e){uploadService.xoa(result.getUrl());throw e;}
+    }
+}

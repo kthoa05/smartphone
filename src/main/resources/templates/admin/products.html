@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Quản lý sản phẩm')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('san-pham')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Quản lý sản phẩm')}"></header>
+
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Quản lý sản phẩm</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+
+    <div class="admin-tabs">
+        <a th:href="@{/admin/san-pham}" class="active">Sản phẩm</a>
+        <a th:href="@{/admin/danh-muc}">Danh mục &amp; thương hiệu</a>
+    </div>
+
+    <section class="admin-panel">
+        <h2>Thêm sản phẩm mới</h2>
+        <p class="panel-note">Bước 1: lưu sản phẩm dạng NHÁP → Bước 2: thêm phiên bản, giá, tồn kho và ảnh → Bước 3: mở bán.</p>
+
+        <form th:action="@{/admin/san-pham/luu}" method="post" class="admin-form">
+            <div class="field">
+                <label>Mã sản phẩm</label>
+                <input name="maSanPham" maxlength="30" required placeholder="SP-0001">
+            </div>
+            <div class="field wide">
+                <label>Tên sản phẩm</label>
+                <input name="tenSanPham" maxlength="255" required>
+            </div>
+            <div class="field">
+                <label>Danh mục</label>
+                <select name="danhMucId" required>
+                    <option value="">Chọn danh mục</option>
+                    <option th:each="d:${danhMucs}" th:value="${d.id}" th:text="${d.tenDanhMuc}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Thương hiệu</label>
+                <select name="thuongHieuId" required>
+                    <option value="">Chọn thương hiệu</option>
+                    <option th:each="h:${thuongHieus}" th:value="${h.id}" th:text="${h.tenThuongHieu}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Phân loại</label>
+                <select name="phanLoai">
+                    <option value="">Phụ kiện</option>
+                    <option th:each="p:${phanLoais}" th:value="${p}" th:text="${p}"></option>
+                </select>
+            </div>
+            <input type="hidden" name="trangThai" value="NHAP">
+            <button class="admin-btn">+ Tạo sản phẩm nháp</button>
+        </form>
+    </section>
+
+    <section class="admin-panel">
+        <h2>Danh sách sản phẩm</h2>
+
+        <form method="get" th:action="@{/admin/san-pham}" class="admin-filter" style="margin-bottom:18px">
+            <div class="field wide">
+                <label>Tìm sản phẩm / mã</label>
+                <input name="q" th:value="${q}" placeholder="iPhone, Galaxy, SP...">
+            </div>
+            <div class="field">
+                <label>Danh mục</label>
+                <select name="danhMucId">
+                    <option value="">Tất cả</option>
+                    <option th:each="d:${danhMucs}" th:value="${d.id}" th:text="${d.tenDanhMuc}" th:selected="${d.id==danhMucId}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Thương hiệu</label>
+                <select name="thuongHieuId">
+                    <option value="">Tất cả</option>
+                    <option th:each="h:${thuongHieus}" th:value="${h.id}" th:text="${h.tenThuongHieu}" th:selected="${h.id==thuongHieuId}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Trạng thái</label>
+                <select name="trangThai">
+                    <option value="">Tất cả</option>
+                    <option th:each="s:${trangThais}" th:value="${s}" th:text="${s}" th:selected="${s==trangThai}"></option>
+                </select>
+            </div>
+            <button class="admin-btn">Lọc</button>
+            <a class="admin-btn ghost" th:href="@{/admin/san-pham}">Đặt lại</a>
+        </form>
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Mã</th>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Hãng</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s:${sanPhams}">
+                <td th:text="${s.id}"></td>
+                <td>
+                    <strong th:text="${s.maSanPham}"></strong>
+                </td>
+                <td th:text="${s.tenSanPham}"></td>
+                <td th:text="${s.danhMuc.tenDanhMuc}"></td>
+                <td th:text="${s.thuongHieu.tenThuongHieu}"></td>
+                <td>
+                    <span class="tag" th:classappend="${s.trangThai.name()=='DANG_BAN'}?'green':(${s.trangThai.name()=='DA_AN'}?'red':'orange')" th:text="${s.trangThai}"></span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="admin-btn secondary sm" th:href="@{/admin/san-pham/{id}(id=${s.id})}">Chi tiết / Sửa</a>
+                        <form th:if="${s.trangThai.name()!='DA_AN'}" th:action="@{/admin/san-pham/{id}/an(id=${s.id})}" method="post" data-confirm="Ẩn sản phẩm? Người mua sẽ không thấy sản phẩm này.">
+                            <button class="admin-btn danger sm">Ẩn</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sanPhams)}">
+                <td colspan="7" class="empty">Không có sản phẩm phù hợp</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
