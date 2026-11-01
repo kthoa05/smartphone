@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Quản lý khuyến mãi')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('khuyen-mai')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Quản lý khuyến mãi')}"></header>
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Quản lý khuyến mãi</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+    <section class="admin-panel">
+        <h2>Thêm chương trình khuyến mãi</h2>
+        <p class="panel-note">Voucher có thể giới hạn hạng thành viên, sinh viên, đơn đầu tiên và sản phẩm được áp dụng.</p>
+        <form th:action="@{/admin/khuyen-mai/luu}" method="post" class="admin-form">
+            <div class="field">
+                <label>Mã khuyến mãi</label>
+                <input name="maKhuyenMai" maxlength="50" required placeholder="SALE10">
+            </div>
+            <div class="field wide">
+                <label>Tên chương trình</label>
+                <input name="tenKhuyenMai" maxlength="200" required>
+            </div>
+            <div class="field full">
+                <label>Mô tả</label>
+                <textarea name="moTa" maxlength="1000"></textarea>
+            </div>
+            <div class="field">
+                <label>Loại giảm</label>
+                <select name="loaiGiam" required>
+                    <option value="PHAN_TRAM">Phần trăm (%)</option>
+                    <option value="SO_TIEN">Số tiền (₫)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Giá trị giảm</label>
+                <input type="number" step="0.01" min="0.01" name="giaTriGiam" required>
+            </div>
+            <div class="field">
+                <label>Giảm tối đa (₫)</label>
+                <input type="number" min="1" step="1" name="giamToiDa">
+            </div>
+            <div class="field">
+                <label>Giá trị đơn tối thiểu (₫)</label>
+                <input type="number" min="0" step="1" name="donToiThieu" value="0" required>
+            </div>
+            <div class="field">
+                <label>Số lượt tối đa</label>
+                <input type="number" min="1" name="soLuotToiDa" value="100" required>
+            </div>
+            <div class="field">
+                <label>Lượt/khách</label>
+                <input type="number" min="1" name="soLuotMoiKhach" value="1" required>
+            </div>
+            <div class="field">
+                <label>Hạng thành viên tối thiểu</label>
+                <select name="hangToiThieuId">
+                    <option value="">Tất cả hạng</option>
+                    <option th:each="h:${hangs}" th:value="${h.id}" th:text="${h.tenHang}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Trạng thái</label>
+                <select name="trangThai">
+                    <option value="DANG_CHAY">Đang chạy</option>
+                    <option value="TAM_NGUNG">Tạm ngưng</option>
+                    <option value="HET_HAN">Hết hạn</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Ngày bắt đầu</label>
+                <input type="datetime-local" name="ngayBatDau" required>
+            </div>
+            <div class="field">
+                <label>Ngày kết thúc</label>
+                <input type="datetime-local" name="ngayKetThuc" required>
+            </div>
+            <div class="field check">
+                <input name="chiChoSinhVien" type="checkbox" value="true">
+                <label>Chỉ dành cho sinh viên</label>
+            </div>
+            <div class="field check">
+                <input name="chiDonDauTien" type="checkbox" value="true">
+                <label>Chỉ áp dụng đơn đầu</label>
+            </div>
+            <div class="field full">
+                <label>Sản phẩm</label>
+                <select name="sanPhamIds" multiple size="5" data-all-products>
+                    <option value="ALL" selected>Tất cả sản phẩm</option>
+                    <option th:each="s:${sanPhams}" th:value="${s.id}" th:text="${s.tenSanPham+' / '+s.maSanPham}"></option>
+                </select>
+            </div>
+            <div class="admin-inline">
+                <button class="admin-btn">+ Thêm khuyến mãi</button>
+                <button class="admin-btn ghost" type="reset">Hủy</button>
+            </div>
+        </form>
+    </section>
+    <section class="admin-panel">
+        <h2>Danh sách khuyến mãi</h2>
+        <form method="get" th:action="@{/admin/khuyen-mai}" class="admin-filter" style="margin-bottom:16px">
+            <div class="field wide">
+                <label>Tìm mã / tên</label>
+                <input name="q" th:value="${q}" placeholder="SALE, EDU, VOUCHER...">
+            </div>
+            <div class="field">
+                <label>Trạng thái</label>
+                <select name="trangThai">
+                    <option value="">Tất cả</option>
+                    <option th:each="s:${trangThais}" th:value="${s}" th:selected="${trangThai==s}" th:text="${s}"></option>
+                </select>
+            </div>
+            <button class="admin-btn">Lọc</button>
+        </form>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Chương trình</th>
+                <th>Giảm giá</th>
+                <th>Điều kiện</th>
+                <th>Thời gian</th>
+                <th>Đã dùng</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="k:${vouchers}">
+                <td>
+                    <strong th:text="${k.maKhuyenMai}"></strong>
+                    <div class="subtext" th:text="${k.tenKhuyenMai}"></div>
+                    <div class="subtext" th:text="${k.moTa}"></div>
+                </td>
+                <td>
+                    <strong th:text="${#numbers.formatDecimal(k.giaTriGiam, 1, 'POINT', 0, 'COMMA') + (k.loaiGiam.name() == 'PHAN_TRAM' ? '%' : ' ₫')}"></strong>
+                    <div class="subtext" th:if="${k.giamToiDa!=null}" th:text="${'Tối đa ' + #numbers.formatDecimal(k.giamToiDa, 1, 'POINT', 0, 'COMMA') + ' ₫'}"></div>
+                </td>
+                <td>
+                    <div th:text="${'Đơn từ ' + #numbers.formatDecimal(k.donToiThieu, 1, 'POINT', 0, 'COMMA') + ' ₫'}"></div>
+                    <div class="subtext" th:text="${k.hangToiThieu!=null?'Hạng: '+k.hangToiThieu.tenHang:'Mọi hạng'}"></div>
+                    <div th:if="${k.chiChoSinhVien}" class="tag">
+                        EDU
+                    </div>
+                </td>
+                <td>
+                    <div class="promotion-period">
+                        <span th:text="${#temporals.format(k.ngayBatDau,'dd/MM/yyyy HH:mm')}"></span>
+                        <span class="period-separator">–</span>
+                        <span th:text="${#temporals.format(k.ngayKetThuc,'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                </td>
+                <td th:text="${k.soLuotDaDung + ' / ' + k.soLuotToiDa}"></td>
+                <td>
+                    <span class="tag" th:classappend="${k.trangThai.name() == 'DANG_CHAY' ? 'green' : 'orange'}" th:text="${k.trangThai}"></span>
+                </td>
+                <td>
+                    <details class="editor">
+                        <summary>Sửa / Xóa</summary>
+                        <form th:action="@{/admin/khuyen-mai/luu}" method="post" class="admin-form"
+                              th:id="${'edit-voucher-form-' + k.id}">
+                            <input type="hidden" name="id" th:value="${k.id}">
+                            <div class="field">
+                                <label>Mã</label>
+                                <input name="maKhuyenMai" th:value="${k.maKhuyenMai}" required>
+                            </div>
+                            <div class="field">
+                                <label>Tên</label>
+                                <input name="tenKhuyenMai" th:value="${k.tenKhuyenMai}" required>
+                            </div>
+                            <div class="field full">
+                                <label>Mô tả</label>
+                                <textarea name="moTa" th:text="${k.moTa}"></textarea>
+                            </div>
+                            <div class="field">
+                                <label>Loại giảm</label>
+                                <select name="loaiGiam">
+                                    <option th:each="l:${loais}" th:value="${l}" th:selected="${l==k.loaiGiam}" th:text="${l}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Giá trị</label>
+                                <input type="number" step="0.01" name="giaTriGiam" th:value="${k.giaTriGiam}" min="0.01" required>
+                            </div>
+                            <div class="field">
+                                <label>Giảm tối đa</label>
+                                <input type="number" step="1" name="giamToiDa" th:value="${k.giamToiDa}" min="1">
+                            </div>
+                            <div class="field">
+                                <label>Đơn tối thiểu</label>
+                                <input type="number" step="1" name="donToiThieu" th:value="${k.donToiThieu}" min="0" required>
+                            </div>
+                            <div class="field">
+                                <label>Lượt tối đa</label>
+                                <input type="number" name="soLuotToiDa" th:value="${k.soLuotToiDa}" required>
+                            </div>
+                            <div class="field">
+                                <label>Lượt/khách</label>
+                                <input type="number" name="soLuotMoiKhach" th:value="${k.soLuotMoiKhach}" required>
+                            </div>
+                            <div class="field">
+                                <label>Hạng tối thiểu</label>
+                                <select name="hangToiThieuId">
+                                    <option value="">Tất cả</option>
+                                    <option th:each="h:${hangs}" th:selected="${k.hangToiThieu != null and k.hangToiThieu.id==h.id}" th:value="${h.id}" th:text="${h.tenHang}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Trạng thái</label>
+                                <select name="trangThai">
+                                    <option th:each="t:${trangThais}" th:value="${t}" th:selected="${k.trangThai==t}" th:text="${t}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Bắt đầu</label>
+                                <input
+                                        type="datetime-local"
+                                        name="ngayBatDau"
+                                        th:value="${#temporals.format(k.ngayBatDau, 'yyyy-MM-dd''T''HH:mm')}"
+                                        required>
+                            </div>
+                            <div class="field">
+                                <label>Kết thúc</label>
+                                <input
+                                        type="datetime-local"
+                                        name="ngayKetThuc"
+                                        th:value="${#temporals.format(k.ngayKetThuc, 'yyyy-MM-dd''T''HH:mm')}"
+                                        required>
+                            </div>
+                            <div class="field check">
+                                <input type="checkbox" name="chiChoSinhVien" value="true" th:checked="${k.chiChoSinhVien}">
+                                <label>EDU</label>
+                            </div>
+                            <div class="field check">
+                                <input type="checkbox" name="chiDonDauTien" value="true" th:checked="${k.chiDonDauTien}">
+                                <label>Đơn đầu</label>
+                            </div>
+                            <div class="field full">
+                                <label>Sản phẩm</label>
+                                <select name="sanPhamIds" multiple size="5" data-all-products>
+                                    <option value="ALL" th:selected="${k.sanPhamIds == null or k.sanPhamIds.isEmpty()}">Tất cả sản phẩm</option>
+                                    <option th:each="s:${sanPhams}" th:value="${s.id}" th:selected="${k.sanPhamIds != null and k.sanPhamIds.contains(s.id)}" th:text="${s.tenSanPham}"></option>
+                                </select>
+                            </div>
+                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-voucher-form-' + k.id}">Lưu</button>
+                            <button class="admin-btn ghost sm" type="reset" th:attr="form=${'edit-voucher-form-' + k.id}">Hủy</button>
+                            <form th:action="@{/admin/khuyen-mai/{id}/xoa(id=${k.id})}"
+                                  method="post" data-confirm="Xóa voucher chưa dùng; voucher từng dùng sẽ chuyển thành tạm ngưng.">
+                                <button class="admin-btn danger sm" type="submit">Xóa / Tạm ngưng</button>
+                            </form>
+                        </div>
+                    </details>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(vouchers)}">
+                <td colspan="7" class="empty">Không có voucher phù hợp</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

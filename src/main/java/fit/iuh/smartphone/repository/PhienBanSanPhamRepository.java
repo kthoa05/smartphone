@@ -48,4 +48,6 @@ public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham
     int congTon(@Param("id") Long id, @Param("soLuong") int soLuong);
     @EntityGraph(attributePaths = {"sanPham"})
     List<PhienBanSanPham> findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham trangThai);
+    long countBySanPhamIdAndDangBanTrue(Long id);
+    boolean existsBySkuAndIdNot(String sku,Long id);
 }

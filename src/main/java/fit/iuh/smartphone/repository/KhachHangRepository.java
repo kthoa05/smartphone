@@ -19,4 +19,5 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Long> {
 
     @Query("SELECT k.taiKhoanId FROM KhachHang k")
     List<Long> layTatCaId();
+    boolean existsByHangId(Integer id);
 }

@@ -41,4 +41,7 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
     int tinhLaiDiemDanhGia(@Param("ids") Collection<Long> sanPhamIds);
     @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
     List<SanPham> findAllByTrangThai(TrangThaiSanPham trangThai);
+    boolean existsByDanhMucId(Integer id);
+    boolean existsByThuongHieuId(Integer id);
+    boolean existsByMaSanPhamAndIdNot(String ma, Long id);
 }
