@@ -25,8 +25,6 @@ import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
 import fit.iuh.smartphone.repository.OutboxEventRepository;
 import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
-import fit.iuh.smartphone.entity.*;
-import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,6 +94,12 @@ public class DatHangService {
      */
     @Transactional
     public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio) {
+        return datHang(khachHangId, form, gio, NguonDat.WEB);
+    }
+    /** 4 */
+    /** nguonDat: WEB hoac CHATBOT (khach bam xac nhan trong khung chat). */
+    @Transactional
+    public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio, NguonDat nguonDat) {
         var khach = layKhach(khachHangId);
         if (khach.getTaiKhoan().getTrangThai() != TrangThaiTaiKhoan.HOAT_DONG) {
             throw new NghiepVuException("Tài khoản đang bị khóa, không thể đặt hàng");
@@ -131,6 +135,7 @@ public class DatHangService {
         don.setKhachHang(khach);
         don.setKhuyenMai(tomTat.khuyenMai());
         don.setNgayLap(now);
+        don.setNguonDat(nguonDat);
         don.setTenNguoiNhan(diaChi.getTenNguoiNhan());
         don.setSoDienThoaiNhan(diaChi.getSoDienThoai());
         don.setDiaChiGiao(diaChiDayDu(diaChi));
@@ -169,7 +174,7 @@ public class DatHangService {
 
         // 7. Lich su trang thai + outbox (email xac nhan don do worker gui sau commit)
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.CHO_XAC_NHAN,
-                "Khách đặt hàng trên website", khachHangId, now));
+                nguonDat == NguonDat.CHATBOT ? "Khách đặt hàng qua trợ lý AI" : "Khách đặt hàng trên website", khachHangId, now));
         ghiOutbox(don, "ORDER_CREATED", now);
         return don;
     }
