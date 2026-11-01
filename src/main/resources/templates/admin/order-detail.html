@@ -48,6 +48,8 @@
                     <div class="flex justify-between"><dt class="text-on-surface-variant">Phí vận chuyển</dt><dd th:text="${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + '₫'">0</dd></div>
                     <div th:if="${don.tongTienHoan.signum() > 0}" class="flex justify-between text-error"><dt>Đã hoàn</dt><dd th:text="'-' + ${#numbers.formatDecimal(don.tongTienHoan, 1, 'POINT', 0, 'COMMA')} + '₫'">0</dd></div>
                     <div class="flex justify-between pt-2 border-t border-outline-variant/40 font-display font-extrabold text-[22px]"><dt>Tổng thanh toán</dt><dd class="text-error" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">0</dd></div>
+                    <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between text-[#0f7a3d]"><dt>Khách đã trả bằng AT Pay</dt><dd th:text="'-' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫'">0</dd></div>
+                    <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between font-semibold"><dt>Thu khi giao hàng (COD)</dt><dd th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫'">0</dd></div>
                 </dl>
             </section>
 

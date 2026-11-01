@@ -96,7 +96,7 @@ public class DatHangService {
     public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio) {
         return datHang(khachHangId, form, gio, NguonDat.WEB);
     }
-
+    /** 4 */
     /** nguonDat: WEB hoac CHATBOT (khach bam xac nhan trong khung chat). */
     @Transactional
     public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio, NguonDat nguonDat) {

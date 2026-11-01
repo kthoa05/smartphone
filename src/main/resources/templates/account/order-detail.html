@@ -47,7 +47,7 @@
                          th:text="'Đơn đã hủy lúc ' + ${#temporals.format(don.ngayHuy, 'HH:mm dd/MM/yyyy')}">Đơn đã hủy</div>
                     <div class="text-on-error-container" th:text="'Lý do: ' + ${don.lyDoHuy}">Lý do</div>
                     <div th:if="${don.tongTienHoan.signum() > 0}" class="text-on-error-container mt-1"
-                         th:text="'Số tiền hoàn: ' + ${#numbers.formatDecimal(don.tongTienHoan, 1, 'POINT', 0, 'COMMA')} + '₫ (hoàn về phương thức thanh toán ban đầu)'"></div>
+                         th:text="'Số tiền hoàn: ' + ${#numbers.formatDecimal(don.tongTienHoan, 1, 'POINT', 0, 'COMMA')} + '₫ (đã cộng vào ví AT Pay hoặc hoàn về phương thức thanh toán ban đầu)'"></div>
                 </div>
             </div>
 
@@ -97,10 +97,16 @@
                             <dd class="tabular-nums text-[#0f7a3d]" th:text="'-' + ${#numbers.formatDecimal(don.tienGiam, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
                         <div class="flex justify-between"><dt class="text-on-surface-variant">Phí vận chuyển</dt>
                             <dd class="tabular-nums" th:text="${don.phiVanChuyen.signum() == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                        <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between">
+                            <dt class="text-on-surface-variant">Tổng đơn hàng</dt>
+                            <dd class="tabular-nums" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
+                        <div th:if="${don.tienAtPay.signum() > 0}" class="flex justify-between">
+                            <dt class="text-[#0f7a3d]">Trừ AT Pay</dt>
+                            <dd class="tabular-nums text-[#0f7a3d]" th:text="'-' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫'"></dd></div>
                         <div class="flex justify-between items-end pt-2 border-t border-outline-variant/40">
-                            <dt class="font-semibold">Tổng thanh toán</dt>
+                            <dt class="font-semibold" th:text="${don.tienAtPay.signum() > 0} ? 'Cần thanh toán' : 'Tổng thanh toán'">Tổng thanh toán</dt>
                             <dd class="font-display font-extrabold text-[22px] text-error tabular-nums"
-                                th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</dd></div>
+                                th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</dd></div>
                     </dl>
                 </section>
 
@@ -187,7 +193,9 @@
                 <button type="button" data-dong-modal class="text-on-surface-variant" aria-label="Đóng"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="mt-4 rounded-xl bg-primary-fixed/50 px-4 py-3 text-[13px] text-on-primary-fixed-variant"
-                 th:text="'Đơn đã thanh toán: ' + ${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫ sẽ được hoàn về tài khoản của bạn.'"></div>
+                 th:text="'Đơn đã thanh toán: ' + ${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫ sẽ được hoàn về tài khoản của bạn.'"></div>
+            <div th:if="${don.tienAtPay.signum() > 0}" class="mt-2 rounded-xl bg-primary-fixed/50 px-4 py-3 text-[13px] text-on-primary-fixed-variant"
+                 th:text="${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫ AT Pay đã dùng cho đơn này sẽ được hoàn lại vào ví AT Pay.'"></div>
             <fieldset class="mt-4 flex flex-col gap-2">
                 <legend class="text-[13px] font-semibold mb-2">Lý do hủy <span class="text-error">*</span></legend>
                 <label th:each="ld : ${lyDoHuy}" class="flex items-center gap-2 text-[14px] cursor-pointer">
