@@ -2,8 +2,13 @@ package fit.iuh.smartphone.controller;
 
 import fit.iuh.smartphone.dto.ChipLoc;
 import fit.iuh.smartphone.dto.LocSanPhamForm;
+import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.CatalogService;
+import fit.iuh.smartphone.service.GoiYSanPhamService;
+import fit.iuh.smartphone.service.TrackingService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,11 +27,17 @@ import java.util.List;
 public class HomeController {
 
     private static final int PAGE_SIZE = 12;
+    private static final int SO_GOI_Y = 4;
 
     private final CatalogService catalogService;
+    private final TrackingService trackingService;
+    private final GoiYSanPhamService goiYSanPhamService;
 
     @GetMapping("/")
-    public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br, Model model) {
+    public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br,
+                       @AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
+        var vuaXem = trackingService.sanPhamVuaXem(user == null ? null : user.getId(), session.getId());
+        model.addAttribute("coTheThich", goiYSanPhamService.coTheThich(vuaXem, SO_GOI_Y));
         return hienThi(loc, true, model);
     }
 
