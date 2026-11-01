@@ -5,6 +5,26 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fit.iuh.smartphone.dto.DatHangForm;
 import fit.iuh.smartphone.dto.DongGioHang;
 import fit.iuh.smartphone.dto.TomTatDonHang;
+import fit.iuh.smartphone.entity.ChiTietDonHang;
+import fit.iuh.smartphone.entity.DiaChiGiaoHang;
+import fit.iuh.smartphone.entity.DonHang;
+import fit.iuh.smartphone.entity.KhachHang;
+import fit.iuh.smartphone.entity.LichSuTrangThaiDonHang;
+import fit.iuh.smartphone.entity.OutboxEvent;
+import fit.iuh.smartphone.entity.NguonDat;
+import fit.iuh.smartphone.entity.PhuongThucThanhToan;
+import fit.iuh.smartphone.entity.SanPhamNoiDung;
+import fit.iuh.smartphone.entity.TrangThaiDonHang;
+import fit.iuh.smartphone.entity.TrangThaiTaiKhoan;
+import fit.iuh.smartphone.entity.TrangThaiThanhToan;
+import fit.iuh.smartphone.repository.DiaChiGiaoHangRepository;
+import fit.iuh.smartphone.repository.DonHangRepository;
+import fit.iuh.smartphone.repository.KhachHangRepository;
+import fit.iuh.smartphone.repository.KhuyenMaiRepository;
+import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
+import fit.iuh.smartphone.repository.OutboxEventRepository;
+import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
+import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
 import fit.iuh.smartphone.entity.*;
 import fit.iuh.smartphone.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +61,6 @@ public class DatHangService {
     private final OutboxEventRepository outboxRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
     private final GioHangService gioHangService;
-    private final AtPayService atPayService;
     private final KhuyenMaiService khuyenMaiService;
     private final ObjectMapper objectMapper;
 
@@ -121,9 +140,6 @@ public class DatHangService {
         don.setTienGiam(tomTat.tienGiam());
         don.setPhiVanChuyen(tomTat.phiVanChuyen());
         don.setTongThanhToan(tomTat.tongThanhToan());
-        // AT Pay tu dong ap dung: tru toi da bang so du, khach chi tra phan con lai
-        var tienAtPay = atPayService.tinhTienApDung(khachHangId, tomTat.tongThanhToan());
-        don.setTienAtPay(tienAtPay);
 
         for (var d : dongs) {
             var ct = new ChiTietDonHang();
@@ -150,9 +166,6 @@ public class DatHangService {
         if (tomTat.khuyenMai() != null && khuyenMaiRepository.tangLuotDung(tomTat.khuyenMai().getId()) == 0) {
             throw new NghiepVuException("Mã " + tomTat.khuyenMai().getMaKhuyenMai() + " vừa hết lượt sử dụng");
         }
-
-        // 6b. Tru so du AT Pay (UPDATE co dieu kien; that bai -> nem loi -> rollback ca don)
-        atPayService.truVaoDonHang(khachHangId, don, tienAtPay, now);
 
         // 7. Lich su trang thai + outbox (email xac nhan don do worker gui sau commit)
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.CHO_XAC_NHAN,

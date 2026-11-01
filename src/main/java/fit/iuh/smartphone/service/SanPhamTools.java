@@ -31,7 +31,7 @@ public class SanPhamTools {
     public record KetQuaTim(String ten, String hang, BigDecimal giaTu, boolean conHang) {
     }
 
-    public record PhienBanGia(String phienBan, BigDecimal giaNiemYet, BigDecimal giaBan, String tinhTrang) {
+    public record PhienBanGia(Long phienBanId, String phienBan, BigDecimal giaNiemYet, BigDecimal giaBan, String tinhTrang) {
     }
 
     public record GiaSanPham(String ten, List<PhienBanGia> phienBan) {
@@ -63,7 +63,7 @@ public class SanPhamTools {
         return timTheoTen(tenSanPham).stream().limit(SO_SAN_PHAM_SO_SANH).map(sp -> new GiaSanPham(sp.tenSanPham(),
                 phienBanRepository.findBySanPhamIdOrderByGiaAsc(sp.id()).stream()
                         .filter(pb -> pb.isDangBan())
-                        .map(pb -> new PhienBanGia(GioHangService.nhanPhienBan(pb), pb.getGia(), pb.getGiaBan(),
+                        .map(pb -> new PhienBanGia(pb.getId(), GioHangService.nhanPhienBan(pb), pb.getGia(), pb.getGiaBan(),
                                 tinhTrang(pb.getSoLuongTon())))
                         .toList()))
                 .toList();

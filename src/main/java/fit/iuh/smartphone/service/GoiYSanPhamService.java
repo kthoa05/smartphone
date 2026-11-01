@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,9 +34,43 @@ public class GoiYSanPhamService {
             LIMIT ?
             """;
 
+    /** Vector trung binh cua cac san pham vua xem, tim san pham gan nhat cung nhom va chua xem. %s: danh sach ? */
+    private static final String SQL_CO_THE_THICH = """
+            WITH da_xem AS (SELECT id, embedding, metadata->>'nhom' AS nhom FROM vector_store WHERE id IN (%s)),
+                 goc AS (SELECT avg(embedding) AS embedding FROM da_xem)
+            SELECT (v.metadata->>'productId')::bigint
+            FROM vector_store v, goc
+            WHERE v.metadata->>'loai' = 'SAN_PHAM' AND v.id NOT IN (SELECT id FROM da_xem)
+              AND v.metadata->>'nhom' IN (SELECT nhom FROM da_xem)
+            ORDER BY v.embedding <=> goc.embedding
+            LIMIT ?
+            """;
+
     private final VectorJdbc vectorJdbc;
     private final CatalogService catalogService;
     private volatile long nghiDen = 0;
+
+    /** Goi y theo cac san pham vua xem (tu tracking). Chua xem gi thi tra rong. */
+    public List<SanPhamCardView> coTheThich(List<Long> vuaXem, int soLuong) {
+        if (vuaXem.isEmpty() || System.currentTimeMillis() < nghiDen) {
+            return List.of();
+        }
+        try {
+            var cho = String.join(",", Collections.nCopies(vuaXem.size(), "?"));
+            var thamSo = new ArrayList<Object>();
+            vuaXem.forEach(id -> thamSo.add(UUID.fromString(NoiDungVectorService.idVector(id))));
+            thamSo.add(soLuong * HE_SO_LAY_THEM);
+            var ids = vectorJdbc.jdbc().queryForList(SQL_CO_THE_THICH.formatted(cho), Long.class, thamSo.toArray());
+            return catalogService.theoDanhSachId(ids).stream()
+                    .filter(the -> the.tongTon() > 0)
+                    .limit(soLuong)
+                    .toList();
+        } catch (DataAccessException e) {
+            log.warn("Khong doc duoc pgvector, tam an goi y: {}", e.getMessage());
+            nghiDen = System.currentTimeMillis() + TAM_NGHI_MS;
+            return List.of();
+        }
+    }
 
     /** San pham gan nghia nhat cung nhom (dien thoai / phu kien), da loc con ban va con hang. */
     public List<SanPhamCardView> tuongTu(Long sanPhamId, int soLuong) {

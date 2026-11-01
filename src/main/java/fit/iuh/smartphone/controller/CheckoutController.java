@@ -4,6 +4,11 @@ import fit.iuh.smartphone.dto.DatHangForm;
 import fit.iuh.smartphone.entity.KhachHang;
 import fit.iuh.smartphone.repository.DiaChiGiaoHangRepository;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
+import fit.iuh.smartphone.service.DatHangService;
+import fit.iuh.smartphone.service.GioHangService;
+import fit.iuh.smartphone.service.KhuyenMaiService;
+import fit.iuh.smartphone.service.NghiepVuException;
+import fit.iuh.smartphone.service.TrackingService;
 import fit.iuh.smartphone.service.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -13,6 +18,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
@@ -32,7 +45,6 @@ public class CheckoutController {
 
     private final GioHangService gioHangService;
     private final DatHangService datHangService;
-    private final AtPayService atPayService;
     private final KhuyenMaiService khuyenMaiService;
     private final DiaChiGiaoHangRepository diaChiRepository;
 
@@ -167,12 +179,6 @@ public class CheckoutController {
         model.addAttribute("muaNgay", muaNgay);
         model.addAttribute("form", form);
         model.addAttribute("tomTat", tomTat);
-        // AT Pay tu dong tru vao don: tien AT Pay se dung + so khach con phai tra
-        var soDuAtPay = atPayService.laySoDu(khach.getTaiKhoanId());
-        var tienAtPay = atPayService.tinhTienApDung(khach.getTaiKhoanId(), tomTat.tongThanhToan());
-        model.addAttribute("soDuAtPay", soDuAtPay);
-        model.addAttribute("tienAtPay", tienAtPay);
-        model.addAttribute("canThanhToan", tomTat.tongThanhToan().subtract(tienAtPay));
         model.addAttribute("khach", khach);
         model.addAttribute("soDiaChi", diaChiRepository.findByKhachHangIdOrderByLaMacDinhDescIdAsc(khach.getTaiKhoanId()));
         var maDangDung = tomTat.khuyenMai() == null ? null : tomTat.khuyenMai().getMaKhuyenMai();

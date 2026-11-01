@@ -23,11 +23,13 @@ import java.util.Map;
 public class TaiKhoanTools {
 
     public static final String KHOA_KHACH_HANG = "khachHangId";
+    public static final String KHOA_HOI_THOAI = "maHoiThoai";
     private static final String CAN_DANG_NHAP = "Khách chưa đăng nhập, hãy mời khách đăng nhập để xem thông tin này.";
     private static final int SO_DON_GAN_DAY = 3;
 
     private final KhuyenMaiService khuyenMaiService;
     private final DatHangService datHangService;
+    private final DonNhapService donNhapService;
     private final DonHangRepository donHangRepository;
 
     public record MaGiam(String ma, String ten, String moTa, LocalDateTime hetHan) {
@@ -67,6 +69,24 @@ public class TaiKhoanTools {
         }
         return donHangRepository.findByKhachHangTaiKhoanIdOrderByNgayLapDesc(khachHangId, PageRequest.of(0, SO_DON_GAN_DAY))
                 .stream().map(TaiKhoanTools::tomTat).toList();
+    }
+
+    @Tool(description = "Tạo đơn nháp cho khách đang đăng nhập, chỉ khi khách đã chọn rõ phiên bản và nói muốn mua. "
+            + "Không phải đặt hàng thật: khách phải tự bấm nút Xác nhận trên khung chat. Lấy phienBanId từ công cụ xemGiaTon.")
+    public String taoDonNhap(@ToolParam(description = "phienBanId từ xemGiaTon") Long phienBanId,
+                             @ToolParam(description = "Số lượng, từ 1 đến 3") int soLuong, ToolContext ngCanh) {
+        var khachHangId = layKhach(ngCanh);
+        if (khachHangId == null) {
+            return "Chưa tạo đơn nháp nào vì khách chưa đăng nhập. Hãy mời khách đăng nhập rồi đặt lại.";
+        }
+        try {
+            var nhap = donNhapService.tao((String) ngCanh.getContext().get(KHOA_HOI_THOAI), khachHangId, phienBanId, soLuong);
+            return "Đã tạo đơn nháp: " + nhap.soLuong() + " x " + nhap.tenSanPham() + " (" + nhap.phienBan() + "), tổng "
+                    + nhap.tongThanhToan() + " đồng, thanh toán khi nhận hàng. Khung chat đang hiện thẻ xác nhận, "
+                    + "hãy nhắc khách kiểm tra rồi bấm nút Xác nhận đặt hàng.";
+        } catch (NghiepVuException e) {
+            return "Không tạo được đơn nháp: " + e.getMessage();
+        }
     }
 
     private static DonTomTat tomTat(DonHang don) {
