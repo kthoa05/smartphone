@@ -70,7 +70,13 @@ public class AdminCatalogController {
     public String chiTietSanPham(@PathVariable Long id,Model model){
         var sp=sanPhamRepo.findById(id).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
         model.addAttribute("sp",sp);model.addAttribute("phienBans",phienBanRepo.findBySanPhamIdOrderByGiaAsc(id));
-        model.addAttribute("noiDung",noiDungRepo.findBySanPhamId(id).orElse(null));
+        var noiDung = noiDungRepo.findBySanPhamId(id).orElse(null);
+        model.addAttribute("noiDung",noiDung);
+        // Giữ danh sách URL (lưu trong MongoDB) qua các lần tải lại trang.
+        if (!model.containsAttribute("anhUrls")) {
+            model.addAttribute("anhUrls",noiDung!=null && noiDung.getHinhAnh()!=null
+                ? String.join("\n",noiDung.getHinhAnh()) : "");
+        }
         model.addAttribute("danhMucs",danhMucRepo.findAll());model.addAttribute("thuongHieus",thuongHieuRepo.findAllByOrderByTenThuongHieuAsc());
         model.addAttribute("trangThais",TrangThaiSanPham.values());model.addAttribute("phanLoais",PhanLoaiSanPham.values());
         return "admin/product-detail";
@@ -104,8 +110,41 @@ public class AdminCatalogController {
     public String xoaPhienBan(@PathVariable Long id,@PathVariable Long phienBanId,RedirectAttributes ra){return execute("/admin/san-pham/"+id,ra,()->service.xoaPhienBan(phienBanId));}
     @PostMapping("/san-pham/{id}/noi-dung")
     public String noiDung(@PathVariable Long id,@RequestParam(required=false)String moTa,@RequestParam(defaultValue="")String anhUrls,RedirectAttributes ra){
-        return execute("/admin/san-pham/"+id,ra,()->service.luuNoiDung(id,moTa,anhUrls));
+        try {
+            service.luuNoiDung(id,moTa,anhUrls);
+            ra.addFlashAttribute("success","Đã lưu nội dung và danh sách ảnh.");
+        } catch (NghiepVuException | DataIntegrityViolationException e) {
+            ra.addFlashAttribute("error",e instanceof NghiepVuException ? e.getMessage() : "Không thể lưu nội dung sản phẩm.");
+            // Khi thất bại: giữ những gì người dùng nhập, không lấy lại giá trị cũ từ DB.
+            ra.addFlashAttribute("moTa",moTa);
+            ra.addFlashAttribute("anhUrls",anhUrls);
+        }
+        return "redirect:/admin/san-pham/"+id+"#content";
     }
+
+    /** AJAX: lưu nội dung và chỉ gửi success=true sau khi cả MongoDB và MariaDB lưu xong. */
+    @PostMapping("/san-pham/{id}/noi-dung/ajax")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<java.util.Map<String, Object>> noiDungAjax(
+            @PathVariable Long id,
+            @RequestParam(required=false) String moTa,
+            @RequestParam(defaultValue="") String anhUrls) {
+        try {
+            service.luuNoiDung(id, moTa, anhUrls);
+            return org.springframework.http.ResponseEntity.ok(java.util.Map.of(
+                "success", true, "message", "Đã lưu thành công. Các ô nhập và ảnh xem trước đã được xóa. Tải lại trang để xem nội dung đã lưu."));
+        } catch (NghiepVuException e) {
+            return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of(
+                "success", false, "message", e.getMessage()));
+        } catch (DataIntegrityViolationException e) {
+            return org.springframework.http.ResponseEntity.badRequest().body(java.util.Map.of(
+                "success", false, "message", "Dữ liệu không hợp lệ. Hãy kiểm tra rồi lưu lại."));
+        } catch (RuntimeException e) {
+            return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR).body(java.util.Map.of(
+                "success", false, "message", "Lưu thất bại. Vui lòng kiểm tra kết nối và thử lại."));
+        }
+    }
+
     @PostMapping("/san-pham/{id}/anh-upload")
     public String uploadAnh(@PathVariable Long id,@RequestParam("anh") org.springframework.web.multipart.MultipartFile anh,RedirectAttributes ra){
         return execute("/admin/san-pham/"+id,ra,()->service.taiAnh(id,anh));

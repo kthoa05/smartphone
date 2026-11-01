@@ -55,7 +55,9 @@
                     <label>URL logo</label>
                     <input name="logoUrl" maxlength="500" placeholder="https://...">
                 </div>
-                <button class="admin-btn">+ Thêm thương hiệu</button>
+                <div class="admin-actions full">
+                    <button class="admin-btn" type="submit">+ Thêm thương hiệu</button>
+                </div>
             </form>
         </section>
     </div>
@@ -86,7 +88,8 @@
                 <td>
                     <details class="editor">
                         <summary>Chỉnh sửa / xóa</summary>
-                        <form th:action="@{/admin/danh-muc/luu}" method="post" class="admin-form">
+                        <form th:action="@{/admin/danh-muc/luu}" method="post" class="admin-form"
+                              th:id="${'edit-category-form-' + d.id}">
                             <input type="hidden" name="id" th:value="${d.id}">
                             <div class="field">
                                 <label>Tên</label>
@@ -107,11 +110,13 @@
                                 <input type="checkbox" name="hienThi" value="true" th:checked="${d.hienThi}">
                                 <label>Hiển thị</label>
                             </div>
-                            <button class="admin-btn sm">Lưu</button>
                         </form>
-                        <form th:action="@{/admin/danh-muc/{id}/xoa(id=${d.id})}" data-confirm="Xóa danh mục chưa được sử dụng?" method="post">
-                            <button class="admin-btn danger sm">Xóa</button>
-                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-category-form-' + d.id}">Lưu</button>
+                            <form th:action="@{/admin/danh-muc/{id}/xoa(id=${d.id})}" data-confirm="Xóa danh mục chưa được sử dụng?" method="post">
+                                <button class="admin-btn danger sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
                     </details>
                 </td>
             </tr>
@@ -143,7 +148,8 @@
                 <td>
                     <details class="editor">
                         <summary>Chỉnh sửa / xóa</summary>
-                        <form th:action="@{/admin/thuong-hieu/luu}" class="admin-form" method="post">
+                        <form th:action="@{/admin/thuong-hieu/luu}" class="admin-form" method="post"
+                              th:id="${'edit-brand-form-' + h.id}">
                             <input type="hidden" name="id" th:value="${h.id}">
                             <div class="field">
                                 <label>Tên</label>
@@ -153,11 +159,13 @@
                                 <label>Logo</label>
                                 <input name="logoUrl" th:value="${h.logoUrl}">
                             </div>
-                            <button class="admin-btn sm">Lưu</button>
                         </form>
-                        <form th:action="@{/admin/thuong-hieu/{id}/xoa(id=${h.id})}" method="post" data-confirm="Xóa thương hiệu nếu chưa có sản phẩm?">
-                            <button class="admin-btn danger sm">Xóa</button>
-                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-brand-form-' + h.id}">Lưu</button>
+                            <form th:action="@{/admin/thuong-hieu/{id}/xoa(id=${h.id})}" method="post" data-confirm="Xóa thương hiệu nếu chưa có sản phẩm?">
+                                <button class="admin-btn danger sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
                     </details>
                 </td>
             </tr>

@@ -73,7 +73,10 @@
                 <td th:text="${#temporals.format(r.ngayTao,'dd/MM/yyyy HH:mm')}"></td>
                 <td>
                     <span class="tag" th:classappend="${r.hienThi}?'green':'red'" th:text="${r.hienThi?'Công khai':'Đã ẩn'}"></span>
-                    <div class="subtext" th:if="${!r.hienThi}" th:text="${r.lyDoAn}"></div>
+                    <details class="review-reason" th:if="${!r.hienThi and r.lyDoAn != null and !r.lyDoAn.isBlank()}">
+                        <summary>Xem lý do ẩn</summary>
+                        <p th:text="${r.lyDoAn}"></p>
+                    </details>
                 </td>
                 <td>
                     <form th:action="@{/admin/danh-gia/{id}/duyet(id=${r.id})}" method="post" data-confirm="Xác nhận thay đổi hiển thị đánh giá?" class="admin-form">

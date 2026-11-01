@@ -10,7 +10,7 @@
  <div class="field"><label>Nhóm biểu đồ theo</label><select name="nhom"><option value="NGAY" th:selected="${nhom=='NGAY'}">Ngày</option><option value="THANG" th:selected="${nhom=='THANG'}">Tháng</option><option value="NAM" th:selected="${nhom=='NAM'}">Năm</option></select></div>
  
  <button class="admin-btn">Xem thống kê</button>
- <div class="admin-inline full" style="width:100%;margin-top:5px"><span class="subtext">Lọc nhanh:</span><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'month')">Tháng này</button><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'year')">Năm nay</button></div>
+ <div class="admin-inline full" style="width:100%;margin-top:5px"><span class="subtext">Lọc nhanh:</span><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'month')">Tháng này</button><button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'year')">Năm nay</button></div>
  </form></section>
 <div class="metric-grid">
 <div class="metric"><span class="metric-name">Tổng đơn hàng</span><div class="metric-value" th:text="${report.total()}">0</div><span class="metric-icon material-symbols-outlined">receipt_long</span></div>

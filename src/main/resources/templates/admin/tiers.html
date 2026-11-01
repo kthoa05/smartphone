@@ -64,7 +64,8 @@
                 <td>
                     <details class="editor">
                         <summary>Sửa / Xóa</summary>
-                        <form th:action="@{/admin/hang-thanh-vien/luu}" class="admin-form" method="post">
+                        <form th:action="@{/admin/hang-thanh-vien/luu}" class="admin-form" method="post"
+                              th:id="${'edit-tier-form-' + h.id}">
                             <input type="hidden" name="id" th:value="${h.id}">
                             <div class="field">
                                 <label>Mã hạng</label>
@@ -86,14 +87,14 @@
                                 <label>Quyền lợi</label>
                                 <textarea name="moTaQuyenLoi" th:text="${h.moTaQuyenLoi}"></textarea>
                             </div>
-                            <button class="admin-btn sm">Lưu</button>
                         </form>
-                        <form
-                                th:action="@{/admin/hang-thanh-vien/{id}/xoa(id=${h.id})}"
-                                method="post"
-                                data-confirm="Chỉ xóa hạng chưa có người dùng hay voucher tham chiếu.">
-                            <button class="admin-btn danger sm">Xóa</button>
-                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-tier-form-' + h.id}">Lưu</button>
+                            <form th:action="@{/admin/hang-thanh-vien/{id}/xoa(id=${h.id})}"
+                                  method="post" data-confirm="Chỉ xóa hạng chưa có người dùng hay voucher tham chiếu.">
+                                <button class="admin-btn danger sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
                     </details>
                 </td>
             </tr>

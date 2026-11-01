@@ -89,8 +89,9 @@
                 <label>Chỉ áp dụng đơn đầu</label>
             </div>
             <div class="field full">
-                <label>Áp dụng cho sản phẩm (giữ Ctrl để chọn nhiều; bỏ chọn = toàn bộ sản phẩm)</label>
-                <select name="sanPhamIds" multiple size="5">
+                <label>Sản phẩm</label>
+                <select name="sanPhamIds" multiple size="5" data-all-products>
+                    <option value="ALL" selected>Tất cả sản phẩm</option>
                     <option th:each="s:${sanPhams}" th:value="${s.id}" th:text="${s.tenSanPham+' / '+s.maSanPham}"></option>
                 </select>
             </div>
@@ -147,8 +148,11 @@
                     </div>
                 </td>
                 <td>
-                    <div th:text="${#temporals.format(k.ngayBatDau,'dd/MM/yyyy HH:mm')}"></div>
-                    <div class="subtext" th:text="${#temporals.format(k.ngayKetThuc,'dd/MM/yyyy HH:mm')}"></div>
+                    <div class="promotion-period">
+                        <span th:text="${#temporals.format(k.ngayBatDau,'dd/MM/yyyy HH:mm')}"></span>
+                        <span class="period-separator">–</span>
+                        <span th:text="${#temporals.format(k.ngayKetThuc,'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
                 </td>
                 <td th:text="${k.soLuotDaDung + ' / ' + k.soLuotToiDa}"></td>
                 <td>
@@ -157,7 +161,8 @@
                 <td>
                     <details class="editor">
                         <summary>Sửa / Xóa</summary>
-                        <form th:action="@{/admin/khuyen-mai/luu}" method="post" class="admin-form">
+                        <form th:action="@{/admin/khuyen-mai/luu}" method="post" class="admin-form"
+                              th:id="${'edit-voucher-form-' + k.id}">
                             <input type="hidden" name="id" th:value="${k.id}">
                             <div class="field">
                                 <label>Mã</label>
@@ -235,20 +240,21 @@
                                 <label>Đơn đầu</label>
                             </div>
                             <div class="field full">
-                                <label>Sản phẩm (không chọn = tất cả)</label>
-                                <select name="sanPhamIds" multiple size="5">
+                                <label>Sản phẩm</label>
+                                <select name="sanPhamIds" multiple size="5" data-all-products>
+                                    <option value="ALL" th:selected="${k.sanPhamIds == null or k.sanPhamIds.isEmpty()}">Tất cả sản phẩm</option>
                                     <option th:each="s:${sanPhams}" th:value="${s.id}" th:selected="${k.sanPhamIds != null and k.sanPhamIds.contains(s.id)}" th:text="${s.tenSanPham}"></option>
                                 </select>
                             </div>
-                            <button class="admin-btn sm">Lưu</button>
-                            <button class="admin-btn ghost sm" type="reset">Hủy</button>
                         </form>
-                        <form
-                                th:action="@{/admin/khuyen-mai/{id}/xoa(id=${k.id})}"
-                                method="post"
-                                data-confirm="Xóa voucher chưa dùng; voucher từng dùng sẽ chuyển thành tạm ngưng.">
-                            <button class="admin-btn danger sm">Xóa / Tạm ngưng</button>
-                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-voucher-form-' + k.id}">Lưu</button>
+                            <button class="admin-btn ghost sm" type="reset" th:attr="form=${'edit-voucher-form-' + k.id}">Hủy</button>
+                            <form th:action="@{/admin/khuyen-mai/{id}/xoa(id=${k.id})}"
+                                  method="post" data-confirm="Xóa voucher chưa dùng; voucher từng dùng sẽ chuyển thành tạm ngưng.">
+                                <button class="admin-btn danger sm" type="submit">Xóa / Tạm ngưng</button>
+                            </form>
+                        </div>
                     </details>
                 </td>
             </tr>
