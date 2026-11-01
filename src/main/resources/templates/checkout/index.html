@@ -316,15 +316,30 @@
                             th:text="${#numbers.formatDecimal(tomTat.phiVanChuyen(), 1, 'POINT', 0, 'COMMA')} + '₫'">30.000₫</dd>
                     </div>
                 </dl>
+                <div th:if="${tienAtPay.signum() > 0}" class="mt-3.5 pt-3.5 border-t border-slate-200 space-y-2 text-[13px]">
+                    <div class="flex justify-between gap-3 text-slate-600">
+                        <span>Tổng đơn hàng:</span>
+                        <span class="font-semibold text-slate-900 tabular-nums"
+                              th:text="${#numbers.formatDecimal(tomTat.tongThanhToan(), 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+                    </div>
+                    <div class="flex justify-between gap-3 text-emerald-600">
+                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>Trừ AT Pay:</span>
+                        <span class="font-semibold tabular-nums"
+                              th:text="'-' + ${#numbers.formatDecimal(tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫'">-0₫</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500"
+                         th:text="'Số dư AT Pay hiện có ' + ${#numbers.formatDecimal(soDuAtPay, 1, 'POINT', 0, 'COMMA')} + '₫, tự động áp dụng cho đơn này.'">Số dư AT Pay</div>
+                </div>
                 <div class="mt-3.5 pt-3.5 border-t-2 border-dashed border-slate-200">
                     <div class="flex items-baseline justify-between gap-2">
                         <div>
-                            <div class="font-display font-bold text-sm text-slate-900">Tổng thanh toán:</div>
+                            <div class="font-display font-bold text-sm text-slate-900"
+                                 th:text="${tienAtPay.signum() > 0} ? 'Cần thanh toán:' : 'Tổng thanh toán:'">Tổng thanh toán:</div>
                             <div class="text-[11px] text-slate-500">(Đã gồm VAT)</div>
                         </div>
                         <div class="text-right">
                             <div class="font-display font-extrabold text-2xl text-[#DC2626] tracking-tight tabular-nums"
-                                 th:text="${#numbers.formatDecimal(tomTat.tongThanhToan(), 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</div>
+                                 th:text="${#numbers.formatDecimal(canThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</div>
                             <div th:if="${tomTat.tietKiem().signum() > 0}" class="text-[11px] font-semibold text-emerald-600"
                                  th:text="'Tiết kiệm được ' + ${#numbers.formatDecimal(tomTat.tietKiem(), 1, 'POINT', 0, 'COMMA')} + '₫'">Tiết kiệm được 500.000₫</div>
                         </div>

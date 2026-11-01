@@ -2,8 +2,13 @@ package fit.iuh.smartphone.controller;
 
 import fit.iuh.smartphone.dto.ChipLoc;
 import fit.iuh.smartphone.dto.LocSanPhamForm;
+import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.CatalogService;
+import fit.iuh.smartphone.service.GoiYSanPhamService;
+import fit.iuh.smartphone.service.TrackingService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,11 +27,17 @@ import java.util.List;
 public class HomeController {
 
     private static final int PAGE_SIZE = 12;
+    private static final int SO_GOI_Y = 4;
 
     private final CatalogService catalogService;
+    private final TrackingService trackingService;
+    private final GoiYSanPhamService goiYSanPhamService;
 
     @GetMapping("/")
-    public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br, Model model) {
+    public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br,
+                       @AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
+        var vuaXem = trackingService.sanPhamVuaXem(user == null ? null : user.getId(), session.getId());
+        model.addAttribute("coTheThich", goiYSanPhamService.coTheThich(vuaXem, SO_GOI_Y));
         return hienThi(loc, true, model);
     }
 
@@ -43,6 +54,7 @@ public class HomeController {
 
         model.addAttribute("sanPhams", trang.getContent());
         model.addAttribute("trang", trang);
+        model.addAttribute("dsTrang", cuaSoTrang(trang.getNumber(), trang.getTotalPages()));
         model.addAttribute("kq", kq);
         model.addAttribute("keyword", loc.getKeyword());       // giu chu trong o tim tren navbar
         var q = loc.queryString(null, null);
@@ -51,6 +63,40 @@ public class HomeController {
         model.addAttribute("hienHero", trangChu && !loc.coLoc() && loc.sortLaMacDinh());
         model.addAttribute("dangLoc", loc.coLoc());
         return "shop/home";
+    }
+
+    /**
+     * Cac so trang can hien (chi so 0-based); -1 = dau "...". Vd 10 trang, dang o trang 5: 1 ... 4 5 6 ... 10.
+     */
+    static List<Integer> cuaSoTrang(int hienTai, int tong) {
+        var kq = new ArrayList<Integer>();
+        if (tong <= 7) {
+            for (int i = 0; i < tong; i++) {
+                kq.add(i);
+            }
+            return kq;
+        }
+        int tu = Math.max(1, hienTai - 1);
+        int den = Math.min(tong - 2, hienTai + 1);
+        if (hienTai <= 2) {
+            tu = 1;
+            den = 3;
+        } else if (hienTai >= tong - 3) {
+            tu = tong - 4;
+            den = tong - 2;
+        }
+        kq.add(0);
+        if (tu > 1) {
+            kq.add(-1);
+        }
+        for (int i = tu; i <= den; i++) {
+            kq.add(i);
+        }
+        if (den < tong - 2) {
+            kq.add(-1);
+        }
+        kq.add(tong - 1);
+        return kq;
     }
 
     /** Cac the dieu kien dang ap dung; bam X de bo dung dieu kien do. */

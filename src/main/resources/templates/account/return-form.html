@@ -126,8 +126,7 @@
                 </div>
                 <div th:unless="${laDoi}" class="mt-4 rounded-xl bg-primary-fixed/40 px-4 py-3 text-[12px] text-on-primary-fixed-variant flex gap-2">
                     <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                    <span th:text="'Tiền hoàn theo giá đã mua (sau khi trừ phần giảm giá voucher), về đúng phương thức thanh toán ban đầu ('
-                                   + ${don.phuongThucThanhToan.nhan} + ') sau khi cửa hàng nhận và kiểm tra sản phẩm.'">Hoàn tiền</span>
+                    <span>Tiền hoàn theo giá đã mua (sau khi trừ phần giảm giá voucher) được cộng vào ví AT Pay của bạn sau khi cửa hàng nhận và kiểm tra sản phẩm. Số dư AT Pay tự động trừ vào đơn hàng tiếp theo và không thể rút ra.</span>
                 </div>
             </section>
 

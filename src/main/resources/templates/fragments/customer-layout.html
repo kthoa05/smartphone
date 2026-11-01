@@ -138,18 +138,15 @@
             <button class="h-8 px-4 rounded-full bg-secondary-container text-on-secondary-fixed text-[13px] font-semibold">Tìm</button>
         </div>
     </form>
-    <!-- Danh muc va thuong hieu doc dong tu DB, khong co ID hard-code -->
-    <nav class="bg-surface-container-low border-t border-outline-variant/30" aria-label="Danh mục và thương hiệu">
-        <div class="max-w-[1280px] mx-auto px-4 py-2.5 flex items-center gap-4 overflow-x-auto text-[13px]">
-            <span class="flex items-center gap-1 text-primary font-bold shrink-0">
-                <span class="material-symbols-outlined text-[19px]">category</span>Danh mục
-            </span>
-            <a th:each="dm : ${menuDanhMucs}" th:href="@{/products(dm=${dm.id()})}"
-               th:text="${dm.cap() > 0 ? '↳ ' + dm.ten() : dm.ten()}"
-               class="shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 bg-white hover:bg-primary-fixed hover:text-primary font-medium">
-                Điện thoại
-            </a>
-            <span th:if="${#lists.isEmpty(menuDanhMucs)}" class="text-on-surface-variant">Chưa có danh mục hiển thị</span>
+    <!-- Category nav -->
+    <div class="bg-surface-container-low border-t border-outline-variant/30">
+        <div class="max-w-[1280px] mx-auto px-4 flex items-center gap-5 overflow-x-auto py-2.5 text-[14px]">
+            <span class="flex items-center gap-1 text-primary font-semibold shrink-0"><span class="material-symbols-outlined text-[20px]">apps</span>Danh mục</span>
+            <a th:href="@{/products(brand='Apple')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Apple (iPhone)</a>
+            <a th:href="@{/products(brand='Samsung')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Samsung Galaxy</a>
+            <a th:href="@{/products(brand='Xiaomi')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Xiaomi</a>
+            <a th:href="@{/products(brand='OPPO')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">OPPO</a>
+            <a th:href="@{/tai-khoan/uu-dai}" class="text-tertiary font-semibold whitespace-nowrap">Ưu đãi Edu (HSSV)</a>
         </div>
         <div class="border-t border-outline-variant/20">
             <div class="max-w-[1280px] mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto text-[13px]">
@@ -219,7 +216,10 @@
     </div>
     <div class="border-t border-outline-variant/30 py-4 text-center text-[13px] text-on-surface-variant">
         © 2026 AT Mobile. Đồ án môn Lập trình Web.
+        <button type="button" id="tracking-cai-dat" sec:authorize="!hasRole('ADMIN')" class="ml-2 underline hover:text-primary">Quyền riêng tư</button>
     </div>
+    <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
+    <div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/tracking :: tracking}"></div>
 </footer>
 
 </body>

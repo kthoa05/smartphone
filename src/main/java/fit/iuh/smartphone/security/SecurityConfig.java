@@ -63,6 +63,7 @@ public class SecurityConfig {
                         .requestMatchers("/register").hasRole("GUEST")
                         // Gio hang luu Session: Guest + Customer (Admin khong mua hang)
                         .requestMatchers("/cart/**").hasAnyRole("GUEST", "CUSTOMER")
+                        .requestMatchers("/chat/**", "/tracking/**").hasAnyRole("GUEST", "CUSTOMER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/checkout/**", "/orders/**", "/tai-khoan/**").hasRole("CUSTOMER")
                         .anyRequest().authenticated())

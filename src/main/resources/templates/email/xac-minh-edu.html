@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,sans-serif;color:#191c1e">
+<table role="presentation" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px" cellpadding="0" cellspacing="0">
+    <tr><td style="padding:24px 28px;border-bottom:1px solid #e2e8f0;font-size:20px;font-weight:bold;color:#006194">AT Mobile</td></tr>
+    <tr><td style="padding:24px 28px;font-size:14px;line-height:1.6">
+        <h1 style="margin:0 0 8px;font-size:20px">Xác minh email trường</h1>
+        <p style="margin:0 0 16px">Xin chào <b th:text="${hoTen}">Bạn</b>, bạn vừa yêu cầu xác minh sinh viên bằng email này để nhận ưu đãi AT Edu.</p>
+        <p style="margin:0 0 20px">
+            <a th:href="${lienKet}" style="display:inline-block;padding:12px 24px;background:#006194;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:bold">Xác minh ngay</a>
+        </p>
+        <p style="margin:0 0 8px;color:#3f4850">Liên kết chỉ dùng được 1 lần và hết hạn sau <span th:text="${phut}">30</span> phút. Bạn cần đăng nhập đúng tài khoản AT Mobile đã yêu cầu khi bấm vào liên kết.</p>
+        <p style="margin:0;color:#3f4850">Nếu không phải bạn yêu cầu, hãy bỏ qua email này.</p>
+    </td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#3f4850">Email tự động từ AT Mobile, vui lòng không trả lời. Hỗ trợ: 1800-AT (8:00 - 22:00).</td></tr>
+</table>
+</body>
+</html>

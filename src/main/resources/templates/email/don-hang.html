@@ -24,8 +24,12 @@
                 <td align="right" style="padding:4px 0 0" th:text="'-' + ${#numbers.formatDecimal(don.tienGiam, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
             <tr><td style="padding:4px 0 0">Phí vận chuyển</td>
                 <td align="right" style="padding:4px 0 0" th:text="${#numbers.formatDecimal(don.phiVanChuyen, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
-            <tr><td style="padding:12px 0 0;font-weight:bold">Tổng thanh toán</td>
-                <td align="right" style="padding:12px 0 0;font-weight:bold;font-size:18px;color:#ba1a1a" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
+            <tr th:if="${don.tienAtPay.signum() > 0}"><td style="padding:4px 0 0">Tổng đơn hàng</td>
+                <td align="right" style="padding:4px 0 0" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
+            <tr th:if="${don.tienAtPay.signum() > 0}"><td style="padding:4px 0 0">Trừ AT Pay</td>
+                <td align="right" style="padding:4px 0 0" th:text="'-' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
+            <tr><td style="padding:12px 0 0;font-weight:bold" th:text="${don.tienAtPay.signum() > 0} ? 'Cần thanh toán' : 'Tổng thanh toán'">Tổng thanh toán</td>
+                <td align="right" style="padding:12px 0 0;font-weight:bold;font-size:18px;color:#ba1a1a" th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
         </table>
         <p style="margin:20px 0 0;font-size:14px;line-height:1.6">
             <b>Giao đến:</b> <span th:text="${don.tenNguoiNhan}">Tên</span> - <span th:text="${don.soDienThoaiNhan}">SĐT</span><br>

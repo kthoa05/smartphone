@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.NghiepVuException;
+import fit.iuh.smartphone.service.GoiYSanPhamService;
 import fit.iuh.smartphone.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,8 +30,10 @@ import java.util.ArrayList;
 public class ProductController {
 
     private static final int GIOI_HAN_SO_SANH = 3;
+    private static final int SO_SAN_PHAM_TUONG_TU = 4;
 
     private final ProductService productService;
+    private final GoiYSanPhamService goiYSanPhamService;
     private final ObjectMapper objectMapper;
 
     /** Chua co trang danh sach rieng: link thuong hieu / tim kiem tren header tam dua ve trang chu. */
@@ -66,6 +69,7 @@ public class ProductController {
                           @AuthenticationPrincipal TaiKhoanPrincipal user, Model model) throws JsonProcessingException {
         var sp = productService.chiTiet(id, sao, user == null ? null : user.getId());
         model.addAttribute("sp", sp);
+        model.addAttribute("tuongTu", goiYSanPhamService.tuongTu(id, SO_SAN_PHAM_TUONG_TU));
         // JSON phien ban cho JS chon dung luong/mau (escape '<' de khong thoat khoi the <script>)
         model.addAttribute("pbJson", objectMapper.writeValueAsString(sp.phienBans()).replace("<", "\\u003c"));
         return "shop/product-detail";

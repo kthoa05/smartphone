@@ -70,6 +70,25 @@ public class CatalogService {
         return new PageImpl<>(cards, pageable, total);
     }
 
+    /** The san pham dang ban theo dung thu tu ids (dung cho goi y); id khong con ban thi bo qua. */
+    public List<SanPhamCardView> theoDanhSachId(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        var spMap = new HashMap<Long, SanPham>();
+        sanPhamRepository.findByIdInAndTrangThai(ids, TrangThaiSanPham.DANG_BAN).forEach(sp -> spMap.put(sp.getId(), sp));
+        var giaMap = new HashMap<Long, GiaCoBanProjection>();
+        phienBanSanPhamRepository.timGiaCoBan(ids).forEach(g -> giaMap.put(g.getSanPhamId(), g));
+        var anhMap = new HashMap<Long, String>();
+        sanPhamNoiDungRepository.findBySanPhamIdIn(ids).forEach(nd -> anhMap.put(nd.getSanPhamId(), nd.anhDaiDien()));
+
+        return ids.stream().filter(spMap::containsKey).map(id -> {
+            var g = giaMap.get(id);
+            return toCard(spMap.get(id), g != null ? g.getGiaMin() : null, g != null ? g.getGiaBanMin() : null,
+                    anhMap.get(id), g != null && g.getTongTon() != null ? g.getTongTon() : 0L);
+        }).toList();
+    }
+
     private SanPhamCardView toCard(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin,
                                    String anh, long tongTon) {
         return new SanPhamCardView(
