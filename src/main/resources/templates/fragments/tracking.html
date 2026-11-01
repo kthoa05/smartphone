@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Thong bao theo doi hanh vi + script gui su kien. Lua chon luu o cookie at_tracking. -->
+<div th:fragment="tracking" id="tracking" class="print:hidden"
+     th:attr="data-url=@{/tracking/su-kien},data-csrf=${_csrf.token},data-tham-so=${_csrf.parameterName}">
+    <section id="tracking-thong-bao" aria-label="Thông báo theo dõi hành vi"
+             class="hidden fixed z-[55] left-3 right-3 sm:right-auto bottom-3 sm:left-5 sm:bottom-5 sm:max-w-[420px] rounded-2xl bg-surface-container-lowest border border-outline-variant/40 shadow-xl p-4">
+        <p class="text-[13px] text-on-surface-variant">AT Mobile ghi lại sản phẩm bạn xem và từ khóa tìm kiếm để gợi ý phù hợp hơn. Không thu thập email, số điện thoại hay nội dung bạn nhập.</p>
+        <div class="flex justify-end gap-2 mt-3">
+            <button type="button" id="tracking-tat" class="px-3 py-1.5 rounded-lg bg-surface-container-high text-[13px] font-semibold">Tắt theo dõi</button>
+            <button type="button" id="tracking-dong-y" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">Đã hiểu</button>
+        </div>
+    </section>
+    <script th:src="@{/js/tracking.js}" defer></script>
+</div>
+</body>
+</html>

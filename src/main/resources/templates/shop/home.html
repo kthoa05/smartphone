@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
 <head th:replace="~{fragments/customer-layout :: head('Trang chủ')}"></head>
 <body class="bg-background text-on-surface">
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
@@ -21,7 +21,7 @@
             </p>
             <div class="flex gap-3 mt-2">
                 <a href="#catalog" class="px-5 py-3 rounded-full bg-surface-container-lowest text-on-secondary-fixed font-semibold hover:bg-primary-fixed transition">Khám phá sản phẩm</a>
-                <a th:href="@{/register}" class="px-5 py-3 rounded-full bg-white/15 text-on-primary font-semibold hover:bg-white/25 transition">Đăng ký Edu Member</a>
+                <a th:href="@{/tai-khoan/uu-dai}" class="px-5 py-3 rounded-full bg-white/15 text-on-primary font-semibold hover:bg-white/25 transition">Đăng ký Edu Member</a>
             </div>
         </div>
     </section>
@@ -43,6 +43,8 @@
     </section>
 
     <!-- CATALOG -->
+    <th:block th:if="${hienHero}"><section th:replace="~{fragments/goi-y :: luoi('Có thể bạn thích', ${coTheThich})}"></section></th:block>
+
     <section id="catalog" class="mb-12" th:classappend="${hienHero} ? '' : 'mt-6'">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -131,21 +133,6 @@
                                 <button type="button" data-tu="25" data-den="" class="js-gia px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant text-[12px] hover:bg-surface-container">Trên 25tr</button>
                             </div>
                             <button type="submit" class="w-full py-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">Áp dụng</button>
-                        </div>
-
-                        <!-- PHAN KHUC -->
-                        <div class="pt-2 border-t border-outline-variant/20">
-                            <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Phân khúc nhu cầu</span>
-                            <div class="flex flex-col gap-0.5">
-                                <label th:each="pl : ${kq.phanLoai}" class="flex items-center justify-between cursor-pointer py-1 text-[13px]">
-                                    <span class="flex items-center gap-2.5">
-                                        <input type="checkbox" name="phanLoai" th:value="${pl.ma()}" th:checked="${boLoc.coPhanLoai(pl.ma())}"
-                                               onchange="this.form.submit()" class="w-4 h-4 rounded text-primary focus:ring-0">
-                                        <span th:text="${pl.nhan()}">Flagship</span>
-                                    </span>
-                                    <span class="text-outline text-[12px]" th:text="${pl.soLuong()}">0</span>
-                                </label>
-                            </div>
                         </div>
 
                         <!-- CAU HINH -->
@@ -309,17 +296,27 @@
                     <a th:if="${dangLoc}" th:href="@{/products}" class="inline-block mt-4 px-5 py-2 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Xoá bộ lọc</a>
                 </div>
 
-                <!-- PAGINATION (giu nguyen bo loc qua ${qs}) -->
-                <div th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-2 mt-8">
-                    <a th:if="${!trang.first}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number - 1}}"
-                       class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">« Trước</a>
-
-                    <span class="px-4 py-2 text-[14px] text-on-surface-variant"
-                          th:text="'Trang ' + (${trang.number} + 1) + ' / ' + ${trang.totalPages}">Trang 1</span>
-
-                    <a th:if="${!trang.last}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number + 1}}"
-                       class="px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] hover:bg-surface-container">Sau »</a>
-                </div>
+                <!-- PAGINATION: « 1 2 3 … N » (giu nguyen bo loc qua ${qs}) -->
+                <nav th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-1.5 mt-8" aria-label="Phân trang">
+                    <a th:if="${!trang.first}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number - 1}}" aria-label="Trang trước"
+                       class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container">
+                        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                    </a>
+                    <th:block th:each="p : ${dsTrang}">
+                        <span th:if="${p < 0}" class="w-8 text-center text-on-surface-variant">…</span>
+                        <span th:if="${p == trang.number}" aria-current="page"
+                              class="w-10 h-10 rounded-full bg-primary text-on-primary text-[14px] font-bold flex items-center justify-center"
+                              th:text="${p + 1}">1</span>
+                        <a th:if="${p >= 0 and p != trang.number}" th:href="@{'/products?' + ${qs} + 'page=' + ${p}}"
+                           th:aria-label="'Trang ' + ${p + 1}"
+                           class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-[14px] font-semibold flex items-center justify-center hover:bg-surface-container"
+                           th:text="${p + 1}">2</a>
+                    </th:block>
+                    <a th:if="${!trang.last}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number + 1}}" aria-label="Trang sau"
+                       class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container">
+                        <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                    </a>
+                </nav>
             </main>
         </div>
     </section>
@@ -464,5 +461,7 @@
 
 <script th:src="@{/js/compare.js}" th:attr="data-compare-url=@{/products/compare}"></script>
 
+<div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/chat-widget :: widget}"></div>
+<div sec:authorize="!hasRole('ADMIN')" th:replace="~{fragments/tracking :: tracking}"></div>
 </body>
 </html>
