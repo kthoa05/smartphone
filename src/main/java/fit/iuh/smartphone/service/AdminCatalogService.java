@@ -94,7 +94,10 @@ public class AdminCatalogService {
         if(id!=null && !pb.getSanPham().getId().equals(sanPhamId)) throw new NghiepVuException("Không được chuyển phiên bản sang sản phẩm khác.");
         sku=required(sku,50,"SKU").toUpperCase(Locale.ROOT);
         if(phienBanRepo.existsBySkuAndIdNot(sku,id==null?-1L:id))throw new NghiepVuException("SKU đã tồn tại.");
-        amount(gia,"Giá",false);if(giaGiam!=null){amount(giaGiam,"Giá giảm",false);if(giaGiam.compareTo(gia)>=0)throw new NghiepVuException("Giá giảm phải nhỏ hơn giá gốc.");}
+        amount(gia,"Giá",false);
+        // 0 nghia la khong co khuyen mai; giaGiam la GIA BAN SAU GIAM (khong phai so tien giam).
+        if(giaGiam!=null && giaGiam.signum()==0) giaGiam=null;
+        if(giaGiam!=null){amount(giaGiam,"Giá giảm",false);if(giaGiam.compareTo(gia)>=0)throw new NghiepVuException("Giá giảm phải nhỏ hơn giá gốc.");}
         if(ton==null||ton<0)throw new NghiepVuException("Tồn kho không thể âm.");
         pb.setSanPham(sanPham);pb.setSku(sku);pb.setMauSac(required(mau,50,"Màu sắc"));pb.setRam(optional(ram,20,"RAM"));pb.setDungLuong(optional(dungLuong,20,"Dung lượng"));
         pb.setGia(gia);pb.setGiaGiam(giaGiam);pb.setSoLuongTon(ton);pb.setDangBan(dangBan);phienBanRepo.save(pb);

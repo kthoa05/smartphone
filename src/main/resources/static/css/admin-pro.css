@@ -45,3 +45,29 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 .mobile-nav-toggle{display:none;position:fixed;top:15px;left:13px;z-index:70;background:#e6f4ff;padding:9px;border-radius:11px}
 
 @media(max-width:960px){main.pl-64{padding-left:0!important}.admin-topbar{left:0!important}}
+
+
+/* Feedback UI - bố cục hành động nhất quán */
+.admin-actions{display:flex;justify-content:flex-end;align-items:center;width:100%;gap:10px;flex-wrap:wrap}
+.editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e4ebf3}
+.editor-actions form{margin:0;display:inline-flex}
+.editor-actions .admin-btn{min-width:64px}
+.password-field{position:relative;width:100%}
+.password-field input{padding-right:65px!important}
+.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#eaf3fb;color:#17669f;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.password-toggle:hover{background:#daeefe}
+.product-preview{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.product-preview .product-thumb{width:76px;height:76px;object-fit:cover;flex:0 0 76px}
+.product-preview + .admin-form{clear:both}
+.promotion-period{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;color:#203348;font-size:12px;font-weight:600;line-height:1.5}
+.promotion-period .period-separator{color:#607187}
+.review-reason{margin-top:7px;max-width:190px}
+.review-reason summary{color:#17669f;font-size:11px;font-weight:700;cursor:pointer}
+.review-reason p{overflow-wrap:anywhere;white-space:pre-wrap;max-height:150px;overflow-y:auto;margin:7px 0 0;padding:8px;background:#f5f8fc;border-radius:8px;color:#506579;font-size:11px;line-height:1.5}
+
+/* Chi tiết sản phẩm: nút lưu/xóa phiên bản trên cùng một hàng. */
+.variant-actions{justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-top:14px}
+.variant-actions .admin-btn{min-height:38px;min-width:132px;padding:8px 14px}
+.variant-actions form{display:flex;margin:0}
+#content-save-feedback{margin-top:14px;margin-bottom:0}
+#content-save-feedback[hidden]{display:none}
