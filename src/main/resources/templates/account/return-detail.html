@@ -74,7 +74,7 @@
                     <div class="font-display font-bold text-[16px]">Cửa hàng đã nhận và đang kiểm tra sản phẩm</div>
                     <p class="text-on-surface-variant mt-1"
                        th:text="'Sản phẩm được AT Mobile tiếp nhận lúc ' + ${#temporals.format(yc.ngayNhanLaiHang, 'HH:mm dd/MM/yyyy')} + '. '
-                                + (${laDoi} ? 'Chúng tôi đang chuẩn bị sản phẩm thay thế cho bạn.' : 'Sau khi kiểm tra đạt, tiền sẽ được hoàn về phương thức thanh toán ban đầu.')"></p>
+                                + (${laDoi} ? 'Chúng tôi đang chuẩn bị sản phẩm thay thế cho bạn.' : 'Sau khi kiểm tra đạt, tiền hoàn sẽ được cộng vào ví AT Pay của bạn.')"></p>
                 </div>
             </section>
 
@@ -92,7 +92,7 @@
                     <div th:if="${!laDoi}" class="mt-2 font-display font-extrabold text-[24px] text-[#0f7a3d] tabular-nums"
                          th:text="${#numbers.formatDecimal(yc.soTienHoan != null ? yc.soTienHoan : v.soTienHoanDuKien(), 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
                     <div th:if="${!laDoi and yc.ngayHoanTien != null}" class="text-on-surface-variant"
-                         th:text="'Đã hoàn lúc ' + ${#temporals.format(yc.ngayHoanTien, 'HH:mm dd/MM/yyyy')} + ' về ' + ${don.phuongThucThanhToan.nhan}"></div>
+                         th:text="'Đã cộng vào ví AT Pay lúc ' + ${#temporals.format(yc.ngayHoanTien, 'HH:mm dd/MM/yyyy')}"></div>
                 </div>
             </section>
 

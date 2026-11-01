@@ -5,7 +5,7 @@
 <!--
   Sidebar khu vuc tai khoan khach hang. Dung lai cho cac trang /tai-khoan/**:
   th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'ho-so')}"
-  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | thong-ke | doi-tra | dia-chi | uu-dai | bao-hanh
+  hoSo: fit.iuh.smartphone.dto.HoSoView ; active: ho-so | don-hang | thong-ke | doi-tra | dia-chi | uu-dai | at-pay | bao-hanh
 -->
 <!-- Badge trang thai don: th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}" -->
 <span th:fragment="badgeTrangThai(tt)"
@@ -51,7 +51,7 @@
              th:text="${buoc == 1} ? 'Kiểm tra ảnh, video và lý do yêu cầu.'
                    : (${buoc == 2} ? (${tuChoi} ? 'Yêu cầu không đủ điều kiện.' : 'Nhận hướng dẫn gửi sản phẩm về cửa hàng.')
                    : (${buoc == 3} ? 'Cửa hàng nhận và kiểm tra sản phẩm thực tế.'
-                   : (${yc.loai.name() == 'DOI'} ? 'Sản phẩm thay thế được gửi cho bạn.' : 'Tiền được hoàn về phương thức ban đầu.')))">Mô tả</div>
+                   : (${yc.loai.name() == 'DOI'} ? 'Sản phẩm thay thế được gửi cho bạn.' : 'Tiền hoàn được cộng vào ví AT Pay của bạn.')))">Mô tả</div>
     </li>
 </ol>
 
@@ -150,6 +150,13 @@
                 <span class="material-symbols-outlined text-[20px]">loyalty</span>
                 <span class="flex-1">Ưu đãi AT Club &amp; Edu</span>
                 <span th:if="${active == 'uu-dai'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
+            <a th:href="@{/tai-khoan/at-pay}"
+               class="flex items-center gap-3 px-4 py-3 rounded-xl"
+               th:classappend="${active == 'at-pay'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">
+                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+                <span class="flex-1">AT Pay</span>
+                <span th:if="${active == 'at-pay'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
             <a th:href="@{/tai-khoan/chinh-sach-bao-hanh}"
                class="flex items-center gap-3 px-4 py-3 rounded-xl"
