@@ -202,7 +202,9 @@ public class CatalogService {
         // Hang moi tao chua co san pham van hien ra voi so luong = 0.
         var demHang = sanPhams.stream()
                 .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), Collectors.counting()));
+        var hangAn = hangBiAn(); // hang chi con san pham bi an (vd Anker khi an danh muc Phu kien)
         var hang = thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
+                .filter(h -> !hangAn.contains(h.getTenThuongHieu()))
                 .map(h -> new MucDem(h.getTenThuongHieu(), h.getTenThuongHieu(),
                         demHang.getOrDefault(h.getTenThuongHieu(), 0L)))
                 .toList();
@@ -224,6 +226,36 @@ public class CatalogService {
                 : danhMucRepository.findById(loc.getDm()).map(DanhMuc::getTenDanhMuc).orElse(null);
 
         return new KetQuaLoc(trang, hang, phanLoai, rams, roms, tenDanhMuc);
+    }
+
+
+    private static final Set<String> HANG_AN_THU_CONG = Set.of("anker");
+
+    /**
+     * Hang khong hien trong menu / bo loc cho khach:
+     *  - hang CO san pham nhung khong con san pham nao hien ra (ngung ban hoac danh muc bi an), va
+     *  - hang nam trong HANG_AN_THU_CONG (vd Anker).
+     * Hang moi chua co san pham nao van hien (khong nam trong tap nay).
+     */
+    @Transactional(readOnly = true)
+    public Set<String> hangBiAn() {
+        var hienRa = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
+                .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
+                .map(CatalogService::tenHang)
+                .collect(Collectors.toSet());
+        var an = sanPhamRepository.findAll().stream()
+                .map(CatalogService::tenHang)
+                .filter(ten -> !ten.isEmpty() && !hienRa.contains(ten))
+                .collect(Collectors.toCollection(HashSet::new));
+        thuongHieuRepository.findAll().stream()
+                .map(ThuongHieu::getTenThuongHieu)
+                .filter(ten -> ten != null && HANG_AN_THU_CONG.contains(ten.trim().toLowerCase(Locale.ROOT)))
+                .forEach(an::add);
+        return an;
+    }
+
+    private static String tenHang(SanPham sp) {
+        return sp.getThuongHieu() == null ? "" : sp.getThuongHieu().getTenThuongHieu();
     }
 
     public static String nhanPhanLoai(PhanLoaiSanPham pl) {

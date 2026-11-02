@@ -65,8 +65,7 @@ public class CheckoutController {
     private String moTrang(TaiKhoanPrincipal user, boolean muaNgay, HttpSession session,
                            Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) {
-            ra.addFlashAttribute("error", "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng");
-            return "redirect:/";
+            return khongCoGiDeDat(muaNgay, session, ra);
         }
         var khach = datHangService.layKhach(user.getId());
         var form = new DatHangForm();
@@ -95,8 +94,7 @@ public class CheckoutController {
                        @CookieValue(name = TrackingController.COOKIE_TAT, required = false) String caiDatTracking,
                        HttpSession session, Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) { // vd bam Back quay lai trang da dat xong
-            ra.addFlashAttribute("error", "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng");
-            return "redirect:/";
+            return khongCoGiDeDat(muaNgay, session, ra);
         }
         var khach = datHangService.layKhach(user.getId());
         try {
@@ -123,6 +121,10 @@ public class CheckoutController {
             model.addAttribute("error", e.getMessage());
         }
         if (gioDat(session, muaNgay).isEmpty()) {
+            if (!muaNgay && !gioHangService.trong(session)) { // con sp trong gio nhung da bo het sp dang chon
+                ra.addFlashAttribute("error", "Bạn chưa chọn sản phẩm nào để đặt hàng");
+                return "redirect:/cart";
+            }
             ra.addFlashAttribute("message", "Giỏ hàng đã trống");
             return "redirect:/";
         }
@@ -144,7 +146,7 @@ public class CheckoutController {
             if (muaNgay) {
                 gioHangService.xoaMuaNgay(session);
             } else {
-                gioHangService.lamTrong(session);
+                gioHangService.xoaDaChon(session); // chi bo cac mon vua dat, mon khong chon van con trong gio
             }
             if (ghiTracking) {
                 trackingService.ghiMuaHang(user.getId(), session.getId());
@@ -176,7 +178,17 @@ public class CheckoutController {
 
     /** Cac dong dang dat: san pham "Mua ngay" hoac gio hang. */
     private Map<Long, Integer> gioDat(HttpSession session, boolean muaNgay) {
-        return muaNgay ? gioHangService.layMuaNgay(session) : gioHangService.layGio(session);
+        return muaNgay ? gioHangService.layMuaNgay(session) : gioHangService.layGioDaChon(session);
+    }
+
+    /** Khong co dong nao de dat: gio van con hang nhung chua tich chon -> ve gio; gio trong -> ve trang chu. */
+    private String khongCoGiDeDat(boolean muaNgay, HttpSession session, RedirectAttributes ra) {
+        if (!muaNgay && !gioHangService.trong(session)) {
+            ra.addFlashAttribute("error", "Vui lòng tích chọn ít nhất 1 sản phẩm trong giỏ hàng để đặt hàng");
+            return "redirect:/cart";
+        }
+        ra.addFlashAttribute("error", "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng");
+        return "redirect:/";
     }
 
     private String hienTrang(KhachHang khach, DatHangForm form, boolean muaNgay, HttpSession session, Model model) {
