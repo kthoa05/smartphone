@@ -10,6 +10,7 @@ import fit.iuh.smartphone.dto.YeuCauChiTietView;
 import fit.iuh.smartphone.entity.ChiTietDonHang;
 import fit.iuh.smartphone.entity.LoaiYeuCau;
 import fit.iuh.smartphone.entity.OutboxEvent;
+import fit.iuh.smartphone.event.OutboxDaGhiEvent;
 import fit.iuh.smartphone.entity.PhienBanSanPham;
 import fit.iuh.smartphone.entity.TrangThaiYeuCau;
 import fit.iuh.smartphone.entity.YeuCauDoiTra;
@@ -273,8 +274,9 @@ public class DoiTraService {
         payload.put("maDonHang", maDonHang);
         payload.put("khachHangId", yc.getKhachHangId());
         try {
-            outboxRepository.save(new OutboxEvent("YEU_CAU_DOI_TRA", yc.getId(), "RETURN_REQUESTED",
+            var suKien = outboxRepository.save(new OutboxEvent("YEU_CAU_DOI_TRA", yc.getId(), "RETURN_REQUESTED",
                     objectMapper.writeValueAsString(payload), now));
+            eventPublisher.publishEvent(new OutboxDaGhiEvent(suKien.getId(), suKien.getEventType()));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Khong serialize duoc payload outbox", e);
         }

@@ -28,6 +28,12 @@ public class GuiEmailService {
 
     private static final String DON_HANG_MOI = "ORDER_CREATED";
     private static final String YEU_CAU_DOI_TRA = "RETURN_REQUESTED";
+    private static final String DOI_TRA_DUOC_DUYET = "RETURN_APPROVED";
+    private static final String DOI_TRA_BI_TU_CHOI = "RETURN_REJECTED";
+    private static final String DOI_TRA_DA_NHAN_HANG = "RETURN_RECEIVED";
+    private static final String DOI_TRA_HOAN_TAT = "RETURN_COMPLETED";
+    private static final List<String> LOAI_CO_MAU = List.of(DON_HANG_MOI, YEU_CAU_DOI_TRA, DOI_TRA_DUOC_DUYET,
+            DOI_TRA_BI_TU_CHOI, DOI_TRA_DA_NHAN_HANG, DOI_TRA_HOAN_TAT);
     private static final int SO_LAN_THU_TOI_DA = 5;
     private static final int SO_SU_KIEN_MOI_LUOT = 20;
 
@@ -59,22 +65,30 @@ public class GuiEmailService {
         return !nguoiGui.isBlank();
     }
 
+    public boolean coMauEmail(String eventType) {
+        return LOAI_CO_MAU.contains(eventType);
+    }
+
     @Transactional(readOnly = true)
     public List<Long> timSuKienCanGui() {
-        return outboxRepository.timCanGui(List.of(DON_HANG_MOI, YEU_CAU_DOI_TRA), guiTu, SO_LAN_THU_TOI_DA,
+        return outboxRepository.timCanGui(LOAI_CO_MAU, guiTu, SO_LAN_THU_TOI_DA,
                 PageRequest.of(0, SO_SU_KIEN_MOI_LUOT));
     }
 
     /** Gui xong moi danh dau da xu ly; loi thi nem ra de job ghi so lan thu. */
     @Transactional
     public void guiSuKien(Long suKienId) {
-        var suKien = outboxRepository.findById(suKienId).orElseThrow();
+        var suKien = outboxRepository.khoaTheoId(suKienId).orElseThrow();
         if (suKien.getNgayXuLy() != null) {
             return;
         }
         switch (suKien.getEventType()) {
             case DON_HANG_MOI -> guiXacNhanDon(suKien.getAggregateId());
             case YEU_CAU_DOI_TRA -> guiXacNhanDoiTra(suKien.getAggregateId());
+            case DOI_TRA_DUOC_DUYET -> guiTienDoDoiTra(suKien.getAggregateId(), "DUYET", "đã được duyệt");
+            case DOI_TRA_BI_TU_CHOI -> guiTienDoDoiTra(suKien.getAggregateId(), "TU_CHOI", "bị từ chối");
+            case DOI_TRA_DA_NHAN_HANG -> guiTienDoDoiTra(suKien.getAggregateId(), "NHAN_HANG", "đã nhận lại sản phẩm");
+            case DOI_TRA_HOAN_TAT -> guiTienDoDoiTra(suKien.getAggregateId(), "HOAN_TAT", "đã hoàn tất");
             default -> throw new IllegalStateException("Khong co mau email cho " + suKien.getEventType());
         }
         suKien.setNgayXuLy(LocalDateTime.now());
@@ -95,6 +109,14 @@ public class GuiEmailService {
         var yc = yeuCauRepository.findById(yeuCauId).orElseThrow();
         var email = taiKhoanRepository.findById(yc.getKhachHangId()).orElseThrow().getEmail();
         gui(email, "AT Mobile - Đã nhận yêu cầu #" + yc.getMaYeuCau(), "email/doi-tra", Map.of("yc", yc));
+    }
+
+    /** buoc: DUYET / TU_CHOI / NHAN_HANG / HOAN_TAT -> mau email/doi-tra-tien-do chon noi dung theo buoc. */
+    private void guiTienDoDoiTra(Long yeuCauId, String buoc, String moTa) {
+        var yc = yeuCauRepository.findById(yeuCauId).orElseThrow();
+        var email = taiKhoanRepository.findById(yc.getKhachHangId()).orElseThrow().getEmail();
+        gui(email, "AT Mobile - Yêu cầu #" + yc.getMaYeuCau() + " " + moTa, "email/doi-tra-tien-do",
+                Map.of("yc", yc, "buoc", buoc));
     }
 
     private void gui(String nguoiNhan, String tieuDe, String mau, Map<String, Object> duLieu) {
