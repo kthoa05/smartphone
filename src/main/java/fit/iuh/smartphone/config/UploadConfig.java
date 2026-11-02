@@ -42,7 +42,9 @@ public class UploadConfig implements WebMvcConfigurer {
         var doiTra1Yeucau = doiTra.getSoAnhToiDa() * doiTra.getAnhToiDa().toBytes() + doiTra.getVideoToiDa().toBytes();
         var factory = new MultipartConfigFactory();
         factory.setMaxFileSize(DataSize.ofBytes(motFile));
-        factory.setMaxRequestSize(DataSize.ofBytes(Math.max(4 * danhGiaMotSanPham, doiTra1Yeucau) + DataSize.ofMegabytes(1).toBytes()));
+        // Admin sản phẩm hỗ trợ tối đa 12 ảnh, 10MB/ảnh trong cùng một yêu cầu.
+        var adminNhieuAnh = 12L * DataSize.ofMegabytes(10).toBytes();
+        factory.setMaxRequestSize(DataSize.ofBytes(Math.max(Math.max(4 * danhGiaMotSanPham, doiTra1Yeucau), adminNhieuAnh) + DataSize.ofMegabytes(1).toBytes()));
         factory.setFileSizeThreshold(DataSize.ofMegabytes(2));
         return factory.createMultipartConfig();
     }

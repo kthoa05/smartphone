@@ -66,6 +66,18 @@ public class AdminBusinessService {
         ma=req(ma,20,"Mã hạng").toUpperCase(Locale.ROOT);
         if(hangRepo.findByMaHang(ma).filter(x->!Objects.equals(x.getId(),id)).isPresent()) throw new NghiepVuException("Mã hạng đã tồn tại.");
         if(thuTu==null||thuTu<0||hangRepo.existsByThuTuAndIdNot(thuTu,id==null?-1:id))throw new NghiepVuException("Thứ tự hạng đã tồn tại hoặc không hợp lệ.");
+        var otherTiers=hangRepo.findAllByOrderByThuTuAsc();
+        if(id==null){
+            int next=otherTiers.stream().mapToInt(HangThanhVien::getThuTu).max().orElse(0)+1;
+            if(thuTu!=next) throw new NghiepVuException("Hạng mới phải có thứ tự " + next + ".");
+            if(!otherTiers.isEmpty()){
+                var highest=otherTiers.get(otherTiers.size()-1);
+                if(nguong==null || nguong.compareTo(highest.getTongTienToiThieu())<=0)
+                    throw new NghiepVuException("Ngưỡng hạng mới phải lớn hơn " + highest.getTongTienToiThieu().toPlainString() + " ₫ (" + highest.getTenHang() + ").");
+            }
+        }else if(!Objects.equals(thuTu,h.getThuTu())){
+            throw new NghiepVuException("Không đổi thứ tự hạng đã tồn tại để tránh ảnh hưởng khách hàng/voucher.");
+        }
         positive(nguong,true,"Ngưỡng chi tiêu");
         for(var other:hangRepo.findAll()) {
             if(Objects.equals(id,other.getId()))continue;

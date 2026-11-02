@@ -71,3 +71,36 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 .variant-actions form{display:flex;margin:0}
 #content-save-feedback{margin-top:14px;margin-bottom:0}
 #content-save-feedback[hidden]{display:none}
+
+
+/* Admin feedback round 2 */
+.filter-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-height:40px}
+.admin-filter>.admin-btn{margin-left:auto}
+.admin-filter>.admin-inline.full{justify-content:flex-end}
+.consistent-heading .eyebrow{font-size:12px;color:#087cc7;letter-spacing:.13em;font-weight:800;display:inline-block;margin-bottom:6px}
+.consistent-heading h1{font-size:29px;letter-spacing:-.04em;font-weight:850;line-height:1.25;margin:0 0 4px}
+.admin-table-scroll{width:100%;overflow-x:auto}
+.promotion-table{min-width:1160px;table-layout:fixed}
+.promotion-table th:nth-child(1){width:20%}.promotion-table th:nth-child(2){width:12%}.promotion-table th:nth-child(3){width:17%}.promotion-table th:nth-child(4){width:20%}.promotion-table th:nth-child(5){width:9%}.promotion-table th:nth-child(6){width:12%}.promotion-table th:nth-child(7){width:10%}
+.promotion-table .promotion-period{font-size:12px;flex-wrap:nowrap;gap:4px;white-space:nowrap}
+.promotion-table .promotion-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.promotion-table td{overflow-wrap:anywhere}.promotion-table .nowrap{white-space:nowrap}
+.promotion-table .editor{min-width:320px}
+.review-table{table-layout:fixed;min-width:1070px}
+.review-table th:nth-child(1){width:9%}.review-table th:nth-child(2){width:20%}.review-table th:nth-child(3){width:7%}.review-table th:nth-child(4){width:22%}.review-table th:nth-child(5){width:13%}.review-table th:nth-child(6){width:14%}.review-table th:nth-child(7){width:15%}
+.review-table td{overflow-wrap:anywhere}.review-table .review-comment{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.review-table .review-reason{max-width:none}.review-table .review-reason summary{white-space:nowrap}
+.review-table .tag{white-space:nowrap}
+.review-table .admin-form{min-width:130px}
+.tier-hint{border:1px solid #cfe4f4;background:#f0f8ff;color:#275579;padding:11px 14px;border-radius:10px;margin:3px 0;font-size:12px;line-height:1.65}
+.report-insight-panel .panel-note{margin-top:0}
+.report-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:15px}
+.report-insight-grid>div{border:1px solid #dfebf4;border-radius:14px;background:#f8fbfe;padding:16px;display:flex;flex-direction:column;gap:7px}
+.report-insight-grid span{font-size:12px;color:#5e7288;font-weight:650}
+.report-insight-grid strong{font-size:23px;color:#16354f;font-weight:850;overflow-wrap:anywhere}
+.report-insight-grid small{font-size:11px;color:#6b7c8c;line-height:1.5}
+.upload-file-list{font-size:12px;color:#326689;padding-top:6px;line-height:1.6}
+.admin-product-notice .admin-flash{margin-bottom:12px}
+@media(max-width:850px){.report-insight-grid{grid-template-columns:1fr}.consistent-heading{align-items:stretch}.filter-actions{justify-content:flex-end;flex:1 1 100%}}
+/* Canh các nút submit chính về phía phải để đồng nhất các trang Admin. */
+.admin-form > .admin-btn{margin-left:auto}

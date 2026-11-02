@@ -117,3 +117,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+
+// Flash thông báo theo hành động: tự biến mất sau vài giây, không giữ thông báo cũ.
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-auto-dismiss]').forEach(node => {
+    const ms = Number(node.dataset.autoDismiss) || 6500;
+    window.setTimeout(() => { node.hidden = true; }, ms);
+  });
+  const fileInput = document.getElementById('content-anh');
+  const fileList = document.getElementById('upload-file-list');
+  if (fileInput && fileList) {
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files || []);
+      fileList.textContent = files.length ? `Đã chọn ${files.length} ảnh: ${files.map(f=>f.name).join(', ')}` : '';
+      const tooLarge = files.some(f=>f.size > 10*1024*1024);
+      if (files.length>12 || tooLarge) {
+        fileList.textContent += ' — Vui lòng chọn tối đa 12 ảnh, mỗi ảnh không quá 10 MB.';
+        fileList.style.color='#b02939';
+        fileInput.setCustomValidity('Ảnh vượt giới hạn hoặc chọn quá 12 ảnh.');
+      } else {
+        fileList.style.color='#326689';
+        fileInput.setCustomValidity('');
+      }
+    });
+  }
+});

@@ -42,7 +42,7 @@
      <option value="NAM" th:selected="${nhom=='NAM'}">Năm</option>
     </select>
    </div>
-   <button class="admin-btn">Xem thống kê</button>
+   <div class="filter-actions"><button class="admin-btn">Xem thống kê</button><a class="admin-btn ghost" href="/admin/thong-ke/doanh-thu">Đặt lại</a></div>
    <div class="admin-inline full" style="width:100%;margin-top:5px">
     <span class="subtext">Lọc nhanh:</span>
     <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button>
@@ -64,18 +64,17 @@
    <span class="metric-icon material-symbols-outlined">shopping_bag</span>
   </div>
   <div class="metric">
-   <span class="metric-name">Từ ngày</span>
-   <div class="metric-value" style="font-size:18px" th:text="${#temporals.format(tu,'dd/MM/yyyy')}"></div>
-   <span class="metric-icon material-symbols-outlined">calendar_month</span>
+   <span class="metric-name">Giá trị trung bình / đơn</span>
+   <div class="metric-value" th:text="${#numbers.formatDecimal(averageRevenue,1,'POINT',0,'COMMA') + ' ₫'}">0 ₫</div>
   </div>
   <div class="metric">
-   <span class="metric-name">Đến ngày</span>
-   <div class="metric-value" style="font-size:18px" th:text="${#temporals.format(den,'dd/MM/yyyy')}"></div>
-   <span class="metric-icon material-symbols-outlined">event_available</span>
+   <span class="metric-name">Kỳ có doanh thu</span>
+   <div class="metric-value" th:text="${activePeriods}">0</div>
+   <p class="subtext">Số kỳ có ghi nhận doanh thu trong khoảng chọn</p>
   </div>
  </div>
 
- <section class="chart-card" style="margin-bottom:20px">
+ <section class="chart-card" style="margin-bottom:20px" th:unless="${singleDay}">
   <h2>Biểu đồ doanh thu theo thời gian</h2>
   <p class="panel-note">Chỉ tính đơn đã giao, đã ghi nhận thanh toán. Doanh thu thuần = tổng thanh toán − tiền hoàn (không âm).</p>
   <div class="chart-wrapper" style="height:350px">
@@ -83,27 +82,25 @@
   </div>
  </section>
 
- <section class="admin-panel">
-  <h2>Bảng thống kê doanh thu</h2>
-  <table class="admin-table">
-   <thead>
-   <tr>
-    <th>Thời gian thống kê</th>
-    <th>Số đơn hàng được tính</th>
-    <th>Doanh thu thuần</th>
-   </tr>
-   </thead>
+ <section class="admin-panel" th:if="${singleDay}">
+   <h2>Doanh thu trong ngày</h2>
+   <p class="panel-note">Bộ lọc chỉ gồm một ngày, nên không hiển thị biểu đồ đường với một điểm.</p>
+   <div class="report-insight-grid">
+    <div><span>Doanh thu đã ghi nhận</span><strong th:text="${#numbers.formatDecimal(report.total(),1,'POINT',0,'COMMA') + ' ₫'}"></strong></div>
+    <div><span>Đơn được tính</span><strong th:text="${report.count()}"></strong></div>
+    <div><span>Trung bình / đơn</span><strong th:text="${#numbers.formatDecimal(averageRevenue,1,'POINT',0,'COMMA') + ' ₫'}"></strong></div>
+   </div>
+ </section>
+ <section class="admin-panel" th:if="${!singleDay}">
+  <h2>5 kỳ có doanh thu cao nhất</h2>
+  <p class="panel-note">Chỉ hiển thị các kỳ phát sinh doanh thu; không liệt kê các ngày có giá trị 0.</p>
+  <div class="admin-table-scroll"><table class="admin-table">
+   <thead><tr><th>Kỳ</th><th>Đơn được tính</th><th>Doanh thu thuần</th></tr></thead>
    <tbody>
-   <tr th:each="t,i:${report.series().labels()}">
-    <td th:text="${t}"></td>
-    <td th:text="${report.orderCounts()[i.index]}"></td>
-    <td><strong th:text="${#numbers.formatDecimal(report.series().values()[i.index],1,'POINT',0,'COMMA')}+' ₫'"></strong></td>
-   </tr>
-   <tr th:if="${#lists.isEmpty(report.series().labels())}">
-    <td colspan="3" class="empty">Không có dữ liệu</td>
-   </tr>
+    <tr th:each="t:${revenuePeaks}"><td th:text="${t.label()}"></td><td th:text="${t.orderCount()}"></td><td><strong th:text="${#numbers.formatDecimal(t.amount(),1,'POINT',0,'COMMA') + ' ₫'}"></strong></td></tr>
+    <tr th:if="${#lists.isEmpty(revenuePeaks)}"><td colspan="3" class="empty">Chưa có doanh thu trong khoảng đã chọn.</td></tr>
    </tbody>
-  </table>
+  </table></div>
  </section>
 </main>
 

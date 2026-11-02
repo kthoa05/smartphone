@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Danh mục & thương hiệu')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('danh-muc')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Danh mục & thương hiệu')}"></header>
+
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Danh mục & thương hiệu</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" th:text="${success}" class="admin-flash success" data-auto-dismiss="6500"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error" data-auto-dismiss="9000"></div>
+
+    <div class="admin-columns">
+        <section class="admin-panel">
+            <h2>Thêm danh mục</h2>
+            <form th:action="@{/admin/danh-muc/luu}" method="post" class="admin-form">
+                <div class="field">
+                    <label>Tên danh mục</label>
+                    <input name="tenDanhMuc" maxlength="150" required>
+                </div>
+                <div class="field">
+                    <label>Danh mục cha</label>
+                    <select name="danhMucChaId">
+                        <option value="">Không có</option>
+                        <option th:each="d:${danhMucs}" th:value="${d.id}" th:text="${d.tenDanhMuc}"></option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label>Mô tả</label>
+                    <textarea maxlength="1000" name="moTa"></textarea>
+                </div>
+                <div class="field check">
+                    <input id="c-active" type="checkbox" name="hienThi" value="true" checked>
+                    <label for="c-active">Hiển thị danh mục</label>
+                </div>
+                <button class="admin-btn">+ Thêm danh mục</button>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <h2>Thêm thương hiệu</h2>
+            <form th:action="@{/admin/thuong-hieu/luu}" method="post" class="admin-form">
+                <div class="field">
+                    <label>Tên thương hiệu</label>
+                    <input name="tenThuongHieu" maxlength="100" required>
+                </div>
+                <div class="field">
+                    <label>URL logo</label>
+                    <input name="logoUrl" maxlength="500" placeholder="https://...">
+                </div>
+                <div class="admin-actions full">
+                    <button class="admin-btn" type="submit">+ Thêm thương hiệu</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <section class="admin-panel">
+        <h2>Danh sách danh mục <span class="tag" th:text="${#lists.size(danhMucs)}"></span></h2>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên</th>
+                <th>Danh mục cha</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="d:${danhMucs}">
+                <td th:text="${d.id}"></td>
+                <td>
+                    <strong th:text="${d.tenDanhMuc}"></strong>
+                    <div class="subtext" th:text="${d.moTa}"></div>
+                </td>
+                <td th:text="${d.danhMucCha != null ? d.danhMucCha.tenDanhMuc : '—'}"></td>
+                <td>
+                    <span th:classappend="${d.hienThi} ? 'green' : 'slate'" class="tag" th:text="${d.hienThi ? 'Đang hiển thị' : 'Đã ẩn'}"></span>
+                </td>
+                <td>
+                    <details class="editor">
+                        <summary>Chỉnh sửa / xóa</summary>
+                        <form th:action="@{/admin/danh-muc/luu}" method="post" class="admin-form"
+                              th:id="${'edit-category-form-' + d.id}">
+                            <input type="hidden" name="id" th:value="${d.id}">
+                            <div class="field">
+                                <label>Tên</label>
+                                <input name="tenDanhMuc" required th:value="${d.tenDanhMuc}">
+                            </div>
+                            <div class="field">
+                                <label>Danh mục cha</label>
+                                <select name="danhMucChaId">
+                                    <option value="">Không có</option>
+                                    <option th:each="cha:${danhMucs}" th:if="${cha.id != d.id}" th:value="${cha.id}" th:selected="${d.danhMucCha != null and cha.id == d.danhMucCha.id}" th:text="${cha.tenDanhMuc}"></option>
+                                </select>
+                            </div>
+                            <div class="field full">
+                                <label>Mô tả</label>
+                                <textarea name="moTa" maxlength="1000" th:text="${d.moTa}"></textarea>
+                            </div>
+                            <div class="field check">
+                                <input type="checkbox" name="hienThi" value="true" th:checked="${d.hienThi}">
+                                <label>Hiển thị</label>
+                            </div>
+                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-category-form-' + d.id}">Lưu</button>
+                            <form th:action="@{/admin/danh-muc/{id}/xoa(id=${d.id})}" data-confirm="Xóa danh mục chưa được sử dụng?" method="post">
+                                <button class="admin-btn danger sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </details>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(danhMucs)}">
+                <td colspan="5" class="empty">Chưa có danh mục</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="admin-panel">
+        <h2>Danh sách thương hiệu <span class="tag" th:text="${#lists.size(thuongHieus)}"></span></h2>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Logo</th>
+                <th>Thương hiệu</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h:${thuongHieus}">
+                <td th:text="${h.id}"></td>
+                <td>
+                    <img th:if="${h.logoUrl != null and !h.logoUrl.isBlank()}" th:src="${h.logoUrl}" class="product-thumb" alt="Logo">
+                </td>
+                <td th:text="${h.tenThuongHieu}"></td>
+                <td>
+                    <details class="editor">
+                        <summary>Chỉnh sửa / xóa</summary>
+                        <form th:action="@{/admin/thuong-hieu/luu}" class="admin-form" method="post"
+                              th:id="${'edit-brand-form-' + h.id}">
+                            <input type="hidden" name="id" th:value="${h.id}">
+                            <div class="field">
+                                <label>Tên</label>
+                                <input name="tenThuongHieu" th:value="${h.tenThuongHieu}" required>
+                            </div>
+                            <div class="field">
+                                <label>Logo</label>
+                                <input name="logoUrl" th:value="${h.logoUrl}">
+                            </div>
+                        </form>
+                        <div class="editor-actions">
+                            <button class="admin-btn sm" type="submit" th:attr="form=${'edit-brand-form-' + h.id}">Lưu</button>
+                            <form th:action="@{/admin/thuong-hieu/{id}/xoa(id=${h.id})}" method="post" data-confirm="Xóa thương hiệu nếu chưa có sản phẩm?">
+                                <button class="admin-btn danger sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

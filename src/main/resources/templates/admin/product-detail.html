@@ -14,12 +14,7 @@
     </div>
     <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
     <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
-    <div class="admin-tabs">
-        <a th:href="@{/admin/san-pham}">← Trở về sản phẩm</a>
-        <a class="active" href="#edit">Chỉnh sửa thông tin</a>
-        <a href="#variants">Giá & tồn kho</a>
-        <a href="#content">Ảnh & mô tả</a>
-    </div>
+    <div class="admin-product-notice">
     <div class="admin-flash" th:if="${sp.trangThai.name() != 'DANG_BAN'}"
      style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;margin-bottom:16px">
     <strong>Sản phẩm chưa hiển thị với khách hàng.</strong>
@@ -30,6 +25,15 @@
     <strong>Đang bán trên Customer.</strong>
     <a th:href="@{/products/{id}(id=${sp.id})}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">Xem sản phẩm bên Customer ↗</a>
 </div>
+    </div>
+
+    <div class="admin-tabs">
+        <a th:href="@{/admin/san-pham}">← Trở về sản phẩm</a>
+        <a class="active" href="#edit">Chỉnh sửa thông tin</a>
+        <a href="#variants">Giá & tồn kho</a>
+        <a href="#content">Ảnh & mô tả</a>
+    </div>
+
 <section class="admin-panel" id="edit">
         <h2 th:text="${'Sản phẩm ' + sp.maSanPham}"></h2>
         <form class="admin-form" th:action="@{/admin/san-pham/luu}" method="post">
@@ -192,10 +196,12 @@
                 class="admin-form"
                 style="padding-bottom:18px">
             <div class="field">
-                <label for="content-anh">Tải ảnh sản phẩm JPG / PNG (tối đa 10 MB)</label>
-                <input type="file" accept="image/jpeg,image/png" name="anh" required id="content-anh">
+                <label for="content-anh">Tải nhiều ảnh sản phẩm JPG / PNG (tối đa 10 MB/ảnh)</label>
+                <input type="file" accept="image/jpeg,image/png" name="anh" multiple required id="content-anh">
+                <div id="upload-file-list" class="upload-file-list" aria-live="polite"></div>
+                <small class="subtext">Có thể chọn nhiều ảnh cùng lúc (JPG/PNG, mỗi ảnh tối đa 10 MB; tối đa 12 ảnh/sản phẩm).</small>
             </div>
-            <button class="admin-btn">Tải ảnh lên</button>
+            <button class="admin-btn">Tải các ảnh đã chọn</button>
         </form>
         <div class="product-preview" th:if="${noiDung != null and noiDung.hinhAnh != null and !noiDung.hinhAnh.isEmpty()}">
             <img th:each="src:${noiDung.hinhAnh}" th:src="${src}" class="product-thumb" alt="Ảnh sản phẩm">

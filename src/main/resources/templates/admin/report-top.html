@@ -59,7 +59,7 @@
      <option value="10" th:selected="${top==10}">Top 10</option>
     </select>
    </div>
-   <button class="admin-btn">Xem thống kê</button>
+   <div class="filter-actions"><button class="admin-btn">Xem thống kê</button><a class="admin-btn ghost" href="/admin/thong-ke/ban-chay">Đặt lại</a></div>
    <div class="admin-inline full" style="width:100%;margin-top:5px">
     <span class="subtext">Lọc nhanh:</span>
     <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button>
@@ -82,12 +82,12 @@
    </div>
   </div>
   <div class="metric">
-   <span class="metric-name">Top lựa chọn</span>
-   <div class="metric-value" th:text="${'TOP ' + top}"></div>
+   <span class="metric-name">Doanh thu của nhóm xếp hạng</span>
+   <div class="metric-value" th:text="${#numbers.formatDecimal(topRevenue,1,'POINT',0,'COMMA') + ' ₫'}"></div>
   </div>
   <div class="metric">
-   <span class="metric-name">Từ ngày / Đến ngày</span>
-   <div class="metric-value" style="font-size:15px" th:text="${#temporals.format(tu, 'dd/MM/yyyy') + ' – ' + #temporals.format(den, 'dd/MM/yyyy')}"></div>
+   <span class="metric-name">Số lượng bán trung bình / sản phẩm</span>
+   <div class="metric-value" th:text="${topAverageQuantity}"></div>
   </div>
  </div>
  <section class="chart-card" style="margin-bottom:20px">

@@ -7,13 +7,13 @@
 
 <main class="pl-64 pt-16 min-h-screen">
     <div class="p-6">
-        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3 consistent-heading">
             <div>
-                <div class="text-[12px] text-primary font-bold uppercase tracking-wider">Chăm sóc sau bán</div>
-                <h2 class="font-display font-extrabold text-[28px]">Duyệt yêu cầu đổi / trả</h2>
+                <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+                <h1 class="font-display font-extrabold text-[29px]">Duyệt yêu cầu đổi / trả</h1>
                 <p class="text-[13px] text-on-surface-variant">Kiểm tra minh chứng, duyệt yêu cầu, nhận lại hàng và hoàn tất xử lý.</p>
             </div>
-            <form method="get" th:action="@{/admin/doi-tra}" class="flex items-center gap-2">
+            <form method="get" th:action="@{/admin/doi-tra}" class="flex items-center gap-2 flex-wrap justify-end">
                 <select name="trangThai" class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[14px]">
                     <option value="">Tất cả trạng thái</option>
                     <option th:each="tt : ${tatCaTrangThai}" th:value="${tt.name()}" th:selected="${tt == trangThaiDangChon}" th:text="${tt.nhan}">Trạng thái</option>
@@ -21,6 +21,7 @@
                 <button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1">
                     <span class="material-symbols-outlined text-[18px]">filter_alt</span>Lọc
                 </button>
+                <a class="admin-btn ghost sm" th:href="@{/admin/doi-tra}">Đặt lại</a>
             </form>
         </div>
 

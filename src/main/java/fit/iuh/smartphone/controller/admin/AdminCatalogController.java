@@ -27,8 +27,9 @@ public class AdminCatalogController {
     private final PhienBanSanPhamRepository phienBanRepo;
     private final SanPhamNoiDungRepository noiDungRepo;
 
-    private String execute(String redirect,RedirectAttributes ra,Runnable r){
-        try{r.run();ra.addFlashAttribute("success","Đã lưu thay đổi thành công.");}
+    private String execute(String redirect,RedirectAttributes ra,Runnable r){return execute(redirect,ra,r,"Đã lưu thay đổi thành công.");}
+    private String execute(String redirect,RedirectAttributes ra,Runnable r,String message){
+        try{r.run();ra.addFlashAttribute("success",message);}
         catch(NghiepVuException|DataIntegrityViolationException e){ra.addFlashAttribute("error",e instanceof NghiepVuException?e.getMessage():"Dữ liệu đã được tham chiếu hoặc trùng mã.");}
         return "redirect:"+redirect;
     }
@@ -41,16 +42,16 @@ public class AdminCatalogController {
     @PostMapping("/danh-muc/luu")
     public String luuDanhMuc(@RequestParam(required=false) Integer id,@RequestParam String tenDanhMuc,@RequestParam(required=false)String moTa,
         @RequestParam(required=false)Integer danhMucChaId,@RequestParam(defaultValue="false")boolean hienThi,RedirectAttributes ra){
-        return execute("/admin/danh-muc",ra,()->service.luuDanhMuc(id,tenDanhMuc,moTa,danhMucChaId,hienThi));
+        return execute("/admin/danh-muc",ra,()->service.luuDanhMuc(id,tenDanhMuc,moTa,danhMucChaId,hienThi),id == null ? "Đã thêm danh mục thành công." : "Đã cập nhật danh mục thành công.");
     }
     @PostMapping("/danh-muc/{id}/xoa")
-    public String xoaDanhMuc(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/danh-muc",ra,()->service.xoaDanhMuc(id));}
+    public String xoaDanhMuc(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/danh-muc",ra,()->service.xoaDanhMuc(id),"Đã xóa danh mục thành công.");}
     @PostMapping("/thuong-hieu/luu")
     public String luuThuongHieu(@RequestParam(required=false)Integer id,@RequestParam String tenThuongHieu,@RequestParam(required=false)String logoUrl,RedirectAttributes ra){
-        return execute("/admin/danh-muc",ra,()->service.luuThuongHieu(id,tenThuongHieu,logoUrl));
+        return execute("/admin/danh-muc",ra,()->service.luuThuongHieu(id,tenThuongHieu,logoUrl),id == null ? "Đã thêm thương hiệu thành công." : "Đã cập nhật thương hiệu thành công.");
     }
     @PostMapping("/thuong-hieu/{id}/xoa")
-    public String xoaThuongHieu(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/danh-muc",ra,()->service.xoaThuongHieu(id));}
+    public String xoaThuongHieu(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/danh-muc",ra,()->service.xoaThuongHieu(id),"Đã xóa thương hiệu thành công.");}
     @GetMapping("/san-pham")
     public String dsSanPham(@RequestParam(defaultValue="")String q,@RequestParam(required=false)Integer danhMucId,
         @RequestParam(required=false)Integer thuongHieuId,@RequestParam(required=false)TrangThaiSanPham trangThai,Model model){
@@ -146,7 +147,7 @@ public class AdminCatalogController {
     }
 
     @PostMapping("/san-pham/{id}/anh-upload")
-    public String uploadAnh(@PathVariable Long id,@RequestParam("anh") org.springframework.web.multipart.MultipartFile anh,RedirectAttributes ra){
-        return execute("/admin/san-pham/"+id,ra,()->service.taiAnh(id,anh));
+    public String uploadAnh(@PathVariable Long id,@RequestParam("anh") org.springframework.web.multipart.MultipartFile[] anh,RedirectAttributes ra){
+        return execute("/admin/san-pham/"+id+"#content",ra,()->service.taiNhieuAnh(id,anh));
     }
 }
