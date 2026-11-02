@@ -1,12 +1,25 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <body>
-<!-- Luoi the goi y san pham: th:replace="~{fragments/goi-y :: luoi('Tieu de', ${ds})}" -->
+<!-- Bang chuyen goi y san pham: th:replace="~{fragments/goi-y :: luoi('Tieu de', ${ds})}".
+     Hien 4 the (dien thoai 2), nhieu hon thi keo ngang hoac bam nut mui ten. -->
 <section th:fragment="luoi(tieuDe, ds)" th:unless="${#lists.isEmpty(ds)}" class="mt-8 bg-surface-container-lowest rounded-2xl shadow-sm p-6">
-    <h2 class="font-display font-bold text-[20px] mb-5" th:text="${tieuDe}">Sản phẩm tương tự</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="flex items-center justify-between gap-3 mb-5">
+        <h2 class="font-display font-bold text-[20px]" th:text="${tieuDe}">Sản phẩm tương tự</h2>
+        <div data-goi-y-nut class="hidden gap-2">
+            <button type="button" data-huong="-1" aria-label="Xem sản phẩm trước"
+                    class="w-9 h-9 rounded-full border border-outline-variant/60 flex items-center justify-center hover:border-primary hover:text-primary disabled:opacity-30 disabled:pointer-events-none">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <button type="button" data-huong="1" aria-label="Xem sản phẩm tiếp"
+                    class="w-9 h-9 rounded-full border border-outline-variant/60 flex items-center justify-center hover:border-primary hover:text-primary disabled:opacity-30 disabled:pointer-events-none">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+        </div>
+    </div>
+    <div data-goi-y-bang class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2">
         <a th:each="g : ${ds}" th:href="@{/products/{id}(id=${g.id()})}"
-           class="group rounded-xl border border-outline-variant/40 p-3 flex flex-col hover:border-primary transition">
+           class="group shrink-0 snap-start basis-[calc((100%_-_1rem)/2)] lg:basis-[calc((100%_-_3rem)/4)] rounded-xl border border-outline-variant/40 p-3 flex flex-col hover:border-primary transition">
             <div class="aspect-square rounded-lg bg-surface-container-low flex items-center justify-center overflow-hidden">
                 <img th:if="${g.anhDaiDien() != null}" th:src="${g.anhDaiDien()}" th:alt="${g.tenSanPham()}" loading="lazy" class="w-full h-full object-contain">
                 <span th:unless="${g.anhDaiDien() != null}" class="material-symbols-outlined text-outline text-[40px]">smartphone</span>
@@ -17,6 +30,27 @@
                  th:text="${g.giaBanMin() != null} ? 'Từ ' + ${#numbers.formatDecimal(g.giaBanMin(), 1, 'POINT', 0, 'COMMA')} + '₫' : 'Liên hệ'">Từ 0₫</div>
         </a>
     </div>
+    <script>
+        (function (khoi) {
+            var bang = khoi.querySelector('[data-goi-y-bang]');
+            var nut = khoi.querySelector('[data-goi-y-nut]');
+            var truoc = nut.querySelector('[data-huong="-1"]'), sau = nut.querySelector('[data-huong="1"]');
+            var capNhat = function () {
+                var conCuon = bang.scrollWidth - bang.clientWidth > 1;
+                nut.classList.toggle('hidden', !conCuon);
+                nut.classList.toggle('flex', conCuon);
+                truoc.disabled = bang.scrollLeft <= 1;
+                sau.disabled = bang.scrollLeft + bang.clientWidth >= bang.scrollWidth - 1;
+            };
+            nut.addEventListener('click', function (e) {
+                var b = e.target.closest('button');
+                if (b) { bang.scrollBy({left: Number(b.dataset.huong) * bang.clientWidth}); }
+            });
+            bang.addEventListener('scroll', capNhat, {passive: true});
+            window.addEventListener('resize', capNhat);
+            capNhat();
+        })(document.currentScript.closest('section'));
+    </script>
 </section>
 </body>
 </html>
