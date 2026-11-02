@@ -3,6 +3,7 @@ package fit.iuh.smartphone.service;
 import fit.iuh.smartphone.entity.SanPham;
 import fit.iuh.smartphone.entity.SanPhamNoiDung;
 import fit.iuh.smartphone.entity.TrangThaiSanPham;
+import fit.iuh.smartphone.repository.OutboxEventRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
 import fit.iuh.smartphone.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,11 +12,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,11 +40,17 @@ import java.util.stream.Collectors;
 public class NoiDungVectorService {
 
     private static final Logger log = LoggerFactory.getLogger(NoiDungVectorService.class);
+    /** Su kien outbox khi admin sua / an san pham hoac noi dung (ghi tu AdminCatalogService). */
+    public static final String SAN_PHAM_THAY_DOI = "PRODUCT_CHANGED";
     private static final int SO_TAI_LIEU_MOI_LO = 20;
+    private static final int SO_LAN_THU_TOI_DA = 5;
+    private static final int SO_SU_KIEN_MOI_LUOT = 20;
+    private static final LocalDateTime MOC_DAU = LocalDateTime.of(2000, 1, 1, 0, 0);
 
     private final SanPhamRepository sanPhamRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
     private final VectorStore vectorStore;
+    private final OutboxEventRepository outboxRepository;
 
     /** Id vector cua 1 san pham. */
     public static String idVector(Long sanPhamId) {
@@ -87,6 +97,38 @@ public class NoiDungVectorService {
         log.info("Da nap {} san pham, {} chinh sach vao vector store, xoa {} san pham khong ban",
                 dangBan.size(), soChinhSach.size(), daAn.size());
         return dangBan.size();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> timSuKienCanDongBo() {
+        return outboxRepository.timCanGui(List.of(SAN_PHAM_THAY_DOI), MOC_DAU, SO_LAN_THU_TOI_DA,
+                PageRequest.of(0, SO_SU_KIEN_MOI_LUOT));
+    }
+
+    /**
+     * Nhung lai 1 san pham theo su kien outbox: dang ban thi ghi de vector, khong ban thi xoa. Khoa dong outbox de
+     * listener va job khong xu ly trung; loi thi nem ra de ghi so lan thu.
+     */
+    @Transactional
+    public void xuLySuKien(Long suKienId) {
+        var suKien = outboxRepository.khoaTheoId(suKienId).orElseThrow();
+        if (suKien.getNgayXuLy() != null) {
+            return;
+        }
+        var sanPhamId = suKien.getAggregateId();
+        var sp = sanPhamRepository.findById(sanPhamId).orElse(null);
+        if (sp != null && sp.getTrangThai() == TrangThaiSanPham.DANG_BAN) {
+            var nd = noiDungRepository.findBySanPhamIdIn(List.of(sanPhamId)).stream().findFirst().orElse(null);
+            vectorStore.add(List.of(taoTaiLieu(sp, nd)));
+        } else {
+            vectorStore.delete(List.of(idVector(sanPhamId)));
+        }
+        suKien.setNgayXuLy(LocalDateTime.now());
+    }
+
+    @Transactional
+    public void ghiThatBai(Long suKienId) {
+        outboxRepository.findById(suKienId).ifPresent(e -> e.setSoLanThu(e.getSoLanThu() + 1));
     }
 
     private static Document taoTaiLieu(SanPham sp, SanPhamNoiDung nd) {

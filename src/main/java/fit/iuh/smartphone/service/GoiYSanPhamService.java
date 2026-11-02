@@ -2,12 +2,16 @@ package fit.iuh.smartphone.service;
 
 import fit.iuh.smartphone.config.VectorJdbc;
 import fit.iuh.smartphone.dto.SanPhamCardView;
+import fit.iuh.smartphone.entity.TrangThaiDonHang;
+import fit.iuh.smartphone.repository.ChiTietDonHangRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +29,7 @@ public class GoiYSanPhamService {
     /** Lay du hon so can hien thi vi co the bi loai do het hang / ngung ban. */
     private static final int HE_SO_LAY_THEM = 3;
     private static final long TAM_NGHI_MS = 60_000;
+    private static final int SO_NGAY_BAN_CHAY = 90;
 
     private static final String SQL_TUONG_TU = """
             SELECT (v.metadata->>'productId')::bigint
@@ -48,6 +53,7 @@ public class GoiYSanPhamService {
 
     private final VectorJdbc vectorJdbc;
     private final CatalogService catalogService;
+    private final ChiTietDonHangRepository chiTietRepository;
     private volatile long nghiDen = 0;
 
     /** Goi y theo cac san pham vua xem (tu tracking). Chua xem gi thi tra rong. */
@@ -70,6 +76,16 @@ public class GoiYSanPhamService {
             nghiDen = System.currentTimeMillis() + TAM_NGHI_MS;
             return List.of();
         }
+    }
+
+    /** Du phong khi chua co du lieu xem / pgvector loi: ban nhieu nhat 90 ngay qua, con ban va con hang. */
+    public List<SanPhamCardView> banChay(int soLuong) {
+        var ids = chiTietRepository.timSanPhamBanChay(LocalDateTime.now().minusDays(SO_NGAY_BAN_CHAY),
+                TrangThaiDonHang.DA_HUY, PageRequest.of(0, soLuong * HE_SO_LAY_THEM));
+        return catalogService.theoDanhSachId(ids).stream()
+                .filter(the -> the.tongTon() > 0)
+                .limit(soLuong)
+                .toList();
     }
 
     /** San pham gan nghia nhat cung nhom (dien thoai / phu kien), da loc con ban va con hang. */

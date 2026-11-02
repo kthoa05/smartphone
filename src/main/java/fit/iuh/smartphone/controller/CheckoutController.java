@@ -47,6 +47,7 @@ public class CheckoutController {
     private final DatHangService datHangService;
     private final KhuyenMaiService khuyenMaiService;
     private final DiaChiGiaoHangRepository diaChiRepository;
+    private final TrackingService trackingService;
 
     @GetMapping
     public String trangDatHang(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session,
@@ -91,6 +92,7 @@ public class CheckoutController {
                        @ModelAttribute("form") DatHangForm form, BindingResult br,
                        @RequestParam(defaultValue = "cap-nhat") String hanhDong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
+                       @CookieValue(name = TrackingController.COOKIE_TAT, required = false) String caiDatTracking,
                        HttpSession session, Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) { // vd bam Back quay lai trang da dat xong
             ra.addFlashAttribute("error", "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng");
@@ -114,7 +116,8 @@ public class CheckoutController {
             } else if (hanhDong.equals("bo-ma")) {
                 form.setMaKhuyenMai(null);
             } else if (hanhDong.equals("dat-hang")) {
-                return datHang(user, khach, form, br, muaNgay, session, model);
+                var ghiTracking = !TrackingController.GIA_TRI_TAT.equals(caiDatTracking);
+                return datHang(user, khach, form, br, muaNgay, ghiTracking, session, model);
             }
         } catch (NghiepVuException | NumberFormatException e) {
             model.addAttribute("error", e.getMessage());
@@ -130,7 +133,7 @@ public class CheckoutController {
     }
 
     private String datHang(TaiKhoanPrincipal user, KhachHang khach, DatHangForm form, BindingResult br, boolean muaNgay,
-                           HttpSession session, Model model) {
+                           boolean ghiTracking, HttpSession session, Model model) {
         kiemTraForm(form, br);
         if (br.hasErrors()) {
             model.addAttribute("error", "Vui lòng kiểm tra lại thông tin đặt hàng");
@@ -142,6 +145,9 @@ public class CheckoutController {
                 gioHangService.xoaMuaNgay(session);
             } else {
                 gioHangService.lamTrong(session);
+            }
+            if (ghiTracking) {
+                trackingService.ghiMuaHang(user.getId(), session.getId());
             }
             return "redirect:/checkout/thanh-cong/" + don.getMaDonHang();
         } catch (NghiepVuException e) {
