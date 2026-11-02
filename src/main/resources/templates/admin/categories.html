@@ -14,8 +14,8 @@
         </div>
     </div>
 
-    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
-    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+    <div th:if="${success}" th:text="${success}" class="admin-flash success" data-auto-dismiss="6500"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error" data-auto-dismiss="9000"></div>
 
     <div class="admin-columns">
         <section class="admin-panel">

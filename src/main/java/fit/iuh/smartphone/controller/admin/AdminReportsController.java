@@ -18,6 +18,7 @@ import java.time.LocalDate;
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminReportsController {
+    public record RevenuePeak(String label,java.math.BigDecimal amount,long orderCount) {}
     private final AdminReportService reports;
     private final DanhMucRepository danhMucRepo;
     private final ThuongHieuRepository thuongHieuRepo;
@@ -39,7 +40,20 @@ public class AdminReportsController {
     public String revenue(@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
        @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate den,
        @RequestParam(defaultValue="NGAY")String nhom,Model m){
-        var p=common(m,tu,den,nhom);m.addAttribute("report",reports.revenue(p));return "admin/report-revenue";
+        var p=common(m,tu,den,nhom);
+        var r=reports.revenue(p);
+        m.addAttribute("report",r);
+        m.addAttribute("singleDay",p.from().equals(p.to()) && "NGAY".equals(p.group()));
+        m.addAttribute("averageRevenue",r.count()>0?r.total().divide(java.math.BigDecimal.valueOf(r.count()),0,java.math.RoundingMode.HALF_UP):java.math.BigDecimal.ZERO);
+        var active=new java.util.ArrayList<RevenuePeak>();
+        for(int i=0;i<r.series().labels().size();i++){
+            if(r.series().values().get(i).signum()>0)
+                active.add(new RevenuePeak(r.series().labels().get(i),r.series().values().get(i),r.orderCounts().get(i)));
+        }
+        active.sort(java.util.Comparator.comparing(RevenuePeak::amount).reversed());
+        m.addAttribute("revenuePeaks",active.stream().limit(5).toList());
+        m.addAttribute("activePeriods",active.size());
+        return "admin/report-revenue";
     }
     @GetMapping("/thong-ke/ban-chay")
     public String top(@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
@@ -54,6 +68,8 @@ public class AdminReportsController {
         m.addAttribute("topNames",rows.stream().map(AdminReportService.TopProduct::ten).toList());
         m.addAttribute("topQuantities",rows.stream().map(AdminReportService.TopProduct::quantity).toList());
         m.addAttribute("topTotalQuantity",rows.stream().mapToLong(AdminReportService.TopProduct::quantity).sum());
+        m.addAttribute("topRevenue",rows.stream().map(AdminReportService.TopProduct::revenue).reduce(java.math.BigDecimal.ZERO,java.math.BigDecimal::add));
+        m.addAttribute("topAverageQuantity",rows.isEmpty()?0:Math.round(rows.stream().mapToLong(AdminReportService.TopProduct::quantity).sum()*1.0/rows.size()));
         return "admin/report-top";
     }
 }

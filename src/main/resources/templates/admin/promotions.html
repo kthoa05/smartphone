@@ -115,9 +115,9 @@
                     <option th:each="s:${trangThais}" th:value="${s}" th:selected="${trangThai==s}" th:text="${s}"></option>
                 </select>
             </div>
-            <button class="admin-btn">Lọc</button>
+            <div class="filter-actions"><button class="admin-btn">Lọc</button><a class="admin-btn ghost" href="/admin/khuyen-mai">Đặt lại</a></div>
         </form>
-        <table class="admin-table">
+        <div class="admin-table-scroll"><table class="admin-table promotion-table">
             <thead>
             <tr>
                 <th>Chương trình</th>
@@ -134,7 +134,7 @@
                 <td>
                     <strong th:text="${k.maKhuyenMai}"></strong>
                     <div class="subtext" th:text="${k.tenKhuyenMai}"></div>
-                    <div class="subtext" th:text="${k.moTa}"></div>
+                    <div class="subtext promotion-desc" th:if="${k.moTa != null and !k.moTa.isBlank()}" th:text="${k.moTa}" th:title="${k.moTa}"></div>
                 </td>
                 <td>
                     <strong th:text="${#numbers.formatDecimal(k.giaTriGiam, 1, 'POINT', 0, 'COMMA') + (k.loaiGiam.name() == 'PHAN_TRAM' ? '%' : ' ₫')}"></strong>
@@ -154,7 +154,7 @@
                         <span th:text="${#temporals.format(k.ngayKetThuc,'dd/MM/yyyy HH:mm')}"></span>
                     </div>
                 </td>
-                <td th:text="${k.soLuotDaDung + ' / ' + k.soLuotToiDa}"></td>
+                <td class="nowrap" th:text="${k.soLuotDaDung + ' / ' + k.soLuotToiDa}"></td>
                 <td>
                     <span class="tag" th:classappend="${k.trangThai.name() == 'DANG_CHAY' ? 'green' : 'orange'}" th:text="${k.trangThai}"></span>
                 </td>
@@ -262,7 +262,7 @@
                 <td colspan="7" class="empty">Không có voucher phù hợp</td>
             </tr>
             </tbody>
-        </table>
+        </table></div>
     </section>
 </main>
 </body>

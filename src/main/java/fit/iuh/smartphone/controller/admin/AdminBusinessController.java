@@ -62,7 +62,16 @@ public class AdminBusinessController {
     @PostMapping("/khuyen-mai/{id}/xoa")
     public String xoaKhuyenMai(@PathVariable Long id,RedirectAttributes ra){return execute("/admin/khuyen-mai",ra,()->service.xoaKhuyenMai(id));}
     @GetMapping("/hang-thanh-vien")
-    public String hang(Model m){m.addAttribute("hangs",hangRepo.findAllByOrderByThuTuAsc());return "admin/tiers";}
+    public String hang(Model m){
+        var list=hangRepo.findAllByOrderByThuTuAsc();
+        m.addAttribute("hangs",list);
+        var max=list.stream().max(java.util.Comparator.comparingInt(HangThanhVien::getThuTu));
+        m.addAttribute("nextTierOrder",max.map(h->h.getThuTu()+1).orElse(1));
+        m.addAttribute("maxTierThreshold",max.map(HangThanhVien::getTongTienToiThieu).orElse(BigDecimal.ZERO));
+        m.addAttribute("suggestedThreshold",max.map(h->h.getTongTienToiThieu().add(BigDecimal.ONE)).orElse(BigDecimal.ZERO));
+        m.addAttribute("highestTierName",max.map(HangThanhVien::getTenHang).orElse("Chưa có"));
+        return "admin/tiers";
+    }
     @PostMapping("/hang-thanh-vien/luu")
     public String luuHang(@RequestParam(required=false)Integer id,@RequestParam String maHang,@RequestParam String tenHang,
         @RequestParam Integer thuTu,@RequestParam BigDecimal tongTienToiThieu,@RequestParam(required=false)String moTaQuyenLoi,RedirectAttributes ra){

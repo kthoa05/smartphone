@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Chi tiết sản phẩm')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('san-pham')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Chi tiết sản phẩm')}"></header>
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Chi tiết sản phẩm</h1>
+            <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
+        </div>
+    </div>
+    <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
+    <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
+    <div class="admin-product-notice">
+    <div class="admin-flash" th:if="${sp.trangThai.name() != 'DANG_BAN'}"
+     style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;margin-bottom:16px">
+    <strong>Sản phẩm chưa hiển thị với khách hàng.</strong>
+    Thêm ít nhất một phiên bản có giá và bật "Đang bán", sau đó chuyển Trạng thái sản phẩm thành <b>DANG_BAN</b> và bấm Lưu thay đổi.
+    Danh mục (kể cả danh mục cha) cũng phải bật "Hiển thị".
+</div>
+<div class="admin-flash success" th:if="${sp.trangThai.name() == 'DANG_BAN'}" style="margin-bottom:16px">
+    <strong>Đang bán trên Customer.</strong>
+    <a th:href="@{/products/{id}(id=${sp.id})}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">Xem sản phẩm bên Customer ↗</a>
+</div>
+    </div>
+
+    <div class="admin-tabs">
+        <a th:href="@{/admin/san-pham}">← Trở về sản phẩm</a>
+        <a class="active" href="#edit">Chỉnh sửa thông tin</a>
+        <a href="#variants">Giá & tồn kho</a>
+        <a href="#content">Ảnh & mô tả</a>
+    </div>
+
+<section class="admin-panel" id="edit">
+        <h2 th:text="${'Sản phẩm ' + sp.maSanPham}"></h2>
+        <form class="admin-form" th:action="@{/admin/san-pham/luu}" method="post">
+            <input type="hidden" name="id" th:value="${sp.id}">
+            <div class="field">
+                <label for="sp-maSanPham">Mã sản phẩm</label>
+                <input name="maSanPham" th:value="${sp.maSanPham}" required id="sp-maSanPham">
+            </div>
+            <div class="field wide">
+                <label for="sp-tenSanPham">Tên</label>
+                <input name="tenSanPham" th:value="${sp.tenSanPham}" required id="sp-tenSanPham">
+            </div>
+            <div class="field">
+                <label for="sp-danhMucId">Danh mục</label>
+                <select name="danhMucId" id="sp-danhMucId">
+                    <option th:each="d:${danhMucs}" th:value="${d.id}" th:selected="${d.id == sp.danhMuc.id}" th:text="${d.tenDanhMuc}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sp-thuongHieuId">Thương hiệu</label>
+                <select name="thuongHieuId" id="sp-thuongHieuId">
+                    <option th:each="h:${thuongHieus}" th:value="${h.id}" th:selected="${h.id == sp.thuongHieu.id}" th:text="${h.tenThuongHieu}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sp-phanLoai">Phân loại</label>
+                <select name="phanLoai" id="sp-phanLoai">
+                    <option value="">Phụ kiện</option>
+                    <option th:each="v:${phanLoais}" th:selected="${sp.phanLoai == v}" th:value="${v}" th:text="${v}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sp-trangThai">Trạng thái</label>
+                <select name="trangThai" id="sp-trangThai">
+                    <option th:each="v:${trangThais}" th:value="${v}" th:selected="${sp.trangThai==v}" th:text="${v}"></option>
+                </select>
+            </div>
+            <button class="admin-btn">Lưu thay đổi</button>
+        </form>
+    </section>
+    <section class="admin-panel" id="variants">
+        <h2>Phiên bản • Giá • Tồn kho</h2>
+        <p class="panel-note">Mỗi phiên bản có SKU duy nhất. Không thể xóa phiên bản đã có đơn hàng.</p>
+        <form th:action="@{/admin/san-pham/{id}/phien-ban/luu(id=${sp.id})}" method="post" class="admin-form">
+            <div class="field">
+                <label for="new-sku">SKU</label>
+                <input name="sku" required maxlength="50" id="new-sku">
+            </div>
+            <div class="field">
+                <label for="new-mauSac">Màu sắc</label>
+                <input name="mauSac" required maxlength="50" id="new-mauSac">
+            </div>
+            <div class="field">
+                <label for="new-ram">RAM</label>
+                <input name="ram" maxlength="20" id="new-ram">
+            </div>
+            <div class="field">
+                <label for="new-dungLuong">Dung lượng</label>
+                <input name="dungLuong" maxlength="20" id="new-dungLuong">
+            </div>
+            <div class="field">
+                <label for="new-gia">Giá gốc (₫)</label>
+                <input name="gia" type="number" min="1" step="1" required id="new-gia">
+            </div>
+            <div class="field">
+                <label for="new-giaGiam">Giá giảm (₫)</label>
+                <input name="giaGiam" type="number" min="0" step="1" id="new-giaGiam"
+                       placeholder="Để trống nếu không giảm">
+            </div>
+            <div class="field">
+                <label for="new-soLuongTon">Số lượng tồn</label>
+                <input name="soLuongTon" type="number" min="0" step="1" value="0" required id="new-soLuongTon">
+            </div>
+            <div class="field check">
+                <input type="checkbox" id="pb-dangban" name="dangBan" value="true" checked>
+                <label for="pb-dangban">Đang bán</label>
+            </div>
+            <button class="admin-btn">+ Thêm phiên bản</button>
+        </form>
+        <table class="admin-table" style="margin-top:20px">
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Phiên bản</th>
+                <th>Giá</th>
+                <th>Giá giảm</th>
+                <th>Tồn</th>
+                <th>Trạng thái</th>
+                <th>Cập nhật</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v:${phienBans}">
+                <td th:text="${v.sku}"></td>
+                <td th:text="${v.mauSac+' · '+(v.ram?:'—')+' · '+(v.dungLuong?:'—')}"></td>
+                <td th:text="${#numbers.formatDecimal(v.gia,1,'POINT',0,'COMMA')}+' ₫'"></td>
+                <td th:text="${v.giaGiam != null?#numbers.formatDecimal(v.giaGiam,1,'POINT',0,'COMMA')+' ₫':'—'}"></td>
+                <td th:text="${v.soLuongTon}"></td>
+                <td><span class="tag" th:classappend="${v.dangBan ? 'green' : 'slate'}" th:text="${v.dangBan?'Đang bán':'Đã tắt'}"></span></td>
+                <td>
+                    <details class="editor">
+                        <summary>Sửa / Xóa</summary>
+                        <form th:action="@{/admin/san-pham/{id}/phien-ban/luu(id=${sp.id})}" method="post" class="admin-form"
+                              th:id="${'variant-save-' + v.id}">
+                            <input type="hidden" name="phienBanId" th:value="${v.id}">
+                            <div class="field">
+                                <label th:for="${'edit-sku-' + v.id}">SKU</label>
+                                <input name="sku" th:value="${v.sku}" required th:id="${'edit-sku-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-mauSac-' + v.id}">Màu</label>
+                                <input name="mauSac" th:value="${v.mauSac}" required th:id="${'edit-mauSac-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-ram-' + v.id}">RAM</label>
+                                <input name="ram" th:value="${v.ram}" th:id="${'edit-ram-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-dungLuong-' + v.id}">Dung lượng</label>
+                                <input name="dungLuong" th:value="${v.dungLuong}" th:id="${'edit-dungLuong-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-gia-' + v.id}">Giá</label>
+                                <input type="number" min="1" step="1" name="gia" th:value="${v.gia}" required th:id="${'edit-gia-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-giaGiam-' + v.id}">Giá giảm</label>
+                                <input type="number" min="0" step="1" name="giaGiam" th:value="${v.giaGiam}" th:id="${'edit-giaGiam-' + v.id}">
+                            </div>
+                            <div class="field">
+                                <label th:for="${'edit-soLuongTon-' + v.id}">Tồn kho</label>
+                                <input type="number" min="0" name="soLuongTon" th:value="${v.soLuongTon}" required th:id="${'edit-soLuongTon-' + v.id}">
+                            </div>
+                            <div class="field check">
+                                <input type="checkbox" name="dangBan" value="true" th:checked="${v.dangBan}" th:id="${'edit-dangBan-' + v.id}">
+                                <label th:for="${'edit-dangBan-' + v.id}">Đang bán</label>
+                            </div>
+                        </form>
+                        <div class="editor-actions variant-actions">
+                            <button type="submit" class="admin-btn sm"
+                                    th:attr="form=${'variant-save-' + v.id}">Lưu phiên bản</button>
+                            <form th:action="@{/admin/san-pham/{id}/phien-ban/{vid}/xoa(id=${sp.id},vid=${v.id})}"
+                                  method="post"
+                                  data-confirm="Chỉ xóa được phiên bản chưa từng phát sinh đơn.">
+                                <button type="submit" class="admin-btn danger sm">Xóa phiên bản</button>
+                            </form>
+                        </div>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="admin-panel" id="content">
+        <h2>Nội dung sản phẩm · MongoDB</h2>
+        <form
+                th:action="@{/admin/san-pham/{id}/anh-upload(id=${sp.id})}"
+                method="post"
+                enctype="multipart/form-data"
+                class="admin-form"
+                style="padding-bottom:18px">
+            <div class="field">
+                <label for="content-anh">Tải nhiều ảnh sản phẩm JPG / PNG (tối đa 10 MB/ảnh)</label>
+                <input type="file" accept="image/jpeg,image/png" name="anh" multiple required id="content-anh">
+                <div id="upload-file-list" class="upload-file-list" aria-live="polite"></div>
+                <small class="subtext">Có thể chọn nhiều ảnh cùng lúc (JPG/PNG, mỗi ảnh tối đa 10 MB; tối đa 12 ảnh/sản phẩm).</small>
+            </div>
+            <button class="admin-btn">Tải các ảnh đã chọn</button>
+        </form>
+        <div class="product-preview" th:if="${noiDung != null and noiDung.hinhAnh != null and !noiDung.hinhAnh.isEmpty()}">
+            <img th:each="src:${noiDung.hinhAnh}" th:src="${src}" class="product-thumb" alt="Ảnh sản phẩm">
+        </div>
+        <form id="content-save-form" th:action="@{/admin/san-pham/{id}/noi-dung(id=${sp.id})}"
+              th:data-ajax-url="@{/admin/san-pham/{id}/noi-dung/ajax(id=${sp.id})}"
+              th:data-had-images="${noiDung != null and noiDung.hinhAnh != null and !noiDung.hinhAnh.isEmpty()}"
+              method="post" class="admin-form">
+            <div class="field full">
+                <label for="content-moTa">Mô tả chi tiết</label>
+                <textarea name="moTa" rows="6" th:text="${moTa != null ? moTa : (noiDung != null ? noiDung.moTa : '')}" id="content-moTa"></textarea>
+            </div>
+            <div class="field full">
+                <label for="content-anhUrls">Danh sách URL hình ảnh</label>
+                <textarea rows="5" name="anhUrls" th:text="${anhUrls}" id="content-anhUrls"></textarea>
+            </div>
+            <button type="submit" class="admin-btn">Lưu nội dung & ảnh</button>
+        </form>
+        <div id="content-save-feedback" class="admin-flash" role="status" aria-live="polite" hidden></div>
+    </section>
+</main>
+</body>
+</html>

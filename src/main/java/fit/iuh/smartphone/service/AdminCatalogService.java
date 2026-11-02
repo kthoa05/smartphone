@@ -119,6 +119,35 @@ public class AdminCatalogService {
         var saved=noiDungRepo.save(nd);
         sp.setNoiDungId(saved.getId());sanPhamRepo.save(sp);
     }
+    /** Tải nhiều ảnh trong một lần: kiểm tra tất cả trước, dọn tệp mới nếu lưu gặp lỗi. */
+    public void taiNhieuAnh(Long sanPhamId, org.springframework.web.multipart.MultipartFile[] files){
+        if(files==null || files.length==0) throw new NghiepVuException("Vui lòng chọn ảnh để tải lên.");
+        var sp=sanPhamRepo.findById(sanPhamId).orElseThrow(()->new NghiepVuException("Không tìm thấy sản phẩm."));
+        var nd=noiDungRepo.findBySanPhamId(sanPhamId).orElseGet(SanPhamNoiDung::new);
+        var urls=new ArrayList<>(nd.getHinhAnh()==null?List.<String>of():nd.getHinhAnh());
+        if(urls.size()+files.length>12) throw new NghiepVuException("Một sản phẩm tối đa 12 ảnh; hiện có "+urls.size()+" ảnh.");
+        for(var file:files){
+            if(file==null || file.isEmpty()) throw new NghiepVuException("Có ảnh trống trong danh sách chọn.");
+            var type=uploadService.nhanDien(file);
+            if(type!=LuuTepService.LoaiTep.ANH_JPG && type!=LuuTepService.LoaiTep.ANH_PNG)
+                throw new NghiepVuException("Chỉ hỗ trợ JPG/PNG.");
+            var err=uploadService.kiemTra(file,org.springframework.util.unit.DataSize.ofMegabytes(10),org.springframework.util.unit.DataSize.ofMegabytes(1));
+            if(err!=null) throw new NghiepVuException(err);
+        }
+        var uploaded=new ArrayList<String>();
+        try {
+            for(var file:files){
+                var saved=uploadService.luu(file,java.nio.file.Path.of("san-pham",sanPhamId.toString()));
+                uploaded.add(saved.getUrl());
+            }
+            urls.addAll(uploaded);
+            nd.setSanPhamId(sanPhamId);nd.setMaSanPham(sp.getMaSanPham());nd.setHinhAnh(urls);
+            var saved=noiDungRepo.save(nd);sp.setNoiDungId(saved.getId());sanPhamRepo.save(sp);
+        }catch(RuntimeException ex){
+            for(String url:uploaded) try{uploadService.xoa(url);}catch(RuntimeException ignored){}
+            throw ex;
+        }
+    }
     public void taiAnh(Long sanPhamId, org.springframework.web.multipart.MultipartFile file){
         if(file==null||file.isEmpty())throw new NghiepVuException("Vui lòng chọn ảnh để tải lên.");
         var loai=uploadService.nhanDien(file);

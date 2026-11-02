@@ -39,7 +39,7 @@
                     <option value="false" th:selected="${hienThi != null and !hienThi}">Đã ẩn</option>
                 </select>
             </div>
-            <button class="admin-btn">Lọc đánh giá</button>
+            <div class="filter-actions"><button class="admin-btn">Lọc đánh giá</button><a class="admin-btn ghost" href="/admin/danh-gia">Đặt lại</a></div>
         </form>
     </section>
 
@@ -47,7 +47,7 @@
         <h2>Danh sách đánh giá</h2>
         <p class="panel-note">Để giữ tính xác thực, Admin chỉ duyệt hiển thị/ẩn; không sửa điểm sao hoặc tạo đánh giá thay khách.</p>
 
-        <table class="admin-table">
+        <div class="admin-table-scroll"><table class="admin-table review-table">
             <thead>
             <tr>
                 <th>Mã đánh giá</th>
@@ -69,7 +69,7 @@
                 <td>
                     <span style="color:#e6a12a" th:text="${r.soSao}+' ★'"></span>
                 </td>
-                <td style="min-width:250px;max-width:420px;white-space:normal" th:text="${r.binhLuan}"></td>
+                <td class="review-comment" th:text="${r.binhLuan}"></td>
                 <td th:text="${#temporals.format(r.ngayTao,'dd/MM/yyyy HH:mm')}"></td>
                 <td>
                     <span class="tag" th:classappend="${r.hienThi}?'green':'red'" th:text="${r.hienThi?'Công khai':'Đã ẩn'}"></span>
@@ -93,7 +93,7 @@
                 <td colspan="7" class="empty">Không có đánh giá phù hợp</td>
             </tr>
             </tbody>
-        </table>
+        </table></div>
     </section>
 </main>
 </body>

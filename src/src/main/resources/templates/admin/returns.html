@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/admin-layout :: head('Duyệt đổi trả')}"></head>
+<body class="bg-surface text-on-surface">
+<aside th:replace="~{fragments/admin-layout :: sidebar('doi-tra')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Duyệt đổi / trả hàng')}"></header>
+
+<main class="pl-64 pt-16 min-h-screen">
+    <div class="p-6">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3 consistent-heading">
+            <div>
+                <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+                <h1 class="font-display font-extrabold text-[29px]">Duyệt yêu cầu đổi / trả</h1>
+                <p class="text-[13px] text-on-surface-variant">Kiểm tra minh chứng, duyệt yêu cầu, nhận lại hàng và hoàn tất xử lý.</p>
+            </div>
+            <form method="get" th:action="@{/admin/doi-tra}" class="flex items-center gap-2 flex-wrap justify-end">
+                <select name="trangThai" class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[14px]">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="tt : ${tatCaTrangThai}" th:value="${tt.name()}" th:selected="${tt == trangThaiDangChon}" th:text="${tt.nhan}">Trạng thái</option>
+                </select>
+                <button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[18px]">filter_alt</span>Lọc
+                </button>
+                <a class="admin-btn ghost sm" th:href="@{/admin/doi-tra}">Đặt lại</a>
+            </form>
+        </div>
+
+        <div th:if="${success}" class="mb-4 rounded-xl bg-[#e7f6ec] text-[#0f7a3d] px-4 py-3 text-[14px]" th:text="${success}"></div>
+        <div th:if="${error}" class="mb-4 rounded-xl bg-error-container text-on-error-container px-4 py-3 text-[14px]" th:text="${error}"></div>
+
+        <section class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+            <table class="w-full text-left text-[14px]">
+                <thead class="bg-surface-container-low text-[12px] uppercase tracking-wide text-on-surface-variant">
+                <tr>
+                    <th class="px-4 py-3">Mã yêu cầu</th>
+                    <th class="px-4 py-3">Đơn hàng</th>
+                    <th class="px-4 py-3">Sản phẩm</th>
+                    <th class="px-4 py-3">Loại</th>
+                    <th class="px-4 py-3">Ngày gửi</th>
+                    <th class="px-4 py-3">Trạng thái</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/40">
+                <tr th:each="yc : ${trangYeuCau.content}" class="hover:bg-surface-container-low/60">
+                    <td class="px-4 py-3 font-bold text-primary" th:text="'#' + ${yc.maYeuCau}">#YC</td>
+                    <td class="px-4 py-3">
+                        <a th:href="@{/admin/don-hang/{ma}(ma=${yc.chiTietDonHang.donHang.maDonHang})}" class="font-semibold text-primary hover:underline" th:text="'#' + ${yc.chiTietDonHang.donHang.maDonHang}">#DH</a>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold" th:text="${yc.chiTietDonHang.tenSanPham}">Sản phẩm</div>
+                        <div class="text-[12px] text-on-surface-variant" th:text="${yc.chiTietDonHang.nhanPhienBan} + ' - SL ' + ${yc.soLuong}">Phiên bản</div>
+                    </td>
+                    <td class="px-4 py-3" th:text="${yc.loai.nhan}">Đổi</td>
+                    <td class="px-4 py-3 tabular-nums" th:text="${#temporals.format(yc.ngayGui, 'HH:mm dd/MM/yyyy')}">--</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex px-2.5 py-1 rounded-full text-[12px] font-semibold bg-primary-fixed text-on-primary-fixed-variant" th:text="${yc.trangThai.nhan}">Trạng thái</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <a th:href="@{/admin/doi-tra/{ma}(ma=${yc.maYeuCau})}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary font-semibold text-[13px]">
+                            <span class="material-symbols-outlined text-[17px]">rule</span>Duyệt
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${trangYeuCau.isEmpty()}">
+                    <td colspan="7" class="px-4 py-12 text-center text-on-surface-variant">Không có yêu cầu phù hợp.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <nav th:if="${trangYeuCau.totalPages > 1}" class="mt-5 flex justify-center gap-1">
+            <a th:each="i : ${#numbers.sequence(0, trangYeuCau.totalPages - 1)}"
+               th:href="@{/admin/doi-tra(trang=${i}, trangThai=${trangThaiDangChon})}"
+               class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-[14px]"
+               th:classappend="${i == trangYeuCau.number} ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-high'"
+               th:text="${i + 1}">1</a>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/admin-layout :: head('Quản lý đơn hàng')}"></head>
+<body class="bg-surface text-on-surface">
+<aside th:replace="~{fragments/admin-layout :: sidebar('don-hang')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Quản lý đơn hàng')}"></header>
+
+<main class="pl-64 pt-16 min-h-screen">
+    <div class="p-6">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3 consistent-heading">
+            <div>
+                <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+                <h1 class="font-display font-extrabold text-[29px]">Quản lý đơn hàng</h1>
+                <p class="text-[13px] text-on-surface-variant">Xác nhận đơn mới, cập nhật vận chuyển và trạng thái giao hàng.</p>
+            </div>
+            <form method="get" th:action="@{/admin/don-hang}" class="flex items-center gap-2 flex-wrap justify-end">
+                <select name="trangThai" class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[14px]">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="tt : ${tatCaTrangThai}" th:value="${tt.name()}" th:selected="${tt == trangThaiDangChon}" th:text="${tt.nhan}">Trạng thái</option>
+                </select>
+                <input type="search" name="q" th:value="${q}" placeholder="Mã đơn, tên khách, SĐT"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-3 text-[13px] w-48" />
+                <input type="date" name="tu" th:value="${tu}" title="Từ ngày"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-2 text-[13px]" />
+                <input type="date" name="den" th:value="${den}" title="Đến ngày"
+                       class="h-10 rounded-xl border border-outline-variant bg-white px-2 text-[13px]" />
+                <button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[18px]">filter_alt</span>Lọc
+                </button>
+                <a class="admin-btn ghost sm" th:href="@{/admin/don-hang}">Đặt lại</a>
+            </form>
+        </div>
+
+        <div th:if="${success}" class="mb-4 rounded-xl bg-[#e7f6ec] text-[#0f7a3d] px-4 py-3 text-[14px]" th:text="${success}"></div>
+        <div th:if="${error}" class="mb-4 rounded-xl bg-error-container text-on-error-container px-4 py-3 text-[14px]" th:text="${error}"></div>
+
+        <section class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+            <table class="w-full text-left text-[14px]">
+                <thead class="bg-surface-container-low text-[12px] uppercase tracking-wide text-on-surface-variant">
+                <tr>
+                    <th class="px-4 py-3">Mã đơn</th>
+                    <th class="px-4 py-3">Khách hàng</th>
+                    <th class="px-4 py-3">Ngày đặt</th>
+                    <th class="px-4 py-3">Thanh toán</th>
+                    <th class="px-4 py-3 text-right">Tổng tiền</th>
+                    <th class="px-4 py-3">Trạng thái</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/40">
+                <tr th:each="don : ${trangDon.content}" class="hover:bg-surface-container-low/60">
+                    <td class="px-4 py-3 font-bold text-primary" th:text="'#' + ${don.maDonHang}">#DH</td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold" th:text="${don.khachHang.taiKhoan.hoTen}">Tên khách</div>
+                        <div class="text-[12px] text-on-surface-variant" th:text="${don.soDienThoaiNhan}">SĐT</div>
+                    </td>
+                    <td class="px-4 py-3 tabular-nums" th:text="${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">--</td>
+                    <td class="px-4 py-3">
+                        <div th:text="${don.phuongThucThanhToan.name()}">COD</div>
+                        <div class="text-[12px] text-on-surface-variant" th:text="${don.trangThaiThanhToan.nhan}">Chưa TT</div>
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold tabular-nums" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex px-2.5 py-1 rounded-full text-[12px] font-semibold bg-primary-fixed text-on-primary-fixed-variant" th:text="${don.trangThai.nhan}">Trạng thái</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <a th:href="@{/admin/don-hang/{ma}(ma=${don.maDonHang})}" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary font-semibold text-[13px]">
+                            <span class="material-symbols-outlined text-[17px]">visibility</span>Xem
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${trangDon.isEmpty()}">
+                    <td colspan="7" class="px-4 py-12 text-center text-on-surface-variant">Không có đơn hàng phù hợp.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <nav th:if="${trangDon.totalPages > 1}" class="mt-5 flex justify-center gap-1">
+            <a th:each="i : ${#numbers.sequence(0, trangDon.totalPages - 1)}"
+               th:href="@{/admin/don-hang(trang=${i}, trangThai=${trangThaiDangChon}, q=${q}, tu=${tu}, den=${den})}"
+               class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-[14px]"
+               th:classappend="${i == trangDon.number} ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-high'"
+               th:text="${i + 1}">1</a>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

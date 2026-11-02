@@ -82,7 +82,7 @@
                     <option th:each="s:${states}" th:value="${s}" th:selected="${trangThai==s}" th:text="${s}"></option>
                 </select>
             </div>
-            <button class="admin-btn">Lọc</button>
+            <div class="filter-actions"><button class="admin-btn">Lọc</button><a class="admin-btn ghost" href="/admin/tai-khoan">Đặt lại</a></div>
         </form>
 
         <table class="admin-table">

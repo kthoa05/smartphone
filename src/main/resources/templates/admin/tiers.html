@@ -16,7 +16,7 @@
     <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
     <section class="admin-panel">
         <h2>Thêm hạng thành viên</h2>
-        <p class="panel-note">Hạng sắp xếp theo thứ tự và ngưỡng chi tiêu. Hạng đã có khách hàng/voucher không thể xóa.</p>
+        <p class="panel-note">Thứ tự mới được tự tính. Ngưỡng chi tiêu phải cao hơn hạng hiện tại; hạng đã được tham chiếu không thể xóa.</p>
         <form th:action="@{/admin/hang-thanh-vien/luu}" method="post" class="admin-form">
             <div class="field">
                 <label>Mã hạng</label>
@@ -28,12 +28,18 @@
             </div>
             <div class="field">
                 <label>Thứ tự</label>
-                <input type="number" min="0" name="thuTu" required>
+                <input type="number" name="thuTu" min="1" th:value="${nextTierOrder}" readonly required>
             </div>
             <div class="field">
                 <label>Ngưỡng chi tiêu (₫)</label>
-                <input type="number" step="1" min="0" name="tongTienToiThieu" required>
+                <input type="number" step="1" name="tongTienToiThieu" th:min="${suggestedThreshold}" th:value="${suggestedThreshold}" required>
             </div>
+            <p class="tier-hint field full" th:if="${!#lists.isEmpty(hangs)}">
+                Hạng cao nhất hiện tại: <strong th:text="${highestTierName}"></strong> · Thứ tự
+                <strong th:text="${nextTierOrder - 1}"></strong> · Ngưỡng
+                <strong th:text="${#numbers.formatDecimal(maxTierThreshold,1,'POINT',0,'COMMA') + ' ₫'}"></strong>.
+                Hạng tiếp theo phải có ngưỡng cao hơn mức này.
+            </p>
             <div class="field full">
                 <label>Mô tả quyền lợi</label>
                 <textarea name="moTaQuyenLoi" maxlength="1000"></textarea>
@@ -77,7 +83,7 @@
                             </div>
                             <div class="field">
                                 <label>Thứ tự</label>
-                                <input name="thuTu" type="number" th:value="${h.thuTu}" required>
+                                <input name="thuTu" type="number" th:value="${h.thuTu}" readonly required>
                             </div>
                             <div class="field">
                                 <label>Ngưỡng</label>
