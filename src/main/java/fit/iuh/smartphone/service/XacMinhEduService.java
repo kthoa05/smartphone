@@ -109,6 +109,7 @@ public class XacMinhEduService {
     private final int soLanThuTheMoiNgay;
     private final int soEmailMoiGio;
     private final long tokenPhut;
+    private final boolean inLienKetConsole;
 
     public XacMinhEduService(KhachHangRepository khachHangRepository, StringRedisTemplate redis,
                              JavaMailSender mailSender, SpringTemplateEngine templateEngine, ChatModel chatModel,
@@ -119,7 +120,8 @@ public class XacMinhEduService {
                              @Value("${app.edu.do-tin-cay-toi-thieu:80}") int doTinCayToiThieu,
                              @Value("${app.edu.so-lan-thu-the-moi-ngay:3}") int soLanThuTheMoiNgay,
                              @Value("${app.edu.so-email-moi-gio:5}") int soEmailMoiGio,
-                             @Value("${app.edu.token-phut:30}") long tokenPhut) {
+                             @Value("${app.edu.token-phut:30}") long tokenPhut,
+                             @Value("${app.edu.in-lien-ket-console:false}") boolean inLienKetConsole) {
         this.khachHangRepository = khachHangRepository;
         this.redis = redis;
         this.mailSender = mailSender;
@@ -135,6 +137,7 @@ public class XacMinhEduService {
         this.soLanThuTheMoiNgay = soLanThuTheMoiNgay;
         this.soEmailMoiGio = soEmailMoiGio;
         this.tokenPhut = tokenPhut;
+        this.inLienKetConsole = inLienKetConsole;
     }
 
     // =====================================================================
@@ -169,6 +172,10 @@ public class XacMinhEduService {
             throw new NghiepVuException("Không đọc được ảnh, vui lòng thử lại");
         }
         var kq = hoiAi(bytes, loai == LuuTepService.LoaiTep.ANH_PNG);
+        // DEBUG tam thoi: xem AI doc duoc gi tren the (co ten that, xoa dong nay khi nop bai / chay that)
+        log.info("[DEBUG] AI doc the SV: laThe={} truong='{}' hoTenTrenThe='{}' tenTaiKhoan='{}' namHetHan={} giaMao={} doTinCay={} lyDo='{}'",
+                kq.laTheSinhVien(), kq.tenTruong(), kq.hoTen(), tenTaiKhoan, kq.namHetHan(),
+                kq.nghiNgoGianLan(), kq.doTinCay(), kq.lyDo());
         var lyDoTuChoi = danhGia(kq, tenTaiKhoan);
         if (lyDoTuChoi != null) {
             log.info("Xac minh the SV that bai taiKhoan={} doTinCay={} lyDo={}", taiKhoanId, kq.doTinCay(), lyDoTuChoi);
@@ -266,7 +273,7 @@ public class XacMinhEduService {
         if (khachHangRepository.existsByEmailSinhVienIgnoreCaseAndTaiKhoanIdNot(email, taiKhoanId)) {
             throw new NghiepVuException("Email trường này đã được dùng để xác minh cho một tài khoản khác");
         }
-        if (nguoiGui.isBlank()) {
+        if (nguoiGui.isBlank() && !inLienKetConsole) {
             throw new NghiepVuException("Hệ thống chưa cấu hình email gửi thư. Vui lòng dùng cách xác minh bằng ảnh thẻ sinh viên.");
         }
         gioiHan("edu:mail:" + taiKhoanId, soEmailMoiGio, Duration.ofHours(1),
@@ -275,8 +282,15 @@ public class XacMinhEduService {
         var token = taoToken();
         var khoa = KHOA_TOKEN + bam(token);
         redis.opsForValue().set(khoa, taiKhoanId + "|" + email, Duration.ofMinutes(tokenPhut));
+        var lienKet = baseUrl + "/tai-khoan/uu-dai/edu/xac-nhan?token=" + token;
+        if (inLienKetConsole) {
+            // CHE DO TEST: khong gui mail, in lien ket ra console (chi bat khi phat trien)
+            log.warn("[DEV] Lien ket xac minh Edu cho {}: {}", maskEmail(email), lienKet);
+            return;
+        }
         try {
-            guiMail(email, khach.getTaiKhoan().getHoTen(), baseUrl + "/tai-khoan/uu-dai/edu/xac-nhan?token=" + token);
+            guiMail(email, khach.getTaiKhoan().getHoTen(), lienKet);
+            log.info("Da gui email xac minh Edu toi {} (nguoi gui {})", maskEmail(email), nguoiGui);
         } catch (RuntimeException e) {
             redis.delete(khoa);
             log.error("Khong gui duoc email xac minh Edu toi {}", maskEmail(email), e);

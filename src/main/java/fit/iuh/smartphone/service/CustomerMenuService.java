@@ -15,6 +15,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CustomerMenuService {
 
+    /** Hang khong hien tren thanh thuong hieu (san pham cua hang van ban binh thuong). Viet thuong. */
+    public static final Set<String> HANG_AN_KHOI_MENU = Set.of("anker");
     private final DanhMucRepository danhMucRepository;
     private final ThuongHieuRepository thuongHieuRepository;
 
@@ -36,7 +38,7 @@ public class CustomerMenuService {
     }
 
     private void duyetDanhMuc(Map<Integer, List<DanhMuc>> children, Integer chaId, int cap,
-                             List<DanhMucMenu> result, Set<Integer> visited) {
+                              List<DanhMucMenu> result, Set<Integer> visited) {
         for (var d : children.getOrDefault(chaId, List.of())) {
             if (!visited.add(d.getId())) continue; // phong tru truong hop du lieu loi tao vong
             if (!d.isHienThi()) continue; // danh muc cha an => cac danh muc con cung khong hien
@@ -48,6 +50,8 @@ public class CustomerMenuService {
     @Transactional(readOnly = true)
     public List<ThuongHieuMenu> thuongHieus() {
         return thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
+                .filter(h -> h.getTenThuongHieu() != null
+                        && !HANG_AN_KHOI_MENU.contains(h.getTenThuongHieu().trim().toLowerCase(Locale.ROOT)))
                 .map(h -> new ThuongHieuMenu(h.getTenThuongHieu(), h.getLogoUrl()))
                 .toList();
     }

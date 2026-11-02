@@ -15,9 +15,11 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -37,6 +39,8 @@ public class GioHangService {
     static final String SESSION_KEY_MA = "GIO_HANG_MA";
     /** San pham khach dang "Mua ngay" (de trong Session, tach khoi gio hang). */
     static final String SESSION_KEY_MUA_NGAY = "MUA_NGAY";
+    /** Cac dong KHONG tich chon o trang gio (de trong Session). Mac dinh moi dong deu duoc chon. */
+    static final String SESSION_KEY_BO_CHON = "GIO_HANG_BO_CHON";
 
     private final PhienBanSanPhamRepository phienBanRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
@@ -119,6 +123,7 @@ public class GioHangService {
         }
         hash().put(k, String.valueOf(phienBanId), String.valueOf(moi));
         redis.expire(k, TTL);
+        boKhoiBoChon(session, phienBanId); // vua them thi chon san de mua
     }
 
     /** "Them vao gio" tu the san pham: them 1 cai cua phien ban con hang re nhat. */
@@ -172,6 +177,7 @@ public class GioHangService {
         }
         if (soLuong <= 0) {
             hash().delete(k, field);
+            boKhoiBoChon(session, phienBanId);
             return;
         }
         var ton = phienBanRepository.findById(phienBanId).map(PhienBanSanPham::getSoLuongTon).orElse(0);
@@ -184,12 +190,86 @@ public class GioHangService {
 
     public void xoa(HttpSession session, Long phienBanId) {
         hash().delete(khoa(session), String.valueOf(phienBanId));
+        boKhoiBoChon(session, phienBanId);
     }
 
     /** Dat hang xong / xoa tat ca: xoa key Redis cua gio va ma giam gia dang chon. */
     public void lamTrong(HttpSession session) {
         redis.delete(khoa(session));
         session.removeAttribute(SESSION_KEY_MA);
+        session.removeAttribute(SESSION_KEY_BO_CHON);
+    }
+
+    // =====================================================================
+    //  TICH CHON SAN PHAM (kieu Shopee): chi cac dong da chon moi duoc tinh tien / dat hang.
+    //  Luu "danh sach KHONG chon" nen san pham moi them vao gio mac dinh la dang duoc chon.
+    // =====================================================================
+
+    @SuppressWarnings("unchecked")
+    private Set<Long> layBoChon(HttpSession session) {
+        var boChon = (Set<Long>) session.getAttribute(SESSION_KEY_BO_CHON);
+        return boChon == null ? new HashSet<>() : new HashSet<>(boChon);
+    }
+
+    private void luuBoChon(HttpSession session, Set<Long> boChon) {
+        if (boChon.isEmpty()) {
+            session.removeAttribute(SESSION_KEY_BO_CHON);
+        } else {
+            session.setAttribute(SESSION_KEY_BO_CHON, boChon);
+        }
+    }
+
+    private void boKhoiBoChon(HttpSession session, Long phienBanId) {
+        var boChon = layBoChon(session);
+        if (boChon.remove(phienBanId)) {
+            luuBoChon(session, boChon);
+        }
+    }
+
+    /** Id cac dong dang duoc tich chon. */
+    public Set<Long> layIdDaChon(HttpSession session) {
+        var ids = new HashSet<>(layGio(session).keySet());
+        ids.removeAll(layBoChon(session));
+        return ids;
+    }
+
+    /** Gio hang chi gom cac dong da tich chon (phienBanId -> soLuong): dung de tinh tien va dat hang. */
+    public Map<Long, Integer> layGioDaChon(HttpSession session) {
+        var gio = layGio(session);
+        gio.keySet().removeAll(layBoChon(session));
+        return gio;
+    }
+
+    /** Tich / bo tich 1 dong. */
+    public void datChon(HttpSession session, Long phienBanId, boolean chon) {
+        var boChon = layBoChon(session);
+        if (chon) {
+            boChon.remove(phienBanId);
+        } else {
+            boChon.add(phienBanId);
+        }
+        luuBoChon(session, boChon);
+    }
+
+    /** "Chon tat ca" / bo chon tat ca. */
+    public void chonTatCa(HttpSession session, boolean chon) {
+        luuBoChon(session, chon ? new HashSet<>() : new HashSet<>(layGio(session).keySet()));
+    }
+
+    /**
+     * Xoa cac dong DA CHON khoi gio (sau khi dat hang xong, hoac nut "Xoa muc da chon").
+     * Cac dong khong chon van nam trong gio. Ma giam gia bi bo vi gio da doi.
+     */
+    public void xoaDaChon(HttpSession session) {
+        var daChon = layGioDaChon(session).keySet();
+        if (!daChon.isEmpty()) {
+            hash().delete(khoa(session), daChon.stream().map(String::valueOf).toArray());
+        }
+        session.removeAttribute(SESSION_KEY_MA);
+        var conLai = layGio(session).keySet();
+        var boChon = layBoChon(session);
+        boChon.retainAll(conLai);
+        luuBoChon(session, boChon);
     }
 
     public List<DongGioHang> layDong(HttpSession session) {

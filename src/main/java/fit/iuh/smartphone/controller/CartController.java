@@ -38,12 +38,15 @@ public class CartController {
 
     @GetMapping
     public String xemGio(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
-        var dongs = gioHangService.layDong(session);
+        var dongs = gioHangService.layDong(session);                  // tat ca dong trong gio (hien thi)
+        var daChonIds = gioHangService.layIdDaChon(session);          // cac dong dang tich chon
+        var dongsChon = dongs.stream().filter(d -> daChonIds.contains(d.phienBanId())).toList();
         var khach = user == null ? null : datHangService.layKhach(user.getId());
 
         // Guest khong ap duoc ma (can hang thanh vien / sinh vien / lich su don) nen bo qua ma.
         var ma = khach == null ? null : gioHangService.layMa(session);
-        var tomTat = datHangService.tinhTomTat(khach, dongs, ma);
+        // Tien / ma giam gia / phi ship chi tinh tren cac dong DA CHON
+        var tomTat = datHangService.tinhTomTat(khach, dongsChon, ma);
         if (ma != null && tomTat.loiKhuyenMai() != null) {
             // Gio doi (xoa bot san pham...) lam ma het du dieu kien -> go ma va bao ro ly do.
             gioHangService.boMa(session);
@@ -51,6 +54,10 @@ public class CartController {
             ma = null;
         }
 
+        model.addAttribute("dongs", dongs);
+        model.addAttribute("daChonIds", daChonIds);
+        model.addAttribute("soDaChon", dongsChon.size());
+        model.addAttribute("chonHet", !dongs.isEmpty() && dongsChon.size() == dongs.size());
         model.addAttribute("tomTat", tomTat);
         model.addAttribute("daDangNhap", khach != null);
         model.addAttribute("maDangDung", ma);
@@ -135,6 +142,32 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    /** Tich / bo tich 1 san pham (checkbox: khong tich thi khong gui tham so chon -> false). */
+    @PostMapping("/chon")
+    public String chon(@RequestParam Long phienBanId, @RequestParam(defaultValue = "false") boolean chon,
+                       HttpSession session) {
+        gioHangService.datChon(session, phienBanId, chon);
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/chon-tat-ca")
+    public String chonTatCa(@RequestParam(defaultValue = "false") boolean chon, HttpSession session) {
+        gioHangService.chonTatCa(session, chon);
+        return "redirect:/cart";
+    }
+
+    /** "Xoa muc da chon": chi xoa cac dong dang tich chon. */
+    @PostMapping("/xoa-da-chon")
+    public String xoaDaChon(HttpSession session, RedirectAttributes ra) {
+        if (gioHangService.layIdDaChon(session).isEmpty()) {
+            ra.addFlashAttribute("error", "Bạn chưa chọn sản phẩm nào để xóa");
+        } else {
+            gioHangService.xoaDaChon(session);
+            ra.addFlashAttribute("message", "Đã xóa các sản phẩm đã chọn");
+        }
+        return "redirect:/cart";
+    }
+
     @PostMapping("/xoa-tat-ca")
     public String xoaTatCa(HttpSession session, RedirectAttributes ra) {
         gioHangService.lamTrong(session);
@@ -155,8 +188,13 @@ public class CartController {
             ra.addFlashAttribute("error", "Vui lòng nhập mã giảm giá");
             return "redirect:/cart";
         }
+        var dongsChon = gioHangService.taoDong(gioHangService.layGioDaChon(session));
+        if (dongsChon.isEmpty()) {
+            ra.addFlashAttribute("error", "Hãy tích chọn sản phẩm trước khi áp dụng mã giảm giá");
+            return "redirect:/cart";
+        }
         var khach = datHangService.layKhach(user.getId());
-        var tomTat = datHangService.tinhTomTat(khach, gioHangService.layDong(session), ma);
+        var tomTat = datHangService.tinhTomTat(khach, dongsChon, ma);
         if (tomTat.loiKhuyenMai() != null) {
             ra.addFlashAttribute("error", tomTat.loiKhuyenMai());
         } else {
@@ -172,4 +210,3 @@ public class CartController {
         return "redirect:/cart";
     }
 }
-
