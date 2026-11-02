@@ -15,6 +15,6 @@ public class GioHangModelAdvice {
 
     @ModelAttribute("soLuongGio")
     public int soLuongGio(HttpServletRequest request) {
-        return gioHangService.demSoLuong(request.getSession(false));
+        return gioHangService.demMatHang(request.getSession(false));
     }
 }

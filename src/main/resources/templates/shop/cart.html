@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head th:replace="~{fragments/customer-layout :: head('Giỏ hàng')}"></head>
@@ -18,7 +17,7 @@
             <span class="text-primary font-semibold">Giỏ hàng của bạn</span>
         </nav>
 
-        <!-- Chỉ Customer mới hiển thị thanh quy trình -->
+        <!-- Guest: chi xem gio hang, KHONG co thanh quy trinh. Chi Customer moi co (3 buoc). -->
         <ol th:if="${daDangNhap}"
             class="flex items-center gap-2 text-[13px] flex-wrap">
 
@@ -31,20 +30,13 @@
 
             <li class="flex items-center gap-2 text-on-surface-variant">
                 <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">2</span>
-                Thông tin nhận hàng
+                Thông tin &amp; thanh toán
             </li>
 
             <li class="w-6 h-px bg-outline-variant"></li>
 
             <li class="flex items-center gap-2 text-on-surface-variant">
                 <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">3</span>
-                Thanh toán
-            </li>
-
-            <li class="w-6 h-px bg-outline-variant"></li>
-
-            <li class="flex items-center gap-2 text-on-surface-variant">
-                <span class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-[12px]">4</span>
                 Hoàn tất
             </li>
         </ol>
@@ -250,9 +242,7 @@
                 </div>
             </section>
 
-
-
-            <!-- 3. Goi y mua cung -->
+            <!-- 2. Goi y mua cung -->
             <section th:if="${!#lists.isEmpty(goiYSanPham)}"
                      class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
 

@@ -66,19 +66,14 @@ public class GioHangService {
         return n == null || n == 0;
     }
 
-    /** Tong so luong trong gio (badge header). Redis loi / session null thi tra 0. */
-    public int demSoLuong(HttpSession session) {
+    /** So MAT HANG (dong khac nhau) trong gio, dung cho so do tren icon gio o header. */
+    public int demMatHang(HttpSession session) {
         if (session == null) {
             return 0;
         }
         try {
-            return hash().values(khoa(session)).stream().mapToInt(v -> {
-                try {
-                    return Integer.parseInt(v);
-                } catch (NumberFormatException e) {
-                    return 0;
-                }
-            }).sum();
+            var n = hash().size(khoa(session));
+            return n == null ? 0 : n.intValue();
         } catch (RuntimeException e) {
             return 0;
         }
