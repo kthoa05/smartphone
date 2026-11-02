@@ -28,6 +28,16 @@ public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, 
                                            @Param("sanPhamId") Long sanPhamId,
                                            @Param("trangThai") TrangThaiDonHang trangThai);
     boolean existsByPhienBanId(Long id);
+
+    /** Id san pham ban nhieu nhat theo so luong tu moc :tu, bo don da huy. */
+    @Query("""
+            SELECT c.phienBan.sanPham.id FROM ChiTietDonHang c
+            WHERE c.donHang.ngayLap >= :tu AND c.donHang.trangThai <> :daHuy
+            GROUP BY c.phienBan.sanPham.id
+            ORDER BY SUM(c.soLuong) DESC
+            """)
+    List<Long> timSanPhamBanChay(@Param("tu") java.time.LocalDateTime tu, @Param("daHuy") TrangThaiDonHang daHuy,
+                                 org.springframework.data.domain.Pageable pageable);
     @Query("""
         SELECT c.phienBan.sanPham.id, SUM(c.soLuong), SUM(c.thanhTien)
         FROM ChiTietDonHang c
