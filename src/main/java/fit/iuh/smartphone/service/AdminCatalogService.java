@@ -2,11 +2,14 @@ package fit.iuh.smartphone.service;
 
 import fit.iuh.smartphone.entity.*;
 import fit.iuh.smartphone.repository.*;
+import fit.iuh.smartphone.event.OutboxDaGhiEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -19,6 +22,15 @@ public class AdminCatalogService {
     private final SanPhamNoiDungRepository noiDungRepo;
     private final ChiTietDonHangRepository chiTietRepo;
     private final LuuTepService uploadService;
+    private final OutboxEventRepository outboxRepo;
+    private final ApplicationEventPublisher eventPublisher;
+
+    /** Bao vector store nhung lai san pham (NoiDungVectorService.xuLySuKien) sau khi luu xong. */
+    private void ghiOutboxSanPham(Long sanPhamId){
+        var suKien=outboxRepo.save(new OutboxEvent("SAN_PHAM",sanPhamId,NoiDungVectorService.SAN_PHAM_THAY_DOI,
+            "{\"sanPhamId\":"+sanPhamId+"}",LocalDateTime.now()));
+        eventPublisher.publishEvent(new OutboxDaGhiEvent(suKien.getId(),suKien.getEventType()));
+    }
 
     private String required(String s, int max, String field) {
         if (s == null || s.isBlank() || s.strip().length()>max) throw new NghiepVuException(field+" không hợp lệ (tối đa "+max+" ký tự).");
@@ -80,12 +92,15 @@ public class AdminCatalogService {
             }
         }
         sp.setTrangThai(trangThai==null?TrangThaiSanPham.NHAP:trangThai);
-        return sanPhamRepo.save(sp).getId();
+        var spId=sanPhamRepo.save(sp).getId();
+        ghiOutboxSanPham(spId);
+        return spId;
     }
     @Transactional
     public void anSanPham(Long id){
         var sp=sanPhamRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy sản phẩm."));
         sp.setTrangThai(TrangThaiSanPham.DA_AN);
+        ghiOutboxSanPham(id);
     }
     @Transactional
     public void luuPhienBan(Long id,Long sanPhamId,String sku,String mau,String ram,String dungLuong,BigDecimal gia,BigDecimal giaGiam,Integer ton,boolean dangBan){
@@ -118,6 +133,7 @@ public class AdminCatalogService {
         nd.setSanPhamId(sanPhamId);nd.setMaSanPham(sp.getMaSanPham());nd.setMoTa(moTa);nd.setHinhAnh(urls);
         var saved=noiDungRepo.save(nd);
         sp.setNoiDungId(saved.getId());sanPhamRepo.save(sp);
+        ghiOutboxSanPham(sanPhamId);
     }
     /** Tải nhiều ảnh trong một lần: kiểm tra tất cả trước, dọn tệp mới nếu lưu gặp lỗi. */
     public void taiNhieuAnh(Long sanPhamId, org.springframework.web.multipart.MultipartFile[] files){
