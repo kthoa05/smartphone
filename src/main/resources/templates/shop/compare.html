@@ -53,29 +53,37 @@
             <thead>
             <tr>
                 <th class="p-4 text-left align-bottom text-on-surface-variant font-semibold">Thông tin</th>
-                <th th:each="c : ${ss.cots()}" class="p-4 align-top text-center border-l border-outline-variant/30">
-                    <div class="flex justify-end -mb-2">
+                <th th:each="c : ${ss.cots()}" class="p-4 align-top text-center font-normal border-l border-outline-variant/30">
+                    <div class="flex justify-end -mb-1">
                         <a th:href="@{/products/compare(ids=${c.idsKhiBo()})}" title="Gỡ khỏi so sánh"
                            class="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant">
                             <span class="material-symbols-outlined text-[18px]">close</span></a>
                     </div>
-                    <div class="h-32 flex items-center justify-center mb-3">
-                        <img th:if="${c.anh() != null}" th:src="${c.anh()}" alt="" class="max-h-32 object-contain" onerror="this.style.display='none'">
-                        <span th:if="${c.anh() == null}" class="material-symbols-outlined text-outline-variant" style="font-size:56px">smartphone</span>
-                    </div>
+                    <a th:href="@{/products/{id}(id=${c.id()})}" class="block">
+                        <div class="relative h-36 flex items-center justify-center rounded-xl bg-surface-container-low overflow-hidden mb-3">
+                            <span class="material-symbols-outlined text-outline-variant absolute" style="font-size:64px">smartphone</span>
+                            <img th:if="${c.anh() != null}" th:src="${c.anh()}" alt="" class="relative w-full h-full object-contain p-2"
+                                 onerror="this.style.display='none'">
+                        </div>
+                    </a>
                     <div class="text-[11px] font-bold text-primary uppercase tracking-wider" th:text="${c.thuongHieu()}">Apple</div>
-                    <a th:href="@{/products/{id}(id=${c.id()})}" class="font-display font-bold text-[16px] hover:text-primary line-clamp-2 block" th:text="${c.ten()}">Tên</a>
-                    <div class="mt-1 font-display font-extrabold text-[20px] text-primary tabular-nums"
-                         th:text="${c.giaBanMin() != null} ? ${#numbers.formatInteger(c.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">0₫</div>
-                    <div th:if="${c.coGiamGia()}" class="text-[12px] text-outline line-through tabular-nums" th:text="${#numbers.formatInteger(c.giaMin(), 1, 'POINT')} + '₫'"></div>
+                    <a th:href="@{/products/{id}(id=${c.id()})}"
+                       class="font-display font-bold text-[16px] leading-snug hover:text-primary line-clamp-2 block min-h-[44px]" th:text="${c.ten()}">Tên</a>
+                    <div class="mt-2 h-[48px] flex flex-col items-center justify-center">
+                        <div class="font-display font-extrabold text-[20px] leading-tight text-primary tabular-nums"
+                             th:text="${c.giaBanMin() != null} ? ${#numbers.formatInteger(c.giaBanMin(), 1, 'POINT')} + '₫' : 'Liên hệ'">0₫</div>
+                        <div class="h-[18px] text-[12px] text-outline line-through tabular-nums"
+                             th:text="${c.coGiamGia()} ? ${#numbers.formatInteger(c.giaMin(), 1, 'POINT')} + '₫' : ''"></div>
+                    </div>
                     <div class="flex flex-col gap-2 mt-3">
                         <form th:action="@{/cart/them-nhanh/{id}(id=${c.id()})}" method="post" class="contents">
                             <input type="hidden" name="ve" value="cart">
                             <button type="submit" th:disabled="${!c.conHang()}"
-                                    class="py-2 rounded-full bg-on-secondary-fixed text-on-primary font-semibold text-[13px] hover:bg-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                                    class="py-2.5 rounded-full bg-on-secondary-fixed text-on-primary font-semibold text-[13px] hover:bg-primary disabled:opacity-40 disabled:cursor-not-allowed"
                                     th:text="${c.conHang()} ? 'Thêm vào giỏ' : 'Hết hàng'">Thêm vào giỏ</button>
                         </form>
-                        <a th:href="@{/products/{id}(id=${c.id()})}" class="py-2 rounded-full border border-primary text-primary font-semibold text-[13px] hover:bg-primary-fixed">Xem chi tiết</a>
+                        <a th:href="@{/products/{id}(id=${c.id()})}"
+                           class="py-2.5 rounded-full border border-primary text-primary font-semibold text-[13px] hover:bg-primary-fixed">Xem chi tiết</a>
                     </div>
                 </th>
             </tr>

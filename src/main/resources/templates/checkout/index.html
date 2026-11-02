@@ -15,27 +15,21 @@
             <span class="text-slate-400">/</span>
             <span class="font-semibold text-[#0F5C94] shrink-0">Đặt hàng</span>
         </nav>
-        <!-- Mua ngay co them buoc dau "Mua ngay" (da xong); tu gio hang chi co 3 buoc -->
-        <ol class="flex flex-wrap items-center gap-y-1 text-[12px]" th:with="so=${muaNgay ? 1 : 0}">
-            <th:block th:if="${muaNgay}">
-                <li class="flex items-center gap-1.5 font-semibold text-[#16A34A]">
-                    <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">check</span></span>1. Mua ngay
-                </li>
-                <li class="w-8 h-px bg-[#16A34A] mx-2"></li>
-            </th:block>
+        <!-- 3 buoc: (1) Gio hang / Mua ngay = da xong, (2) Thong tin & thanh toan = dang lam, (3) Hoan tat -->
+        <ol class="flex flex-wrap items-center gap-y-1 text-[12px]">
+            <li class="flex items-center gap-1.5 font-semibold text-[#16A34A]">
+                <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">check</span></span>
+                <span th:text="'1. ' + (${muaNgay} ? 'Mua ngay' : 'Giỏ hàng')">1. Giỏ hàng</span>
+            </li>
+            <li class="w-8 h-px bg-[#16A34A] mx-2"></li>
             <li class="flex items-center gap-1.5 font-semibold text-[#0F5C94]">
-                <span class="w-6 h-6 rounded-full bg-[#0F5C94] text-white flex items-center justify-center font-bold text-[11px]" th:text="${so + 1}">1</span>
-                <span th:text="${so + 1} + '. Thông tin đặt hàng'">1. Thông tin đặt hàng</span>
+                <span class="w-6 h-6 rounded-full bg-[#0F5C94] text-white flex items-center justify-center font-bold text-[11px]">2</span>
+                2. Thông tin &amp; thanh toán
             </li>
             <li class="w-8 h-px bg-slate-300 mx-2"></li>
             <li class="flex items-center gap-1.5 text-slate-500">
-                <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center font-medium text-[11px]" th:text="${so + 2}">2</span>
-                <span th:text="${so + 2} + '. Thanh toán'">2. Thanh toán</span>
-            </li>
-            <li class="w-8 h-px bg-slate-300 mx-2"></li>
-            <li class="flex items-center gap-1.5 text-slate-500">
-                <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center font-medium text-[11px]" th:text="${so + 3}">3</span>
-                <span th:text="${so + 3} + '. Hoàn tất'">3. Hoàn tất</span>
+                <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center font-medium text-[11px]">3</span>
+                3. Hoàn tất
             </li>
         </ol>
     </div>
