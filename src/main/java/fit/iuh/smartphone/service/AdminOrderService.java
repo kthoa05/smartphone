@@ -4,7 +4,9 @@ import fit.iuh.smartphone.dto.AdminDonHangChiTietView;
 import fit.iuh.smartphone.dto.AdminYeuCauChiTietView;
 import fit.iuh.smartphone.entity.*;
 import fit.iuh.smartphone.repository.*;
+import fit.iuh.smartphone.event.OutboxDaGhiEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,7 @@ public class AdminOrderService {
     private final DoiTraService doiTraService;
     private final LichSuDonHangService lichSuDonHangService;
     private final AtPayService atPayService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Page<DonHang> danhSachDon(TrangThaiDonHang trangThai, int trang) {
@@ -303,8 +306,9 @@ public class AdminOrderService {
         payload.put("maYeuCau", yc.getMaYeuCau());
         payload.put("trangThai", yc.getTrangThai().name());
         try {
-            outboxRepository.save(new fit.iuh.smartphone.entity.OutboxEvent("YEU_CAU_DOI_TRA", yc.getId(), eventType,
+            var suKien = outboxRepository.save(new fit.iuh.smartphone.entity.OutboxEvent("YEU_CAU_DOI_TRA", yc.getId(), eventType,
                     new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(payload), now));
+            eventPublisher.publishEvent(new OutboxDaGhiEvent(suKien.getId(), eventType));
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalStateException("Khong serialize duoc payload outbox", e);
         }
