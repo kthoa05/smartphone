@@ -1,0 +1,39 @@
+package fit.iuh.smartphone.event;
+
+import fit.iuh.smartphone.service.NoiDungVectorService;
+import fit.iuh.smartphone.service.TroLyService;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+/**
+ * Nhung lai san pham ngay sau khi admin luu (chay nen). fallbackExecution vi luu noi dung Mongo khong nam trong
+ * transaction MariaDB. Loi thi chi ghi so lan thu; DongBoVectorJob se lam lai o luot sau.
+ */
+@Component
+@RequiredArgsConstructor
+public class DongBoVectorNgayListener {
+
+    private static final Logger log = LoggerFactory.getLogger(DongBoVectorNgayListener.class);
+
+    private final NoiDungVectorService noiDungVectorService;
+    private final TroLyService troLyService;
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void dongBo(OutboxDaGhiEvent e) {
+        if (!NoiDungVectorService.SAN_PHAM_THAY_DOI.equals(e.eventType()) || !troLyService.isSanSang()) {
+            return;
+        }
+        try {
+            noiDungVectorService.xuLySuKien(e.suKienId());
+        } catch (RuntimeException ex) {
+            log.error("Khong dong bo ngay duoc vector cho su kien {}, job se thu lai", e.suKienId(), ex);
+            noiDungVectorService.ghiThatBai(e.suKienId());
+        }
+    }
+}

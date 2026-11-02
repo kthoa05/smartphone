@@ -37,7 +37,9 @@ public class HomeController {
     public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br,
                        @AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
         var vuaXem = trackingService.sanPhamVuaXem(user == null ? null : user.getId(), session.getId());
-        model.addAttribute("coTheThich", goiYSanPhamService.coTheThich(vuaXem, SO_GOI_Y));
+        var goiY = goiYSanPhamService.coTheThich(vuaXem, SO_GOI_Y);
+        model.addAttribute("tieuDeGoiY", goiY.isEmpty() ? "Sản phẩm bán chạy" : "Có thể bạn thích");
+        model.addAttribute("coTheThich", goiY.isEmpty() ? goiYSanPhamService.banChay(SO_GOI_Y) : goiY);
         return hienThi(loc, true, model);
     }
 
