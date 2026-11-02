@@ -1,6 +1,5 @@
 package fit.iuh.smartphone.service;
 
-import fit.iuh.smartphone.config.GoiYProperties;
 import fit.iuh.smartphone.config.VectorJdbc;
 import fit.iuh.smartphone.dto.SanPhamCardView;
 import fit.iuh.smartphone.entity.TrangThaiDonHang;
@@ -30,6 +29,7 @@ public class GoiYSanPhamService {
     /** Lay du hon so can hien thi vi co the bi loai do het hang / ngung ban. */
     private static final int HE_SO_LAY_THEM = 3;
     private static final long TAM_NGHI_MS = 60_000;
+    private static final int SO_NGAY_BAN_CHAY = 90;
 
     private static final String SQL_TUONG_TU = """
             SELECT (v.metadata->>'productId')::bigint
@@ -54,7 +54,6 @@ public class GoiYSanPhamService {
     private final VectorJdbc vectorJdbc;
     private final CatalogService catalogService;
     private final ChiTietDonHangRepository chiTietRepository;
-    private final GoiYProperties props;
     private volatile long nghiDen = 0;
 
     /** Goi y theo cac san pham vua xem (tu tracking). Chua xem gi thi tra rong. */
@@ -79,9 +78,9 @@ public class GoiYSanPhamService {
         }
     }
 
-    /** Du phong khi chua co du lieu xem / pgvector loi: ban nhieu nhat app.goi-y.so-ngay-ban-chay ngay qua, con ban va con hang. */
+    /** Du phong khi chua co du lieu xem / pgvector loi: ban nhieu nhat 90 ngay qua, con ban va con hang. */
     public List<SanPhamCardView> banChay(int soLuong) {
-        var ids = chiTietRepository.timSanPhamBanChay(LocalDateTime.now().minusDays(props.getSoNgayBanChay()),
+        var ids = chiTietRepository.timSanPhamBanChay(LocalDateTime.now().minusDays(SO_NGAY_BAN_CHAY),
                 TrangThaiDonHang.DA_HUY, PageRequest.of(0, soLuong * HE_SO_LAY_THEM));
         return catalogService.theoDanhSachId(ids).stream()
                 .filter(the -> the.tongTon() > 0)

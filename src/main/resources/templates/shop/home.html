@@ -43,6 +43,8 @@
     </section>
 
     <!-- CATALOG -->
+    <th:block th:if="${hienHero}"><section th:replace="~{fragments/goi-y :: luoi(${tieuDeGoiY}, ${coTheThich})}"></section></th:block>
+
     <section id="catalog" class="mb-12" th:classappend="${hienHero} ? '' : 'mt-6'">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -318,9 +320,6 @@
             </main>
         </div>
     </section>
-
-    <!-- GOI Y: cuoi trang de khong day bo loc + danh sach san pham xuong -->
-    <div th:if="${hienHero}" class="-mt-4 mb-12"><section th:replace="~{fragments/goi-y :: luoi(${tieuDeGoiY}, ${coTheThich})}"></section></div>
 </main>
 
 <script>

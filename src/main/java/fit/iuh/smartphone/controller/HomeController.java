@@ -1,6 +1,5 @@
 package fit.iuh.smartphone.controller;
 
-import fit.iuh.smartphone.config.GoiYProperties;
 import fit.iuh.smartphone.dto.ChipLoc;
 import fit.iuh.smartphone.dto.LocSanPhamForm;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
@@ -28,19 +27,19 @@ import java.util.List;
 public class HomeController {
 
     private static final int PAGE_SIZE = 12;
+    private static final int SO_GOI_Y = 4;
 
     private final CatalogService catalogService;
     private final TrackingService trackingService;
     private final GoiYSanPhamService goiYSanPhamService;
-    private final GoiYProperties goiYProps;
 
     @GetMapping("/")
     public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br,
                        @AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
         var vuaXem = trackingService.sanPhamVuaXem(user == null ? null : user.getId(), session.getId());
-        var goiY = goiYSanPhamService.coTheThich(vuaXem, goiYProps.getSoTrangChu());
+        var goiY = goiYSanPhamService.coTheThich(vuaXem, SO_GOI_Y);
         model.addAttribute("tieuDeGoiY", goiY.isEmpty() ? "Sản phẩm bán chạy" : "Có thể bạn thích");
-        model.addAttribute("coTheThich", goiY.isEmpty() ? goiYSanPhamService.banChay(goiYProps.getSoTrangChu()) : goiY);
+        model.addAttribute("coTheThich", goiY.isEmpty() ? goiYSanPhamService.banChay(SO_GOI_Y) : goiY);
         return hienThi(loc, true, model);
     }
 
