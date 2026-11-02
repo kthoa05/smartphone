@@ -25,7 +25,9 @@ import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
 import fit.iuh.smartphone.repository.OutboxEventRepository;
 import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
+import fit.iuh.smartphone.event.OutboxDaGhiEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +63,7 @@ public class DatHangService {
     private final GioHangService gioHangService;
     private final KhuyenMaiService khuyenMaiService;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public KhachHang layKhach(Long khachHangId) {
         return khachHangRepository.findById(khachHangId)
@@ -222,8 +225,9 @@ public class DatHangService {
         payload.put("khachHangId", don.getKhachHang().getTaiKhoanId());
         payload.put("tongThanhToan", don.getTongThanhToan());
         try {
-            outboxRepository.save(new OutboxEvent("DON_HANG", don.getId(), eventType,
+            var suKien = outboxRepository.save(new OutboxEvent("DON_HANG", don.getId(), eventType,
                     objectMapper.writeValueAsString(payload), now));
+            eventPublisher.publishEvent(new OutboxDaGhiEvent(suKien.getId(), eventType));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Khong serialize duoc payload outbox", e);
         }
