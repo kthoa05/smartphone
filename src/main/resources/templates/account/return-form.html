@@ -304,22 +304,48 @@
         moTa.addEventListener('input', demMoTa); demMoTa();
 
         // Anh: xem truoc + kiem tra phia client (server kiem tra lai bang magic bytes)
+        // Moi anh co nut xoa (thung rac) -> chon du 6 anh van xoa duoc 1 anh, khong can chon lai
         var oAnh = document.getElementById('o-anh'), xem = document.getElementById('xem-anh'), loiAnh = document.getElementById('loi-anh');
-        oAnh.addEventListener('change', function () {
+        var dsAnh = []; // danh sach anh dang chon (nguon su that, dong bo nguoc vao o-anh)
+
+        function dongBoInput() {
+            var dt = new DataTransfer();
+            dsAnh.forEach(function (f) { dt.items.add(f); });
+            oAnh.files = dt.files; // de form gui dung cac anh con lai
+        }
+
+        function veAnh() {
             xem.innerHTML = '';
-            var ds = Array.prototype.slice.call(oAnh.files), loi = [];
-            ds.forEach(function (f) {
+            var loi = [];
+            dsAnh.forEach(function (f, i) {
                 if (!/^image\/(jpeg|png)$/.test(f.type)) loi.push('Chỉ nhận JPG/PNG: ' + f.name);
                 else if (f.size > +d.anhMax) loi.push('Ảnh vượt quá giới hạn: ' + f.name);
                 var o = document.createElement('div');
-                o.className = 'w-24 h-24 rounded-lg overflow-hidden bg-surface-container-low';
+                o.className = 'relative w-24 h-24 rounded-lg overflow-hidden bg-surface-container-low';
                 if (/^image\//.test(f.type)) { var img = document.createElement('img'); img.className = 'w-full h-full object-cover'; img.src = URL.createObjectURL(f); o.appendChild(img); }
+                var nut = document.createElement('button');
+                nut.type = 'button';
+                nut.title = 'Xóa ảnh';
+                nut.setAttribute('aria-label', 'Xóa ảnh ' + f.name);
+                nut.className = 'absolute top-1 right-1 w-7 h-7 rounded-full bg-white/90 text-error shadow flex items-center justify-center hover:bg-error hover:text-white';
+                nut.innerHTML = '<span class="material-symbols-outlined text-[18px]">delete</span>';
+                nut.addEventListener('click', function () {
+                    dsAnh.splice(i, 1);
+                    dongBoInput();
+                    veAnh();
+                });
+                o.appendChild(nut);
                 xem.appendChild(o);
             });
-            if (ds.length > +d.soAnhMax) loi.push('Tối đa ' + d.soAnhMax + ' ảnh');
-            document.getElementById('so-anh').textContent = ds.length;
+            if (dsAnh.length > +d.soAnhMax) loi.push('Tối đa ' + d.soAnhMax + ' ảnh');
+            document.getElementById('so-anh').textContent = dsAnh.length;
             loiAnh.textContent = loi.join(' • '); loiAnh.classList.toggle('hidden', !loi.length);
             nutGui();
+        }
+
+        oAnh.addEventListener('change', function () {
+            dsAnh = Array.prototype.slice.call(oAnh.files);
+            veAnh();
         });
         var oVideo = document.getElementById('o-video'), loiVideo = document.getElementById('loi-video');
         oVideo.addEventListener('change', function () {

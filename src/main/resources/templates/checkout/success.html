@@ -11,10 +11,11 @@
         <span class="text-primary font-semibold">Hoàn tất</span>
     </nav>
 
-    <!-- Stepper: hoan tat (3 buoc, tat ca da xong) -->
+    <!-- Stepper: hoan tat (3 buoc, tat ca da xong). Buoc 1: "Mua ngay" neu dat tu nut Mua ngay, nguoc lai "Gio hang" -->
     <ol class="flex flex-wrap items-center justify-center gap-3 text-[13px] sm:text-[14px] mb-6">
         <li class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">check</span></span>Giỏ hàng
+            <span class="w-6 h-6 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">check</span></span>
+            <span th:text="${muaNgay} ? 'Mua ngay' : 'Giỏ hàng'">Giỏ hàng</span>
         </li>
         <li class="w-8 h-0.5 bg-[#16a34a]"></li>
         <li class="flex items-center gap-2">
