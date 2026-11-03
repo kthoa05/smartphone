@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.security;
 
-import fit.iuh.smartphone.entity.TaiKhoan;
+import fit.iuh.smartphone.entity.taikhoan.TaiKhoan;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
