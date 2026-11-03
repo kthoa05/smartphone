@@ -145,7 +145,8 @@ public class CheckoutController {
             } else {
                 gioHangService.xoaDaChon(session); // chi bo cac mon vua dat, mon khong chon van con trong gio
             }
-            return "redirect:/checkout/thanh-cong/" + don.getMaDonHang();
+            // Mua ngay: kem co muaNgay=true de trang thanh cong hien dung thanh tien trinh
+            return "redirect:/checkout/thanh-cong/" + don.getMaDonHang() + (muaNgay ? "?muaNgay=true" : "");
         } catch (NghiepVuException e) {
             model.addAttribute("error", e.getMessage());
             return hienTrang(khach, form, muaNgay, session, model);
@@ -153,8 +154,10 @@ public class CheckoutController {
     }
 
     @GetMapping("/thanh-cong/{maDonHang}")
-    public String thanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang, Model model) {
+    public String thanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang,
+                            @RequestParam(defaultValue = "false") boolean muaNgay, Model model) {
         var don = datHangService.layDonCuaKhach(maDonHang, user.getId());
+        model.addAttribute("muaNgay", muaNgay);
         model.addAttribute("don", don);
         model.addAttribute("anhChiTiet", datHangService.layAnhChiTiet(don));
         model.addAttribute("email", user.getEmail());
