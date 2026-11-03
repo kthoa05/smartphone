@@ -23,7 +23,7 @@ public class AdminAiController {
     @PostMapping("/nap-vector")
     public String napVector(RedirectAttributes ra) {
         try {
-            ra.addFlashAttribute("message", "Đã nạp " + noiDungVectorService.napLaiTatCa() + " sản phẩm vào vector store");
+            ra.addFlashAttribute("success", "Đã nạp " + noiDungVectorService.napLaiTatCa() + " sản phẩm vào vector store");
         } catch (RuntimeException e) {
             log.error("Khong nap duoc vector", e);
             ra.addFlashAttribute("error", "Không nạp được vector, kiểm tra GEMINI_API_KEY và pgvector");
