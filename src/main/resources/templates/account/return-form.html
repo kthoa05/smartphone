@@ -4,7 +4,6 @@
 <body class="bg-background text-on-surface">
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
 <div th:replace="~{fragments/customer-layout :: alerts}"></div>
-//merge
 <main class="max-w-[1280px] mx-auto px-4 pb-12"
       th:with="don=${view.don()}, dk=${view.dieuKien()}, laDoi=${form.loai == null or form.loai.name() == 'DOI'}">
     <nav class="flex flex-wrap items-center gap-1 text-[13px] text-on-surface-variant py-5">
