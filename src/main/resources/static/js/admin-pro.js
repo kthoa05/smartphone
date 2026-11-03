@@ -27,9 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!input) return;
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'Ẩn' : 'Hiện';
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = show ? 'visibility_off' : 'visibility';
       btn.setAttribute('aria-pressed', String(show));
       btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      btn.setAttribute('title', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
     });
   });
   // Giao diện nhiều lựa chọn: ALL là lựa chọn trực quan, không gửi lên backend (chỉ chấp nhận Long).
@@ -71,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.className = 'admin-flash ' + (isError ? 'error' : 'success');
     feedback.setAttribute('role', isError ? 'alert' : 'status');
     feedback.hidden = false;
+    // Thông báo đặt đầu mục nội dung thay vì ở cuối sau các ô nhập dài.
+    if (feedback.getBoundingClientRect().top < 0) {
+      feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

@@ -66,47 +66,44 @@
                       itemOn='bg-primary-container text-on-primary font-semibold'">
             <div>
                 <div class="text-[11px] text-on-surface-variant uppercase tracking-wider px-2 mb-1.5 opacity-70 font-semibold">Tổng quan</div>
-                <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                    <span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard &amp; Doanh thu</span>
+                <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span><span class="admin-menu-label" title="Dashboard &amp; Doanh thu">Tổng quan</span>
                 </a>
             </div>
             <div>
                 <div class="text-[11px] text-on-surface-variant uppercase tracking-wider px-2 mb-1.5 opacity-70 font-semibold">Quản lý bán hàng</div>
                 <div class="flex flex-col gap-1">
-                    <a th:href="@{/admin/san-pham}" th:classappend="${active == 'san-pham'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">smartphone</span><span>Quản lý sản phẩm</span>
+                    <a th:href="@{/admin/san-pham}" th:classappend="${active == 'san-pham'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">smartphone</span><span class="admin-menu-label" title="Quản lý sản phẩm">Sản phẩm</span>
                     </a>
-                    <a th:href="@{/admin/danh-muc}" th:classappend="${active == 'danh-muc'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">category</span><span>Danh mục &amp; Hãng</span>
+                    <a th:href="@{/admin/danh-muc}" th:classappend="${active == 'danh-muc'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">category</span><span class="admin-menu-label">Danh mục &amp; Hãng</span>
                     </a>
-                    <a th:href="@{/admin/don-hang}" th:classappend="${active == 'don-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">local_shipping</span><span>Đơn hàng &amp; Vận chuyển</span>
+                    <a th:href="@{/admin/don-hang}" th:classappend="${active == 'don-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">local_shipping</span><span class="admin-menu-label" title="Đơn hàng &amp; Vận chuyển">Đơn hàng</span>
                     </a>
-                    <a th:href="@{/admin/doi-tra}" th:classappend="${active == 'doi-tra'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">sync_alt</span><span>Duyệt đổi / trả</span>
+                    <a th:href="@{/admin/doi-tra}" th:classappend="${active == 'doi-tra'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">sync_alt</span><span class="admin-menu-label" title="Duyệt đổi / trả">Đổi / Trả</span>
                     </a>
                 </div>
             </div>
             <div>
                 <div class="text-[11px] text-on-surface-variant uppercase tracking-wider px-2 mb-1.5 opacity-70 font-semibold">Khách hàng &amp; Khuyến mãi</div>
                 <div class="flex flex-col gap-1">
-                    <a th:href="@{/admin/khach-hang}" th:classappend="${active == 'khach-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">badge</span><span>Tài khoản người dùng</span>
+                    <a th:href="@{/admin/khach-hang}" th:classappend="${active == 'khach-hang'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">badge</span><span class="admin-menu-label" title="Tài khoản người dùng">Tài khoản</span>
                     </a>
-                    <a th:href="@{/admin/hang-thanh-vien}" th:classappend="${active == 'hang-thanh-vien'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                       <span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>Hạng thành viên</span>
+                    <a th:href="@{/admin/hang-thanh-vien}" th:classappend="${active == 'hang-thanh-vien'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                       <span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="admin-menu-label">Hạng thành viên</span>
                     </a>
-                    <a th:href="@{/admin/khuyen-mai}" th:classappend="${active == 'khuyen-mai'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">confirmation_number</span><span>Voucher &amp; Edu</span>
+                    <a th:href="@{/admin/khuyen-mai}" th:classappend="${active == 'khuyen-mai'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">confirmation_number</span><span class="admin-menu-label" title="Voucher &amp; Edu">Khuyến mãi</span>
                     </a>
-                    <a th:href="@{/admin/danh-gia}" th:classappend="${active == 'danh-gia'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">rate_review</span><span>Quản lý đánh giá</span>
+                    <a th:href="@{/admin/danh-gia}" th:classappend="${active == 'danh-gia'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">rate_review</span><span class="admin-menu-label" title="Quản lý đánh giá">Đánh giá</span>
                     </a>
-                    <a th:href="@{/admin/thong-ke}" th:classappend="${active == 'thong-ke'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">monitoring</span><span>Thống kê &amp; Biểu đồ</span>
-                    </a>
-                    <a th:href="@{/admin/hanh-vi}" th:classappend="${active == 'hanh-vi'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg">
-                        <span class="material-symbols-outlined text-[20px]">query_stats</span><span>Hành vi khách</span>
+                    <a th:href="@{/admin/thong-ke}" th:classappend="${active == 'thong-ke'} ? ${itemOn} : ${itemOff}" class="flex items-center gap-2 px-2 py-2 rounded-lg admin-nav-link">
+                        <span class="material-symbols-outlined text-[20px]">monitoring</span><span class="admin-menu-label" title="Thống kê &amp; Biểu đồ">Thống kê</span>
                     </a>
                 </div>
             </div>

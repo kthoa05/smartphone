@@ -83,7 +83,7 @@ public class AdminCatalogController {
         return "admin/product-detail";
     }
     @PostMapping("/san-pham/luu")
-    public String luuSanPham(@RequestParam(required=false)Long id,@RequestParam String maSanPham,@RequestParam String tenSanPham,
+    public String luuSanPham(@RequestParam(required=false)Long id,@RequestParam(required=false) String maSanPham,@RequestParam String tenSanPham,
         @RequestParam Integer thuongHieuId,@RequestParam Integer danhMucId,@RequestParam(required=false)PhanLoaiSanPham phanLoai,
         @RequestParam(defaultValue="NHAP")TrangThaiSanPham trangThai,RedirectAttributes ra){
         try {

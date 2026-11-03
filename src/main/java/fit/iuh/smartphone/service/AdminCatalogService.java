@@ -72,29 +72,51 @@ public class AdminCatalogService {
         if(sanPhamRepo.existsByThuongHieuId(id)) throw new NghiepVuException("Thương hiệu đã có sản phẩm, không thể xóa.");
         thuongHieuRepo.deleteById(id);
     }
+    /**
+     * Mã sản phẩm do server cấp, không dùng mã nhập từ trình duyệt.
+     * ID tự tăng của MariaDB bảo đảm hai lượt tạo đồng thời nhận hai số khác nhau.
+     * Mã tạm UUID chỉ tồn tại trong giao dịch trước khi biết ID của bản ghi.
+     */
     @Transactional
-    public Long luuSanPham(Long id,String ma,String ten,Integer thuongHieuId,Integer danhMucId,PhanLoaiSanPham loai,TrangThaiSanPham trangThai){
-        var sp=id==null?new SanPham():sanPhamRepo.findById(id).orElseThrow(()->new NghiepVuException("Sản phẩm không tồn tại."));
-        ma=required(ma,30,"Mã sản phẩm").toUpperCase(Locale.ROOT);
-        if(sanPhamRepo.existsByMaSanPhamAndIdNot(ma,id==null?-1L:id)) throw new NghiepVuException("Mã sản phẩm đã tồn tại.");
-        sp.setMaSanPham(ma);sp.setTenSanPham(required(ten,255,"Tên sản phẩm"));
-        sp.setThuongHieu(thuongHieuRepo.findById(thuongHieuId).orElseThrow(()->new NghiepVuException("Chọn thương hiệu hợp lệ.")));
-        var dm=danhMucRepo.findById(danhMucId).orElseThrow(()->new NghiepVuException("Chọn danh mục hợp lệ."));
+    public Long luuSanPham(Long id,String ma,String ten,Integer thuongHieuId,Integer danhMucId,
+                           PhanLoaiSanPham loai,TrangThaiSanPham trangThai){
+        boolean taoMoi = id == null;
+        var sp = taoMoi ? new SanPham() : sanPhamRepo.findById(id)
+            .orElseThrow(() -> new NghiepVuException("Sản phẩm không tồn tại."));
+        sp.setTenSanPham(required(ten,255,"Tên sản phẩm"));
+        sp.setThuongHieu(thuongHieuRepo.findById(thuongHieuId)
+            .orElseThrow(() -> new NghiepVuException("Chọn thương hiệu hợp lệ.")));
+        var dm = danhMucRepo.findById(danhMucId)
+            .orElseThrow(() -> new NghiepVuException("Chọn danh mục hợp lệ."));
         sp.setDanhMuc(dm);
         sp.setPhanLoai(loai);
-        if(trangThai==TrangThaiSanPham.DANG_BAN){
-            if(id==null || phienBanRepo.countBySanPhamIdAndDangBanTrue(id)==0)
+        if (trangThai == TrangThaiSanPham.DANG_BAN) {
+            if (taoMoi || phienBanRepo.countBySanPhamIdAndDangBanTrue(id) == 0)
                 throw new NghiepVuException("Cần thêm ít nhất một phiên bản đang bán trước khi mở bán sản phẩm.");
-            var visited=new HashSet<Integer>();
-            for(var d=dm;d!=null;d=d.getDanhMucCha()){
-                if(!visited.add(d.getId()) || !d.isHienThi())
+            var visited = new HashSet<Integer>();
+            for (var d = dm; d != null; d = d.getDanhMucCha()) {
+                if (!visited.add(d.getId()) || !d.isHienThi())
                     throw new NghiepVuException("Danh mục đang bị ẩn. Hãy bật Hiển thị danh mục (bao gồm danh mục cha) trước khi mở bán.");
             }
         }
-        sp.setTrangThai(trangThai==null?TrangThaiSanPham.NHAP:trangThai);
-        var spId=sanPhamRepo.save(sp).getId();
-        ghiOutboxSanPham(spId);
-        return spId;
+        sp.setTrangThai(trangThai == null ? TrangThaiSanPham.NHAP : trangThai);
+        if (taoMoi) {
+            // Cột ma_san_pham trong schema là NOT NULL UNIQUE, vì vậy cần mã tạm trước khi INSERT.
+            sp.setMaSanPham("TMP-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
+            sp = sanPhamRepo.saveAndFlush(sp);
+            String maMoi = String.format(Locale.ROOT, "SP-%04d", sp.getId());
+            // Xử lý dữ liệu cũ đã từng có admin tự nhập mã tương tự ID của bản ghi mới.
+            if (sanPhamRepo.existsByMaSanPhamAndIdNot(maMoi, sp.getId())) {
+                do {
+                    maMoi = "SP-" + sp.getId() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+                } while (sanPhamRepo.existsByMaSanPhamAndIdNot(maMoi, sp.getId()));
+            }
+            sp.setMaSanPham(maMoi);
+        }
+        // Sửa sản phẩm: giữ nguyên mã đã được cấp, không nhận mã từ form để tránh trùng.
+        var savedId = sanPhamRepo.saveAndFlush(sp).getId();
+        ghiOutboxSanPham(savedId);
+        return savedId;
     }
     @Transactional
     public void anSanPham(Long id){

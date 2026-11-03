@@ -18,10 +18,10 @@
                     <option value="">Tất cả trạng thái</option>
                     <option th:each="tt : ${tatCaTrangThai}" th:value="${tt.name()}" th:selected="${tt == trangThaiDangChon}" th:text="${tt.nhan}">Trạng thái</option>
                 </select>
-                <button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-semibold text-[14px] flex items-center gap-1">
-                    <span class="material-symbols-outlined text-[18px]">filter_alt</span>Lọc
-                </button>
-                <a class="admin-btn ghost sm" th:href="@{/admin/doi-tra}">Đặt lại</a>
+                <div class="admin-filter-action-group">
+                    <button type="submit" class="admin-btn"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt</span>Lọc</button>
+                    <a class="admin-btn ghost" th:href="@{/admin/doi-tra}">Đặt lại</a>
+                </div>
             </form>
         </div>
 
