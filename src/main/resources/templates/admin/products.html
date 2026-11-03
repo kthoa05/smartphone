@@ -29,7 +29,7 @@
         <form th:action="@{/admin/san-pham/luu}" method="post" class="admin-form">
             <div class="field">
                 <label>Mã sản phẩm</label>
-                <input name="maSanPham" maxlength="30" required placeholder="SP-0001">
+                <input id="new-product-code" type="text" value="Tự sinh khi tạo sản phẩm" readonly aria-readonly="true">
             </div>
             <div class="field wide">
                 <label>Tên sản phẩm</label>

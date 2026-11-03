@@ -40,7 +40,7 @@
                     <input type="password" minlength="8" maxlength="72" name="matKhau"
                            id="new-account-password" autocomplete="new-password" required>
                     <button type="button" class="password-toggle" data-password-toggle="new-account-password"
-                            aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                            aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
                 </div>
             </div>
             <div class="field">
@@ -158,7 +158,7 @@
                                                th:id="${'reset-account-password-' + u.id}" autocomplete="new-password" required>
                                         <button type="button" class="password-toggle"
                                                 th:attr="data-password-toggle=${'reset-account-password-' + u.id}"
-                                                aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+                                                aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>
                                     </div>
                                 </div>
                                 <button class="admin-btn secondary sm">Đặt mật khẩu mới</button>

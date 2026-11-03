@@ -40,7 +40,7 @@
             <input type="hidden" name="id" th:value="${sp.id}">
             <div class="field">
                 <label for="sp-maSanPham">Mã sản phẩm</label>
-                <input name="maSanPham" th:value="${sp.maSanPham}" required id="sp-maSanPham">
+                <input th:value="${sp.maSanPham}" readonly aria-readonly="true" id="sp-maSanPham" title="Mã sản phẩm do hệ thống cấp, không chỉnh sửa">
             </div>
             <div class="field wide">
                 <label for="sp-tenSanPham">Tên</label>
@@ -189,19 +189,21 @@
     </section>
     <section class="admin-panel" id="content">
         <h2>Nội dung sản phẩm · MongoDB</h2>
+        <div id="content-save-feedback" class="admin-flash content-feedback" role="status" aria-live="polite" hidden></div>
         <form
                 th:action="@{/admin/san-pham/{id}/anh-upload(id=${sp.id})}"
                 method="post"
                 enctype="multipart/form-data"
-                class="admin-form"
-                style="padding-bottom:18px">
-            <div class="field">
+                class="admin-form admin-upload-form">
+            <div class="field full">
                 <label for="content-anh">Tải nhiều ảnh sản phẩm JPG / PNG (tối đa 10 MB/ảnh)</label>
                 <input type="file" accept="image/jpeg,image/png" name="anh" multiple required id="content-anh">
                 <div id="upload-file-list" class="upload-file-list" aria-live="polite"></div>
                 <small class="subtext">Có thể chọn nhiều ảnh cùng lúc (JPG/PNG, mỗi ảnh tối đa 10 MB; tối đa 12 ảnh/sản phẩm).</small>
             </div>
-            <button class="admin-btn">Tải các ảnh đã chọn</button>
+            <div class="admin-actions upload-actions">
+                <button class="admin-btn" type="submit">Tải các ảnh đã chọn</button>
+            </div>
         </form>
         <div class="product-preview" th:if="${noiDung != null and noiDung.hinhAnh != null and !noiDung.hinhAnh.isEmpty()}">
             <img th:each="src:${noiDung.hinhAnh}" th:src="${src}" class="product-thumb" alt="Ảnh sản phẩm">
@@ -220,7 +222,7 @@
             </div>
             <button type="submit" class="admin-btn">Lưu nội dung & ảnh</button>
         </form>
-        <div id="content-save-feedback" class="admin-flash" role="status" aria-live="polite" hidden></div>
+
     </section>
 </main>
 </body>

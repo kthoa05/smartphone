@@ -140,28 +140,37 @@
     </form>
     <!-- Category nav -->
     <div class="bg-surface-container-low border-t border-outline-variant/30">
-        <div class="max-w-[1280px] mx-auto px-4 flex items-center gap-5 overflow-x-auto py-2.5 text-[14px]">
-            <span class="flex items-center gap-1 text-primary font-semibold shrink-0"><span class="material-symbols-outlined text-[20px]">apps</span>Danh mục</span>
-            <a th:href="@{/products(brand='Apple')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Apple (iPhone)</a>
-            <a th:href="@{/products(brand='Samsung')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Samsung Galaxy</a>
-            <a th:href="@{/products(brand='Xiaomi')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">Xiaomi</a>
-            <a th:href="@{/products(brand='OPPO')}" class="text-on-surface-variant hover:text-primary whitespace-nowrap">OPPO</a>
+        <div class="max-w-[1280px] mx-auto px-4 flex items-center gap-2 overflow-x-auto py-2 text-[14px]">
+            <span class="flex items-center gap-1 text-on-surface font-semibold shrink-0"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">apps</span>Danh mục</span>
+            <a th:href="@{/products(brand='Apple')}"
+               class="whitespace-nowrap px-2 py-1 transition"
+               th:classappend="${boLoc != null and boLoc.coBrand('Apple')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Apple (iPhone)</a>
+            <a th:href="@{/products(brand='Samsung')}"
+               class="whitespace-nowrap px-2 py-1 transition"
+               th:classappend="${boLoc != null and boLoc.coBrand('Samsung')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Samsung Galaxy</a>
+            <a th:href="@{/products(brand='Xiaomi')}"
+               class="whitespace-nowrap px-2 py-1 transition"
+               th:classappend="${boLoc != null and boLoc.coBrand('Xiaomi')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Xiaomi</a>
+            <a th:href="@{/products(brand='OPPO')}"
+               class="whitespace-nowrap px-2 py-1 transition"
+               th:classappend="${boLoc != null and boLoc.coBrand('OPPO')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">OPPO</a>
             <a th:href="@{/tai-khoan/uu-dai}" class="text-tertiary font-semibold whitespace-nowrap">Ưu đãi Edu (HSSV)</a>
         </div>
         <div class="border-t border-outline-variant/20">
             <div class="max-w-[1280px] mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto text-[13px]">
-                <span class="flex items-center gap-1 text-primary font-semibold shrink-0">
-                    <span class="material-symbols-outlined text-[18px]">verified</span>Thương hiệu
+                <span class="flex items-center gap-1 text-on-surface font-semibold shrink-0">
+                    <span class="material-symbols-outlined text-[18px] text-on-surface-variant">verified</span>Thương hiệu
                 </span>
                 <a th:each="h : ${menuThuongHieus}" th:href="@{/products(brand=${h.ten()})}"
                    th:text="${h.ten()}"
-                   class="shrink-0 whitespace-nowrap text-on-surface-variant hover:text-primary font-medium">
+                   class="shrink-0 whitespace-nowrap px-2 py-1 font-medium transition"
+                   th:classappend="${boLoc != null and boLoc.coBrand(h.ten())} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">
                     Apple
                 </a>
                 <a th:href="@{/products}" class="shrink-0 whitespace-nowrap text-primary font-semibold ml-auto">Tất cả sản phẩm</a>
             </div>
         </div>
-    </nav>
+    </div><!-- dong khoi nen xam bao ca 2 hang nav (truoc day thua the </nav> va thieu </div>) -->
 </header>
 
 <!-- ============ ALERTS ============ -->
