@@ -12,6 +12,13 @@
             <h1>Dashboard điều hành</h1>
             <p>Quản lý dữ liệu theo nghiệp vụ • cập nhật trực tiếp vào hệ thống</p>
         </div>
+        <!-- Nhung lai toan bo san pham + chinh sach cho tro ly AI: dung khi moi dung pgvector, nap lai seed SQL hoac sua ai/chinh-sach.txt -->
+        <form th:action="@{/admin/ai/nap-vector}" method="post"
+              title="Dùng khi mới dựng pgvector, vừa nạp lại dữ liệu mẫu hoặc sửa chính sách. Lưu sản phẩm thì hệ thống tự cập nhật.">
+            <button type="submit" class="admin-btn ghost">
+                <span class="material-symbols-outlined">smart_toy</span>Nạp lại dữ liệu AI
+            </button>
+        </form>
     </div>
 
     <div th:if="${success}" th:text="${success}" class="admin-flash success"></div>
