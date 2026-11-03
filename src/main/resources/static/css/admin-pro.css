@@ -104,3 +104,27 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 @media(max-width:850px){.report-insight-grid{grid-template-columns:1fr}.consistent-heading{align-items:stretch}.filter-actions{justify-content:flex-end;flex:1 1 100%}}
 /* Canh các nút submit chính về phía phải để đồng nhất các trang Admin. */
 .admin-form > .admin-btn{margin-left:auto}
+
+/* Feedback mới: tự sinh mã, upload full width, thông báo và đồng bộ nút */
+.field input[readonly]{background:#f1f6fa;color:#486279;cursor:default}
+.admin-upload-form{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-bottom:18px}
+.admin-upload-form>.field.full{width:100%;min-width:0;flex:0 0 auto}
+.admin-upload-form input[type=file]{display:block;width:100%}
+.admin-upload-form .upload-actions{width:100%;justify-content:flex-end;margin:0}
+.admin-upload-form .upload-actions>.admin-btn{margin-left:0}
+#content-save-feedback.content-feedback{margin:0 0 16px}
+#content-save-feedback[hidden]{display:none}
+/* Nút lọc và đặt lại có kích thước và khoảng cách thống nhất. */
+.admin-filter-action-group{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
+.admin-filter-action-group>.admin-btn{height:40px;min-width:92px;white-space:nowrap;text-decoration:none}
+/* Sidebar: nhãn 1 dòng; khi không đủ rộng thì cắt nhẹ, không bẻ dòng. */
+.admin-sidebar .admin-nav-link{min-width:0;width:100%;white-space:nowrap;gap:10px}
+.admin-sidebar .admin-nav-link>.material-symbols-outlined{flex:0 0 22px}
+.admin-sidebar .admin-menu-label{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Icon con mắt trong ô mật khẩu. */
+.password-field input{padding-right:54px!important}
+.password-toggle{right:5px;top:50%;width:39px;height:35px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#315e80;border-radius:9px}
+.password-toggle .material-symbols-outlined{font-size:21px}
+.password-toggle:hover{background:#e1effa}
+.password-toggle:focus-visible{outline:2px solid #087cc7;outline-offset:2px}
+@media(max-width:680px){.admin-filter-action-group{width:100%;margin-left:0}.admin-filter-action-group>.admin-btn{flex:1}}

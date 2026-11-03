@@ -20,6 +20,7 @@ import static org.mockito.Mockito.when;
 class CustomerMenuServiceTest {
     @Mock DanhMucRepository danhMucRepo;
     @Mock ThuongHieuRepository thuongHieuRepo;
+    @Mock CatalogService catalogService;
     @InjectMocks CustomerMenuService service;
 
     @Test
@@ -46,6 +47,22 @@ class CustomerMenuServiceTest {
         hang.setTenThuongHieu("Hãng mới");
         when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(hang));
         assertEquals("Hãng mới", service.thuongHieus().get(0).ten());
+    }
+
+    @Test
+    void hangChiConSanPhamBiAnKhongHienThiTrongMenu() {
+        ThuongHieu anker = new ThuongHieu();
+        anker.setId(9);
+        anker.setTenThuongHieu("Anker");
+        ThuongHieu apple = new ThuongHieu();
+        apple.setId(1);
+        apple.setTenThuongHieu("Apple");
+        when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(anker, apple));
+        when(catalogService.hangBiAn()).thenReturn(java.util.Set.of("Anker"));
+
+        var menu = service.thuongHieus();
+        assertEquals(1, menu.size());
+        assertEquals("Apple", menu.get(0).ten());
     }
 
     private static DanhMuc dm(int id, String ten, boolean hienThi, DanhMuc cha) {

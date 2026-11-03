@@ -67,79 +67,175 @@
                 </section>
             </div>
 
-            <!-- Bieu do so don -->
-            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
-                <h2 class="font-display font-bold text-[18px]">Số đơn giao thành công theo tháng</h2>
-                <p class="text-[13px] text-on-surface-variant mt-0.5" th:text="${#temporals.format(tk.tu(), 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(tk.den(), 'dd/MM/yyyy')}">Khoảng thời gian</p>
-                <div id="bieu-do-don" class="relative mt-4 h-[260px]" role="img" aria-label="Biểu đồ cột số đơn giao thành công theo tháng, số liệu chi tiết ở bảng bên dưới"></div>
-                <div class="mt-3 rounded-lg bg-surface-container-low px-4 py-2.5 text-[13px] text-on-surface-variant flex flex-wrap justify-between gap-2">
-                    <span th:if="${tk.thangNhieuDon() != null}" th:text="'Nhiều đơn nhất: ' + ${tk.thangNhieuDon().thang()} + ' (' + ${tk.thangNhieuDon().soDon()} + ' đơn)'">Nhiều đơn nhất</span>
-                    <span th:unless="${tk.thangNhieuDon() != null}">Chưa có đơn giao thành công trong khoảng này</span>
-                    <span class="font-semibold" th:text="'Trung bình: ' + ${#numbers.formatDecimal(tk.donMoiThang(), 1, 1, 'POINT')} + ' đơn/tháng'">Trung bình</span>
-                </div>
-            </section>
-
             <div class="grid grid-cols-1 xl:grid-cols-5 gap-5 items-stretch">
-                <!-- Bieu do tien -->
-                <section class="xl:col-span-3 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 min-w-0">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h2 class="font-display font-bold text-[18px]">Tổng tiền đã chi theo tháng</h2>
-                            <p class="text-[13px] text-on-surface-variant mt-0.5">Đã trừ tiền hoàn của đơn trả hàng</p>
-                        </div>
-                        <span class="text-[12px] font-medium px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant shrink-0">Đơn vị: triệu đ</span>
+                <!-- Bieu do ket hop: cot = so don, duong = tong tien -->
+                <section class="xl:col-span-3 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 min-w-0 flex flex-col">
+                    <h2 class="font-display font-bold text-[18px]">Hoạt động mua sắm theo tháng</h2>
+                    <p class="text-[13px] text-on-surface-variant mt-0.5">Biểu đồ kết hợp số lượng đơn và tổng giá trị chi tiêu thực tế</p>
+
+                    <!-- Nut chuyen che do xem -->
+                    <div class="inline-flex self-start rounded-xl bg-surface-container-low p-1 mt-4">
+                        <button type="button" id="btn-co-don" class="px-3 py-1.5 rounded-lg text-[13px] font-semibold">Chỉ tháng có đơn</button>
+                        <button type="button" id="btn-tat-ca" class="px-3 py-1.5 rounded-lg text-[13px] font-semibold">Tất cả tháng</button>
                     </div>
-                    <div id="bieu-do-tien" class="relative mt-4 h-[260px]" role="img" aria-label="Biểu đồ đường tổng tiền đã chi theo tháng, số liệu chi tiết ở bảng bên dưới"></div>
-                    <div th:if="${tk.thangChiNhieu() != null}" class="mt-3 rounded-lg bg-surface-container-low px-4 py-2.5 text-[13px] text-on-surface-variant"
-                         th:text="'Tháng chi nhiều nhất: ' + ${tk.thangChiNhieu().thang()} + ' (' + ${#numbers.formatDecimal(tk.thangChiNhieu().tien(), 1, 'POINT', 0, 'COMMA')} + 'đ)'">Tháng chi nhiều nhất</div>
+
+                    <!-- Chu thich -->
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4 text-[12px] text-on-surface-variant">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-primary"></span>Cột: Số đơn thành công (Đơn vị: đơn)</span>
+                        <span class="flex items-center gap-2"><span class="w-4 h-0.5 rounded-full bg-amber-500"></span>Đường: Tổng chi tiêu (Đơn vị: triệu đ)</span>
+                    </div>
+
+                    <div id="bieu-do-ket-hop" class="relative mt-3 h-[300px]" role="img" aria-label="Biểu đồ kết hợp: cột là số đơn thành công, đường là tổng chi tiêu theo tháng, số liệu chi tiết ở bảng bên dưới"></div>
+
+                    <!-- Tong ket duoi bieu do -->
+                    <div class="mt-auto pt-4">
+                        <div class="rounded-xl bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant flex flex-wrap items-center gap-x-5 gap-y-1">
+                            <span th:if="${tk.thangNhieuDon() != null}">Nhiều đơn nhất: <b class="text-on-surface" th:text="${tk.thangNhieuDon().thang()} + ' (' + ${tk.thangNhieuDon().soDon()} + ' đơn)'">10/2026 (4 đơn)</b></span>
+                            <span th:unless="${tk.thangNhieuDon() != null}">Chưa có đơn giao thành công trong khoảng này</span>
+                            <span th:if="${tk.thangChiNhieu() != null}">Chi nhiều nhất: <b class="text-primary" th:text="${tk.thangChiNhieu().thang()} + ' (' + ${#numbers.formatDecimal(tk.thangChiNhieu().tien(), 1, 'POINT', 0, 'COMMA')} + 'đ)'">10/2026 (92.690.000đ)</b></span>
+                            <span>Trung bình: <b class="text-on-surface" th:text="${#numbers.formatDecimal(tk.donMoiThang(), 1, 1, 'POINT')} + ' đơn/tháng'">0,5 đơn/tháng</b></span>
+                        </div>
+                    </div>
                 </section>
 
-                <!-- Hang -->
-                <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="font-display font-bold text-[18px]">Hạng thành viên</h2>
-                        <span class="text-[12px] font-bold uppercase px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary shrink-0" th:text="'Hạng ' + ${k.hang.tenHang}">Hạng Vàng</span>
-                    </div>
-                    <div class="mt-4 rounded-xl bg-surface-container-low p-4">
-                        <div class="text-[13px] text-on-surface-variant">Chi tiêu 12 tháng gần nhất</div>
-                        <div class="font-display font-extrabold text-[24px] text-primary tabular-nums mt-1" th:text="${#numbers.formatDecimal(k.tongTien12Thang, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
-                    </div>
-                    <th:block th:if="${hangTiep != null}">
-                        <div class="mt-4 flex justify-between gap-2 text-[13px] font-semibold">
-                            <span th:text="'Tiến độ lên hạng ' + ${hangTiep.tenHang}">Tiến độ</span>
-                            <span class="tabular-nums" th:text="${hoSo.phanTramLenHang()} + '%'">0%</span>
+                <!-- Hang thanh vien -->
+                <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                    <!-- Phan dau: nen xanh, hang + chi tieu 12 thang -->
+                    <div class="relative bg-gradient-to-br from-primary to-primary-container text-on-primary p-5 sm:p-6 overflow-hidden">
+                        <span class="material-symbols-outlined absolute -right-4 -top-4 text-[120px] text-white/10 select-none" aria-hidden="true">workspace_premium</span>
+                        <div class="relative flex items-center justify-between gap-3">
+                            <h2 class="font-display font-bold text-[18px]">Hạng thành viên</h2>
+                            <span class="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold uppercase px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary shadow-sm">
+                                <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+                                <span th:text="'Hạng ' + ${k.hang.tenHang}">Hạng Vàng</span>
+                            </span>
                         </div>
-                        <div class="h-2 rounded-full bg-surface-container-high mt-2 overflow-hidden">
-                            <div class="h-full rounded-full bg-primary" th:style="'width:' + ${hoSo.phanTramLenHang()} + '%'"></div>
+                        <div class="relative mt-5">
+                            <div class="text-[13px] text-white/80">Chi tiêu 12 tháng gần nhất</div>
+                            <div class="font-display font-extrabold text-[30px] leading-tight tabular-nums mt-1" th:text="${#numbers.formatDecimal(k.tongTien12Thang, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
                         </div>
-                        <div class="text-[13px] text-on-surface-variant mt-2" th:text="'Còn ' + ${#numbers.formatDecimal(hoSo.conThieu(), 1, 'POINT', 0, 'COMMA')} + 'đ để lên hạng ' + ${hangTiep.tenHang}">Còn</div>
-                    </th:block>
-                    <p th:unless="${hangTiep != null}" class="mt-4 text-[14px] font-semibold">Bạn đang ở hạng cao nhất của AT Club.</p>
-                    <p class="mt-4 text-[12px] text-on-surface-variant">Hạng luôn tính theo 12 tháng gần nhất, không đổi theo bộ lọc ngày.</p>
+                    </div>
+
+                    <!-- Phan duoi: tien do len hang -->
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col">
+                        <th:block th:if="${hangTiep != null}">
+                            <div class="flex items-center justify-between gap-2 text-[13px] font-semibold">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[18px] text-primary">trending_up</span>
+                                    <span th:text="'Tiến độ lên hạng ' + ${hangTiep.tenHang}">Tiến độ</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant tabular-nums" th:text="${hoSo.phanTramLenHang()} + '%'">0%</span>
+                            </div>
+                            <div class="h-3 rounded-full bg-surface-container-high mt-3 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-primary to-tertiary-fixed-dim" th:style="'width:' + ${hoSo.phanTramLenHang()} + '%'"></div>
+                            </div>
+                            <div class="mt-3 text-[13px] text-on-surface-variant" th:text="'Còn ' + ${#numbers.formatDecimal(hoSo.conThieu(), 1, 'POINT', 0, 'COMMA')} + 'đ để lên hạng ' + ${hangTiep.tenHang}">Còn</div>
+                        </th:block>
+                        <div th:unless="${hangTiep != null}" class="flex items-center gap-2 rounded-xl bg-tertiary-fixed/60 px-4 py-3 text-[14px] font-semibold text-tertiary">
+                            <span class="material-symbols-outlined text-[20px]">emoji_events</span>
+                            <span>Bạn đang ở hạng cao nhất của AT Club.</span>
+                        </div>
+                        <p class="mt-auto pt-5 flex items-start gap-1.5 text-[12px] text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[16px] shrink-0">info</span>
+                            <span>Hạng luôn tính theo 12 tháng gần nhất, không đổi theo bộ lọc ngày.</span>
+                        </p>
+                    </div>
                 </section>
             </div>
 
-            <!-- Bang -->
-            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
-                <h2 class="font-display font-bold text-[18px]">Chi tiết mua sắm theo tháng</h2>
+            <!-- Bang chi tiet theo thang -->
+            <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6"
+                     th:with="thangNay=${#temporals.format(#temporals.createToday(), 'MM/yyyy')},
+                              thangDinh=${tk.thangChiNhieu() != null ? tk.thangChiNhieu().thang() : ''},
+                              thangTrong=${tk.cacThang().?[soDon() == 0 and soHuy() == 0 and tien().signum() == 0]}">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-bold text-[18px]">Chi tiết mua sắm theo tháng</h2>
+                        <p class="text-[13px] text-on-surface-variant mt-0.5">Thống kê chi tiết số đơn, tỉ lệ hoàn tất và phân bổ doanh số</p>
+                    </div>
+                    <button type="button" id="btn-thang-trong" th:if="${!#lists.isEmpty(thangTrong)}"
+                            th:attr="data-so-thang=${#lists.size(thangTrong)}"
+                            class="flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
+                        <span id="chu-thang-trong" th:text="'Hiển thị cả ' + ${#lists.size(thangTrong)} + ' tháng không có đơn'">Hiển thị cả 11 tháng không có đơn</span>
+                        <span id="icon-thang-trong" class="material-symbols-outlined text-[18px]">unfold_more</span>
+                    </button>
+                </div>
+
                 <div class="overflow-x-auto mt-4">
-                    <table class="w-full min-w-[480px] text-[14px]">
+                    <table class="w-full min-w-[720px] text-[14px]">
                         <thead>
-                            <tr class="bg-surface-container-low text-left text-[13px] text-on-surface-variant">
-                                <th scope="col" class="px-4 py-2.5 font-semibold rounded-l-lg">Tháng</th>
-                                <th scope="col" class="px-4 py-2.5 font-semibold text-right">Đơn thành công</th>
-                                <th scope="col" class="px-4 py-2.5 font-semibold text-right">Tổng tiền</th>
-                                <th scope="col" class="px-4 py-2.5 font-semibold text-right rounded-r-lg">Đơn đã hủy</th>
-                            </tr>
+                        <tr class="bg-surface-container-low text-[12px] uppercase tracking-wide text-on-surface-variant">
+                            <th scope="col" class="px-4 py-3 font-semibold text-left rounded-l-lg">Tháng</th>
+                            <th scope="col" class="px-4 py-3 font-semibold text-center">Đơn thành công</th>
+                            <th scope="col" class="px-4 py-3 font-semibold text-center">Đơn hủy</th>
+                            <th scope="col" class="px-4 py-3 font-semibold text-right">Tổng chi tiêu</th>
+                            <th scope="col" class="px-4 py-3 font-semibold text-right">Giá trị TB / đơn</th>
+                            <th scope="col" class="px-4 py-3 font-semibold text-right rounded-r-lg">Thao tác</th>
+                        </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant/40 tabular-nums">
-                            <tr th:each="i : ${#numbers.sequence(#lists.size(tk.cacThang()) - 1, 0, -1)}" th:with="t=${tk.cacThang()[i]}">
-                                <td class="px-4 py-3 font-semibold" th:text="${t.thang()}">10/2026</td>
-                                <td class="px-4 py-3 text-right" th:text="${t.soDon()}">0</td>
-                                <td class="px-4 py-3 text-right font-semibold" th:text="${#numbers.formatDecimal(t.tien(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
-                                <td class="px-4 py-3 text-right" th:text="${t.soHuy()}">0</td>
-                            </tr>
+                        <tr th:each="i : ${#numbers.sequence(#lists.size(tk.cacThang()) - 1, 0, -1)}"
+                            th:with="t=${tk.cacThang()[i]}, coDon=${tk.cacThang()[i].soDon() > 0 or tk.cacThang()[i].soHuy() > 0 or tk.cacThang()[i].tien().signum() > 0}"
+                            th:classappend="${coDon} ? '' : 'hang-trong hidden'"
+                            class="hover:bg-surface-container-low/60">
+                            <!-- Thang + nhan -->
+                            <td class="px-4 py-4">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-semibold" th:text="${t.thang()}">10/2026</span>
+                                    <span th:if="${t.thang() == thangNay}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant">Đang diễn ra</span>
+                                    <span th:if="${t.thang() == thangDinh}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary">Tháng cao điểm</span>
+                                </div>
+                            </td>
+                            <!-- Don thanh cong -->
+                            <td class="px-4 py-4 text-center">
+                                <span th:if="${t.soDon() > 0}" class="inline-flex min-w-[40px] justify-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold" th:text="${t.soDon()}">4</span>
+                                <span th:unless="${t.soDon() > 0}" class="text-outline">—</span>
+                            </td>
+                            <!-- Don huy -->
+                            <td class="px-4 py-4 text-center">
+                                <span th:if="${t.soHuy() > 0}" class="inline-flex min-w-[40px] justify-center px-3 py-1 rounded-full bg-error-container text-error font-bold" th:text="${t.soHuy()}">1</span>
+                                <span th:unless="${t.soHuy() > 0}" class="text-outline">—</span>
+                            </td>
+                            <!-- Tong chi tieu -->
+                            <td class="px-4 py-4 text-right">
+                                <span th:if="${t.tien().signum() > 0}" class="font-bold text-primary" th:text="${#numbers.formatDecimal(t.tien(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                                <span th:unless="${t.tien().signum() > 0}" class="text-outline">—</span>
+                                <div th:if="${t.tien().signum() == 0 and t.thang() == thangNay}" class="text-[11px] text-on-surface-variant">Đang cập nhật</div>
+                            </td>
+                            <!-- Gia tri TB / don -->
+                            <td class="px-4 py-4 text-right">
+                                <span th:if="${t.soDon() > 0}" class="font-semibold" th:text="${#numbers.formatDecimal(t.giaTriTrungBinh(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                                <span th:unless="${t.soDon() > 0}" class="text-outline">—</span>
+                            </td>
+                            <!-- Thao tac -->
+                            <td class="px-4 py-4 text-right">
+                                <a th:if="${coDon}" th:href="@{/tai-khoan/don-hang}" class="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
+                                    Xem đơn<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                </a>
+                                <span th:unless="${coDon}" class="text-outline">—</span>
+                            </td>
+                        </tr>
                         </tbody>
+                        <!-- Dong tong cong -->
+                        <tfoot>
+                        <tr class="bg-primary-fixed/40 font-bold text-on-surface">
+                            <td class="px-4 py-3.5 rounded-l-lg">
+                                    <span class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[20px] text-primary">functions</span>
+                                        <span>Tổng cộng <span class="font-medium text-on-surface-variant">(Khoảng lọc)</span></span>
+                                    </span>
+                            </td>
+                            <td class="px-4 py-3.5 text-center">
+                                <span class="inline-flex min-w-[40px] justify-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700" th:text="${tk.soDonThanhCong()}">6</span>
+                            </td>
+                            <td class="px-4 py-3.5 text-center">
+                                <span class="inline-flex min-w-[40px] justify-center px-3 py-1 rounded-full bg-error-container text-error" th:text="${tk.soDonHuy()}">1</span>
+                            </td>
+                            <td class="px-4 py-3.5 text-right text-primary" th:text="${#numbers.formatDecimal(tk.tongChi(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-4 py-3.5 text-right" th:text="${#numbers.formatDecimal(tk.giaTriTrungBinh(), 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-4 py-3.5 rounded-r-lg"></td>
+                        </tr>
+                        </tfoot>
                     </table>
                 </div>
             </section>
@@ -152,90 +248,156 @@
 <script th:inline="javascript">
     (function () {
         var cacThang = /*[[${tk.cacThang()}]]*/ [];
-        var MAU = '#006194', LUOI = '#e0e3e5', CHU = '#3f4850';
-        var VND = new Intl.NumberFormat('vi-VN');
+        var thangDinh = /*[[${tk.thangChiNhieu() != null ? tk.thangChiNhieu().thang() : ''}]]*/ '';
 
-        // Moc truc Y tron: 1, 2, 5 x 10^n; soNguyen = khong cho moc le (dem don)
+        var MAU_COT = '#006194', MAU_DUONG = '#f59e0b', LUOI = '#e0e3e5', CHU = '#3f4850';
+        var VND = new Intl.NumberFormat('vi-VN');
+        var hom = new Date();
+        var thangNay = ('0' + (hom.getMonth() + 1)).slice(-2) + '/' + hom.getFullYear();
+        var xemTatCa = false;
+
+        /* ========== 1. BIEU DO KET HOP ========== */
+        var elBieuDo = document.getElementById('bieu-do-ket-hop');
+        var btnCoDon = document.getElementById('btn-co-don');
+        var btnTatCa = document.getElementById('btn-tat-ca');
+
+        // Moc truc Y tron (1, 2, 5 x 10^n; truc tien them 2.5). 4 khoang chia de 2 truc thang hang luoi
         var buocTron = function (max, soNguyen) {
-            var tho = Math.max(max, soNguyen ? 1 : 1000000) / 4;
+            var tho = Math.max(max, soNguyen ? 4 : 4000000) / 4;
             var mu = Math.pow(10, Math.floor(Math.log10(tho)));
-            var buoc = [1, 2, 5, 10].map(function (b) { return b * mu; }).find(function (b) { return b >= tho; });
+            var dayHeSo = soNguyen ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
+            var buoc = dayHeSo.map(function (b) { return b * mu; }).find(function (b) { return b >= tho; });
             return soNguyen ? Math.max(1, Math.ceil(buoc)) : buoc;
         };
 
-        var ve = function (o) {
-            var el = document.getElementById(o.id);
-            var R = el.clientWidth, C = el.clientHeight, T = 44, P = 8, Tr = 10, D = 24;
-            var cao = C - Tr - D, rong = R - T - P, n = cacThang.length;
-            var ds = cacThang.map(o.giaTri);
-            var buoc = buocTron(Math.max.apply(null, ds), o.soNguyen);
-            var dinh = Math.max(buoc, Math.ceil(Math.max.apply(null, ds) / buoc) * buoc);
+        var coHoatDong = function (t) { return t.soDon > 0 || t.soHuy > 0 || Number(t.tien) > 0; };
+
+        var veBieuDo = function () {
+            var dsThang = xemTatCa ? cacThang : cacThang.filter(coHoatDong);
+            if (dsThang.length === 0) { dsThang = cacThang; }
+
+            var R = elBieuDo.clientWidth, C = elBieuDo.clientHeight;
+            var TRAI = 48, PHAI = 52, TREN = 30, DUOI = 34;
+            var cao = C - TREN - DUOI, rong = R - TRAI - PHAI, n = dsThang.length;
             var bang = rong / n;
-            var x = function (i) { return T + bang * i + bang / 2; };
-            var y = function (v) { return Tr + cao - v / dinh * cao; };
-            var cachNhan = Math.ceil(44 / bang);
-            var s = '';
-            for (var v = 0; v <= dinh + 1e-6; v += buoc) {
-                s += '<line x1="' + T + '" x2="' + (R - P) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + LUOI + '"/>';
-                s += '<text x="' + (T - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="' + CHU + '">' + o.nhanTruc(v) + '</text>';
+            var x = function (i) { return TRAI + bang * i + bang / 2; };
+
+            var maxDon = Math.max.apply(null, dsThang.map(function (t) { return t.soDon; }));
+            var maxTien = Math.max.apply(null, dsThang.map(function (t) { return Number(t.tien); }));
+            var buocDon = buocTron(maxDon, true), buocTien = buocTron(maxTien, false);
+            var dinhDon = buocDon * 4, dinhTien = buocTien * 4;
+            var yDon = function (v) { return TREN + cao - v / dinhDon * cao; };
+            var yTien = function (v) { return TREN + cao - v / dinhTien * cao; };
+
+            var s = '<defs>'
+                + '<linearGradient id="gCot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0088d1"/><stop offset="1" stop-color="#004b73"/></linearGradient>'
+                + '<linearGradient id="gVung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + MAU_DUONG + '" stop-opacity="0.25"/><stop offset="1" stop-color="' + MAU_DUONG + '" stop-opacity="0"/></linearGradient>'
+                + '</defs>';
+
+            // Luoi ngang + 2 truc Y (trai: don, phai: trieu dong)
+            for (var k = 0; k <= 4; k++) {
+                var yy = TREN + cao - k / 4 * cao;
+                s += '<line x1="' + TRAI + '" x2="' + (R - PHAI) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + LUOI + '" stroke-dasharray="' + (k === 0 ? '0' : '4 4') + '"/>';
+                s += '<text x="' + (TRAI - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="' + CHU + '">' + (k * buocDon) + ' đơn</text>';
+                s += '<text x="' + (R - PHAI + 8) + '" y="' + (yy + 4) + '" text-anchor="start" font-size="11" fill="' + CHU + '">' + (k * buocTien / 1000000) + ' tr</text>';
             }
-            cacThang.forEach(function (t, i) {
-                if ((n - 1 - i) % cachNhan === 0) {
-                    s += '<text x="' + x(i) + '" y="' + (C - 6) + '" text-anchor="middle" font-size="11" fill="' + CHU + '">' + t.nhanTruc + '</text>';
+
+            // Nhan truc X
+            var cachNhan = Math.ceil(56 / bang);
+            dsThang.forEach(function (t, i) {
+                var dinh = t.thang === thangDinh, nay = t.thang === thangNay;
+                var chu, dam = dinh || nay;
+                if (n <= 5) {
+                    chu = 'T' + t.thang + (dinh ? ' (Cao điểm)' : (nay ? ' (Hiện tại)' : ''));
+                } else {
+                    if ((n - 1 - i) % cachNhan !== 0) { return; }
+                    chu = 'T' + t.nhanTruc;
+                }
+                s += '<text x="' + x(i) + '" y="' + (C - 10) + '" text-anchor="middle" font-size="11" font-weight="' + (dam ? '700' : '400') + '" fill="' + (dam ? MAU_COT : CHU) + '">' + chu + '</text>';
+            });
+
+            // Cot: so don thanh cong
+            var w = Math.min(40, bang * 0.5), r = Math.min(5, w / 2);
+            dsThang.forEach(function (t, i) {
+                var day = yDon(0), a = x(i) - w / 2, b = a + w;
+                if (t.soDon > 0) {
+                    var tren = yDon(t.soDon);
+                    s += '<path fill="url(#gCot)" d="M' + a + ' ' + day + 'V' + (tren + r) + 'Q' + a + ' ' + tren + ' ' + (a + r) + ' ' + tren
+                        + 'H' + (b - r) + 'Q' + b + ' ' + tren + ' ' + b + ' ' + (tren + r) + 'V' + day + 'Z"/>';
+                    s += '<text x="' + x(i) + '" y="' + (tren - 8) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + MAU_COT + '">' + t.soDon + ' đơn</text>';
+                } else {
+                    s += '<rect x="' + (x(i) - 8) + '" y="' + (day - 3) + '" width="16" height="3" rx="1.5" fill="' + LUOI + '"/>';
                 }
             });
-            if (o.kieu === 'cot') {
-                var w = Math.min(28, bang * 0.6), r = Math.min(4, w / 2);
-                ds.forEach(function (v, i) {
-                    if (v > 0) {
-                        var a = x(i) - w / 2, b = a + w, tren = y(v), day = y(0);
-                        s += '<path class="net" data-i="' + i + '" fill="' + MAU + '" d="M' + a + ' ' + day + 'V' + (tren + r) + 'Q' + a + ' ' + tren + ' ' + (a + r) + ' ' + tren
-                            + 'H' + (b - r) + 'Q' + b + ' ' + tren + ' ' + b + ' ' + (tren + r) + 'V' + day + 'Z"/>';
-                    }
-                });
-            } else {
-                var diem = ds.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ');
-                s += '<polygon fill="' + MAU + '" fill-opacity="0.08" points="' + x(0) + ',' + y(0) + ' ' + diem + ' ' + x(n - 1) + ',' + y(0) + '"/>';
-                s += '<polyline fill="none" stroke="' + MAU + '" stroke-width="2" stroke-linejoin="round" points="' + diem + '"/>';
-                s += '<line class="truc-do hidden" y1="' + Tr + '" y2="' + y(0) + '" stroke="' + CHU + '" stroke-dasharray="3 3"/>';
-                s += '<circle class="diem-do hidden" r="5" fill="' + MAU + '" stroke="#fff" stroke-width="2"/>';
-            }
-            cacThang.forEach(function (t, i) {
-                s += '<rect class="vung" data-i="' + i + '" x="' + (T + bang * i) + '" y="' + Tr + '" width="' + bang + '" height="' + cao + '" fill="transparent"/>';
-            });
-            el.innerHTML = '<svg width="' + R + '" height="' + C + '">' + s + '</svg>'
-                + '<div class="tip hidden absolute z-10 pointer-events-none rounded-lg bg-on-surface text-white text-[12px] px-3 py-2 whitespace-nowrap"></div>';
 
-            var tip = el.querySelector('.tip'), truc = el.querySelector('.truc-do'), diem2 = el.querySelector('.diem-do');
-            el.querySelectorAll('.vung').forEach(function (vung) {
+            // Duong: tong chi tieu
+            var diem = dsThang.map(function (t, i) { return x(i) + ',' + yTien(Number(t.tien)); }).join(' ');
+            s += '<polygon fill="url(#gVung)" points="' + x(0) + ',' + yTien(0) + ' ' + diem + ' ' + x(n - 1) + ',' + yTien(0) + '"/>';
+            s += '<polyline fill="none" stroke="' + MAU_DUONG + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + diem + '"/>';
+            dsThang.forEach(function (t, i) {
+                s += '<circle cx="' + x(i) + '" cy="' + yTien(Number(t.tien)) + '" r="4" fill="' + MAU_DUONG + '" stroke="#fff" stroke-width="2"/>';
+            });
+
+            // Vung hover cho tung thang
+            dsThang.forEach(function (t, i) {
+                s += '<rect class="vung" data-i="' + i + '" x="' + (TRAI + bang * i) + '" y="' + TREN + '" width="' + bang + '" height="' + cao + '" fill="transparent"/>';
+            });
+
+            elBieuDo.innerHTML = '<svg width="' + R + '" height="' + C + '">' + s + '</svg>'
+                + '<div class="tip hidden absolute z-10 pointer-events-none rounded-xl bg-on-secondary-fixed text-white text-[12px] px-4 py-3 shadow-lg min-w-[220px]"></div>';
+
+            var tip = elBieuDo.querySelector('.tip');
+            elBieuDo.querySelectorAll('.vung').forEach(function (vung) {
                 vung.addEventListener('mouseenter', function () {
-                    var i = Number(vung.dataset.i), t = cacThang[i];
-                    tip.textContent = 'Tháng ' + t.thang + ': ' + t.soDon + ' đơn, ' + VND.format(t.tien) + 'đ';
+                    var i = Number(vung.dataset.i), t = dsThang[i];
+                    var dinh = t.thang === thangDinh, nay = t.thang === thangNay;
+                    tip.innerHTML =
+                        '<div class="flex items-center justify-between gap-3 mb-2">'
+                        + '<span class="font-bold text-tertiary-fixed-dim">Tháng ' + t.thang + (dinh ? ' (Cao điểm)' : (nay ? ' (Hiện tại)' : '')) + '</span>'
+                        + (dinh ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-tertiary-fixed text-tertiary">Đỉnh chi tiêu</span>' : '')
+                        + '</div>'
+                        + '<div class="flex justify-between gap-6 py-0.5"><span class="text-white/70">Đơn thành công:</span><b>' + t.soDon + ' đơn</b></div>'
+                        + '<div class="flex justify-between gap-6 py-0.5"><span class="text-white/70">Đơn đã hủy:</span><b class="text-red-300">' + t.soHuy + ' đơn</b></div>'
+                        + '<div class="flex justify-between gap-6 py-0.5"><span class="text-white/70">Tổng chi tiêu:</span><b class="text-emerald-300">' + VND.format(t.tien) + 'đ</b></div>';
                     tip.classList.remove('hidden');
-                    tip.style.left = Math.min(Math.max(0, x(i) - tip.offsetWidth / 2), R - tip.offsetWidth) + 'px';
-                    tip.style.top = Math.max(0, y(ds[i]) - tip.offsetHeight - 10) + 'px';
-                    if (truc) {
-                        truc.setAttribute('x1', x(i)); truc.setAttribute('x2', x(i)); truc.classList.remove('hidden');
-                        diem2.setAttribute('cx', x(i)); diem2.setAttribute('cy', y(ds[i])); diem2.classList.remove('hidden');
-                    }
+                    var trai = x(i) + bang / 2 + 6;
+                    if (trai + tip.offsetWidth > R) { trai = x(i) - bang / 2 - 6 - tip.offsetWidth; }
+                    tip.style.left = Math.max(0, trai) + 'px';
+                    tip.style.top = TREN + 'px';
                 });
             });
-            el.querySelector('svg').addEventListener('mouseleave', function () {
-                tip.classList.add('hidden');
-                if (truc) { truc.classList.add('hidden'); diem2.classList.add('hidden'); }
-            });
+            elBieuDo.querySelector('svg').addEventListener('mouseleave', function () { tip.classList.add('hidden'); });
         };
 
-        var veTatCa = function () {
-            ve({id: 'bieu-do-don', kieu: 'cot', soNguyen: true,
-                giaTri: function (t) { return t.soDon; }, nhanTruc: function (v) { return v; }});
-            ve({id: 'bieu-do-tien', kieu: 'duong', soNguyen: false,
-                giaTri: function (t) { return Number(t.tien); },
-                nhanTruc: function (v) { return v === 0 ? '0' : (v / 1000000) + 'tr'; }});
+        // To mau 2 nut chuyen che do xem
+        var capNhatNut = function () {
+            var bat = 'px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-surface-container-lowest text-primary shadow-sm';
+            var tat = 'px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface';
+            btnCoDon.className = xemTatCa ? tat : bat;
+            btnTatCa.className = xemTatCa ? bat : tat;
         };
-        veTatCa();
+        var doiCheDo = function (tatCa) { xemTatCa = tatCa; capNhatNut(); veBieuDo(); };
+        btnCoDon.addEventListener('click', function () { doiCheDo(false); });
+        btnTatCa.addEventListener('click', function () { doiCheDo(true); });
+
+        /* ========== 2. BANG: AN / HIEN THANG KHONG CO DON ========== */
+        var btnThangTrong = document.getElementById('btn-thang-trong');
+        if (btnThangTrong) {
+            var dangMo = false;
+            btnThangTrong.addEventListener('click', function () {
+                dangMo = !dangMo;
+                var soThang = btnThangTrong.dataset.soThang;
+                document.querySelectorAll('.hang-trong').forEach(function (tr) { tr.classList.toggle('hidden', !dangMo); });
+                document.getElementById('chu-thang-trong').textContent = dangMo ? 'Ẩn ' + soThang + ' tháng không có đơn' : 'Hiển thị cả ' + soThang + ' tháng không có đơn';
+                document.getElementById('icon-thang-trong').textContent = dangMo ? 'unfold_less' : 'unfold_more';
+            });
+        }
+
+        /* ========== KHOI DONG ========== */
+        capNhatNut();
+        veBieuDo();
         var hen;
-        window.addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(veTatCa, 150); });
+        window.addEventListener('resize', function () { clearTimeout(hen); hen = setTimeout(veBieuDo, 150); });
     })();
 </script>
 </body>
