@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.security;
 
-import fit.iuh.smartphone.repository.TaiKhoanRepository;
+import fit.iuh.smartphone.repository.taikhoan.TaiKhoanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
