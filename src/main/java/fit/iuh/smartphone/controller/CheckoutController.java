@@ -46,8 +46,8 @@ public class CheckoutController {
     private final GioHangService gioHangService;
     private final DatHangService datHangService;
     private final KhuyenMaiService khuyenMaiService;
+    private final AtPayService atPayService;
     private final DiaChiGiaoHangRepository diaChiRepository;
-    private final TrackingService trackingService;
 
     @GetMapping
     public String trangDatHang(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session,
@@ -91,7 +91,6 @@ public class CheckoutController {
                        @ModelAttribute("form") DatHangForm form, BindingResult br,
                        @RequestParam(defaultValue = "cap-nhat") String hanhDong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
-                       @CookieValue(name = TrackingController.COOKIE_TAT, required = false) String caiDatTracking,
                        HttpSession session, Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) { // vd bam Back quay lai trang da dat xong
             return khongCoGiDeDat(muaNgay, session, ra);
@@ -114,8 +113,7 @@ public class CheckoutController {
             } else if (hanhDong.equals("bo-ma")) {
                 form.setMaKhuyenMai(null);
             } else if (hanhDong.equals("dat-hang")) {
-                var ghiTracking = !TrackingController.GIA_TRI_TAT.equals(caiDatTracking);
-                return datHang(user, khach, form, br, muaNgay, ghiTracking, session, model);
+                return datHang(user, khach, form, br, muaNgay, session, model);
             }
         } catch (NghiepVuException | NumberFormatException e) {
             model.addAttribute("error", e.getMessage());
@@ -135,7 +133,7 @@ public class CheckoutController {
     }
 
     private String datHang(TaiKhoanPrincipal user, KhachHang khach, DatHangForm form, BindingResult br, boolean muaNgay,
-                           boolean ghiTracking, HttpSession session, Model model) {
+                           HttpSession session, Model model) {
         kiemTraForm(form, br);
         if (br.hasErrors()) {
             model.addAttribute("error", "Vui lòng kiểm tra lại thông tin đặt hàng");
@@ -147,9 +145,6 @@ public class CheckoutController {
                 gioHangService.xoaMuaNgay(session);
             } else {
                 gioHangService.xoaDaChon(session); // chi bo cac mon vua dat, mon khong chon van con trong gio
-            }
-            if (ghiTracking) {
-                trackingService.ghiMuaHang(user.getId(), session.getId());
             }
             return "redirect:/checkout/thanh-cong/" + don.getMaDonHang();
         } catch (NghiepVuException e) {
@@ -198,6 +193,12 @@ public class CheckoutController {
         model.addAttribute("form", form);
         model.addAttribute("tomTat", tomTat);
         model.addAttribute("khach", khach);
+        // AT Pay tu dong tru vao don: tien AT Pay se dung + so khach con phai tra
+        var soDuAtPay = atPayService.laySoDu(khach.getTaiKhoanId());
+        var tienAtPay = atPayService.tinhTienApDung(khach.getTaiKhoanId(), tomTat.tongThanhToan());
+        model.addAttribute("soDuAtPay", soDuAtPay);
+        model.addAttribute("tienAtPay", tienAtPay);
+        model.addAttribute("canThanhToan", tomTat.tongThanhToan().subtract(tienAtPay));
         model.addAttribute("soDiaChi", diaChiRepository.findByKhachHangIdOrderByLaMacDinhDescIdAsc(khach.getTaiKhoanId()));
         var maDangDung = tomTat.khuyenMai() == null ? null : tomTat.khuyenMai().getMaKhuyenMai();
         model.addAttribute("vouchers", khuyenMaiService.dsVoucher(khach, dongs, tomTat.tamTinh(), maDangDung));

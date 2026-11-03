@@ -25,9 +25,7 @@ import fit.iuh.smartphone.repository.LichSuTrangThaiDonHangRepository;
 import fit.iuh.smartphone.repository.OutboxEventRepository;
 import fit.iuh.smartphone.repository.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.repository.SanPhamNoiDungRepository;
-import fit.iuh.smartphone.event.OutboxDaGhiEvent;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,8 +60,8 @@ public class DatHangService {
     private final SanPhamNoiDungRepository noiDungRepository;
     private final GioHangService gioHangService;
     private final KhuyenMaiService khuyenMaiService;
+    private final AtPayService atPayService;
     private final ObjectMapper objectMapper;
-    private final ApplicationEventPublisher eventPublisher;
 
     public KhachHang layKhach(Long khachHangId) {
         return khachHangRepository.findById(khachHangId)
@@ -148,6 +146,9 @@ public class DatHangService {
         don.setTienGiam(tomTat.tienGiam());
         don.setPhiVanChuyen(tomTat.phiVanChuyen());
         don.setTongThanhToan(tomTat.tongThanhToan());
+        // AT Pay tu dong ap dung: tru toi da bang so du, khach chi tra phan con lai
+        var tienAtPay = atPayService.tinhTienApDung(khachHangId, tomTat.tongThanhToan());
+        don.setTienAtPay(tienAtPay);
 
         for (var d : dongs) {
             var ct = new ChiTietDonHang();
@@ -174,6 +175,9 @@ public class DatHangService {
         if (tomTat.khuyenMai() != null && khuyenMaiRepository.tangLuotDung(tomTat.khuyenMai().getId()) == 0) {
             throw new NghiepVuException("Mã " + tomTat.khuyenMai().getMaKhuyenMai() + " vừa hết lượt sử dụng");
         }
+
+        // 6b. Tru so du AT Pay (UPDATE co dieu kien; that bai -> nem loi -> rollback ca don)
+        atPayService.truVaoDonHang(khachHangId, don, tienAtPay, now);
 
         // 7. Lich su trang thai + outbox (email xac nhan don do worker gui sau commit)
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.CHO_XAC_NHAN,
@@ -225,9 +229,8 @@ public class DatHangService {
         payload.put("khachHangId", don.getKhachHang().getTaiKhoanId());
         payload.put("tongThanhToan", don.getTongThanhToan());
         try {
-            var suKien = outboxRepository.save(new OutboxEvent("DON_HANG", don.getId(), eventType,
+            outboxRepository.save(new OutboxEvent("DON_HANG", don.getId(), eventType,
                     objectMapper.writeValueAsString(payload), now));
-            eventPublisher.publishEvent(new OutboxDaGhiEvent(suKien.getId(), eventType));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Khong serialize duoc payload outbox", e);
         }
