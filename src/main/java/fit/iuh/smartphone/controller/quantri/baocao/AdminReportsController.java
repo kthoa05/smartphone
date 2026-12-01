@@ -4,14 +4,20 @@ import fit.iuh.smartphone.repository.sanpham.DanhMucRepository;
 import fit.iuh.smartphone.repository.sanpham.ThuongHieuRepository;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
 import fit.iuh.smartphone.service.quantri.baocao.AdminReportService;
+import fit.iuh.smartphone.service.quantri.baocao.XuatBaoCaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 @Controller
@@ -22,6 +28,7 @@ public class AdminReportsController {
     private final AdminReportService reports;
     private final DanhMucRepository danhMucRepo;
     private final ThuongHieuRepository thuongHieuRepo;
+    private final XuatBaoCaoService xuatBaoCao;
     @GetMapping("/thong-ke")
     public String index(){return "redirect:/admin/thong-ke/don-hang";}
     private AdminReportService.Period common(Model model,LocalDate tu,LocalDate den,String nhom){
@@ -55,6 +62,41 @@ public class AdminReportsController {
         m.addAttribute("activePeriods",active.size());
         return "admin/report-revenue";
     }
+    /** Khach hang moi, khach theo hang, yeu cau doi/tra (dac ta 2.4.7). */
+    @GetMapping("/thong-ke/khach-hang")
+    public String customers(@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
+       @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate den,
+       @RequestParam(defaultValue="NGAY")String nhom,Model m){
+        var p=common(m,tu,den,nhom);
+        m.addAttribute("kh",reports.customers(p));
+        m.addAttribute("dt",reports.returns(p));
+        return "admin/report-customers";
+    }
+
+    /** Xuat bao cao CSV (dac ta 2.4.7): loai = don-hang | doanh-thu | ban-chay | khach-hang | tong-hop. */
+    @GetMapping("/thong-ke/xuat")
+    public ResponseEntity<byte[]> export(@RequestParam(defaultValue="tong-hop")String loai,
+       @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
+       @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate den,
+       @RequestParam(defaultValue="NGAY")String nhom,@RequestParam(required=false)Integer danhMucId,
+       @RequestParam(required=false)Integer thuongHieuId,@RequestParam(defaultValue="5")int top){
+        AdminReportService.Period p;
+        try{
+            p=reports.period(tu,den,nhom);
+        }catch(NghiepVuException e){
+            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN).body(e.getMessage().getBytes(StandardCharsets.UTF_8));
+        }
+        if(!XuatBaoCaoService.LOAI.contains(loai)){
+            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN)
+                .body(("Loại báo cáo không hợp lệ: "+loai).getBytes(StandardCharsets.UTF_8));
+        }
+        var file=xuatBaoCao.xuat(loai,p,danhMucId,thuongHieuId,top);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment().filename(file.tenFile()).build().toString())
+            .contentType(new MediaType("text","csv",StandardCharsets.UTF_8))
+            .body(file.noiDung());
+    }
+
     @GetMapping("/thong-ke/ban-chay")
     public String top(@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
        @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate den,

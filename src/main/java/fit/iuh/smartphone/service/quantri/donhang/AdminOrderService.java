@@ -103,6 +103,11 @@ public class AdminOrderService {
         if (!chuyenTrangThaiHopLe(trangThaiCu, trangThaiMoi)) {
             throw new NghiepVuException("Khong the chuyen don tu " + trangThaiCu.getNhan() + " sang " + trangThaiMoi.getNhan());
         }
+        // Don VNPay chua thanh toan: chi duoc huy (hoac cho khach tra / job tu huy sau 15 phut), khong xac nhan
+        if (trangThaiMoi != TrangThaiDonHang.DA_HUY && don.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY
+                && don.getTrangThaiThanhToan() == TrangThaiThanhToan.CHUA_THANH_TOAN) {
+            throw new NghiepVuException("Đơn VNPay chưa thanh toán, chưa thể xác nhận. Đơn sẽ tự hủy nếu quá hạn 15 phút.");
+        }
 
         var now = LocalDateTime.now();
         if (trangThaiMoi == TrangThaiDonHang.DA_HUY) {

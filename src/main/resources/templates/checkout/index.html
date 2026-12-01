@@ -222,22 +222,36 @@
                 </div>
             </section>
 
-            <!-- 4. Phuong thuc thanh toan: chi COD -->
+            <!-- 4. Phuong thuc thanh toan: COD hoac VNPay (dac ta 2.3.2) -->
             <section class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
                         <span class="material-symbols-outlined text-[#0F5C94] text-[20px]">credit_card</span>Phương thức thanh toán
                     </h2>
                 </div>
-                <div class="mt-3.5 flex items-start gap-3 p-3 border-2 border-[#0F5C94] bg-[#EFF6FF] rounded-xl">
-                    <span class="material-symbols-outlined text-[#0F5C94] text-[20px]">radio_button_checked</span>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[13px] font-bold text-slate-900">Thanh toán khi nhận hàng (COD)</span>
-                            <span class="text-[11px] text-slate-500 shrink-0">Đồng kiểm</span>
+                <div class="mt-3.5 grid gap-2.5">
+                    <label class="flex items-start gap-3 p-3 border-2 rounded-xl cursor-pointer transition border-slate-200 has-[:checked]:border-[#0F5C94] has-[:checked]:bg-[#EFF6FF]">
+                        <input type="radio" th:field="*{phuongThucThanhToan}" value="COD" class="mt-0.5 accent-[#0F5C94] w-4 h-4 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[13px] font-bold text-slate-900">Thanh toán khi nhận hàng (COD)</span>
+                                <span class="text-[11px] text-slate-500 shrink-0">Đồng kiểm</span>
+                            </div>
+                            <p class="text-[12px] text-slate-500 mt-0.5">Kiểm tra hàng cùng nhân viên giao hàng trước khi thanh toán.</p>
                         </div>
-                        <p class="text-[12px] text-slate-500 mt-0.5">Kiểm tra hàng cùng nhân viên giao hàng trước khi thanh toán.</p>
-                    </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 border-2 rounded-xl cursor-pointer transition border-slate-200 has-[:checked]:border-[#0F5C94] has-[:checked]:bg-[#EFF6FF]">
+                        <input type="radio" th:field="*{phuongThucThanhToan}" value="VNPAY" class="mt-0.5 accent-[#0F5C94] w-4 h-4 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[13px] font-bold text-slate-900">Thanh toán online qua VNPay</span>
+                                <span class="text-[11px] font-bold text-[#005baa] shrink-0">VNPAY</span>
+                            </div>
+                            <p class="text-[12px] text-slate-500 mt-0.5">Thẻ ATM nội địa, thẻ quốc tế, QR ngân hàng. Hoàn tất thanh toán trong 15 phút, quá hạn đơn tự hủy.</p>
+                            <p th:if="${tienAtPay.signum() > 0}" class="text-[12px] text-slate-500 mt-0.5"
+                               th:text="'VNPay chỉ thu phần còn lại sau khi trừ AT Pay: ' + ${#numbers.formatDecimal(canThanhToan, 1, 'POINT', 0, 'COMMA')} + '₫.'"></p>
+                        </div>
+                    </label>
                 </div>
             </section>
 

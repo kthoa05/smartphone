@@ -9,6 +9,8 @@ import fit.iuh.smartphone.entity.donhang.LichSuTrangThaiDonHang;
 import fit.iuh.smartphone.entity.donhang.NguonDat;
 import fit.iuh.smartphone.entity.donhang.PhuongThucThanhToan;
 import fit.iuh.smartphone.entity.donhang.TrangThaiDonHang;
+import fit.iuh.smartphone.entity.donhang.TrangThaiGiaoDich;
+import fit.iuh.smartphone.entity.donhang.TrangThaiThanhToan;
 import fit.iuh.smartphone.entity.hethong.OutboxEvent;
 import fit.iuh.smartphone.entity.sanpham.SanPhamNoiDung;
 import fit.iuh.smartphone.entity.taikhoan.DiaChiGiaoHang;
@@ -16,6 +18,7 @@ import fit.iuh.smartphone.entity.taikhoan.KhachHang;
 import fit.iuh.smartphone.entity.taikhoan.TrangThaiTaiKhoan;
 import fit.iuh.smartphone.repository.donhang.DonHangRepository;
 import fit.iuh.smartphone.repository.donhang.LichSuTrangThaiDonHangRepository;
+import fit.iuh.smartphone.repository.donhang.ThanhToanRepository;
 import fit.iuh.smartphone.repository.hethong.OutboxEventRepository;
 import fit.iuh.smartphone.repository.khuyenmai.KhuyenMaiRepository;
 import fit.iuh.smartphone.repository.sanpham.PhienBanSanPhamRepository;
@@ -29,6 +32,8 @@ import fit.iuh.smartphone.service.khachhang.taikhoan.DiaChiService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +53,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DatHangService {
 
+    private static final Logger log = LoggerFactory.getLogger(DatHangService.class);
+    /** Dac ta 2.3.2: don VNPay chua thanh toan sau 15 phut thi tu huy. */
+    public static final int HAN_THANH_TOAN_VNPAY_PHUT = 15;
+
     /** Don tu 3 trieu mien phi van chuyen, duoi muc nay 30.000d (khop du lieu seed). */
     static final BigDecimal NGUONG_MIEN_PHI_SHIP = BigDecimal.valueOf(3_000_000);
     static final BigDecimal PHI_SHIP = BigDecimal.valueOf(30_000);
@@ -59,6 +68,7 @@ public class DatHangService {
     private final KhuyenMaiRepository khuyenMaiRepository;
     private final DiaChiGiaoHangRepository diaChiRepository;
     private final LichSuTrangThaiDonHangRepository lichSuRepository;
+    private final ThanhToanRepository thanhToanRepository;
     private final OutboxEventRepository outboxRepository;
     private final SanPhamNoiDungRepository noiDungRepository;
     private final GioHangService gioHangService;
@@ -144,7 +154,6 @@ public class DatHangService {
         don.setSoDienThoaiNhan(diaChi.getSoDienThoai());
         don.setDiaChiGiao(diaChiDayDu(diaChi));
         don.setGhiChu(form.getGhiChu() == null || form.getGhiChu().isBlank() ? null : form.getGhiChu().trim());
-        don.setPhuongThucThanhToan(PhuongThucThanhToan.COD);
         don.setTongTienHang(tomTat.tamTinh());
         don.setTienGiam(tomTat.tienGiam());
         don.setPhiVanChuyen(tomTat.phiVanChuyen());
@@ -152,6 +161,13 @@ public class DatHangService {
         // AT Pay tu dong ap dung: tru toi da bang so du, khach chi tra phan con lai
         var tienAtPay = atPayService.tinhTienApDung(khachHangId, tomTat.tongThanhToan());
         don.setTienAtPay(tienAtPay);
+        // VNPay chi thu phan con lai sau AT Pay; AT Pay da tra du thi khong con gi de thanh toan online -> COD
+        var phuongThuc = form.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY
+                && don.getTienCanThu().signum() > 0 ? PhuongThucThanhToan.VNPAY : PhuongThucThanhToan.COD;
+        don.setPhuongThucThanhToan(phuongThuc);
+        if (phuongThuc == PhuongThucThanhToan.VNPAY) {
+            don.setHanThanhToan(now.plusMinutes(HAN_THANH_TOAN_VNPAY_PHUT));
+        }
 
         for (var d : dongs) {
             var ct = new ChiTietDonHang();
@@ -215,7 +231,43 @@ public class DatHangService {
         return ketQua;
     }
 
-    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (khi khach huy don). */
+    /** Id cac don VNPay qua han 15 phut ma chua thanh toan (job tu huy quet moi phut). */
+    @Transactional(readOnly = true)
+    public List<Long> timDonQuaHan() {
+        return donHangRepository.timDonQuaHan(TrangThaiDonHang.CHO_XAC_NHAN, PhuongThucThanhToan.VNPAY,
+                TrangThaiThanhToan.CHUA_THANH_TOAN, LocalDateTime.now());
+    }
+
+    /**
+     * Tu huy don VNPay chua thanh toan sau 15 phut (dac ta 2.3.2): hoan ton, hoan luot ma, tra AT Pay,
+     * danh dau cac lan thanh toan dang cho la that bai. Khoa dong don truoc de khong dung do voi IPN VNPay.
+     */
+    @Transactional
+    public void huyDonQuaHan(Long donHangId) {
+        var don = donHangRepository.khoaTheoId(donHangId).orElse(null);
+        var now = LocalDateTime.now();
+        // Kiem tra lai sau khi khoa: IPN co the vua ghi nhan thanh toan
+        if (don == null || don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN
+                || don.getTrangThaiThanhToan() != TrangThaiThanhToan.CHUA_THANH_TOAN
+                || don.getHanThanhToan() == null || now.isBefore(don.getHanThanhToan())) {
+            return;
+        }
+        hoanTonVaLuotMa(don);
+        atPayService.hoanTuHuyDon(don, now);
+        for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
+            tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
+        }
+        var lyDo = "Tự động hủy: quá hạn thanh toán VNPay " + HAN_THANH_TOAN_VNPAY_PHUT + " phút";
+        don.setTrangThai(TrangThaiDonHang.DA_HUY);
+        don.setLyDoHuy(lyDo);
+        don.setNgayHuy(now);
+        don.setNguoiHuyId(null);
+        lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.DA_HUY, lyDo, null, now));
+        ghiOutbox(don, "ORDER_CANCELLED", now);
+        log.info("Da tu huy don qua han {}", don.getMaDonHang());
+    }
+
+    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (khach huy, admin huy, tu huy). */
     public void hoanTonVaLuotMa(DonHang don) {
         for (var ct : don.getChiTiets()) {
             phienBanRepository.congTon(ct.getPhienBan().getId(), ct.getSoLuong());

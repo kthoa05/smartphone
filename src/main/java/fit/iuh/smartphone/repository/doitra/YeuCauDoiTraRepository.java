@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -53,4 +54,8 @@ public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long
     long countByKhachHangIdAndTrangThaiIn(Long khachHangId, Collection<TrangThaiYeuCau> trangThais);
 
     long countByTrangThai(TrangThaiYeuCau trangThai);
+
+    /** Yeu cau gui trong khoang [tu, den) -> thong ke doi/tra (dac ta 2.4.7): [loai, trangThai, ngayGui, soTienHoan]. */
+    @Query("SELECT y.loai, y.trangThai, y.ngayGui, y.soTienHoan FROM YeuCauDoiTra y WHERE y.ngayGui >= :tu AND y.ngayGui < :den")
+    List<Object[]> thongKeTrongKhoang(@Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den);
 }
