@@ -12,6 +12,7 @@ import fit.iuh.smartphone.repository.donhang.DonHangRepository;
 import fit.iuh.smartphone.repository.khuyenmai.KhuyenMaiRepository;
 import fit.iuh.smartphone.repository.sanpham.SanPhamRepository;
 import fit.iuh.smartphone.repository.taikhoan.HangThanhVienRepository;
+import fit.iuh.smartphone.repository.taikhoan.DiaChiGiaoHangRepository;
 import fit.iuh.smartphone.repository.taikhoan.KhachHangRepository;
 import fit.iuh.smartphone.repository.taikhoan.TaiKhoanRepository;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
@@ -40,6 +41,7 @@ public class AdminBusinessController {
     private final HangThanhVienRepository hangRepo;
     private final TaiKhoanRepository tkRepo;
     private final KhachHangRepository khRepo;
+    private final DiaChiGiaoHangRepository diaChiRepo;
     private final DanhGiaRepository dgRepo;
     private final DonHangRepository donRepo;
     private final SanPhamRepository spRepo;
@@ -103,14 +105,21 @@ public class AdminBusinessController {
     }
     @PostMapping("/tai-khoan/tao")
     public String taoTk(@RequestParam String email,@RequestParam String soDienThoai,@RequestParam String hoTen,
-         @RequestParam String matKhau,@RequestParam VaiTro vaiTro,@RequestParam(required=false)Integer hangId,RedirectAttributes ra){
-        return execute("/admin/tai-khoan",ra,()->service.taoTaiKhoan(email,soDienThoai,hoTen,matKhau,vaiTro,hangId));
+         @RequestParam String matKhau,@RequestParam VaiTro vaiTro,RedirectAttributes ra){
+        return execute("/admin/tai-khoan",ra,()->service.taoTaiKhoan(email,soDienThoai,hoTen,matKhau,vaiTro));
     }
     @PostMapping("/tai-khoan/{id}/sua")
     public String suaTk(@PathVariable Long id,@RequestParam String hoTen,@RequestParam String soDienThoai,
-        @RequestParam(required=false)Integer hangId,@RequestParam(defaultValue="false")boolean laSinhVien,
-        @RequestParam(required=false)String emailSinhVien,@AuthenticationPrincipal TaiKhoanPrincipal principal,RedirectAttributes ra){
-        return execute("/admin/tai-khoan",ra,()->service.suaTaiKhoan(id,hoTen,soDienThoai,hangId,laSinhVien,emailSinhVien,principal.getId()));
+        RedirectAttributes ra){
+        return execute("/admin/tai-khoan",ra,()->service.suaTaiKhoan(id,hoTen,soDienThoai));
+    }
+    @GetMapping("/tai-khoan/{id}")
+    public String chiTietTaiKhoan(@PathVariable Long id,Model model){
+        var khach=khRepo.findById(id).orElseThrow(()->new NghiepVuException("Không tìm thấy khách hàng."));
+        model.addAttribute("khach",khach);
+        model.addAttribute("diaChis",diaChiRepo.findByKhachHangIdOrderByLaMacDinhDescIdAsc(id));
+        model.addAttribute("donHangs",donRepo.findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(id));
+        return "admin/account-detail";
     }
     @PostMapping("/tai-khoan/{id}/khoa")
     public String khoaTk(@PathVariable Long id,@RequestParam boolean khoa,@RequestParam(defaultValue="")String lyDo,
