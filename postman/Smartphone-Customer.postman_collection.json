@@ -1,0 +1,3594 @@
+{
+  "info": {
+    "name": "Smartphone Customer - Full Feature Tests",
+    "description": "Collection test chức năng actor CUSTOMER (MVC endpoints). Chọn environment Smartphone Customer Local rồi chạy từ 00 - Auth & Session.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Spring Security bật CSRF (token lưu trong HttpSession) -> mọi request ghi (POST/PUT/DELETE)",
+          "// phải gửi token. Script này lấy token từ input ẩn _csrf của trang /login (công khai),",
+          "// rồi gắn vào header X-CSRF-TOKEN. Cookie JSESSIONID do Postman tự giữ.",
+          "const method = pm.request.method.toUpperCase();",
+          "if (['GET', 'HEAD', 'OPTIONS'].includes(method)) { return; }",
+          "const base = pm.variables.get('baseUrl');",
+          "pm.sendRequest({ url: base + '/login', method: 'GET' }, (err, res) => {",
+          "  if (err) { console.error('Không lấy được CSRF token:', err); return; }",
+          "  const m = res.text().match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) ||",
+          "            res.text().match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+          "  if (m) {",
+          "    pm.environment.set('csrf', m[1]);",
+          "    pm.request.headers.upsert({ key: 'X-CSRF-TOKEN', value: m[1] });",
+          "  } else {",
+          "    console.warn('Không tìm thấy _csrf trong /login — kiểm tra baseUrl.');",
+          "  }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Auth & Session",
+      "description": "Login cấp cookie ACCESS_TOKEN.",
+      "item": [
+        {
+          "name": "GET /login (Trang đăng nhập)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /login (Đăng nhập khách hàng)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "{{matKhau}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Set cookie ACCESS_TOKEN. Sai mật khẩu: /login?error=bad."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Đăng nhập không lỗi server\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Không rơi vào /login?error\", () => pm.expect(pm.response.text()).to.not.include(\"error=bad\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /register (Trang đăng ký)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "description": "Chỉ Guest; đã đăng nhập sẽ 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /register (Đăng ký khách hàng)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "hoTen",
+                  "value": "Nguyễn Văn Test",
+                  "type": "text",
+                  "description": "tối đa 150 ký tự"
+                },
+                {
+                  "key": "email",
+                  "value": "test.{{$timestamp}}@example.com",
+                  "type": "text",
+                  "description": "email hợp lệ, chưa tồn tại"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0901234567",
+                  "type": "text",
+                  "description": "10 số, bắt đầu bằng 0"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "Password@123",
+                  "type": "text",
+                  "description": "6–50 ký tự"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "Password@123",
+                  "type": "text",
+                  "description": "phải khớp matKhau"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyễn Văn Bảo",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phường 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP. Hồ Chí Minh",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Chạy khi chưa đăng nhập."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /logout (Đăng xuất)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "Xóa cookie và session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Home & Products",
+      "description": "Công khai.",
+      "item": [
+        {
+          "name": "GET / (Trang chủ + bộ lọc)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/?keyword=iphone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "iphone",
+                  "description": "từ khóa (tối đa 100 ký tự)",
+                  "disabled": false
+                },
+                {
+                  "key": "brand",
+                  "value": "Apple",
+                  "description": "tên thương hiệu, lặp key để chọn nhiều",
+                  "disabled": true
+                },
+                {
+                  "key": "phanLoai",
+                  "value": "FLAGSHIP",
+                  "description": "ENTRY_LEVEL | MID_RANGE | FLAGSHIP",
+                  "disabled": true
+                },
+                {
+                  "key": "ram",
+                  "value": "8GB",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "rom",
+                  "value": "256GB",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "giaTu",
+                  "value": "5",
+                  "description": "triệu đồng",
+                  "disabled": true
+                },
+                {
+                  "key": "giaDen",
+                  "value": "30",
+                  "description": "triệu đồng",
+                  "disabled": true
+                },
+                {
+                  "key": "conHang",
+                  "value": "true",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "giamGia",
+                  "value": "true",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "dm",
+                  "value": "1",
+                  "description": "id danh mục",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "mac-dinh",
+                  "description": "mac-dinh | moi | gia-tang | gia-giam | rating | giam-nhieu",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const html = pm.response.text();",
+                  "const m = html.match(/\\/products\\/(\\d+)/);",
+                  "if (m) { pm.environment.set(\"sanPhamId\", m[1]); console.log(\"sanPhamId =\", m[1]); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /products (Danh sách sản phẩm + bộ lọc)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?keyword=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "brand",
+                  "value": "Samsung",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "gia-tang",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /products/{sanPhamId} (Chi tiết sản phẩm)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{sanPhamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{sanPhamId}}"
+              ],
+              "query": [
+                {
+                  "key": "sao",
+                  "value": "5",
+                  "description": "lọc đánh giá theo số sao (1–5)",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /products/compare (So sánh sản phẩm)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/compare?ids=1,2,3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "compare"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "1,2,3",
+                  "description": "danh sách id, ngăn cách dấu phẩy (tối đa theo giới hạn so sánh)",
+                  "disabled": false
+                },
+                {
+                  "key": "them",
+                  "value": "4",
+                  "description": "thêm 1 sản phẩm vào danh sách",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /products/{sanPhamId}/danh-gia (Gửi đánh giá nhanh trên trang sản phẩm)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{sanPhamId}}/danh-gia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{sanPhamId}}",
+                "danh-gia"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "soSao",
+                  "value": "5",
+                  "type": "text",
+                  "description": "1–5"
+                },
+                {
+                  "key": "binhLuan",
+                  "value": "Máy dùng rất mượt",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Cần đăng nhập."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Cart",
+      "description": "Giỏ lưu theo session.",
+      "item": [
+        {
+          "name": "GET /cart (Xem giỏ hàng)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/them (Thêm phiên bản vào giỏ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text",
+                  "description": "id phiên bản (dung lượng/màu)"
+                },
+                {
+                  "key": "soLuong",
+                  "value": "1",
+                  "type": "text",
+                  "description": "mặc định 1"
+                },
+                {
+                  "key": "muaNgay",
+                  "value": "false",
+                  "type": "text",
+                  "description": "true = redirect /checkout"
+                },
+                {
+                  "key": "quayLai",
+                  "value": "/products/{{sanPhamId}}",
+                  "type": "text",
+                  "description": "tùy chọn, dạng /products/{id}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/them-nhanh/{sanPhamId} (Thêm nhanh từ thẻ sản phẩm)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them-nhanh/{{sanPhamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them-nhanh",
+                "{{sanPhamId}}"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "ve",
+                  "value": "home",
+                  "type": "text",
+                  "description": "home | cart"
+                },
+                {
+                  "key": "trang",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Thêm phiên bản rẻ nhất còn hàng."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/mua-ngay/{sanPhamId} (Mua ngay)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/mua-ngay/{{sanPhamId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "mua-ngay",
+                "{{sanPhamId}}"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "description": "Luồng mua ngay, không đụng giỏ."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/cap-nhat (Cập nhật số lượng)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/cap-nhat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "cap-nhat"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soLuong",
+                  "value": "2",
+                  "type": "text",
+                  "description": "<= 0 sẽ xóa dòng"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/xoa (Xóa 1 dòng)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/xoa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "xoa"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/chon (Tích / bỏ tích 1 dòng)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/chon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "chon"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "chon",
+                  "value": "true",
+                  "type": "text",
+                  "description": "true | false"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/chon-tat-ca (Tích / bỏ tích tất cả)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/chon-tat-ca",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "chon-tat-ca"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "chon",
+                  "value": "true",
+                  "type": "text",
+                  "description": "true | false"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/xoa-da-chon (Xóa các dòng đã chọn)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/xoa-da-chon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "xoa-da-chon"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/xoa-tat-ca (Xóa toàn bộ giỏ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/xoa-tat-ca",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "xoa-tat-ca"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/ma (Áp mã giảm giá)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/ma",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "ma"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "ma",
+                  "value": "{{maKhuyenMai}}",
+                  "type": "text",
+                  "description": "cần đăng nhập và đã tích chọn sản phẩm"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cart/bo-ma (Bỏ mã giảm giá)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/bo-ma",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "bo-ma"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Checkout",
+      "description": "Cần đăng nhập và giỏ đã chọn sản phẩm.",
+      "item": [
+        {
+          "name": "GET /checkout (Trang đặt hàng (giỏ hàng))",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /checkout/mua-ngay (Trang đặt hàng (Mua ngay))",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/mua-ngay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout",
+                "mua-ngay"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /checkout (Cập nhật trang đặt hàng (tăng SL))",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "hanhDong",
+                  "value": "tang:{{phienBanId}}",
+                  "type": "text",
+                  "description": "tang:{id} | giam:{id} | xoa:{id} | chon-ma:{ma} | bo-ma | dat-hang | cap-nhat"
+                },
+                {
+                  "key": "muaNgay",
+                  "value": "false",
+                  "type": "text",
+                  "description": "true nếu đang ở luồng Mua ngay"
+                },
+                {
+                  "key": "diaChiId",
+                  "value": "{{diaChiId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /checkout (Đặt hàng — dùng địa chỉ đã lưu)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "hanhDong",
+                  "value": "dat-hang",
+                  "type": "text"
+                },
+                {
+                  "key": "muaNgay",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiId",
+                  "value": "{{diaChiId}}",
+                  "type": "text",
+                  "description": "id địa chỉ đã lưu; bỏ trống để dùng địa chỉ mới"
+                },
+                {
+                  "key": "ghiChu",
+                  "value": "Giao giờ hành chính",
+                  "type": "text"
+                },
+                {
+                  "key": "maKhuyenMai",
+                  "value": "{{maKhuyenMai}}",
+                  "type": "text",
+                  "description": "tùy chọn"
+                }
+              ]
+            },
+            "description": "Thành công: redirect trang thanh-cong."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /checkout (Đặt hàng — nhập địa chỉ mới)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "hanhDong",
+                  "value": "dat-hang",
+                  "type": "text"
+                },
+                {
+                  "key": "muaNgay",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "tenNguoiNhan",
+                  "value": "Nguyễn Văn A",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoaiNhan",
+                  "value": "0901234567",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyễn Văn Bảo",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phường 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP. Hồ Chí Minh",
+                  "type": "text"
+                },
+                {
+                  "key": "luuDiaChi",
+                  "value": "true",
+                  "type": "text",
+                  "description": "lưu vào sổ địa chỉ"
+                },
+                {
+                  "key": "ghiChu",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "maKhuyenMai",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /checkout/thanh-cong/{maDonHang} (Trang đặt hàng thành công)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/thanh-cong/{{maDonHang}}?muaNgay=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout",
+                "thanh-cong",
+                "{{maDonHang}}"
+              ],
+              "query": [
+                {
+                  "key": "muaNgay",
+                  "value": "false",
+                  "description": "true nếu vừa đặt bằng Mua ngay",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Account",
+      "description": "Cần ROLE_CUSTOMER.",
+      "item": [
+        {
+          "name": "GET /tai-khoan (Trang tài khoản)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/ho-so (Xem hồ sơ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/ho-so",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "ho-so"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/ho-so/chinh-sua (Form sửa hồ sơ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/ho-so/chinh-sua",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "ho-so",
+                "chinh-sua"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/ho-so (Lưu hồ sơ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/ho-so",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "ho-so"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "hoTen",
+                  "value": "Vũ Mai Linh",
+                  "type": "text",
+                  "description": "tối đa 150"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0887611788",
+                  "type": "text",
+                  "description": "10 số, bắt đầu 0"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyễn Văn Bảo",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phường 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP. Hồ Chí Minh",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/doi-mat-khau (Trang đổi mật khẩu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/doi-mat-khau",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "doi-mat-khau"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/doi-mat-khau (Đổi mật khẩu)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/doi-mat-khau",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "doi-mat-khau"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "matKhauHienTai",
+                  "value": "{{matKhau}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhauMoi",
+                  "value": "Password@456",
+                  "type": "text",
+                  "description": "6–50 ký tự"
+                },
+                {
+                  "key": "nhapLaiMatKhauMoi",
+                  "value": "Password@456",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "⚠️ Đổi mật khẩu thật."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/chinh-sach-bao-hanh (Chính sách bảo hành)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/chinh-sach-bao-hanh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "chinh-sach-bao-hanh"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/thong-ke (Thống kê chi tiêu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/thong-ke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "thong-ke"
+              ],
+              "query": [
+                {
+                  "key": "tu",
+                  "value": "2026-01-01",
+                  "description": "yyyy-MM-dd, mặc định 12 tháng trước",
+                  "disabled": true
+                },
+                {
+                  "key": "den",
+                  "value": "2026-12-01",
+                  "description": "yyyy-MM-dd; tối đa 12 tháng",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/at-pay (Ví AT Pay)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/at-pay?loai=tat-ca&trang=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "at-pay"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "tat-ca",
+                  "description": "tat-ca | vao | ra",
+                  "disabled": false
+                },
+                {
+                  "key": "tu",
+                  "value": "",
+                  "description": "yyyy-MM-dd",
+                  "disabled": true
+                },
+                {
+                  "key": "den",
+                  "value": "",
+                  "description": "yyyy-MM-dd",
+                  "disabled": true
+                },
+                {
+                  "key": "trang",
+                  "value": "0",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/uu-dai (Ưu đãi & hạng thành viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/uu-dai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "uu-dai"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/uu-dai/edu/the-sv (Xác minh sinh viên — thẻ SV)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/uu-dai/edu/the-sv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "uu-dai",
+                "edu",
+                "the-sv"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "anh",
+                  "type": "file",
+                  "src": [],
+                  "description": "chọn ảnh thẻ sinh viên"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/uu-dai/edu/email (Xác minh sinh viên — gửi email trường)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/uu-dai/edu/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "uu-dai",
+                "edu",
+                "email"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "emailTruong",
+                  "value": "linh.vu16@ueh.edu.vn",
+                  "type": "text",
+                  "description": "email đuôi .edu.vn"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/uu-dai/edu/xac-nhan (Xác minh sinh viên — xác nhận token)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/uu-dai/edu/xac-nhan?token=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "uu-dai",
+                "edu",
+                "xac-nhan"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "description": "token trong email",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Addresses",
+      "description": "Cần ROLE_CUSTOMER.",
+      "item": [
+        {
+          "name": "GET /tai-khoan/dia-chi (Danh sách địa chỉ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const html = pm.response.text();",
+                  "const m = html.match(/\\/tai-khoan\\/dia-chi\\/(\\d+)\\/sua/);",
+                  "if (m) { pm.environment.set(\"diaChiId\", m[1]); console.log(\"diaChiId =\", m[1]); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/dia-chi/them (Form thêm địa chỉ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "them"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/dia-chi (Thêm địa chỉ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "tenNguoiNhan",
+                  "value": "Nguyễn Văn A",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0901234567",
+                  "type": "text",
+                  "description": "10 số, bắt đầu 0"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP. Hồ Chí Minh",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phường 4",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyễn Văn Bảo",
+                  "type": "text"
+                },
+                {
+                  "key": "loai",
+                  "value": "NHA_RIENG",
+                  "type": "text",
+                  "description": "NHA_RIENG | VAN_PHONG | KHAC"
+                },
+                {
+                  "key": "macDinh",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/dia-chi/{diaChiId}/sua (Form sửa địa chỉ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/{{diaChiId}}/sua",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "{{diaChiId}}",
+                "sua"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/dia-chi/{diaChiId} (Sửa địa chỉ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/{{diaChiId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "{{diaChiId}}"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "tenNguoiNhan",
+                  "value": "Nguyễn Văn A",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0901234567",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP. Hồ Chí Minh",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phường 5",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "34 Lê Lợi",
+                  "type": "text"
+                },
+                {
+                  "key": "loai",
+                  "value": "VAN_PHONG",
+                  "type": "text"
+                },
+                {
+                  "key": "macDinh",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/dia-chi/{diaChiId}/thanh-cong (Trang thêm/sửa thành công)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/{{diaChiId}}/thanh-cong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "{{diaChiId}}",
+                "thanh-cong"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/dia-chi/{diaChiId}/mac-dinh (Đặt làm mặc định)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/{{diaChiId}}/mac-dinh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "{{diaChiId}}",
+                "mac-dinh"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/dia-chi/{diaChiId}/xoa (Xóa địa chỉ)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/dia-chi/{{diaChiId}}/xoa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "dia-chi",
+                "{{diaChiId}}",
+                "xoa"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "description": "⚠️ Xóa thật."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Orders & Reviews",
+      "description": "Cần ROLE_CUSTOMER.",
+      "item": [
+        {
+          "name": "GET /tai-khoan/don-hang (Danh sách đơn hàng)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang?trang=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang"
+              ],
+              "query": [
+                {
+                  "key": "trangThai",
+                  "value": "",
+                  "description": "CHO_XAC_NHAN | DA_XAC_NHAN | DANG_VAN_CHUYEN | DA_GIAO | DA_HUY",
+                  "disabled": true
+                },
+                {
+                  "key": "trang",
+                  "value": "0",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const m = pm.response.text().match(/\\/tai-khoan\\/don-hang\\/([A-Za-z0-9_-]+)(?=[\"?#])/);",
+                  "if (m) { pm.environment.set(\"maDonHang\", m[1]); console.log(\"maDonHang =\", m[1]); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/don-hang/{maDonHang} (Chi tiết đơn hàng)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/don-hang/{maDonHang}/huy (Hủy đơn (từ trang chi tiết))",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/huy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "huy"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "lyDo",
+                  "value": "Đổi ý, không muốn mua nữa",
+                  "type": "text",
+                  "description": "Một trong: Muốn thay đổi địa chỉ / thông tin nhận hàng | Muốn đổi sản phẩm, phiên bản hoặc số lượng | Muốn dùng mã giảm giá khác | Tìm được giá tốt hơn ở nơi khác | Đổi ý, không muốn mua nữa | Khác"
+                },
+                {
+                  "key": "lyDoKhac",
+                  "value": "",
+                  "type": "text",
+                  "description": "bắt buộc (≤400 ký tự) khi lyDo = Khác"
+                },
+                {
+                  "key": "tuDanhSach",
+                  "value": "false",
+                  "type": "text",
+                  "description": "true = quay về danh sách"
+                }
+              ]
+            },
+            "description": "⚠️ Hủy đơn thật."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/don-hang/{maDonHang}/danh-gia (Trang đánh giá đơn)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/danh-gia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "danh-gia"
+              ]
+            },
+            "description": "Chỉ đơn DA_GIAO."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/don-hang/{maDonHang}/danh-gia (Gửi đánh giá đơn)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/danh-gia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "danh-gia"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "dongs[0].chiTietId",
+                  "type": "text",
+                  "value": "{{chiTietId}}",
+                  "description": "id dòng chi tiết đơn"
+                },
+                {
+                  "key": "dongs[0].soSao",
+                  "type": "text",
+                  "value": "5",
+                  "description": "1–5"
+                },
+                {
+                  "key": "dongs[0].binhLuan",
+                  "type": "text",
+                  "value": "Máy đẹp, giao nhanh"
+                },
+                {
+                  "key": "dongs[0].tags",
+                  "type": "text",
+                  "value": "",
+                  "description": "tùy chọn; lặp key để chọn nhiều tag"
+                },
+                {
+                  "key": "dongs[0].anDanh",
+                  "type": "text",
+                  "value": "false"
+                },
+                {
+                  "key": "dongs[0].tepTin",
+                  "type": "file",
+                  "src": [],
+                  "description": "ảnh/video đính kèm (tùy chọn)"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/don-hang/{maDonHang}/danh-gia/thanh-cong (Đánh giá thành công)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/danh-gia/thanh-cong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "danh-gia",
+                "thanh-cong"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/don-hang/{maDonHang}/danh-gia/da-gui (Đã đánh giá)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/danh-gia/da-gui",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "danh-gia",
+                "da-gui"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Returns",
+      "description": "Đơn DA_GIAO và còn hạn.",
+      "item": [
+        {
+          "name": "GET /tai-khoan/don-hang/{maDonHang}/doi-tra (Form đổi/trả)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/doi-tra?loai=DOI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "doi-tra"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "DOI",
+                  "description": "DOI | TRA",
+                  "disabled": false
+                },
+                {
+                  "key": "ct",
+                  "value": "{{chiTietId}}",
+                  "description": "id dòng chi tiết đơn",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /tai-khoan/don-hang/{maDonHang}/doi-tra (Gửi yêu cầu đổi/trả)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/{{maDonHang}}/doi-tra",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "{{maDonHang}}",
+                "doi-tra"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "loai",
+                  "type": "text",
+                  "value": "DOI",
+                  "description": "DOI | TRA"
+                },
+                {
+                  "key": "chiTietId",
+                  "type": "text",
+                  "value": "{{chiTietId}}"
+                },
+                {
+                  "key": "soLuong",
+                  "type": "text",
+                  "value": "1"
+                },
+                {
+                  "key": "phienBanMoiId",
+                  "type": "text",
+                  "value": "",
+                  "description": "chỉ khi loai = DOI"
+                },
+                {
+                  "key": "lyDo",
+                  "type": "text",
+                  "value": "Sản phẩm bị lỗi kỹ thuật (màn hình, camera, pin, nguồn...)",
+                  "description": "DOI: lỗi kỹ thuật | không đúng mô tả / giao sai phiên bản | Hộp bị móp, thiếu phụ kiện | Muốn đổi sang màu / dung lượng khác | Khác. TRA: thay 'Muốn đổi…' bằng 'Không còn nhu cầu sử dụng'"
+                },
+                {
+                  "key": "moTa",
+                  "type": "text",
+                  "value": "Màn hình bị sọc ngang sau 3 ngày sử dụng, đã thử khởi động lại nhưng vẫn lỗi.",
+                  "description": "tối thiểu/tối đa theo cấu hình DoiTraProperties"
+                },
+                {
+                  "key": "camKet",
+                  "type": "text",
+                  "value": "true",
+                  "description": "bắt buộc true"
+                },
+                {
+                  "key": "anh",
+                  "type": "file",
+                  "src": [],
+                  "description": "ảnh minh chứng (nhiều file được)"
+                },
+                {
+                  "key": "video",
+                  "type": "file",
+                  "src": [],
+                  "description": "video minh chứng (tùy chọn)"
+                }
+              ]
+            },
+            "description": "Thành công: redirect thanh-cong."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không bị lỗi 4xx/5xx\", () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/doi-tra (Danh sách yêu cầu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/doi-tra?trang=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "doi-tra"
+              ],
+              "query": [
+                {
+                  "key": "trang",
+                  "value": "0",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const m = pm.response.text().match(/\\/tai-khoan\\/doi-tra\\/([A-Za-z0-9_-]+)(?=[\"?#])/);",
+                  "if (m) { pm.environment.set(\"maYeuCau\", m[1]); console.log(\"maYeuCau =\", m[1]); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/doi-tra/{maYeuCau} (Chi tiết yêu cầu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/doi-tra/{{maYeuCau}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "doi-tra",
+                "{{maYeuCau}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /tai-khoan/doi-tra/{maYeuCau}/thanh-cong (Gửi yêu cầu thành công)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/doi-tra/{{maYeuCau}}/thanh-cong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "doi-tra",
+                "{{maYeuCau}}",
+                "thanh-cong"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Không bị đẩy về trang đăng nhập (đã đăng nhập chưa?)\", () => {",
+                  "  pm.expect(pm.response.text()).to.not.include('th:action=\"/login\"');",
+                  "  pm.expect(pm.response.text()).to.not.match(/action=\"[^\"]*\\/login\"/);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - AI Chat",
+      "description": "Trả JSON.",
+      "item": [
+        {
+          "name": "POST /chat/tin-nhan (Gửi tin nhắn)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/tin-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "tin-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "noiDung",
+                  "value": "Tư vấn giúp mình iPhone dưới 20 triệu",
+                  "type": "text",
+                  "description": "1..độ dài tối đa"
+                }
+              ]
+            },
+            "description": "200 {traLoi}; 429 vượt lượt; 503 bận."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Có phản hồi hợp lệ\", () => pm.expect([200,429,503]).to.include(pm.response.code));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /chat/lich-su (Lịch sử chat)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/lich-su",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "lich-su"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /chat/don-nhap (Xem đơn nháp)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap"
+              ]
+            },
+            "description": "200 có đơn nháp, 204 nếu không có."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 hoặc 204\", () => pm.expect([200,204]).to.include(pm.response.code));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /chat/don-nhap/xac-nhan (Xác nhận đơn nháp (tạo đơn thật))",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap/xac-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap",
+                "xac-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "description": "⚠️ Tạo đơn thật. 200 {maDon}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /chat/don-nhap/huy (Hủy đơn nháp)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap/huy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap",
+                "huy"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "description": "204 No Content."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code < 400\", () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test(\"Response time < 3000ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
