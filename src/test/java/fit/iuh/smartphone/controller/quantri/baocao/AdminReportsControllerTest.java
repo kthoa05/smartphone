@@ -16,6 +16,7 @@ import fit.iuh.smartphone.service.khachhang.giohang.GioHangService;
 import fit.iuh.smartphone.service.khachhang.taikhoan.CustomerMenuService;
 import fit.iuh.smartphone.service.khachhang.troly.TroLyService;
 import fit.iuh.smartphone.service.quantri.baocao.AdminReportService;
+import fit.iuh.smartphone.service.quantri.baocao.XuatBaoCaoService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @WebMvcTest(AdminReportsController.class)
 @Import(SecurityConfig.class)
@@ -51,6 +58,7 @@ class AdminReportsControllerTest {
     @MockitoBean AdminReportService reports;
     @MockitoBean DanhMucRepository danhMucRepo;
     @MockitoBean ThuongHieuRepository thuongHieuRepo;
+    @MockitoBean XuatBaoCaoService xuatBaoCao;
     @MockitoBean JwtService jwtService;
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
@@ -144,6 +152,56 @@ class AdminReportsControllerTest {
                 .andExpect(view().name("admin/report-orders"))
                 .andExpect(model().attributeExists("error"))
                 .andExpect(model().attribute("nhom", "NGAY"));
+    }
+
+    @Test
+    @DisplayName("GET /admin/thong-ke/khach-hang -> khach moi, khach theo hang, doi/tra")
+    void customers() throws Exception {
+        var p = new AdminReportService.Period(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), "NGAY");
+        when(reports.period(any(), any(), any())).thenReturn(p);
+        var s = new AdminReportService.Series(List.of("01/11/2026"), List.of(1L));
+        when(reports.customers(p)).thenReturn(new AdminReportService.CustomerReport(1, 10, s, List.of("Đồng"), List.of(10L)));
+        when(reports.returns(p)).thenReturn(new AdminReportService.ReturnReport(0, 0, 0, BigDecimal.ZERO, s,
+                List.of("Chờ xét duyệt"), List.of(0L)));
+
+        mvc.perform(get("/admin/thong-ke/khach-hang").with(adminAuth()))
+                .andExpect(view().name("admin/report-customers"))
+                .andExpect(model().attributeExists("kh", "dt", "tu", "den"));
+    }
+
+    @Test
+    @DisplayName("GET /admin/thong-ke/xuat -> tai file CSV kem ten file")
+    void exportCsv() throws Exception {
+        var p = new AdminReportService.Period(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), "NGAY");
+        when(reports.period(any(), any(), any())).thenReturn(p);
+        when(xuatBaoCao.xuat(eq("don-hang"), eq(p), any(), any(), eq(5)))
+                .thenReturn(new XuatBaoCaoService.FileBaoCao("thong-ke-don-hang_2026-11-01_2026-11-30.csv", "a,b".getBytes()));
+
+        mvc.perform(get("/admin/thong-ke/xuat").with(adminAuth()).param("loai", "don-hang")
+                        .param("tu", "2026-11-01").param("den", "2026-11-30"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition",
+                        org.hamcrest.Matchers.containsString("thong-ke-don-hang_2026-11-01_2026-11-30.csv")))
+                .andExpect(content().contentTypeCompatibleWith("text/csv"));
+    }
+
+    @Test
+    @DisplayName("Loai bao cao la -> 400, khong xuat file")
+    void exportLoaiKhongHopLe() throws Exception {
+        var p = new AdminReportService.Period(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), "NGAY");
+        when(reports.period(any(), any(), any())).thenReturn(p);
+
+        mvc.perform(get("/admin/thong-ke/xuat").with(adminAuth()).param("loai", "mat-khau"))
+                .andExpect(status().isBadRequest());
+        verify(xuatBaoCao, never()).xuat(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    @DisplayName("Khong phai admin -> khong tai duoc bao cao")
+    void exportCanQuyenAdmin() throws Exception {
+        mvc.perform(get("/admin/thong-ke/xuat").param("loai", "don-hang"))
+                .andExpect(status().is3xxRedirection());
+        verify(xuatBaoCao, never()).xuat(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
     }
 
     private static RequestPostProcessor adminAuth() {
