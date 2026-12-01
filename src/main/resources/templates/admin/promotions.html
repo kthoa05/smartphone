@@ -130,7 +130,7 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="k:${vouchers}">
+            <tr th:each="k:${trangVoucher.content}">
                 <td>
                     <strong th:text="${k.maKhuyenMai}"></strong>
                     <div class="subtext" th:text="${k.tenKhuyenMai}"></div>
@@ -258,11 +258,12 @@
                     </details>
                 </td>
             </tr>
-            <tr th:if="${#lists.isEmpty(vouchers)}">
+            <tr th:if="${trangVoucher.isEmpty()}">
                 <td colspan="7" class="empty">Không có voucher phù hợp</td>
             </tr>
             </tbody>
         </table></div>
+        <nav class="admin-inline" th:if="${trangVoucher.totalPages > 1}" style="justify-content:center;margin-top:14px"><span class="subtext" th:text="${'Trang ' + (trangVoucher.number + 1) + '/' + trangVoucher.totalPages + ' • ' + trangVoucher.totalElements + ' dòng'}"></span><a class="admin-btn ghost sm" th:if="${trangVoucher.hasPrevious()}" th:href="@{/admin/khuyen-mai(trang=${trangVoucher.number - 1},q=${q},trangThai=${trangThai})}">‹ Trước</a><a class="admin-btn ghost sm" th:if="${trangVoucher.hasNext()}" th:href="@{/admin/khuyen-mai(trang=${trangVoucher.number + 1},q=${q},trangThai=${trangThai})}">Sau ›</a></nav>
     </section>
 </main>
 </body>

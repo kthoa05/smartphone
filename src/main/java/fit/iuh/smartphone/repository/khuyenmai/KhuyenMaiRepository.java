@@ -1,5 +1,7 @@
 package fit.iuh.smartphone.repository.khuyenmai;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import fit.iuh.smartphone.entity.khuyenmai.KhuyenMai;
 import fit.iuh.smartphone.entity.khuyenmai.TrangThaiKhuyenMai;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -13,6 +15,15 @@ import java.util.List;
 import java.util.Optional;
 
 public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, Long> {
+
+    /** Danh sach khuyen mai cho admin (dac ta 2.4.4): tim theo ma / ten, loc trang thai. */
+    @Query("""
+            SELECT k FROM KhuyenMai k
+            WHERE (:q = '' OR LOWER(k.maKhuyenMai) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR LOWER(k.tenKhuyenMai) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (:trangThai IS NULL OR k.trangThai = :trangThai)
+            """)
+    Page<KhuyenMai> timChoAdmin(@Param("q") String q, @Param("trangThai") TrangThaiKhuyenMai trangThai, Pageable pageable);
 
     @EntityGraph(attributePaths = {"hangToiThieu", "sanPhamIds"})
     Optional<KhuyenMai> findByMaKhuyenMaiIgnoreCase(String maKhuyenMai);

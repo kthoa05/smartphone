@@ -1,5 +1,6 @@
 package fit.iuh.smartphone.dto.khachhang.dathang;
 
+import fit.iuh.smartphone.entity.donhang.PhuongThucThanhToan;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,6 +25,9 @@ public class DatHangForm {
     private String ghiChu;
 
     private String maKhuyenMai;
+
+    /** COD hoac VNPAY (dac ta 2.3.2). */
+    private PhuongThucThanhToan phuongThucThanhToan = PhuongThucThanhToan.COD;
 
     public boolean dungDiaChiMoi() {
         return diaChiId == null;

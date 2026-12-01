@@ -77,6 +77,9 @@
                         <span class="text-on-surface-variant" th:text="${don.phuongThucThanhToan.nhan}">COD</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_THANH_TOAN'}" class="text-[11px] font-semibold text-[#0f7a3d]">• Đã thanh toán</span>
                         <span th:if="${don.trangThaiThanhToan.name() == 'DA_HOAN_TIEN'}" class="text-[11px] font-semibold text-primary">• Đã hoàn tiền</span>
+                        <a th:if="${don.phuongThucThanhToan.name() == 'VNPAY' and don.trangThaiThanhToan.name() == 'CHUA_THANH_TOAN' and don.trangThai.name() == 'CHO_XAC_NHAN'}"
+                           th:href="@{/checkout/cho-thanh-toan/{ma}(ma=${don.maDonHang})}"
+                           class="text-[11px] font-semibold text-error hover:underline">• Chờ thanh toán VNPay</a>
                     </div>
                     <span th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}"></span>
                 </div>

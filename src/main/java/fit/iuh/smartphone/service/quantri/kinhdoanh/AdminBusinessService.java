@@ -1,5 +1,15 @@
 package fit.iuh.smartphone.service.quantri.kinhdoanh;
 
+import fit.iuh.smartphone.entity.sanpham.SanPham;
+import java.util.HashMap;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.TaoTaiKhoanForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.TaiKhoanAdminView;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.KhuyenMaiForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.HangThanhVienForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.DanhGiaAdminView;
 import fit.iuh.smartphone.entity.khuyenmai.KhuyenMai;
 import fit.iuh.smartphone.entity.khuyenmai.LoaiGiam;
 import fit.iuh.smartphone.entity.khuyenmai.TrangThaiKhuyenMai;
@@ -152,5 +162,74 @@ public class AdminBusinessService {
         if(!hienThi)dg.setLyDoAn(req(lyDo,500,"Lý do ẩn"));else dg.setLyDoAn(null);
         dg.setHienThi(hienThi);dg.setAdminAnId(hienThi?null:adminId);dg.setNgayAn(hienThi?null:LocalDateTime.now());
         dgRepo.saveAndFlush(dg);spRepo.tinhLaiDiemDanhGia(List.of(dg.getSanPhamId()));
+    }
+
+    // ---------- Danh sach cho trang admin: loc + phan trang trong CSDL, tra DTO (khong tra entity) ----------
+
+    public static final int SO_DONG_MOI_TRANG = 20;
+
+    private static PageRequest trang(int trang) {
+        return PageRequest.of(Math.max(trang, 0), SO_DONG_MOI_TRANG, Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    private static String chuanHoaTuKhoa(String q) {
+        return q == null ? "" : q.strip();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<KhuyenMai> danhSachKhuyenMai(String q, TrangThaiKhuyenMai trangThai, int trang) {
+        return kmRepo.timChoAdmin(chuanHoaTuKhoa(q), trangThai, trang(trang));
+    }
+
+    /** Tai khoan + ho so khach (hang, sinh vien) cua dung trang dang xem: 2 truy van, khong N+1. */
+    @Transactional(readOnly = true)
+    public Page<TaiKhoanAdminView> danhSachTaiKhoan(String q, VaiTro vaiTro, TrangThaiTaiKhoan trangThai,
+                                                    Integer hangId, int trang) {
+        var page = tkRepo.timChoAdmin(chuanHoaTuKhoa(q), vaiTro, trangThai, hangId, trang(trang));
+        var ids = page.getContent().stream().map(TaiKhoan::getId).toList();
+        var khachTheoId = new HashMap<Long, KhachHang>();
+        khRepo.findAllById(ids).forEach(k -> khachTheoId.put(k.getTaiKhoanId(), k));
+        return page.map(tk -> TaiKhoanAdminView.tu(tk, khachTheoId.get(tk.getId())));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DanhGiaAdminView> danhSachDanhGia(String q, Boolean hienThi, Integer sao, Long sanPhamId, int trang) {
+        var page = dgRepo.timChoAdmin(chuanHoaTuKhoa(q), hienThi, sao, sanPhamId, trang(trang));
+        var spIds = page.getContent().stream().map(d -> d.getSanPhamId()).distinct().toList();
+        var tenTheoId = new HashMap<Long, String>();
+        spRepo.findAllById(spIds).forEach(sp -> tenTheoId.put(sp.getId(), sp.getTenSanPham()));
+        return page.map(d -> DanhGiaAdminView.tu(d, tenTheoId.get(d.getSanPhamId())));
+    }
+
+    // ---------- Nhan form da @Valid tu controller ----------
+
+    @Transactional
+    public void luuKhuyenMai(KhuyenMaiForm f) {
+        luuKhuyenMai(f.getId(), f.getMaKhuyenMai(), f.getTenKhuyenMai(), f.getMoTa(), f.getLoaiGiam(), f.getGiaTriGiam(),
+                f.getGiamToiDa(), f.getDonToiThieu(), f.getSoLuotToiDa(), f.getSoLuotMoiKhach(), f.getHangToiThieuId(),
+                f.isChiChoSinhVien(), f.isChiDonDauTien(), f.getTrangThai(), f.getNgayBatDau(), f.getNgayKetThuc(),
+                f.getSanPhamIds());
+    }
+
+    @Transactional
+    public void luuHang(HangThanhVienForm f) {
+        luuHang(f.getId(), f.getMaHang(), f.getTenHang(), f.getThuTu(), f.getTongTienToiThieu(), f.getMoTaQuyenLoi());
+    }
+
+    @Transactional
+    public void taoTaiKhoan(TaoTaiKhoanForm f) {
+        taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro(), f.getHangId());
+    }
+
+    // ---------- Du lieu cho o chon (dropdown) ----------
+
+    @Transactional(readOnly = true)
+    public List<HangThanhVien> dsHang() {
+        return hangRepo.findAllByOrderByThuTuAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SanPham> dsSanPhamTheoTen() {
+        return spRepo.findAll(Sort.by("tenSanPham"));
     }
 }

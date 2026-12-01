@@ -1,6 +1,7 @@
 package fit.iuh.smartphone.repository.donhang;
 
 import fit.iuh.smartphone.entity.donhang.DonHang;
+import fit.iuh.smartphone.entity.donhang.PhuongThucThanhToan;
 import fit.iuh.smartphone.entity.donhang.TrangThaiDonHang;
 import fit.iuh.smartphone.entity.donhang.TrangThaiThanhToan;
 import jakarta.persistence.LockModeType;
@@ -32,6 +33,17 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM DonHang d WHERE d.id = :id")
     Optional<DonHang> khoaTheoId(@Param("id") Long id);
+
+    /** Don VNPay qua han thanh toan (index don_hang_index_9: trang_thai, han_thanh_toan). */
+    @Query("""
+            SELECT d.id FROM DonHang d
+            WHERE d.trangThai = :trangThai AND d.phuongThucThanhToan = :phuongThuc
+              AND d.trangThaiThanhToan = :trangThaiThanhToan AND d.hanThanhToan < :now
+            """)
+    List<Long> timDonQuaHan(@Param("trangThai") TrangThaiDonHang trangThai,
+                            @Param("phuongThuc") PhuongThucThanhToan phuongThuc,
+                            @Param("trangThaiThanhToan") TrangThaiThanhToan trangThaiThanhToan,
+                            @Param("now") LocalDateTime now);
 
     /** Ma don lon nhat theo tien to ngay (vd 'DH261029') de sinh so thu tu tiep theo. */
     @Query("SELECT MAX(d.maDonHang) FROM DonHang d WHERE d.maDonHang LIKE CONCAT(:tienTo, '%')")

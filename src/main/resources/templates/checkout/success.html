@@ -85,6 +85,12 @@
                     khi nhận hàng từ nhân viên giao nhận.
                     <span th:if="${don.tienAtPay.signum() > 0}" th:text="'(Đã trừ ' + ${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + '₫ từ AT Pay)'"></span>
                 </div>
+                <div th:if="${don.phuongThucThanhToan.name() == 'VNPAY'}" class="text-on-surface-variant mt-1 leading-relaxed">
+                    Đã thanh toán
+                    <span class="font-semibold tabular-nums" th:text="${#numbers.formatDecimal(don.tienCanThu, 1, 'POINT', 0, 'COMMA')} + '₫'">34.490.000₫</span>
+                    qua VNPay.
+                    <span th:if="${thanhToan != null and thanhToan.maGiaoDich != null}" class="tabular-nums" th:text="'Mã giao dịch: ' + ${thanhToan.maGiaoDich}"></span>
+                </div>
             </div>
         </div>
 

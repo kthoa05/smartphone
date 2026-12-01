@@ -203,7 +203,8 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 
 ## 8. Việc đã làm & chưa làm (roadmap)
 
-> 📋 **Checklist để track progress:** Xem interactive checklist trong transcript (21 features, chia 3 nhóm: Customer 9, Security 2, Admin 9) — click checkbox để mark done, progress bar tự update và lưu ở localStorage. Giúp theo dõi tiến độ dễ dàng giữa các agent.
+> 📋 **Checklist tiến độ:** artifact "Việc cần làm đồ án" (https://claude.ai/artifact/JPGAx9fsNuUAPST91nAA69) — 2 tab *Việc cần làm* / *Tính năng*.
+> Làm xong việc nào thì thêm id việc vào mảng `DA_LAM` trong trang rồi republish.
 
 ### ✅ Đã có (base)
 - Cấu hình pom + 3 DB + security.
@@ -211,18 +212,33 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 - Login (customer + admin), logout, register.
 - Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
 - Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
-- **Đặt hàng COD** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
+- **Đặt hàng COD + VNPay** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
   giỏ → `/checkout`, hoặc nút Mua ngay (`/cart/mua-ngay/{sanPhamId}`) → `/checkout/mua-ngay` (lưu riêng trong Session, không đụng giỏ)
   → sửa SL, sổ địa chỉ / địa chỉ mới, voucher → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`).
-  **Chỉ có COD:** đã gỡ toàn bộ VNPay; enum `PhuongThucThanhToan.VNPAY` + bảng `thanh_toan` chỉ giữ để đọc đơn cũ trong seed.
+  **VNPay (đặc tả 2.3.2, khôi phục ở feat 036):** `VnPayService` (ký/kiểm HMAC-SHA512, số tiền = `tienCanThu` sau AT Pay),
+  `VnPayIpnController` (`/thanh-toan/vnpay/ipn`, permitAll), `/checkout/vnpay-return`, `/checkout/cho-thanh-toan/{ma}` (thanh toán lại),
+  `HuyDonQuaHanJob` (mỗi phút hủy đơn VNPay quá `han_thanh_toan` 15 phút, hoàn tồn + mã + AT Pay). Mỗi lần thanh toán = 1 dòng
+  `thanh_toan` (`ma_tham_chieu = DH...T{lần}`). `VNPAY_MOCK=true` (mặc định) dùng cổng giả lập `/checkout/vnpay-mock`;
+  sandbox thật đặt `VNPAY_MOCK=false` + `VNPAY_TMN_CODE` + `VNPAY_HASH_SECRET` trong `.env`. Admin không xác nhận được đơn VNPay chưa trả.
 - **Hạng thành viên** (`HangThanhVienService`, `TinhHangThanhVienJob`): tính lại lúc 00:05 mỗi ngày và khi khởi động. Luồng admin đổi đơn sang `DA_GIAO` phải đặt `DA_THANH_TOAN` + `ngay_giao` rồi gọi `tinhLaiHang()`.
+- **Thống kê admin** (`AdminReportsController`, `AdminReportService`): 4 tab `/admin/thong-ke/{don-hang|doanh-thu|ban-chay|khach-hang}`.
+  Tab `khach-hang` (feat 037): khách mới theo kỳ (`tai_khoan.ngay_tao`), khách theo hạng (gồm hạng 0 khách), yêu cầu đổi/trả theo
+  loại/trạng thái + tiền đã hoàn. **Xuất báo cáo** `GET /admin/thong-ke/xuat?loai=...` (`XuatBaoCaoService`): CSV UTF-8 có BOM,
+  loại `don-hang|doanh-thu|ban-chay|khach-hang|tong-hop`; ô bắt đầu bằng `= + - @` thêm `'` để chống chèn công thức Excel.
 
-### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
-1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
-2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** đã làm (email kích hoạt, khóa 5-lần-sai).
-4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
-5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
+- **Chất lượng mã (feat 038):** `ApiExceptionHandler` (`@RestControllerAdvice` cho `@RestController`: 400/404/405/409/500, body
+  `{thoiDiem, trangThai, loi, duongDan, chiTiet}`); trang `error/404.html`, `error/5xx.html`. Admin khuyến mãi / tài khoản / đánh giá:
+  lọc + phân trang 20 dòng trong CSDL (`timChoAdmin`), trả DTO `dto/quantri/kinhdoanh/*View`; form `@Valid`
+  (`KhuyenMaiForm`, `HangThanhVienForm`, `TaoTaiKhoanForm`, `PhienBanForm`, `DanhMucForm`). Postman có folder ca lỗi cho 3 actor.
+
+> Phần lớn chức năng Guest/Customer/Admin theo đặc tả đã có (giỏ, đặt hàng, đơn, đánh giá, đổi/trả, hạng, Edu, admin CRUD, thống kê).
+
+### ⏳ Chưa làm (đối chiếu đặc tả, cập nhật 02/12/2026)
+1. **Admin làm ngược đặc tả 2.4.2 / 2.3.6:** `AdminBusinessService.suaTaiKhoan` vẫn cho admin sửa họ tên, SĐT và chỉnh tay hạng khách → bỏ, chỉ giữ xác minh Edu.
+2. **Admin 2.4.2:** trang chi tiết tài khoản khách (địa chỉ, hạng, chi tiêu 12 tháng, lịch sử đơn).
+3. **Admin 2.4.1:** xóa hẳn sản phẩm chưa từng bán (hiện chỉ có Ẩn).
+4. **Admin sản phẩm:** `AdminCatalogController.dsSanPham` còn `findAll()` + lọc trong bộ nhớ, gọi repository trực tiếp → chuyển sang service + phân trang như các trang admin khác.
+5. Hồ sơ nộp: nhật ký AI, báo cáo tự đánh giá (xem checklist).
 
 > Cách làm từng phần: tham khảo `docs/huong-dan-eshop-spring-boot-maven.pdf`
 > (Phần 1 CRUD, Phần 2 giỏ hàng/thanh toán, Phần 3 Security+JWT) — nhưng **tuân theo schema & nghiệp vụ của dự án này**, không copy nguyên eShop (schema khác, tiếng Việt, 3 DB).

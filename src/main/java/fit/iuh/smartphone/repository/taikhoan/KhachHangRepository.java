@@ -20,4 +20,11 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Long> {
     @Query("SELECT k.taiKhoanId FROM KhachHang k")
     List<Long> layTatCaId();
     boolean existsByHangId(Integer id);
+
+    /** So khach theo tung hang, ke ca hang chua co khach (thu tu hang tang dan): [tenHang, soKhach]. */
+    @Query("""
+            SELECT h.tenHang, COUNT(k) FROM HangThanhVien h LEFT JOIN KhachHang k ON k.hang = h
+            GROUP BY h.id, h.tenHang, h.thuTu ORDER BY h.thuTu
+            """)
+    List<Object[]> demTheoHang();
 }
