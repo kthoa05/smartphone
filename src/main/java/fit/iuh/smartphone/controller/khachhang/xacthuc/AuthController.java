@@ -4,6 +4,7 @@ import fit.iuh.smartphone.dto.khachhang.xacthuc.DangKyForm;
 import fit.iuh.smartphone.entity.taikhoan.TaiKhoan;
 import fit.iuh.smartphone.security.JwtService;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
+import fit.iuh.smartphone.service.khachhang.xacthuc.GioiHanDangNhapService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.KichHoatTaiKhoanService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.TaiKhoanService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -38,6 +40,7 @@ public class AuthController {
     private final JwtService jwtService;
     private final TaiKhoanService taiKhoanService;
     private final KichHoatTaiKhoanService kichHoatService;
+    private final GioiHanDangNhapService gioiHanDangNhap;
     /** Spring Security luu request bi chan vi chua dang nhap vao day (ExceptionTranslationFilter). */
     private final RequestCache requestCache = new HttpSessionRequestCache();
 
@@ -51,8 +54,12 @@ public class AuthController {
     @PostMapping("/login")
     public String login(@RequestParam String email, @RequestParam String matKhau,
                         HttpServletRequest request, HttpServletResponse response, RedirectAttributes ra) {
+        if (dangBiKhoa(email, ra)) {
+            return "redirect:/login?error=locked";
+        }
         try {
             var user = xacThuc(email, matKhau);
+            gioiHanDangNhap.xoaDemSai(email);
             datCookieJwt(response, user);
             if (laAdmin(user)) {
                 return "redirect:/admin";
@@ -70,6 +77,8 @@ public class AuthController {
                 return "redirect:/login?error=inactive";
             }
             return "redirect:/login?error=disabled";
+        } catch (BadCredentialsException e) {
+            return ghiNhanSai(email, ra) ? "redirect:/login?error=locked" : "redirect:/login?error=bad";
         } catch (AuthenticationException e) {
             return "redirect:/login?error=bad";
         }
@@ -84,9 +93,13 @@ public class AuthController {
 
     @PostMapping("/admin/login")
     public String adminLogin(@RequestParam String email, @RequestParam String matKhau,
-                             HttpServletResponse response) {
+                             HttpServletResponse response, RedirectAttributes ra) {
+        if (dangBiKhoa(email, ra)) {
+            return "redirect:/admin/login?error=locked";
+        }
         try {
             var user = xacThuc(email, matKhau);
+            gioiHanDangNhap.xoaDemSai(email);
             if (!laAdmin(user)) {
                 // Tai khoan hop le nhung khong co quyen quan tri -> khong cap cookie.
                 return "redirect:/admin/login?error=notadmin";
@@ -95,6 +108,8 @@ public class AuthController {
             return "redirect:/admin";
         } catch (DisabledException e) {
             return "redirect:/admin/login?error=disabled";
+        } catch (BadCredentialsException e) {
+            return ghiNhanSai(email, ra) ? "redirect:/admin/login?error=locked" : "redirect:/admin/login?error=bad";
         } catch (AuthenticationException e) {
             return "redirect:/admin/login?error=bad";
         }
@@ -155,6 +170,27 @@ public class AuthController {
     }
 
     // ---------- Helpers ----------
+
+    /** Dang bi tam khoa do sai mat khau nhieu lan -> khong goi xac thuc, bao so phut con lai. */
+    private boolean dangBiKhoa(String email, RedirectAttributes ra) {
+        var phut = gioiHanDangNhap.phutConBiKhoa(email);
+        if (phut > 0) {
+            ra.addFlashAttribute("phutConKhoa", phut);
+            return true;
+        }
+        return false;
+    }
+
+    /** Sai mat khau: tang bo dem. Tra ve true neu lan sai nay lam tai khoan bi tam khoa. */
+    private boolean ghiNhanSai(String email, RedirectAttributes ra) {
+        var soLanConLai = gioiHanDangNhap.ghiNhanSai(email);
+        if (soLanConLai == 0) {
+            ra.addFlashAttribute("phutConKhoa", gioiHanDangNhap.getThoiGianKhoaPhut());
+            return true;
+        }
+        ra.addFlashAttribute("soLanConLai", soLanConLai);
+        return false;
+    }
 
     private UserDetails xacThuc(String email, String matKhau) {
         Authentication auth = authenticationManager.authenticate(

@@ -6,6 +6,7 @@ import fit.iuh.smartphone.controller.khachhang.xacthuc.AuthController;
 import fit.iuh.smartphone.service.khachhang.giohang.GioHangService;
 import fit.iuh.smartphone.service.khachhang.taikhoan.CustomerMenuService;
 import fit.iuh.smartphone.service.khachhang.troly.TroLyService;
+import fit.iuh.smartphone.service.khachhang.xacthuc.GioiHanDangNhapService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.KichHoatTaiKhoanService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.TaiKhoanService;
 import org.junit.jupiter.api.DisplayName;
@@ -45,6 +46,7 @@ class PhanQuyenGuestTest {
     @MockitoBean JwtService jwtService;
     @MockitoBean TaiKhoanService taiKhoanService;
     @MockitoBean KichHoatTaiKhoanService kichHoatService;
+    @MockitoBean GioiHanDangNhapService gioiHanDangNhap;
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
     @MockitoBean CustomerMenuService customerMenuService;

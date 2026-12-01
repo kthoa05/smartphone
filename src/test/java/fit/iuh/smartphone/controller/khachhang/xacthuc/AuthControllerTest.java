@@ -11,6 +11,7 @@ import fit.iuh.smartphone.service.khachhang.giohang.GioHangService;
 import fit.iuh.smartphone.service.khachhang.taikhoan.CustomerMenuService;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
 import fit.iuh.smartphone.service.khachhang.troly.TroLyService;
+import fit.iuh.smartphone.service.khachhang.xacthuc.GioiHanDangNhapService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.KichHoatTaiKhoanService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.TaiKhoanService;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +70,7 @@ class AuthControllerTest {
     @MockitoBean JwtService jwtService;
     @MockitoBean TaiKhoanService taiKhoanService;
     @MockitoBean KichHoatTaiKhoanService kichHoatService;
+    @MockitoBean GioiHanDangNhapService gioiHanDangNhap;
     // Phu thuoc cua SecurityConfig va cac @ControllerAdvice (header gio hang, menu)
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
@@ -80,6 +82,8 @@ class AuthControllerTest {
     void setUp() {
         when(jwtService.generateToken(any())).thenReturn("fake.jwt.token");
         when(jwtService.getExpirationSeconds()).thenReturn(3600L);
+        when(gioiHanDangNhap.ghiNhanSai(any())).thenReturn(4);
+        when(gioiHanDangNhap.getThoiGianKhoaPhut()).thenReturn(15L);
     }
 
     // ===================== DANG NHAP =====================
@@ -98,6 +102,7 @@ class AuthControllerTest {
                     .andExpect(redirectedUrl("/"))
                     .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString(JwtService.COOKIE_NAME + "=fake.jwt.token")))
                     .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")));
+            verify(gioiHanDangNhap).xoaDemSai("linh.vu@example.com");
         }
 
         @Test
@@ -118,6 +123,39 @@ class AuthControllerTest {
                     .andExpect(redirectedUrl("/login?error=bad"))
                     .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
             verify(jwtService, never()).generateToken(any());
+            verify(gioiHanDangNhap).ghiNhanSai("linh.vu@example.com");
+        }
+
+        @Test
+        @DisplayName("Sai mật khẩu lần thứ 5 liên tiếp -> /login?error=locked, báo 15 phút")
+        void saiLanThu5BiKhoa() throws Exception {
+            when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
+            when(gioiHanDangNhap.ghiNhanSai("linh.vu@example.com")).thenReturn(0);
+
+            mvc.perform(dangNhap("linh.vu@example.com", "sai-lan-5"))
+                    .andExpect(redirectedUrl("/login?error=locked"))
+                    .andExpect(flash().attribute("phutConKhoa", 15L));
+        }
+
+        @Test
+        @DisplayName("Đang bị tạm khóa -> không gọi xác thực kể cả đúng mật khẩu, không cấp cookie")
+        void dangBiKhoaKhongXacThuc() throws Exception {
+            when(gioiHanDangNhap.phutConBiKhoa("linh.vu@example.com")).thenReturn(12L);
+
+            mvc.perform(dangNhap("linh.vu@example.com", "Password@123"))
+                    .andExpect(redirectedUrl("/login?error=locked"))
+                    .andExpect(flash().attribute("phutConKhoa", 12L))
+                    .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+            verify(authenticationManager, never()).authenticate(any());
+        }
+
+        @Test
+        @DisplayName("Tài khoản bị khóa / chưa kích hoạt không tính là sai mật khẩu")
+        void disabledKhongTangBoDem() throws Exception {
+            when(authenticationManager.authenticate(any())).thenThrow(new DisabledException("locked"));
+
+            mvc.perform(dangNhap("bi.khoa@example.com", "Password@123"));
+            verify(gioiHanDangNhap, never()).ghiNhanSai(any());
         }
 
         @Test
@@ -154,6 +192,32 @@ class AuthControllerTest {
         void thieuThamSo() throws Exception {
             mvc.perform(post("/login").with(csrf()).param("email", "a@b.vn"))
                     .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /admin/login")
+    class DangNhapAdmin {
+
+        @Test
+        @DisplayName("Admin đang bị tạm khóa -> /admin/login?error=locked")
+        void adminBiKhoa() throws Exception {
+            when(gioiHanDangNhap.phutConBiKhoa("admin@dienthoai.vn")).thenReturn(5L);
+
+            mvc.perform(post("/admin/login").with(csrf()).param("email", "admin@dienthoai.vn").param("matKhau", "x"))
+                    .andExpect(redirectedUrl("/admin/login?error=locked"));
+            verify(authenticationManager, never()).authenticate(any());
+        }
+
+        @Test
+        @DisplayName("Admin sai mật khẩu -> tăng bộ đếm, /admin/login?error=bad")
+        void adminSaiMatKhau() throws Exception {
+            when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
+
+            mvc.perform(post("/admin/login").with(csrf()).param("email", "admin@dienthoai.vn").param("matKhau", "x"))
+                    .andExpect(redirectedUrl("/admin/login?error=bad"))
+                    .andExpect(flash().attribute("soLanConLai", 4));
+            verify(gioiHanDangNhap).ghiNhanSai("admin@dienthoai.vn");
         }
     }
 

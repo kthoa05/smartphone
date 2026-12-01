@@ -192,7 +192,11 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   `KichHoatTaiKhoanService` lưu `activate:{sha256(token)}` → taiKhoanId (TTL `app.kich-hoat.han-gio`, mặc định 24h) và gửi mail
   `email/kich-hoat`. GET `/kich-hoat?token=` bật kích hoạt (token dùng 1 lần); POST `/kich-hoat/gui-lai` gửi lại (60s/lần).
   Chưa có `MAIL_USERNAME` → in link ra log `[DEV]`.
-- **Khóa 5-lần-sai (Redis `auth:fail`/`auth:lock`, 15 phút):** chưa làm trong base. → TODO.
+- **Khóa 5-lần-sai (đã làm):** `GioiHanDangNhapService` — sai mật khẩu (`BadCredentialsException`) thì `INCR auth:fail:{email}`
+  (TTL 15 phút); đủ 5 lần → `auth:lock:{email}` TTL 15 phút, xóa bộ đếm. Đang khóa thì `AuthController` không gọi xác thực.
+  Đăng nhập đúng xóa bộ đếm. Áp dụng cho cả `/login` và `/admin/login`. Redis lỗi → bỏ qua giới hạn (fail-open).
+  Cấu hình `app.dang-nhap.so-lan-sai-toi-da`, `app.dang-nhap.khoa-phut`.
+- **Giỏ hàng sau đăng nhập:** giỏ là `cart:{sessionId}`; đăng nhập không đổi session nên giỏ giữ nguyên (đã thử).
 - **Tài khoản `BI_KHOA`:** base chặn login + hiện lý do (đã có cột `ly_do_khoa`).
 
 ---
@@ -216,7 +220,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
 1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
 2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** khóa 5-lần-sai (Redis). (Email kích hoạt: đã làm.)
+3. **Auth nâng cao:** đã làm (email kích hoạt, khóa 5-lần-sai).
 4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
 5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
 
