@@ -19,8 +19,13 @@
         </div>
 
         <div th:if="${message}" th:text="${message}" class="mb-4 bg-green-50 text-green-800 px-4 py-3 rounded-xl text-[14px]"></div>
+        <div th:if="${param.error != null and param.error[0] == 'locked'}" class="mb-4 bg-error-container text-on-error-container px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined text-error">lock_clock</span>
+            <span>Bạn đã nhập sai mật khẩu 5 lần liên tiếp. Đăng nhập tạm khóa, vui lòng thử lại sau <b th:text="${phutConKhoa != null ? phutConKhoa : 15}">15</b> phút.</span>
+        </div>
         <div th:if="${param.error != null and param.error[0] == 'bad'}" class="mb-4 bg-error-container text-on-error-container px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
-            <span class="material-symbols-outlined text-error">error</span> Sai email hoặc mật khẩu.
+            <span class="material-symbols-outlined text-error">error</span>
+            <span>Sai email hoặc mật khẩu.<th:block th:if="${soLanConLai != null and soLanConLai <= 3}"> Còn <b th:text="${soLanConLai}">3</b> lần thử trước khi bị tạm khóa 15 phút.</th:block></span>
         </div>
         <div th:if="${param.error != null and param.error[0] == 'notadmin'}" class="mb-4 bg-tertiary-fixed text-on-tertiary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
             <span class="material-symbols-outlined">admin_panel_settings</span> Tài khoản không có quyền quản trị.
