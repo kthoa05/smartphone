@@ -13,6 +13,7 @@ target/
 .vscode/
 *.iws
 *.ipr
+*.iml
 
 # OS
 .DS_Store

@@ -2,7 +2,7 @@
 
 ## 1. Chuẩn bị
 - Bật MySQL, MongoDB, Redis rồi chạy `./mvnw spring-boot:run` (cổng **8086**).
-- Import 2 file trong thư mục `poshman`:
+- Import 2 file trong thư mục `postman`:
   - `Smartphone-Customer.postman_collection.json`
   - `Smartphone-Customer.local.postman_environment.json`
 - Chọn environment **Smartphone Customer Local** (góc trên bên phải).

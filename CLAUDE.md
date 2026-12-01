@@ -41,8 +41,8 @@ Máy dev hiện tại: các DB **đang chạy local** và **đã nạp seed** (x
 ```bash
 mysql -uroot -psapassword < data/01_schema.sql      # tạo DB + bảng
 mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
+mysql -uroot -psapassword dien_thoai_shop < data/03_at_pay.sql   # ví AT Pay (chạy sau 01, 02)
 mongosh "mongodb://localhost:27017" data/mongo_seed.js
-redis-cli < data/redis_seed.redis
 ```
 
 ### Chạy app
@@ -59,23 +59,19 @@ redis-cli < data/redis_seed.redis
 smartphone/
 ├── CLAUDE.md                      # file này
 ├── pom.xml
-├── docs/
+├── docs/                          # ⚠️ KHÔNG commit (chỉ có ở máy local)
 │   ├── nghiepvu/Dac_ta_he_thong.txt     # ĐẶC TẢ NGHIỆP VỤ (đọc kỹ, nguồn chân lý về yêu cầu)
-│   ├── nghiepvu/www.jpg                 # sơ đồ use-case
+│   ├── nghiepvu/www.jpg, mo-hinh-use-case/   # sơ đồ use-case
+│   ├── class-diagram/                   # class diagram
 │   └── huong-dan-eshop-spring-boot-maven.pdf  # PDF hướng dẫn code eShop (tham khảo cách làm)
-├── data/
-│   ├── 01_schema.sql                    # schema MariaDB (24 bảng) — nguồn chân lý về CSDL
+├── data/                          # docker compose tự nạp lần đầu
+│   ├── 01_schema.sql                    # schema MariaDB — nguồn chân lý về CSDL
 │   ├── 02_seed.sql                      # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
-│   ├── mongo_seed.js                    # seed MongoDB (san_pham_noi_dung, audit_log, ...)
-│   ├── redis_seed.redis                 # seed Redis (cart:*, auth:*, ...)
-│   ├── Mo_ta_quan_he_CSDL.docx          # MÔ TẢ QUAN HỆ giữa bảng & giữa 3 DB (đọc kỹ)
-│   └── ERD_Database.drawio
-├── screens/stitch_remix_of_aatt_mobile_e_commerce_store/   # UI tham khảo (Google Stitch)
-│   ├── aatt_mobile_design_system/DESIGN.md   # DESIGN SYSTEM (màu, font, spacing) — bám theo
-│   ├── ng_nh_p/code.html                     # UI màn đăng nhập (admin portal)
-│   ├── ng_k_t_i_kho_n_.../code.html          # UI màn đăng ký (customer)
-│   └── admin_ng_xu_t/code.html               # UI màn đăng xuất (admin, modal xác nhận)
-│       (screen.png bị lỗi tải — chỉ dùng code.html)
+│   ├── 03_at_pay.sql                    # ví AT Pay (vi_at_pay, giao_dich_at_pay, don_hang.tien_at_pay)
+│   └── mongo_seed.js                    # seed MongoDB (san_pham_noi_dung, audit_log, ...)
+├── docker/pgvector-init.sql       # bảng vector_store (768 chiều) cho Spring AI + pgvector
+├── docker-compose.yml, .env.example
+├── postman/                       # collection + environment Postman theo actor (Admin/Guest/Customer)
 └── src/main/
     ├── java/fit/iuh/smartphone/
     │   ├── SmartphoneApplication.java   # @SpringBootApplication
@@ -120,7 +116,6 @@ Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_th
 
 ## 4. Kiến trúc 3 DB — quy tắc BẮT BUỘC nhớ
 
-(chi tiết trong `data/Mo_ta_quan_he_CSDL.docx`)
 
 - **MariaDB = nguồn sự thật** cho tiền, tồn kho, đơn, tài khoản, khuyến mãi. Chỉ MariaDB có `@Transactional`.
 - **MongoDB** = nội dung sản phẩm (`san_pham_noi_dung`: mô tả, thông số, ảnh), log (audit, chat).
@@ -159,7 +154,7 @@ MongoDB collections: `san_pham_noi_dung`, `audit_log`, `payment_gateway_log`, `c
 
 ## 6. Design system UI — "AT Mobile"
 
-Bám theo `screens/.../aatt_mobile_design_system/DESIGN.md`. Tóm tắt token (đã nhúng vào Tailwind config):
+Tóm tắt token (đã nhúng vào Tailwind config; file DESIGN.md gốc từ Google Stitch không còn trong repo):
 
 - **Màu:** `primary #006194`, `on-primary #fff`, nền `background/surface #f7f9fb`, card `surface-container-lowest #ffffff`,
   `surface-container-low #f2f4f6`, chữ `on-surface #191c1e` / `on-surface-variant #3f4850`, viền `outline-variant #bfc7d2`,
