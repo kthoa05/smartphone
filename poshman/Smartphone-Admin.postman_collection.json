@@ -1,0 +1,1172 @@
+{
+  "info": {
+    "_postman_id": "e9cf8a51-7d89-48d8-a0f3-c9fd77d7f9f0",
+    "name": "Smartphone Admin - Full Feature Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection test toan bo chuc nang actor ADMIN (MVC endpoints)."
+  },
+  "item": [
+    {
+      "name": "00 - Auth & Session",
+      "item": [
+        {
+          "name": "GET /admin/login (Lay CSRF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "const m = pm.response.text().match(/name=\"_csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test('Co CSRF token', function () { pm.expect(m).to.not.equal(null); });",
+                  "if (m) pm.collectionVariables.set('csrfToken', m[1]);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/login (Dang nhap admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "email", "value": "{{adminEmail}}", "type": "text" },
+                { "key": "matKhau", "value": "{{adminPassword}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Redirect sau login', function () { pm.expect([302,303]).to.include(pm.response.code); });",
+                  "const loc = pm.response.headers.get('Location') || '';",
+                  "pm.test('Redirect vao /admin', function () { pm.expect(loc).to.include('/admin'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Logout redirect', function () { pm.expect([302,303]).to.include(pm.response.code); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Dashboard",
+      "item": [
+        {
+          "name": "GET /admin",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Reports",
+      "item": [
+        {
+          "name": "GET /admin/thong-ke",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/thong-ke/don-hang",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/don-hang?tu={{fromDate}}&den={{toDate}}&nhom=NGAY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "don-hang"
+              ],
+              "query": [
+                { "key": "tu", "value": "{{fromDate}}" },
+                { "key": "den", "value": "{{toDate}}" },
+                { "key": "nhom", "value": "NGAY" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/thong-ke/doanh-thu",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/doanh-thu?tu={{fromDate}}&den={{toDate}}&nhom=NGAY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "doanh-thu"
+              ],
+              "query": [
+                { "key": "tu", "value": "{{fromDate}}" },
+                { "key": "den", "value": "{{toDate}}" },
+                { "key": "nhom", "value": "NGAY" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/thong-ke/ban-chay",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/ban-chay?tu={{fromDate}}&den={{toDate}}&nhom=THANG&top=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "ban-chay"
+              ],
+              "query": [
+                { "key": "tu", "value": "{{fromDate}}" },
+                { "key": "den", "value": "{{toDate}}" },
+                { "key": "nhom", "value": "THANG" },
+                { "key": "top", "value": "5" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Orders",
+      "item": [
+        {
+          "name": "GET /admin/don-hang",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/don-hang?trang=0&q={{orderSearch}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "don-hang"
+              ],
+              "query": [
+                { "key": "trang", "value": "0" },
+                { "key": "q", "value": "{{orderSearch}}" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/don-hang/{maDonHang}",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/don-hang/{{orderCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "don-hang",
+                "{{orderCode}}"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/don-hang/{maDonHang}/trang-thai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "trangThai", "value": "{{orderStatusTarget}}", "type": "text" },
+                { "key": "ghiChu", "value": "Update by Postman", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/don-hang/{{orderCode}}/trang-thai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "don-hang",
+                "{{orderCode}}",
+                "trang-thai"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect([302,303]).to.include(pm.response.code);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Returns",
+      "item": [
+        {
+          "name": "GET /admin/doi-tra",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra?trang=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra"
+              ],
+              "query": [
+                { "key": "trang", "value": "0" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/doi-tra/{maYeuCau}",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra/{{returnCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra",
+                "{{returnCode}}"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/doi-tra/{maYeuCau}/duyet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "ghiChu", "value": "Approve from Postman", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra/{{returnCode}}/duyet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra",
+                "{{returnCode}}",
+                "duyet"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/doi-tra/{maYeuCau}/tu-choi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "lyDo", "value": "Reject from Postman", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra/{{returnCode}}/tu-choi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra",
+                "{{returnCode}}",
+                "tu-choi"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/doi-tra/{maYeuCau}/nhan-lai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "ghiChu", "value": "Receive from Postman", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra/{{returnCode}}/nhan-lai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra",
+                "{{returnCode}}",
+                "nhan-lai"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/doi-tra/{maYeuCau}/hoan-tat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "ghiChu", "value": "Complete from Postman", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/doi-tra/{{returnCode}}/hoan-tat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doi-tra",
+                "{{returnCode}}",
+                "hoan-tat"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Catalog",
+      "item": [
+        {
+          "name": "GET /admin/danh-muc",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/danh-muc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "danh-muc"
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/danh-muc/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "tenDanhMuc", "value": "{{newCategoryName}}" },
+                { "key": "moTa", "value": "Created by Postman" },
+                { "key": "hienThi", "value": "true" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/danh-muc/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "danh-muc", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/danh-muc/{id}/xoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/danh-muc/{{categoryId}}/xoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "danh-muc", "{{categoryId}}", "xoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/thuong-hieu/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "tenThuongHieu", "value": "{{newBrandName}}" },
+                { "key": "logoUrl", "value": "https://example.com/logo.png" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/thuong-hieu/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "thuong-hieu", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/thuong-hieu/{id}/xoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/thuong-hieu/{{brandId}}/xoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "thuong-hieu", "{{brandId}}", "xoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/san-pham",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/san-pham?q={{productSearch}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "san-pham"
+              ],
+              "query": [
+                { "key": "q", "value": "{{productSearch}}" }
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/san-pham/{id}",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "id", "value": "{{productId}}" },
+                { "key": "tenSanPham", "value": "{{productName}}" },
+                { "key": "thuongHieuId", "value": "{{brandId}}" },
+                { "key": "danhMucId", "value": "{{categoryId}}" },
+                { "key": "phanLoai", "value": "FLAGSHIP" },
+                { "key": "trangThai", "value": "NHAP" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/an",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/an", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "an" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/phien-ban/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "sku", "value": "{{variantSku}}" },
+                { "key": "mauSac", "value": "Black" },
+                { "key": "ram", "value": "8GB" },
+                { "key": "dungLuong", "value": "256GB" },
+                { "key": "gia", "value": "20000000" },
+                { "key": "giaGiam", "value": "19000000" },
+                { "key": "soLuongTon", "value": "5" },
+                { "key": "dangBan", "value": "true" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/phien-ban/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "phien-ban", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/phien-ban/{phienBanId}/xoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/phien-ban/{{variantId}}/xoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "phien-ban", "{{variantId}}", "xoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/noi-dung",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "moTa", "value": "Noi dung cap nhat tu Postman" },
+                { "key": "anhUrls", "value": "https://example.com/a.jpg\nhttps://example.com/b.jpg" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/noi-dung", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "noi-dung" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/noi-dung/ajax",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" },
+              { "key": "X-Requested-With", "value": "XMLHttpRequest" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "moTa", "value": "AJAX update from Postman" },
+                { "key": "anhUrls", "value": "https://example.com/c.jpg" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/noi-dung/ajax", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "noi-dung", "ajax" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "const json = pm.response.json();",
+                  "pm.expect(json).to.have.property('success');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/anh-upload",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_csrf", "value": "{{csrfToken}}", "type": "text" },
+                { "key": "anh", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/anh-upload", "host": [ "{{baseUrl}}" ], "path": [ "admin", "san-pham", "{{productId}}", "anh-upload" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Business",
+      "item": [
+        {
+          "name": "GET /admin/khuyen-mai",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/khuyen-mai?q={{promoSearch}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "khuyen-mai" ], "query": [ { "key": "q", "value": "{{promoSearch}}" } ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/khuyen-mai/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "maKhuyenMai", "value": "{{promoCode}}" },
+                { "key": "tenKhuyenMai", "value": "Promo from Postman" },
+                { "key": "loaiGiam", "value": "PHAN_TRAM" },
+                { "key": "giaTriGiam", "value": "10" },
+                { "key": "donToiThieu", "value": "0" },
+                { "key": "soLuotToiDa", "value": "100" },
+                { "key": "soLuotMoiKhach", "value": "1" },
+                { "key": "trangThai", "value": "DANG_CHAY" },
+                { "key": "ngayBatDau", "value": "{{promoStart}}" },
+                { "key": "ngayKetThuc", "value": "{{promoEnd}}" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/khuyen-mai/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "khuyen-mai", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/khuyen-mai/{id}/xoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/khuyen-mai/{{promoId}}/xoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "khuyen-mai", "{{promoId}}", "xoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/hang-thanh-vien",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/hang-thanh-vien", "host": [ "{{baseUrl}}" ], "path": [ "admin", "hang-thanh-vien" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/hang-thanh-vien/luu",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "maHang", "value": "{{tierCode}}" },
+                { "key": "tenHang", "value": "Tier from Postman" },
+                { "key": "thuTu", "value": "99" },
+                { "key": "tongTienToiThieu", "value": "99999999" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/hang-thanh-vien/luu", "host": [ "{{baseUrl}}" ], "path": [ "admin", "hang-thanh-vien", "luu" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/hang-thanh-vien/{id}/xoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/hang-thanh-vien/{{tierId}}/xoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "hang-thanh-vien", "{{tierId}}", "xoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/tai-khoan",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/tai-khoan?q={{userSearch}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "tai-khoan" ], "query": [ { "key": "q", "value": "{{userSearch}}" } ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/khach-hang",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/khach-hang?q={{userSearch}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "khach-hang" ], "query": [ { "key": "q", "value": "{{userSearch}}" } ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/tai-khoan/tao",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "email", "value": "{{newUserEmail}}" },
+                { "key": "soDienThoai", "value": "{{newUserPhone}}" },
+                { "key": "hoTen", "value": "User from Postman" },
+                { "key": "matKhau", "value": "{{newUserPassword}}" },
+                { "key": "vaiTro", "value": "CUSTOMER" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/tai-khoan/tao", "host": [ "{{baseUrl}}" ], "path": [ "admin", "tai-khoan", "tao" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/tai-khoan/{id}/sua",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "hoTen", "value": "Updated by Postman" },
+                { "key": "soDienThoai", "value": "{{newUserPhone}}" },
+                { "key": "laSinhVien", "value": "false" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/tai-khoan/{{accountId}}/sua", "host": [ "{{baseUrl}}" ], "path": [ "admin", "tai-khoan", "{{accountId}}", "sua" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/tai-khoan/{id}/khoa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "khoa", "value": "true" },
+                { "key": "lyDo", "value": "Test lock from Postman" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/tai-khoan/{{accountId}}/khoa", "host": [ "{{baseUrl}}" ], "path": [ "admin", "tai-khoan", "{{accountId}}", "khoa" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/tai-khoan/{id}/mat-khau",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "matKhau", "value": "{{newUserPassword}}" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/tai-khoan/{{accountId}}/mat-khau", "host": [ "{{baseUrl}}" ], "path": [ "admin", "tai-khoan", "{{accountId}}", "mat-khau" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/danh-gia",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/danh-gia?q={{reviewSearch}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "danh-gia" ], "query": [ { "key": "q", "value": "{{reviewSearch}}" } ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.response.to.have.status(200);" ] } }
+          ]
+        },
+        {
+          "name": "POST /admin/danh-gia/{id}/duyet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "hienThi", "value": "true" },
+                { "key": "lyDo", "value": "Approved by Postman" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/danh-gia/{{reviewId}}/duyet", "host": [ "{{baseUrl}}" ], "path": [ "admin", "danh-gia", "{{reviewId}}", "duyet" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - AI",
+      "item": [
+        {
+          "name": "POST /admin/ai/nap-vector",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": { "mode": "urlencoded", "urlencoded": [ { "key": "_csrf", "value": "{{csrfToken}}" } ] },
+            "url": { "raw": "{{baseUrl}}/admin/ai/nap-vector", "host": [ "{{baseUrl}}" ], "path": [ "admin", "ai", "nap-vector" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - Admin Password Reset",
+      "item": [
+        {
+          "name": "GET /admin/quen-mat-khau",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/quen-mat-khau", "host": [ "{{baseUrl}}" ], "path": [ "admin", "quen-mat-khau" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "const m = pm.response.text().match(/name=\"_csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrfToken', m[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/quen-mat-khau",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "email", "value": "{{adminEmail}}" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/quen-mat-khau", "host": [ "{{baseUrl}}" ], "path": [ "admin", "quen-mat-khau" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        },
+        {
+          "name": "GET /admin/dat-lai-mat-khau",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/dat-lai-mat-khau?token={{resetToken}}", "host": [ "{{baseUrl}}" ], "path": [ "admin", "dat-lai-mat-khau" ], "query": [ { "key": "token", "value": "{{resetToken}}" } ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.response.to.have.status(200);",
+                  "const m = pm.response.text().match(/name=\"_csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "if (m) pm.collectionVariables.set('csrfToken', m[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/dat-lai-mat-khau",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "_csrf", "value": "{{csrfToken}}" },
+                { "key": "token", "value": "{{resetToken}}" },
+                { "key": "matKhau", "value": "{{adminPassword}}" },
+                { "key": "nhapLai", "value": "{{adminPassword}}" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/admin/dat-lai-mat-khau", "host": [ "{{baseUrl}}" ], "path": [ "admin", "dat-lai-mat-khau" ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.expect([302,303]).to.include(pm.response.code);" ] } }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "csrfToken", "value": "" }
+  ]
+}
