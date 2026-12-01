@@ -15,7 +15,29 @@
         </div>
 
         <div th:if="${param.registered}" class="mb-4 bg-primary-fixed text-on-primary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary">check_circle</span> Đăng ký thành công, mời bạn đăng nhập.
+            <span class="material-symbols-outlined text-primary">mark_email_unread</span>
+            <span th:text="${message != null ? message : 'Đăng ký thành công! Vui lòng kiểm tra email để kích hoạt tài khoản trước khi đăng nhập.'}">Đăng ký thành công!</span>
+        </div>
+        <div th:if="${param.activated}" class="mb-4 bg-primary-fixed text-on-primary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">check_circle</span> Kích hoạt tài khoản thành công, mời bạn đăng nhập.
+        </div>
+        <div th:if="${param.resent}" class="mb-4 bg-surface-container-low text-on-surface-variant px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined">forward_to_inbox</span>
+            <span th:text="${message != null ? message : 'Nếu email này thuộc một tài khoản chưa kích hoạt, chúng tôi đã gửi lại liên kết kích hoạt.'}">Đã gửi lại.</span>
+        </div>
+        <div th:if="${param.error != null and param.error[0] == 'activate'}" class="mb-4 bg-error-container text-on-error-container px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
+            <span class="material-symbols-outlined text-error">link_off</span>
+            <span th:text="${loiKichHoat != null ? loiKichHoat : 'Liên kết kích hoạt không hợp lệ hoặc đã hết hạn.'}">Liên kết không hợp lệ.</span>
+        </div>
+        <div th:if="${param.error != null and (param.error[0] == 'inactive' or param.error[0] == 'activate')}" class="mb-4 bg-tertiary-fixed text-on-tertiary-fixed px-4 py-3 rounded-xl text-[14px]">
+            <p th:if="${param.error[0] == 'inactive'}" class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined">mark_email_unread</span> Tài khoản chưa được kích hoạt. Vui lòng bấm liên kết trong email đăng ký.
+            </p>
+            <form th:action="@{/kich-hoat/gui-lai}" method="post" class="flex flex-wrap gap-2">
+                <input name="email" type="email" required th:value="${emailChuaKichHoat}" placeholder="Email đã đăng ký"
+                       class="flex-1 min-w-0 bg-surface-container-lowest rounded-lg px-3 py-2 text-[14px] focus:outline-none">
+                <button class="px-4 py-2 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold hover:bg-primary transition">Gửi lại email kích hoạt</button>
+            </form>
         </div>
         <div th:if="${param.logout}" class="mb-4 bg-surface-container-low text-on-surface-variant px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
             <span class="material-symbols-outlined">waving_hand</span> Bạn đã đăng xuất.
@@ -24,7 +46,7 @@
             <span class="material-symbols-outlined text-error">error</span> Sai email hoặc mật khẩu.
         </div>
         <div th:if="${param.error != null and param.error[0] == 'disabled'}" class="mb-4 bg-tertiary-fixed text-on-tertiary-fixed px-4 py-3 rounded-xl text-[14px] flex items-center gap-2">
-            <span class="material-symbols-outlined">block</span> Tài khoản chưa kích hoạt hoặc đã bị khóa. Liên hệ CSKH 1800-AT.
+            <span class="material-symbols-outlined">block</span> Tài khoản đã bị khóa. Liên hệ CSKH 1800-AT để được hỗ trợ.
         </div>
 
         <form th:action="@{/login}" method="post" class="flex flex-col gap-4">

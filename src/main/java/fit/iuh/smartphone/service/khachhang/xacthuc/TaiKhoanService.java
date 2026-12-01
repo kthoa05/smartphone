@@ -29,8 +29,8 @@ public class TaiKhoanService {
      * Dang ky tai khoan khach hang moi (Guest -> Customer).
      * Email & SDT phai duy nhat. Dia chi nhap vao luu lam dia chi giao hang mac dinh.
      *
-     * LUU Y (base): tai khoan duoc kich hoat ngay (da_kich_hoat = true) de test duoc.
-     * Dac ta 2.2 yeu cau gui email kich hoat; TODO: wire email + token Redis activate:{token}.
+     * Tai khoan tao voi da_kich_hoat = false (dac ta 2.2): chi dang nhap duoc sau khi bam link
+     * trong email. Email kich hoat gui SAU khi transaction nay commit (KichHoatTaiKhoanService).
      */
     @Transactional
     public TaiKhoan dangKy(DangKyForm form) {
@@ -48,7 +48,7 @@ public class TaiKhoanService {
         taiKhoan.setHoTen(form.getHoTen().trim());
         taiKhoan.setVaiTro(VaiTro.CUSTOMER);
         taiKhoan.setTrangThai(TrangThaiTaiKhoan.HOAT_DONG);
-        taiKhoan.setDaKichHoat(true); // TODO: doi thanh false + gui email kich hoat (dac ta 2.2)
+        taiKhoan.setDaKichHoat(false);
         taiKhoan = taiKhoanRepository.save(taiKhoan);
 
         var hangMacDinh = hangThanhVienRepository.findFirstByOrderByThuTuAsc()

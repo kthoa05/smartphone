@@ -55,7 +55,11 @@ Dữ liệu mẫu chỉ lưu hash BCrypt, nên lần chạy đầu với profile
 | Admin | `admin@dienthoai.vn` | `Password@123` | http://localhost:8086/admin/login |
 | Customer | `linh.vu@example.com` | `Password@123` | http://localhost:8086/login |
 
-Có thể tự đăng ký tài khoản khách mới tại `/register`.
+Có thể tự đăng ký tài khoản khách mới tại `/register`. Tài khoản mới **phải kích hoạt qua email** trước khi đăng nhập (đặc tả 2.2):
+
+- Đã cấu hình `MAIL_USERNAME` → email kích hoạt gửi tới hộp thư đăng ký (link hết hạn sau 24 giờ, dùng 1 lần).
+- Chưa cấu hình mail → link kích hoạt được **in ra console** của app (dòng `[DEV] ... Link kich hoat ...`), copy dán vào trình duyệt.
+- Mất link → trang đăng nhập có nút *Gửi lại email kích hoạt*.
 
 ## Tài liệu API (Swagger)
 
@@ -94,7 +98,7 @@ cp .env.example .env   # rồi sửa .env
 | `DB_PORT`, `DB_PASSWORD` | `3306`, `sapassword` | MariaDB (user `root`, database `dien_thoai_shop`) |
 | `MONGO_PORT` · `REDIS_PORT` · `PGVECTOR_PORT` | `27017` · `6379` · `5433` | Cổng các CSDL còn lại |
 | `GEMINI_API_KEY` | _(trống)_ | Bật trợ lý AI. Không có thì khung chat báo "đang bận", web vẫn chạy bình thường |
-| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email xác nhận đơn |
+| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email kích hoạt tài khoản, xác nhận đơn, đổi/trả |
 
 Cả `docker compose` và Spring Boot đều đọc file `.env`.
 

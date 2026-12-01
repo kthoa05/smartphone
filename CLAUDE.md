@@ -188,8 +188,10 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 > Chạy xong tắt đi, chạy lại bình thường (không có profile) để dùng.
 
 ### Khác biệt base vs đặc tả (đã đơn giản hóa, cần bổ sung sau)
-- **Đăng ký:** base tạo tài khoản `da_kich_hoat = true` luôn để test được ngay.
-  Đặc tả 2.2 yêu cầu gửi **email kích hoạt** → chỉ login được sau khi bấm link. → TODO: wire email + token Redis `activate:{token}`.
+- **Đăng ký → email kích hoạt (đã làm):** tài khoản tạo với `da_kich_hoat = false`; sau khi transaction commit,
+  `KichHoatTaiKhoanService` lưu `activate:{sha256(token)}` → taiKhoanId (TTL `app.kich-hoat.han-gio`, mặc định 24h) và gửi mail
+  `email/kich-hoat`. GET `/kich-hoat?token=` bật kích hoạt (token dùng 1 lần); POST `/kich-hoat/gui-lai` gửi lại (60s/lần).
+  Chưa có `MAIL_USERNAME` → in link ra log `[DEV]`.
 - **Khóa 5-lần-sai (Redis `auth:fail`/`auth:lock`, 15 phút):** chưa làm trong base. → TODO.
 - **Tài khoản `BI_KHOA`:** base chặn login + hiện lý do (đã có cột `ly_do_khoa`).
 
@@ -214,7 +216,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
 1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
 2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** email kích hoạt, khóa 5-lần-sai (Redis).
+3. **Auth nâng cao:** khóa 5-lần-sai (Redis). (Email kích hoạt: đã làm.)
 4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
 5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
 

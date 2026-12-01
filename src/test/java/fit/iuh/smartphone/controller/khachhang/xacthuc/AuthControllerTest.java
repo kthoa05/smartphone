@@ -3,12 +3,15 @@ package fit.iuh.smartphone.controller.khachhang.xacthuc;
 import fit.iuh.smartphone.config.tep.DanhGiaProperties;
 import fit.iuh.smartphone.config.tep.DoiTraProperties;
 import fit.iuh.smartphone.dto.khachhang.xacthuc.DangKyForm;
+import fit.iuh.smartphone.entity.taikhoan.TaiKhoan;
 import fit.iuh.smartphone.security.CustomUserDetailsService;
 import fit.iuh.smartphone.security.JwtService;
 import fit.iuh.smartphone.security.SecurityConfig;
 import fit.iuh.smartphone.service.khachhang.giohang.GioHangService;
 import fit.iuh.smartphone.service.khachhang.taikhoan.CustomerMenuService;
+import fit.iuh.smartphone.service.chung.NghiepVuException;
 import fit.iuh.smartphone.service.khachhang.troly.TroLyService;
+import fit.iuh.smartphone.service.khachhang.xacthuc.KichHoatTaiKhoanService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.TaiKhoanService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +37,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -64,6 +68,7 @@ class AuthControllerTest {
     @MockitoBean AuthenticationManager authenticationManager;
     @MockitoBean JwtService jwtService;
     @MockitoBean TaiKhoanService taiKhoanService;
+    @MockitoBean KichHoatTaiKhoanService kichHoatService;
     // Phu thuoc cua SecurityConfig va cac @ControllerAdvice (header gio hang, menu)
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
@@ -116,12 +121,24 @@ class AuthControllerTest {
         }
 
         @Test
-        @DisplayName("Tài khoản bị khóa / chưa kích hoạt -> /login?error=disabled")
+        @DisplayName("Tài khoản bị khóa -> /login?error=disabled")
         void taiKhoanBiKhoa() throws Exception {
             when(authenticationManager.authenticate(any())).thenThrow(new DisabledException("locked"));
 
             mvc.perform(dangNhap("bi.khoa@example.com", "Password@123"))
                     .andExpect(redirectedUrl("/login?error=disabled"));
+        }
+
+        @Test
+        @DisplayName("Tài khoản chưa kích hoạt -> /login?error=inactive, mang email sang form gửi lại")
+        void chuaKichHoat() throws Exception {
+            when(authenticationManager.authenticate(any())).thenThrow(new DisabledException("inactive"));
+            when(kichHoatService.chuaKichHoat("moi@example.com")).thenReturn(true);
+
+            mvc.perform(dangNhap("moi@example.com", "Password@123"))
+                    .andExpect(redirectedUrl("/login?error=inactive"))
+                    .andExpect(flash().attribute("emailChuaKichHoat", "moi@example.com"))
+                    .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
         }
 
         @Test
@@ -147,13 +164,26 @@ class AuthControllerTest {
     class DangKy {
 
         @Test
-        @DisplayName("Form hợp lệ -> tạo tài khoản, redirect /login?registered kèm flash message")
+        @DisplayName("Form hợp lệ -> tạo tài khoản, gửi email kích hoạt, redirect /login?registered")
         void thanhCong() throws Exception {
+            var taiKhoan = new TaiKhoan();
+            taiKhoan.setEmail("test.moi@example.com");
+            when(taiKhoanService.dangKy(any(DangKyForm.class))).thenReturn(taiKhoan);
+
             mvc.perform(dangKy(formHopLe()))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login?registered"))
-                    .andExpect(flash().attributeExists("message"));
-            verify(taiKhoanService).dangKy(any(DangKyForm.class));
+                    .andExpect(flash().attribute("message", containsString("test.moi@example.com")));
+            verify(kichHoatService).guiEmailKichHoat(taiKhoan);
+        }
+
+        @Test
+        @DisplayName("Email trùng -> không gửi email kích hoạt")
+        void emailTrungKhongGuiMail() throws Exception {
+            when(taiKhoanService.dangKy(any())).thenThrow(new IllegalArgumentException("Email da duoc su dung"));
+
+            mvc.perform(dangKy(formHopLe())).andExpect(view().name("auth/register"));
+            verify(kichHoatService, never()).guiEmailKichHoat(any());
         }
 
         @Test
@@ -199,6 +229,48 @@ class AuthControllerTest {
         void customerKhongDuocDangKy() throws Exception {
             mvc.perform(get("/register"))
                     .andExpect(status().isForbidden());
+        }
+    }
+
+    // ===================== KICH HOAT =====================
+
+    @Nested
+    @DisplayName("Kích hoạt tài khoản qua email")
+    class KichHoat {
+
+        @Test
+        @DisplayName("GET /kich-hoat token đúng -> /login?activated (Guest truy cập được)")
+        void thanhCong() throws Exception {
+            mvc.perform(get("/kich-hoat").param("token", "tok"))
+                    .andExpect(redirectedUrl("/login?activated"));
+            verify(kichHoatService).kichHoat("tok");
+        }
+
+        @Test
+        @DisplayName("Token hết hạn / sai -> /login?error=activate kèm thông báo")
+        void tokenSai() throws Exception {
+            doThrow(new NghiepVuException("Liên kết kích hoạt đã hết hạn")).when(kichHoatService).kichHoat("cu");
+
+            mvc.perform(get("/kich-hoat").param("token", "cu"))
+                    .andExpect(redirectedUrl("/login?error=activate"))
+                    .andExpect(flash().attribute("loiKichHoat", "Liên kết kích hoạt đã hết hạn"));
+        }
+
+        @Test
+        @DisplayName("POST /kich-hoat/gui-lai -> /login?resent, cùng một thông báo dù email có tồn tại hay không")
+        void guiLai() throws Exception {
+            mvc.perform(post("/kich-hoat/gui-lai").with(csrf()).param("email", "ai@example.com"))
+                    .andExpect(redirectedUrl("/login?resent"))
+                    .andExpect(flash().attributeExists("message"));
+            verify(kichHoatService).guiLai("ai@example.com");
+        }
+
+        @Test
+        @DisplayName("Gửi lại thiếu CSRF -> 403")
+        void guiLaiThieuCsrf() throws Exception {
+            mvc.perform(post("/kich-hoat/gui-lai").param("email", "ai@example.com"))
+                    .andExpect(status().isForbidden());
+            verify(kichHoatService, never()).guiLai(any());
         }
     }
 
