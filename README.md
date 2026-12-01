@@ -1,0 +1,144 @@
+# AT Mobile — Website thương mại điện tử bán điện thoại
+
+Đồ án môn **Lập trình WWW (Java)** — Spring Boot MVC + Thymeleaf (server-side rendering).
+
+- **Actor:** Guest (khách vãng lai) · Customer (khách đã đăng nhập) · Admin (quản trị)
+- **3 cơ sở dữ liệu:** MariaDB (nguồn sự thật: tài khoản, sản phẩm, đơn, tồn kho) · MongoDB (nội dung sản phẩm, log) · Redis (giỏ hàng, phiên, TTL)
+- **Trợ lý AI** (tùy chọn): Spring AI + Gemini + pgvector
+
+## Công nghệ
+
+| Thành phần | Phiên bản |
+|---|---|
+| Java | 17 |
+| Spring Boot | 3.5.x (Web MVC, Data JPA, Data MongoDB, Data Redis, Security 6, Validation, Mail) |
+| View | Thymeleaf + Tailwind CSS (CDN) |
+| Bảo mật | Spring Security + JWT trong cookie HttpOnly `ACCESS_TOKEN`, CSRF bật |
+| CSDL | MariaDB 11.8 · MongoDB 8 · Redis 7 · PostgreSQL 17 + pgvector |
+| Tài liệu API | springdoc-openapi (Swagger UI) |
+| Build | Maven Wrapper (`./mvnw`, không cần cài Maven) |
+
+## Yêu cầu cài sẵn
+
+- **JDK 17** (`java -version`)
+- **Docker Desktop** (có Docker Compose) — để chạy toàn bộ CSDL, không cần cài MariaDB/Mongo/Redis thủ công
+
+## Chạy nhanh
+
+```bash
+# 1. Clone
+git clone https://github.com/kthoa05/smartphone.git
+cd smartphone
+
+# 2. Khởi động CSDL (lần đầu tự tạo bảng + nạp dữ liệu mẫu từ thư mục data/)
+docker compose up -d --wait
+
+# 3. Chạy app LẦN ĐẦU với profile seed-dev (đặt mật khẩu cho tài khoản demo, xem bên dưới)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=seed-dev
+#    Windows: mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=seed-dev
+
+# 4. Các lần sau chạy bình thường
+./mvnw spring-boot:run
+```
+
+Mở trình duyệt: **http://localhost:8086**
+
+> Lần đầu `docker compose up` sẽ tải image (~2GB) và nạp dữ liệu mẫu, mất vài phút.
+> `--wait` chờ tới khi cả 4 container báo *healthy* mới trả về.
+
+### Tài khoản demo
+
+Dữ liệu mẫu chỉ lưu hash BCrypt, nên lần chạy đầu với profile `seed-dev` sẽ đặt lại mật khẩu 2 tài khoản sau:
+
+| Vai trò | Email | Mật khẩu | Trang đăng nhập |
+|---|---|---|---|
+| Admin | `admin@dienthoai.vn` | `Password@123` | http://localhost:8086/admin/login |
+| Customer | `linh.vu@example.com` | `Password@123` | http://localhost:8086/login |
+
+Có thể tự đăng ký tài khoản khách mới tại `/register`.
+
+## Tài liệu API (Swagger)
+
+- Swagger UI: **http://localhost:8086/swagger-ui.html**
+- OpenAPI JSON: http://localhost:8086/v3/api-docs/1-api-json · http://localhost:8086/v3/api-docs/2-web-mvc
+
+Có 2 nhóm (chọn ở ô *Select a definition* góc trên phải):
+
+| Nhóm | Nội dung |
+|---|---|
+| **1-api-json** | Endpoint trả JSON: trợ lý AI `/chat/**`, theo dõi hành vi `/tracking/su-kien`, AJAX lưu nội dung sản phẩm (admin) |
+| **2-web-mvc** | Toàn bộ endpoint trang web Thymeleaf (GET trả HTML, form POST → redirect) |
+
+Lưu ý khi thử API: đăng nhập trên trình duyệt trước để có cookie `ACCESS_TOKEN`; mọi request POST cần tham số CSRF `_csrf` (Spring Security bật CSRF).
+
+## Chạy test
+
+```bash
+./mvnw test
+```
+
+- Unit test tầng Service (JUnit 5 + Mockito, không cần CSDL) — vd `KhuyenMaiServiceTest`
+- Test tầng Controller (`@WebMvcTest` + MockMvc + Spring Security Test) — vd `AuthControllerTest`
+- `SmartphoneApplicationTests` (context load) cần CSDL đang chạy (`docker compose up -d`)
+
+## Cấu hình (tùy chọn)
+
+Mặc định app và `docker-compose.yml` dùng cùng giá trị, **không cần sửa gì**. Muốn đổi cổng/mật khẩu hoặc bật trợ lý AI / gửi email:
+
+```bash
+cp .env.example .env   # rồi sửa .env
+```
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `DB_PORT`, `DB_PASSWORD` | `3306`, `sapassword` | MariaDB (user `root`, database `dien_thoai_shop`) |
+| `MONGO_PORT` · `REDIS_PORT` · `PGVECTOR_PORT` | `27017` · `6379` · `5433` | Cổng các CSDL còn lại |
+| `GEMINI_API_KEY` | _(trống)_ | Bật trợ lý AI. Không có thì khung chat báo "đang bận", web vẫn chạy bình thường |
+| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email xác nhận đơn |
+
+Cả `docker compose` và Spring Boot đều đọc file `.env`.
+
+## Cấu trúc thư mục
+
+```
+smartphone/
+├── data/                       # Script CSDL (docker tự nạp lần đầu)
+│   ├── 01_schema.sql           #   tạo database + bảng MariaDB
+│   ├── 02_seed.sql             #   dữ liệu mẫu MariaDB
+│   ├── 03_at_pay.sql           #   ví AT Pay (hoàn tiền trả hàng)
+│   └── mongo_seed.js           #   dữ liệu mẫu MongoDB
+├── docker/pgvector-init.sql    # bảng vector cho trợ lý AI
+├── docker-compose.yml          # MariaDB + MongoDB + Redis + pgvector
+├── src/main/java/fit/iuh/smartphone/
+│   ├── entity/  repository/    # JPA entity + repository (MariaDB), document (MongoDB)
+│   ├── service/                # nghiệp vụ, chia theo khachhang/ quantri/ chung/
+│   ├── controller/             # @Controller: khachhang/ (Guest+Customer), quantri/ (Admin)
+│   ├── security/               # SecurityConfig, JwtService, JwtAuthenticationFilter
+│   └── config/                 # cấu hình: OpenAPI, upload, seed-dev, scheduling...
+├── src/main/resources/
+│   ├── application.properties
+│   └── templates/              # Thymeleaf: shop/ account/ checkout/ auth/ admin/ fragments/
+└── src/test/java/              # unit test service + test controller
+```
+
+## Không dùng Docker?
+
+Cài MariaDB 11.7+, MongoDB, Redis rồi nạp dữ liệu thủ công (mật khẩu root MariaDB phải khớp `DB_PASSWORD`):
+
+```bash
+mysql -uroot -psapassword < data/01_schema.sql
+mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
+mysql -uroot -psapassword dien_thoai_shop < data/03_at_pay.sql
+mongosh "mongodb://localhost:27017" data/mongo_seed.js
+```
+
+pgvector chỉ cần cho trợ lý AI.
+
+## Xử lý sự cố
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `port is already allocated` khi `docker compose up` | Máy đã có MySQL/Mongo/Redis chạy sẵn. Tắt chúng đi, hoặc đổi cổng trong `.env` (vd `DB_PORT=13306`) |
+| Muốn nạp lại dữ liệu mẫu từ đầu | `docker compose down -v && docker compose up -d --wait` (xóa volume → script `data/` chạy lại) |
+| Đăng nhập tài khoản demo báo sai mật khẩu | Chưa chạy lần nào với `-Dspring-boot.run.profiles=seed-dev` (bước 3) |
+| `./mvnw: Permission denied` | `chmod +x mvnw` |
