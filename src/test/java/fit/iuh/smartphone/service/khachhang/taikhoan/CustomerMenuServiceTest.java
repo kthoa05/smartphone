@@ -1,9 +1,9 @@
-package fit.iuh.smartphone.service;
+package fit.iuh.smartphone.service.khachhang.taikhoan;
 
-import fit.iuh.smartphone.entity.DanhMuc;
-import fit.iuh.smartphone.entity.ThuongHieu;
-import fit.iuh.smartphone.repository.DanhMucRepository;
-import fit.iuh.smartphone.repository.ThuongHieuRepository;
+import fit.iuh.smartphone.entity.sanpham.DanhMuc;
+import fit.iuh.smartphone.entity.sanpham.ThuongHieu;
+import fit.iuh.smartphone.repository.sanpham.DanhMucRepository;
+import fit.iuh.smartphone.repository.sanpham.ThuongHieuRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,7 +20,6 @@ import static org.mockito.Mockito.when;
 class CustomerMenuServiceTest {
     @Mock DanhMucRepository danhMucRepo;
     @Mock ThuongHieuRepository thuongHieuRepo;
-    @Mock CatalogService catalogService;
     @InjectMocks CustomerMenuService service;
 
     @Test
@@ -50,7 +49,7 @@ class CustomerMenuServiceTest {
     }
 
     @Test
-    void hangChiConSanPhamBiAnKhongHienThiTrongMenu() {
+    void hangTrongDanhSachAnKhongHienThiTrongMenu() {
         ThuongHieu anker = new ThuongHieu();
         anker.setId(9);
         anker.setTenThuongHieu("Anker");
@@ -58,7 +57,6 @@ class CustomerMenuServiceTest {
         apple.setId(1);
         apple.setTenThuongHieu("Apple");
         when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(anker, apple));
-        when(catalogService.hangBiAn()).thenReturn(java.util.Set.of("Anker"));
 
         var menu = service.thuongHieus();
         assertEquals(1, menu.size());
