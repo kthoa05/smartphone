@@ -39,6 +39,13 @@
                     <option value="false" th:selected="${hienThi != null and !hienThi}">Đã ẩn</option>
                 </select>
             </div>
+            <div class="field">
+                <label>Sản phẩm</label>
+                <select name="sanPhamId">
+                    <option value="">Tất cả sản phẩm</option>
+                    <option th:each="s:${sanPhams}" th:value="${s.id}" th:selected="${sanPhamId==s.id}" th:text="${s.tenSanPham}"></option>
+                </select>
+            </div>
             <div class="filter-actions"><button class="admin-btn">Lọc đánh giá</button><a class="admin-btn ghost" href="/admin/danh-gia">Đặt lại</a></div>
         </form>
     </section>
@@ -60,10 +67,10 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="r:${reviews}">
+            <tr th:each="r:${trangDanhGia.content}">
                 <td th:text="'#'+${r.id}"></td>
                 <td>
-                    <strong th:text="${tenSanPham.get(r.sanPhamId)}?:'Sản phẩm đã xóa'"></strong>
+                    <strong th:text="${r.tenSanPham}?:'Sản phẩm đã xóa'"></strong>
                     <div class="subtext" th:text="'KH #'+${r.khachHangId}"></div>
                 </td>
                 <td>
@@ -89,11 +96,12 @@
                     </form>
                 </td>
             </tr>
-            <tr th:if="${#lists.isEmpty(reviews)}">
+            <tr th:if="${trangDanhGia.isEmpty()}">
                 <td colspan="7" class="empty">Không có đánh giá phù hợp</td>
             </tr>
             </tbody>
         </table></div>
+        <nav class="admin-inline" th:if="${trangDanhGia.totalPages > 1}" style="justify-content:center;margin-top:14px"><span class="subtext" th:text="${'Trang ' + (trangDanhGia.number + 1) + '/' + trangDanhGia.totalPages + ' • ' + trangDanhGia.totalElements + ' dòng'}"></span><a class="admin-btn ghost sm" th:if="${trangDanhGia.hasPrevious()}" th:href="@{/admin/danh-gia(trang=${trangDanhGia.number - 1},q=${q},hienThi=${hienThi},sao=${sao},sanPhamId=${sanPhamId})}">‹ Trước</a><a class="admin-btn ghost sm" th:if="${trangDanhGia.hasNext()}" th:href="@{/admin/danh-gia(trang=${trangDanhGia.number + 1},q=${q},hienThi=${hienThi},sao=${sao},sanPhamId=${sanPhamId})}">Sau ›</a></nav>
     </section>
 </main>
 </body>

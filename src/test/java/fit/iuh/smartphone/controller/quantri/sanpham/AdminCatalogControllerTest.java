@@ -44,6 +44,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.never;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -215,6 +218,33 @@ class AdminCatalogControllerTest {
                         .param("dangBan", "true"))
                 .andExpect(redirectedUrl("/admin/san-pham/10"))
                 .andExpect(flash().attributeExists("success"));
+    }
+
+    @Test
+    @DisplayName("POST phiên bản giá âm, tồn âm, giá KM >= giá gốc -> @Valid chặn, không gọi service")
+    void luuPhienBanSaiDinhDang() throws Exception {
+        mvc.perform(post("/admin/san-pham/10/phien-ban/luu").with(csrf()).with(adminAuth())
+                        .param("sku", "IP16 BLK!")
+                        .param("mauSac", "Black")
+                        .param("gia", "20000000")
+                        .param("giaGiam", "25000000")
+                        .param("soLuongTon", "-1"))
+                .andExpect(redirectedUrl("/admin/san-pham/10"))
+                .andExpect(flash().attribute("error", containsString("SKU chỉ gồm chữ, số")))
+                .andExpect(flash().attribute("error", containsString("Tồn kho không được âm")))
+                .andExpect(flash().attribute("error", containsString("Giá khuyến mãi phải thấp hơn giá gốc")));
+        verify(service, never())
+                .luuPhienBan(any(), anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("POST danh mục tên rỗng -> @Valid chặn, không gọi service")
+    void luuDanhMucTenRong() throws Exception {
+        mvc.perform(post("/admin/danh-muc/luu").with(csrf()).with(adminAuth()).param("tenDanhMuc", " "))
+                .andExpect(redirectedUrl("/admin/danh-muc"))
+                .andExpect(flash().attribute("error", "Vui lòng nhập tên danh mục"));
+        verify(service, never())
+                .luuDanhMuc(any(), any(), any(), any(), anyBoolean());
     }
 
     @Test
