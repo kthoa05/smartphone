@@ -1,7 +1,10 @@
 package fit.iuh.smartphone.controller.khachhang.xacthuc;
 
 import fit.iuh.smartphone.dto.khachhang.xacthuc.DangKyForm;
+import fit.iuh.smartphone.entity.taikhoan.TaiKhoan;
 import fit.iuh.smartphone.security.JwtService;
+import fit.iuh.smartphone.service.chung.NghiepVuException;
+import fit.iuh.smartphone.service.khachhang.xacthuc.KichHoatTaiKhoanService;
 import fit.iuh.smartphone.service.khachhang.xacthuc.TaiKhoanService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,6 +37,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TaiKhoanService taiKhoanService;
+    private final KichHoatTaiKhoanService kichHoatService;
     /** Spring Security luu request bi chan vi chua dang nhap vao day (ExceptionTranslationFilter). */
     private final RequestCache requestCache = new HttpSessionRequestCache();
 
@@ -46,7 +50,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public String login(@RequestParam String email, @RequestParam String matKhau,
-                        HttpServletRequest request, HttpServletResponse response) {
+                        HttpServletRequest request, HttpServletResponse response, RedirectAttributes ra) {
         try {
             var user = xacThuc(email, matKhau);
             datCookieJwt(response, user);
@@ -61,6 +65,10 @@ public class AuthController {
             }
             return "redirect:/";
         } catch (DisabledException e) {
+            if (kichHoatService.chuaKichHoat(email)) {
+                ra.addFlashAttribute("emailChuaKichHoat", email.trim());
+                return "redirect:/login?error=inactive";
+            }
             return "redirect:/login?error=disabled";
         } catch (AuthenticationException e) {
             return "redirect:/login?error=bad";
@@ -111,14 +119,39 @@ public class AuthController {
         if (result.hasErrors()) {
             return "auth/register";
         }
+        TaiKhoan taiKhoan;
         try {
-            taiKhoanService.dangKy(form);
+            taiKhoan = taiKhoanService.dangKy(form);
         } catch (IllegalArgumentException e) {
             result.reject("register", e.getMessage());
             return "auth/register";
         }
-        ra.addFlashAttribute("message", "Dang ky thanh cong, moi ban dang nhap");
+        // Transaction dang ky da commit -> moi tao token Redis + gui email
+        kichHoatService.guiEmailKichHoat(taiKhoan);
+        ra.addFlashAttribute("message", "Đăng ký thành công! Chúng tôi đã gửi email kích hoạt tới " + taiKhoan.getEmail()
+                + ". Vui lòng bấm liên kết trong email trước khi đăng nhập.");
         return "redirect:/login?registered";
+    }
+
+    // ---------- Kich hoat tai khoan qua email (dac ta 2.2) ----------
+
+    @GetMapping("/kich-hoat")
+    public String kichHoat(@RequestParam(required = false) String token, RedirectAttributes ra) {
+        try {
+            kichHoatService.kichHoat(token);
+            return "redirect:/login?activated";
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("loiKichHoat", e.getMessage());
+            return "redirect:/login?error=activate";
+        }
+    }
+
+    @PostMapping("/kich-hoat/gui-lai")
+    public String guiLaiKichHoat(@RequestParam String email, RedirectAttributes ra) {
+        kichHoatService.guiLai(email);
+        // Thong bao giong nhau du email co ton tai hay khong
+        ra.addFlashAttribute("message", "Nếu email này thuộc một tài khoản chưa kích hoạt, chúng tôi đã gửi lại liên kết kích hoạt.");
+        return "redirect:/login?resent";
     }
 
     // ---------- Helpers ----------
