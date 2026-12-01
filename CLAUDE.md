@@ -33,7 +33,11 @@ Website **thương mại điện tử bán điện thoại** (đồ án môn L�
 | Cache | Redis 7.x — `localhost:6379` |
 | Group / package | `fit.iuh` / `fit.iuh.smartphone` |
 
-Các DB **đang chạy local** và **đã nạp seed** (xem `data/`). Nếu cần nạp lại:
+Cách khuyến nghị (máy mới / giảng viên): `docker compose up -d --wait` — dựng MariaDB + MongoDB + Redis + pgvector và tự nạp `data/` lần đầu
+(nạp lại: `docker compose down -v`). Cổng/mật khẩu đổi qua `.env` (mẫu `.env.example`). Hướng dẫn cho người: `README.md`.
+Swagger UI: `/swagger-ui.html` (`config/hethong/OpenApiConfig`, nhóm `1-api-json` và `2-web-mvc`).
+
+Máy dev hiện tại: các DB **đang chạy local** và **đã nạp seed** (xem `data/`). Nếu cần nạp lại thủ công:
 ```bash
 mysql -uroot -psapassword < data/01_schema.sql      # tạo DB + bảng
 mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
@@ -44,7 +48,7 @@ redis-cli < data/redis_seed.redis
 ### Chạy app
 ```bash
 ./mvnw spring-boot:run
-# mở http://localhost:8080
+# mở http://localhost:8086
 ```
 
 ---

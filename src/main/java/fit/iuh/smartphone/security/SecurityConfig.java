@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**",
                                 "/favicon.ico", "/error", "/403").permitAll()
+                        // Tai lieu API (springdoc): ai cung xem duoc, goi API that van theo quyen ben duoi
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login", "/admin/quen-mat-khau", "/admin/dat-lai-mat-khau").permitAll()
                         // Anh/video danh gia la noi dung cong khai (ten file UUID ngau nhien)
                         .requestMatchers("/uploads/**").permitAll()

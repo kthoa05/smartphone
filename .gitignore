@@ -1,0 +1,18 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Bien moi truong / khoa bi mat (dung .env.example lam mau)
+.env
+
+# File nguoi dung upload luc chay app (anh danh gia, doi tra)
+/uploads/
+
+# IDE
+.idea/
+.vscode/
+*.iws
+*.ipr
+
+# OS
+.DS_Store
