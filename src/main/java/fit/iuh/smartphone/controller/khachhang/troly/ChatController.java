@@ -1,5 +1,7 @@
 package fit.iuh.smartphone.controller.khachhang.troly;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import fit.iuh.smartphone.controller.chung.IpUtils;
 import fit.iuh.smartphone.controller.khachhang.theodoi.TrackingController;
 import fit.iuh.smartphone.dto.khachhang.troly.DonNhapView;
@@ -31,6 +33,7 @@ import java.util.Map;
 /** API khung chat tro ly AI cho Guest va Customer. CSRF lay tu form trong fragments/chat-widget.html. */
 @RestController
 @RequestMapping("/chat")
+@Tag(name = "Trợ lý AI (chat)", description = "Khung chat trợ lý AI cho Guest và Customer; Customer có thể tạo đơn nháp qua chat")
 @RequiredArgsConstructor
 public class ChatController {
 
@@ -42,6 +45,8 @@ public class ChatController {
     private final DonNhapService donNhapService;
     private final TrackingService trackingService;
 
+    @Operation(summary = "Gửi tin nhắn cho trợ lý AI",
+            description = "200 {traLoi, donNhap?} | 400 tin nhắn rỗng/quá dài | 429 vượt lượt hỏi | 503 trợ lý chưa cấu hình/bận")
     @PostMapping("/tin-nhan")
     public ResponseEntity<Map<String, Object>> guiTinNhan(@AuthenticationPrincipal TaiKhoanPrincipal user,
                                                           @RequestParam String noiDung, HttpSession session,
@@ -76,6 +81,7 @@ public class ChatController {
         }
     }
 
+    @Operation(summary = "Lịch sử chat của phiên hiện tại")
     @GetMapping("/lich-su")
     public List<Map<String, String>> lichSu(HttpSession session) {
         return troLyService.lichSu(session.getId()).stream()
@@ -84,6 +90,7 @@ public class ChatController {
     }
 
     /** Nhap dang cho xac nhan, de hien lai the khi khach chuyen trang. */
+    @Operation(summary = "Xem đơn nháp đang chờ xác nhận", description = "200 đơn nháp | 204 không có đơn nháp / chưa đăng nhập")
     @GetMapping("/don-nhap")
     public ResponseEntity<DonNhapView> donNhap(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session) {
         var nhap = user == null ? null : donNhapService.xem(session.getId(), user.getId());
@@ -91,6 +98,8 @@ public class ChatController {
     }
 
     /** Buoc duy nhat tao don that: chi goi tu nut tren giao dien, tro ly khong co cach goi. */
+    @Operation(summary = "Xác nhận đơn nháp -> tạo đơn thật (COD)",
+            description = "200 {maDon} | 401 chưa đăng nhập | 409 hết hàng / đơn nháp không hợp lệ")
     @PostMapping("/don-nhap/xac-nhan")
     public ResponseEntity<Map<String, Object>> xacNhan(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session,
                                                        @CookieValue(name = TrackingController.COOKIE_TAT, required = false) String caiDat) {
@@ -108,6 +117,7 @@ public class ChatController {
         }
     }
 
+    @Operation(summary = "Hủy đơn nháp", description = "204 luôn thành công")
     @PostMapping("/don-nhap/huy")
     public ResponseEntity<Void> huyNhap(HttpSession session) {
         donNhapService.huy(session.getId());

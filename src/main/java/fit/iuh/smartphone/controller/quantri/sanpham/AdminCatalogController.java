@@ -1,5 +1,6 @@
 package fit.iuh.smartphone.controller.quantri.sanpham;
 
+import io.swagger.v3.oas.annotations.Operation;
 import fit.iuh.smartphone.entity.sanpham.PhanLoaiSanPham;
 import fit.iuh.smartphone.entity.sanpham.TrangThaiSanPham;
 import fit.iuh.smartphone.repository.sanpham.DanhMucRepository;
@@ -128,6 +129,8 @@ public class AdminCatalogController {
     }
 
     /** AJAX: lưu nội dung và chỉ gửi success=true sau khi cả MongoDB và MariaDB lưu xong. */
+    @Operation(summary = "[Admin] Lưu mô tả + ảnh sản phẩm (AJAX)",
+            description = "200 {success:true} | 400 dữ liệu không hợp lệ | 500 lỗi lưu MongoDB/MariaDB")
     @PostMapping("/san-pham/{id}/noi-dung/ajax")
     @ResponseBody
     public org.springframework.http.ResponseEntity<java.util.Map<String, Object>> noiDungAjax(
