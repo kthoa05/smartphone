@@ -1,5 +1,6 @@
 package fit.iuh.smartphone.repository.danhgia;
 
+import org.springframework.data.domain.Page;
 import fit.iuh.smartphone.entity.danhgia.DanhGia;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -42,4 +43,15 @@ public interface DanhGiaRepository extends JpaRepository<DanhGia, Long> {
     List<DanhGia> findByChiTietDonHangIdIn(Collection<Long> chiTietDonHangIds);
 
     List<DanhGia> findByIdInOrderByIdAsc(Collection<Long> ids);
+
+    /** Danh sach danh gia cho admin (dac ta 2.4.6): loc san pham, so sao, trang thai hien thi, tim trong noi dung. */
+    @Query("""
+            SELECT d FROM DanhGia d
+            WHERE (:q = '' OR LOWER(d.binhLuan) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (:hienThi IS NULL OR d.hienThi = :hienThi)
+              AND (:sao IS NULL OR d.soSao = :sao)
+              AND (:sanPhamId IS NULL OR d.sanPhamId = :sanPhamId)
+            """)
+    Page<DanhGia> timChoAdmin(@Param("q") String q, @Param("hienThi") Boolean hienThi, @Param("sao") Integer sao,
+                              @Param("sanPhamId") Long sanPhamId, Pageable pageable);
 }

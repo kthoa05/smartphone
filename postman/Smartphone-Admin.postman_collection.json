@@ -1164,6 +1164,557 @@
           ]
         }
       ]
+    },
+    {
+      "name": "09 - Loi, validation & xuat bao cao",
+      "item": [
+        {
+          "name": "GET /admin/thong-ke/khach-hang - tab khach hang & doi/tra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trang co thong bao: Khách hàng mới trong kỳ\", function () { pm.expect(pm.response.text()).to.include(\"Khách hàng mới trong kỳ\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/khach-hang?tu={{fromDate}}&den={{toDate}}&nhom=THANG",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "khach-hang"
+              ],
+              "query": [
+                {
+                  "key": "tu",
+                  "value": "{{fromDate}}"
+                },
+                {
+                  "key": "den",
+                  "value": "{{toDate}}"
+                },
+                {
+                  "key": "nhom",
+                  "value": "THANG"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/thong-ke/xuat - tai CSV tong hop",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tai file dinh kem\", function () { pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/xuat?loai=tong-hop&tu={{fromDate}}&den={{toDate}}&nhom=THANG",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "xuat"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "tong-hop"
+                },
+                {
+                  "key": "tu",
+                  "value": "{{fromDate}}"
+                },
+                {
+                  "key": "den",
+                  "value": "{{toDate}}"
+                },
+                {
+                  "key": "nhom",
+                  "value": "THANG"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin/thong-ke/xuat - loai sai -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/xuat?loai=mat-khau",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "xuat"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "mat-khau"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin/thong-ke/xuat - tu ngay sau den ngay -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/xuat?loai=don-hang&tu=2026-12-31&den=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "xuat"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "don-hang"
+                },
+                {
+                  "key": "tu",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "den",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /admin/khuyen-mai/luu - thieu ma, gia tri am -> bao loi validation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trang co thong bao: Vui lòng nhập mã khuyến mãi\", function () { pm.expect(pm.response.text()).to.include(\"Vui lòng nhập mã khuyến mãi\"); });",
+                  "pm.test(\"Trang co thong bao: Giá trị giảm phải lớn hơn 0\", function () { pm.expect(pm.response.text()).to.include(\"Giá trị giảm phải lớn hơn 0\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/khuyen-mai/luu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "khuyen-mai",
+                "luu"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                },
+                {
+                  "key": "maKhuyenMai",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "tenKhuyenMai",
+                  "value": "Sai",
+                  "type": "text"
+                },
+                {
+                  "key": "loaiGiam",
+                  "value": "PHAN_TRAM",
+                  "type": "text"
+                },
+                {
+                  "key": "giaTriGiam",
+                  "value": "-5",
+                  "type": "text"
+                },
+                {
+                  "key": "donToiThieu",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "soLuotToiDa",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "soLuotMoiKhach",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "trangThai",
+                  "value": "DANG_CHAY",
+                  "type": "text"
+                },
+                {
+                  "key": "ngayBatDau",
+                  "value": "{{promoStart}}",
+                  "type": "text"
+                },
+                {
+                  "key": "ngayKetThuc",
+                  "value": "{{promoEnd}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Theo redirect ve trang danh sach, kiem tra thong bao loi hien tren trang."
+          }
+        },
+        {
+          "name": "POST /admin/san-pham/{id}/phien-ban/luu - gia KM >= gia goc, ton am -> bao loi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trang co thong bao: Giá khuyến mãi phải thấp hơn giá gốc\", function () { pm.expect(pm.response.text()).to.include(\"Giá khuyến mãi phải thấp hơn giá gốc\"); });",
+                  "pm.test(\"Trang co thong bao: Tồn kho không được âm\", function () { pm.expect(pm.response.text()).to.include(\"Tồn kho không được âm\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/san-pham/{{productId}}/phien-ban/luu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "san-pham",
+                "{{productId}}",
+                "phien-ban",
+                "luu"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sku",
+                  "value": "POSTMAN-SAI",
+                  "type": "text"
+                },
+                {
+                  "key": "mauSac",
+                  "value": "Den",
+                  "type": "text"
+                },
+                {
+                  "key": "gia",
+                  "value": "1000000",
+                  "type": "text"
+                },
+                {
+                  "key": "giaGiam",
+                  "value": "2000000",
+                  "type": "text"
+                },
+                {
+                  "key": "soLuongTon",
+                  "value": "-1",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/tai-khoan/tao - email sai, mat khau ngan -> bao loi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trang co thong bao: Email không đúng định dạng\", function () { pm.expect(pm.response.text()).to.include(\"Email không đúng định dạng\"); });",
+                  "pm.test(\"Trang co thong bao: Mật khẩu phải có 8–72 ký tự\", function () { pm.expect(pm.response.text()).to.include(\"Mật khẩu phải có 8–72 ký tự\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/tai-khoan/tao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "tai-khoan",
+                "tao"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khong-phai-email",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0901234567",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123",
+                  "type": "text"
+                },
+                {
+                  "key": "vaiTro",
+                  "value": "CUSTOMER",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/khuyen-mai/luu - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/khuyen-mai/luu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "khuyen-mai",
+                "luu"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "maKhuyenMai",
+                  "value": "KHONGCSRF",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin/san-pham/999999 - khong ton tai -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/san-pham/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "san-pham",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/tai-khoan?trang=1 - phan trang 20 dong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trang co thong bao: Trang 2/\", function () { pm.expect(pm.response.text()).to.include(\"Trang 2/\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/tai-khoan?trang=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "tai-khoan"
+              ],
+              "query": [
+                {
+                  "key": "trang",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/tai-khoan?trang=abc - tham so sai kieu -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/tai-khoan?trang=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "tai-khoan"
+              ],
+              "query": [
+                {
+                  "key": "trang",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [

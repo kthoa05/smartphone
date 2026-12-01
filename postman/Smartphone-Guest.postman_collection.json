@@ -2384,6 +2384,507 @@
           }
         }
       ]
+    },
+    {
+      "name": "08 - Kich hoat tai khoan, khoa dang nhap & loi",
+      "item": [
+        {
+          "name": "GET /login - lay CSRF cho cac buoc sau",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const m = pm.response.text().match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/);",
+                  "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /kich-hoat - token sai -> /login?error=activate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=activate\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=activate\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/kich-hoat?token=token-sai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kich-hoat"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "token-sai"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /kich-hoat/gui-lai - email la -> cung thong bao (khong lo email)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?resent\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?resent\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/kich-hoat/gui-lai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kich-hoat",
+                "gui-lai"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khong-ton-tai@example.com",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /kich-hoat/gui-lai - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/kich-hoat/gui-lai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kich-hoat",
+                "gui-lai"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "khong-ton-tai@example.com",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau lan 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=bad\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-1",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Email khong ton tai nen khong khoa ai that. Khoa Redis auth:lock tu het sau 15 phut."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau lan 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=bad\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-2",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Email khong ton tai nen khong khoa ai that. Khoa Redis auth:lock tu het sau 15 phut."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau lan 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=bad\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-3",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Email khong ton tai nen khong khoa ai that. Khoa Redis auth:lock tu het sau 15 phut."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau lan 4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=bad\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-4",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Email khong ton tai nen khong khoa ai that. Khoa Redis auth:lock tu het sau 15 phut."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau lan 5 -> bi tam khoa 15 phut",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=locked\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=locked\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-5",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Email khong ton tai nen khong khoa ai that. Khoa Redis auth:lock tu het sau 15 phut."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - dang bi khoa -> van /login?error=locked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=locked\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=locked\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khoa.dang.nhap.thu@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "bat-ky",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /trang-khong-ton-tai - Guest -> chuyen ve /login (URL la can dang nhap)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location ve /login\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trang-khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trang-khong-ton-tai"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
     }
   ],
   "variable": [
