@@ -61,6 +61,27 @@ Có thể tự đăng ký tài khoản khách mới tại `/register`. Tài kho�
 - Chưa cấu hình mail → link kích hoạt được **in ra console** của app (dòng `[DEV] ... Link kich hoat ...`), copy dán vào trình duyệt.
 - Mất link → trang đăng nhập có nút *Gửi lại email kích hoạt*.
 
+## Thanh toán VNPay
+
+Mặc định chạy **cổng VNPay giả lập** (`VNPAY_MOCK=true`): chọn *Thanh toán online qua VNPay* ở trang đặt hàng → trang giả lập có 2 nút
+*Thanh toán thành công* / *Hủy giao dịch*. Chữ ký HMAC-SHA512, kiểm số tiền, chống ghi nhận 2 lần vẫn chạy như thật; không cần tài khoản VNPay.
+
+Dùng **VNPay Sandbox thật**:
+
+1. Đăng ký merchant test tại https://sandbox.vnpayment.vn/devreg → email có `vnp_TmnCode`, `vnp_HashSecret`.
+2. Thêm vào `.env` (không commit):
+   ```properties
+   VNPAY_MOCK=false
+   VNPAY_TMN_CODE=<vnp_TmnCode>
+   VNPAY_HASH_SECRET=<vnp_HashSecret>
+   ```
+3. Chạy app, đặt hàng chọn VNPay, thanh toán bằng thẻ test NCB mà VNPay công bố trong tài liệu sandbox.
+4. (Tùy chọn) Thử IPN: `ngrok http 8086` rồi khai báo `https://<ngrok-domain>/thanh-toan/vnpay/ipn` trong trang quản trị merchant.
+   Chạy localhost không có IPN thì đơn vẫn cập nhật qua Return URL `/checkout/vnpay-return`.
+
+Đơn VNPay chưa thanh toán sau **15 phút** tự hủy (job chạy mỗi phút), hoàn tồn kho, lượt mã giảm giá và AT Pay.
+Thử nhanh: `UPDATE don_hang SET han_thanh_toan = NOW() - INTERVAL 1 MINUTE WHERE ma_don_hang = 'DH...';`
+
 ## Tài liệu API (Swagger)
 
 - Swagger UI: **http://localhost:8086/swagger-ui.html**
@@ -98,6 +119,7 @@ cp .env.example .env   # rồi sửa .env
 | `DB_PORT`, `DB_PASSWORD` | `3306`, `sapassword` | MariaDB (user `root`, database `dien_thoai_shop`) |
 | `MONGO_PORT` · `REDIS_PORT` · `PGVECTOR_PORT` | `27017` · `6379` · `5433` | Cổng các CSDL còn lại |
 | `GEMINI_API_KEY` | _(trống)_ | Bật trợ lý AI. Không có thì khung chat báo "đang bận", web vẫn chạy bình thường |
+| `VNPAY_MOCK`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | `true`, _(trống)_, _(trống)_ | Cổng VNPay giả lập hoặc sandbox thật (xem mục *Thanh toán VNPay*) |
 | `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email kích hoạt tài khoản, xác nhận đơn, đổi/trả |
 
 Cả `docker compose` và Spring Boot đều đọc file `.env`.

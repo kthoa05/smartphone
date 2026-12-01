@@ -211,10 +211,14 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 - Login (customer + admin), logout, register.
 - Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
 - Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
-- **Đặt hàng COD** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
+- **Đặt hàng COD + VNPay** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
   giỏ → `/checkout`, hoặc nút Mua ngay (`/cart/mua-ngay/{sanPhamId}`) → `/checkout/mua-ngay` (lưu riêng trong Session, không đụng giỏ)
   → sửa SL, sổ địa chỉ / địa chỉ mới, voucher → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`).
-  **Chỉ có COD:** đã gỡ toàn bộ VNPay; enum `PhuongThucThanhToan.VNPAY` + bảng `thanh_toan` chỉ giữ để đọc đơn cũ trong seed.
+  **VNPay (đặc tả 2.3.2, khôi phục ở feat 036):** `VnPayService` (ký/kiểm HMAC-SHA512, số tiền = `tienCanThu` sau AT Pay),
+  `VnPayIpnController` (`/thanh-toan/vnpay/ipn`, permitAll), `/checkout/vnpay-return`, `/checkout/cho-thanh-toan/{ma}` (thanh toán lại),
+  `HuyDonQuaHanJob` (mỗi phút hủy đơn VNPay quá `han_thanh_toan` 15 phút, hoàn tồn + mã + AT Pay). Mỗi lần thanh toán = 1 dòng
+  `thanh_toan` (`ma_tham_chieu = DH...T{lần}`). `VNPAY_MOCK=true` (mặc định) dùng cổng giả lập `/checkout/vnpay-mock`;
+  sandbox thật đặt `VNPAY_MOCK=false` + `VNPAY_TMN_CODE` + `VNPAY_HASH_SECRET` trong `.env`. Admin không xác nhận được đơn VNPay chưa trả.
 - **Hạng thành viên** (`HangThanhVienService`, `TinhHangThanhVienJob`): tính lại lúc 00:05 mỗi ngày và khi khởi động. Luồng admin đổi đơn sang `DA_GIAO` phải đặt `DA_THANH_TOAN` + `ngay_giao` rồi gọi `tinhLaiHang()`.
 
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
