@@ -1,4 +1,4 @@
--- Dữ liệu mẫu (sinh tự động, seed cố định). Chạy SAU 01_schema.sql.
+-- Dữ liệu mẫu (sinh tự động, seed cố định). Chạy SAU mariadb_1_tao_bang.sql.
 -- Mốc thời gian 'hiện tại' của dữ liệu: 2026-10-28 19:30 (giờ Việt Nam, lưu DATETIME không timezone)
 USE dien_thoai_shop;
 SET NAMES utf8mb4;
@@ -3001,5 +3001,18 @@ INSERT INTO `outbox_event` (`id`, `aggregate_type`, `aggregate_id`, `event_type`
 (26, 'DON_HANG', 252, 'ORDER_CREATED', '{"donHangId": 252, "maDonHang": "DH261028005", "khachHangId": 52, "tongThanhToan": 2410000}', '2026-10-28 18:47:44', NULL, 1),
 (27, 'DON_HANG', 253, 'ORDER_CREATED', '{"donHangId": 253, "maDonHang": "DH261028006", "khachHangId": 5, "tongThanhToan": 14270000}', '2026-10-28 19:19:00', NULL, 1),
 (28, 'DON_HANG', 254, 'ORDER_CREATED', '{"donHangId": 254, "maDonHang": "DH261028007", "khachHangId": 4, "tongThanhToan": 13570000}', '2026-10-28 19:25:00', NULL, 1);
+
+-- AT Pay: dua cac yeu cau TRA da HOAN_TAT o tren vao vi de co du lieu demo
+-- (sinh tu yeu_cau_doi_tra nen phai chay sau khi da insert bang do)
+INSERT INTO `giao_dich_at_pay`
+  (`khach_hang_id`, `loai`, `so_tien`, `so_du_sau`, `yeu_cau_doi_tra_id`, `ghi_chu`, `ngay_tao`)
+SELECT yc.`khach_hang_id`, 'CONG_TU_TRA_HANG', yc.`so_tien_hoan`,
+       SUM(yc.`so_tien_hoan`) OVER (PARTITION BY yc.`khach_hang_id` ORDER BY yc.`ngay_hoan_tien`, yc.`id`),
+       yc.`id`, 'Hoan tien tra hang vao AT Pay', yc.`ngay_hoan_tien`
+FROM `yeu_cau_doi_tra` yc
+WHERE yc.`loai` = 'TRA' AND yc.`trang_thai` = 'HOAN_TAT' AND yc.`so_tien_hoan` > 0;
+
+INSERT INTO `vi_at_pay` (`khach_hang_id`, `so_du`)
+SELECT `khach_hang_id`, SUM(`so_tien`) FROM `giao_dich_at_pay` GROUP BY `khach_hang_id`;
 
 COMMIT;

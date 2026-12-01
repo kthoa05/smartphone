@@ -55,7 +55,32 @@ Dữ liệu mẫu chỉ lưu hash BCrypt, nên lần chạy đầu với profile
 | Admin | `admin@dienthoai.vn` | `Password@123` | http://localhost:8086/admin/login |
 | Customer | `linh.vu@example.com` | `Password@123` | http://localhost:8086/login |
 
-Có thể tự đăng ký tài khoản khách mới tại `/register`.
+Có thể tự đăng ký tài khoản khách mới tại `/register`. Tài khoản mới **phải kích hoạt qua email** trước khi đăng nhập (đặc tả 2.2):
+
+- Đã cấu hình `MAIL_USERNAME` → email kích hoạt gửi tới hộp thư đăng ký (link hết hạn sau 24 giờ, dùng 1 lần).
+- Chưa cấu hình mail → link kích hoạt được **in ra console** của app (dòng `[DEV] ... Link kich hoat ...`), copy dán vào trình duyệt.
+- Mất link → trang đăng nhập có nút *Gửi lại email kích hoạt*.
+
+## Thanh toán VNPay
+
+Mặc định chạy **cổng VNPay giả lập** (`VNPAY_MOCK=true`): chọn *Thanh toán online qua VNPay* ở trang đặt hàng → trang giả lập có 2 nút
+*Thanh toán thành công* / *Hủy giao dịch*. Chữ ký HMAC-SHA512, kiểm số tiền, chống ghi nhận 2 lần vẫn chạy như thật; không cần tài khoản VNPay.
+
+Dùng **VNPay Sandbox thật**:
+
+1. Đăng ký merchant test tại https://sandbox.vnpayment.vn/devreg → email có `vnp_TmnCode`, `vnp_HashSecret`.
+2. Thêm vào `.env` (không commit):
+   ```properties
+   VNPAY_MOCK=false
+   VNPAY_TMN_CODE=<vnp_TmnCode>
+   VNPAY_HASH_SECRET=<vnp_HashSecret>
+   ```
+3. Chạy app, đặt hàng chọn VNPay, thanh toán bằng thẻ test NCB mà VNPay công bố trong tài liệu sandbox.
+4. (Tùy chọn) Thử IPN: `ngrok http 8086` rồi khai báo `https://<ngrok-domain>/thanh-toan/vnpay/ipn` trong trang quản trị merchant.
+   Chạy localhost không có IPN thì đơn vẫn cập nhật qua Return URL `/checkout/vnpay-return`.
+
+Đơn VNPay chưa thanh toán sau **15 phút** tự hủy (job chạy mỗi phút), hoàn tồn kho, lượt mã giảm giá và AT Pay.
+Thử nhanh: `UPDATE don_hang SET han_thanh_toan = NOW() - INTERVAL 1 MINUTE WHERE ma_don_hang = 'DH...';`
 
 ## Tài liệu API (Swagger)
 
@@ -94,7 +119,8 @@ cp .env.example .env   # rồi sửa .env
 | `DB_PORT`, `DB_PASSWORD` | `3306`, `sapassword` | MariaDB (user `root`, database `dien_thoai_shop`) |
 | `MONGO_PORT` · `REDIS_PORT` · `PGVECTOR_PORT` | `27017` · `6379` · `5433` | Cổng các CSDL còn lại |
 | `GEMINI_API_KEY` | _(trống)_ | Bật trợ lý AI. Không có thì khung chat báo "đang bận", web vẫn chạy bình thường |
-| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email xác nhận đơn |
+| `VNPAY_MOCK`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | `true`, _(trống)_, _(trống)_ | Cổng VNPay giả lập hoặc sandbox thật (xem mục *Thanh toán VNPay*) |
+| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | _(trống)_ | Gmail App Password để gửi email kích hoạt tài khoản, xác nhận đơn, đổi/trả |
 
 Cả `docker compose` và Spring Boot đều đọc file `.env`.
 
@@ -103,10 +129,9 @@ Cả `docker compose` và Spring Boot đều đọc file `.env`.
 ```
 smartphone/
 ├── data/                       # Script CSDL (docker tự nạp lần đầu)
-│   ├── 01_schema.sql           #   tạo database + bảng MariaDB
-│   ├── 02_seed.sql             #   dữ liệu mẫu MariaDB
-│   ├── 03_at_pay.sql           #   ví AT Pay (hoàn tiền trả hàng)
-│   └── mongo_seed.js           #   dữ liệu mẫu MongoDB
+│   ├── mariadb_1_tao_bang.sql      #   MariaDB: tạo database + bảng (chạy trước)
+│   ├── mariadb_2_du_lieu_mau.sql   #   MariaDB: dữ liệu mẫu (chạy sau)
+│   └── mongodb_du_lieu_mau.js      #   MongoDB: tạo collection + dữ liệu mẫu
 ├── docker/pgvector-init.sql    # bảng vector cho trợ lý AI
 ├── docker-compose.yml          # MariaDB + MongoDB + Redis + pgvector
 ├── src/main/java/fit/iuh/smartphone/
@@ -126,10 +151,9 @@ smartphone/
 Cài MariaDB 11.7+, MongoDB, Redis rồi nạp dữ liệu thủ công (mật khẩu root MariaDB phải khớp `DB_PASSWORD`):
 
 ```bash
-mysql -uroot -psapassword < data/01_schema.sql
-mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
-mysql -uroot -psapassword dien_thoai_shop < data/03_at_pay.sql
-mongosh "mongodb://localhost:27017" data/mongo_seed.js
+mysql -uroot -psapassword < data/mariadb_1_tao_bang.sql
+mysql -uroot -psapassword dien_thoai_shop < data/mariadb_2_du_lieu_mau.sql
+mongosh "mongodb://localhost:27017" data/mongodb_du_lieu_mau.js
 ```
 
 pgvector chỉ cần cho trợ lý AI.

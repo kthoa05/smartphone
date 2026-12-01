@@ -39,10 +39,9 @@ Swagger UI: `/swagger-ui.html` (`config/hethong/OpenApiConfig`, nhóm `1-api-jso
 
 Máy dev hiện tại: các DB **đang chạy local** và **đã nạp seed** (xem `data/`). Nếu cần nạp lại thủ công:
 ```bash
-mysql -uroot -psapassword < data/01_schema.sql      # tạo DB + bảng
-mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
-mongosh "mongodb://localhost:27017" data/mongo_seed.js
-redis-cli < data/redis_seed.redis
+mysql -uroot -psapassword < data/mariadb_1_tao_bang.sql      # tạo DB + bảng
+mysql -uroot -psapassword dien_thoai_shop < data/mariadb_2_du_lieu_mau.sql
+mongosh "mongodb://localhost:27017" data/mongodb_du_lieu_mau.js
 ```
 
 ### Chạy app
@@ -59,23 +58,18 @@ redis-cli < data/redis_seed.redis
 smartphone/
 ├── CLAUDE.md                      # file này
 ├── pom.xml
-├── docs/
+├── docs/                          # ⚠️ KHÔNG commit (chỉ có ở máy local)
 │   ├── nghiepvu/Dac_ta_he_thong.txt     # ĐẶC TẢ NGHIỆP VỤ (đọc kỹ, nguồn chân lý về yêu cầu)
-│   ├── nghiepvu/www.jpg                 # sơ đồ use-case
+│   ├── nghiepvu/www.jpg, mo-hinh-use-case/   # sơ đồ use-case
+│   ├── class-diagram/                   # class diagram
 │   └── huong-dan-eshop-spring-boot-maven.pdf  # PDF hướng dẫn code eShop (tham khảo cách làm)
-├── data/
-│   ├── 01_schema.sql                    # schema MariaDB (24 bảng) — nguồn chân lý về CSDL
-│   ├── 02_seed.sql                      # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
-│   ├── mongo_seed.js                    # seed MongoDB (san_pham_noi_dung, audit_log, ...)
-│   ├── redis_seed.redis                 # seed Redis (cart:*, auth:*, ...)
-│   ├── Mo_ta_quan_he_CSDL.docx          # MÔ TẢ QUAN HỆ giữa bảng & giữa 3 DB (đọc kỹ)
-│   └── ERD_Database.drawio
-├── screens/stitch_remix_of_aatt_mobile_e_commerce_store/   # UI tham khảo (Google Stitch)
-│   ├── aatt_mobile_design_system/DESIGN.md   # DESIGN SYSTEM (màu, font, spacing) — bám theo
-│   ├── ng_nh_p/code.html                     # UI màn đăng nhập (admin portal)
-│   ├── ng_k_t_i_kho_n_.../code.html          # UI màn đăng ký (customer)
-│   └── admin_ng_xu_t/code.html               # UI màn đăng xuất (admin, modal xác nhận)
-│       (screen.png bị lỗi tải — chỉ dùng code.html)
+├── data/                          # docker compose tự nạp lần đầu
+│   ├── mariadb_1_tao_bang.sql           # schema MariaDB — nguồn chân lý về CSDL
+│   ├── mariadb_2_du_lieu_mau.sql        # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
+│   └── mongodb_du_lieu_mau.js           # seed MongoDB (san_pham_noi_dung, audit_log, ...)
+├── docker/pgvector-init.sql       # bảng vector_store (768 chiều) cho Spring AI + pgvector
+├── docker-compose.yml, .env.example
+├── postman/                       # collection + environment Postman theo actor (Admin/Guest/Customer)
 └── src/main/
     ├── java/fit/iuh/smartphone/
     │   ├── SmartphoneApplication.java   # @SpringBootApplication
@@ -120,7 +114,6 @@ Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_th
 
 ## 4. Kiến trúc 3 DB — quy tắc BẮT BUỘC nhớ
 
-(chi tiết trong `data/Mo_ta_quan_he_CSDL.docx`)
 
 - **MariaDB = nguồn sự thật** cho tiền, tồn kho, đơn, tài khoản, khuyến mãi. Chỉ MariaDB có `@Transactional`.
 - **MongoDB** = nội dung sản phẩm (`san_pham_noi_dung`: mô tả, thông số, ảnh), log (audit, chat).
@@ -138,7 +131,7 @@ Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_th
 
 ## 5. Lược đồ dữ liệu (các bảng chính)
 
-Nguồn chân lý: `data/01_schema.sql`. Tên bảng/cột **tiếng Việt không dấu**. Entity map 1-1 theo tên đó.
+Nguồn chân lý: `data/mariadb_1_tao_bang.sql`. Tên bảng/cột **tiếng Việt không dấu**. Entity map 1-1 theo tên đó.
 
 - `tai_khoan` (id, email UK, so_dien_thoai UK, mat_khau_hash, ho_ten, vai_tro, trang_thai, da_kich_hoat, ...)
   - `quan_tri_vien` (tai_khoan_id PK→tai_khoan, ma_admin) — hồ sơ Admin
@@ -159,7 +152,7 @@ MongoDB collections: `san_pham_noi_dung`, `audit_log`, `payment_gateway_log`, `c
 
 ## 6. Design system UI — "AT Mobile"
 
-Bám theo `screens/.../aatt_mobile_design_system/DESIGN.md`. Tóm tắt token (đã nhúng vào Tailwind config):
+Tóm tắt token (đã nhúng vào Tailwind config; file DESIGN.md gốc từ Google Stitch không còn trong repo):
 
 - **Màu:** `primary #006194`, `on-primary #fff`, nền `background/surface #f7f9fb`, card `surface-container-lowest #ffffff`,
   `surface-container-low #f2f4f6`, chữ `on-surface #191c1e` / `on-surface-variant #3f4850`, viền `outline-variant #bfc7d2`,
@@ -184,7 +177,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   còn lại theo bảng mục 3. Logout = POST `/logout` (xóa cookie + session).
 - **Tài khoản demo** (chạy khi bật profile `seed-dev` — xem mục dưới): mật khẩu được đặt lại về giá trị đã biết.
 
-> ⚠️ **Mật khẩu seed gốc không biết** (chỉ có hash BCrypt trong `02_seed.sql`, không có plaintext).
+> ⚠️ **Mật khẩu seed gốc không biết** (chỉ có hash BCrypt trong `mariadb_2_du_lieu_mau.sql`, không có plaintext).
 > Để test login, chạy app **1 lần** với profile `seed-dev`:
 > ```bash
 > ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed-dev
@@ -195,9 +188,15 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 > Chạy xong tắt đi, chạy lại bình thường (không có profile) để dùng.
 
 ### Khác biệt base vs đặc tả (đã đơn giản hóa, cần bổ sung sau)
-- **Đăng ký:** base tạo tài khoản `da_kich_hoat = true` luôn để test được ngay.
-  Đặc tả 2.2 yêu cầu gửi **email kích hoạt** → chỉ login được sau khi bấm link. → TODO: wire email + token Redis `activate:{token}`.
-- **Khóa 5-lần-sai (Redis `auth:fail`/`auth:lock`, 15 phút):** chưa làm trong base. → TODO.
+- **Đăng ký → email kích hoạt (đã làm):** tài khoản tạo với `da_kich_hoat = false`; sau khi transaction commit,
+  `KichHoatTaiKhoanService` lưu `activate:{sha256(token)}` → taiKhoanId (TTL `app.kich-hoat.han-gio`, mặc định 24h) và gửi mail
+  `email/kich-hoat`. GET `/kich-hoat?token=` bật kích hoạt (token dùng 1 lần); POST `/kich-hoat/gui-lai` gửi lại (60s/lần).
+  Chưa có `MAIL_USERNAME` → in link ra log `[DEV]`.
+- **Khóa 5-lần-sai (đã làm):** `GioiHanDangNhapService` — sai mật khẩu (`BadCredentialsException`) thì `INCR auth:fail:{email}`
+  (TTL 15 phút); đủ 5 lần → `auth:lock:{email}` TTL 15 phút, xóa bộ đếm. Đang khóa thì `AuthController` không gọi xác thực.
+  Đăng nhập đúng xóa bộ đếm. Áp dụng cho cả `/login` và `/admin/login`. Redis lỗi → bỏ qua giới hạn (fail-open).
+  Cấu hình `app.dang-nhap.so-lan-sai-toi-da`, `app.dang-nhap.khoa-phut`.
+- **Giỏ hàng sau đăng nhập:** giỏ là `cart:{sessionId}`; đăng nhập không đổi session nên giỏ giữ nguyên (đã thử).
 - **Tài khoản `BI_KHOA`:** base chặn login + hiện lý do (đã có cột `ly_do_khoa`).
 
 ---
@@ -212,16 +211,24 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 - Login (customer + admin), logout, register.
 - Trang chủ khách (lưới sản phẩm thật từ seed, header/footer AT Mobile).
 - Trang dashboard admin (shell sidebar + vài KPI đọc từ DB).
-- **Đặt hàng COD** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
+- **Đặt hàng COD + VNPay** (`CheckoutController`, `DatHangService`, `KhuyenMaiService`, `GioHangService`):
   giỏ → `/checkout`, hoặc nút Mua ngay (`/cart/mua-ngay/{sanPhamId}`) → `/checkout/mua-ngay` (lưu riêng trong Session, không đụng giỏ)
   → sửa SL, sổ địa chỉ / địa chỉ mới, voucher → tạo đơn 1 transaction (tính lại giá, trừ tồn + lượt mã bằng UPDATE có điều kiện, lịch sử, outbox `ORDER_CREATED`).
-  **Chỉ có COD:** đã gỡ toàn bộ VNPay; enum `PhuongThucThanhToan.VNPAY` + bảng `thanh_toan` chỉ giữ để đọc đơn cũ trong seed.
+  **VNPay (đặc tả 2.3.2, khôi phục ở feat 036):** `VnPayService` (ký/kiểm HMAC-SHA512, số tiền = `tienCanThu` sau AT Pay),
+  `VnPayIpnController` (`/thanh-toan/vnpay/ipn`, permitAll), `/checkout/vnpay-return`, `/checkout/cho-thanh-toan/{ma}` (thanh toán lại),
+  `HuyDonQuaHanJob` (mỗi phút hủy đơn VNPay quá `han_thanh_toan` 15 phút, hoàn tồn + mã + AT Pay). Mỗi lần thanh toán = 1 dòng
+  `thanh_toan` (`ma_tham_chieu = DH...T{lần}`). `VNPAY_MOCK=true` (mặc định) dùng cổng giả lập `/checkout/vnpay-mock`;
+  sandbox thật đặt `VNPAY_MOCK=false` + `VNPAY_TMN_CODE` + `VNPAY_HASH_SECRET` trong `.env`. Admin không xác nhận được đơn VNPay chưa trả.
 - **Hạng thành viên** (`HangThanhVienService`, `TinhHangThanhVienJob`): tính lại lúc 00:05 mỗi ngày và khi khởi động. Luồng admin đổi đơn sang `DA_GIAO` phải đặt `DA_THANH_TOAN` + `ngay_giao` rồi gọi `tinhLaiHang()`.
+- **Thống kê admin** (`AdminReportsController`, `AdminReportService`): 4 tab `/admin/thong-ke/{don-hang|doanh-thu|ban-chay|khach-hang}`.
+  Tab `khach-hang` (feat 037): khách mới theo kỳ (`tai_khoan.ngay_tao`), khách theo hạng (gồm hạng 0 khách), yêu cầu đổi/trả theo
+  loại/trạng thái + tiền đã hoàn. **Xuất báo cáo** `GET /admin/thong-ke/xuat?loai=...` (`XuatBaoCaoService`): CSV UTF-8 có BOM,
+  loại `don-hang|doanh-thu|ban-chay|khach-hang|tong-hop`; ô bắt đầu bằng `= + - @` thêm `'` để chống chèn công thức Excel.
 
 ### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
 1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
 2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** email kích hoạt, khóa 5-lần-sai (Redis).
+3. **Auth nâng cao:** đã làm (email kích hoạt, khóa 5-lần-sai).
 4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
 5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
 
@@ -232,7 +239,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 
 ## 9. Quy ước code
 - Package theo lớp: `entity/ repository/ service/ security/ controller/ controller.admin/ config/`.
-- Entity + enum đặt tên **theo bảng trong `01_schema.sql`** (vd `TaiKhoan`, `PhienBanSanPham`, enum `VaiTro`).
+- Entity + enum đặt tên **theo bảng trong `mariadb_1_tao_bang.sql`** (vd `TaiKhoan`, `PhienBanSanPham`, enum `VaiTro`).
 - Biến local ưu tiên `var` (giữ explicit type cho field, tham số, kiểu trả về) — theo thói quen chủ dự án.
 - Dùng `@Getter/@Setter` của Lombok cho entity (tránh `@Data` với quan hệ).
 - Tiền: `DECIMAL(15,0)` (VND, không phần lẻ) → Java `BigDecimal`/`long`. Ngày: `LocalDateTime`.

@@ -82,11 +82,12 @@ public class HomeController {
         }
         int tu = Math.max(1, hienTai - 1);
         int den = Math.min(tong - 2, hienTai + 1);
+        // O dau / cuoi lay them 1 trang de luon du 7 o, thanh phan trang khong doi do rong
         if (hienTai <= 2) {
             tu = 1;
-            den = 3;
+            den = 4;
         } else if (hienTai >= tong - 3) {
-            tu = tong - 4;
+            tu = tong - 5;
             den = tong - 2;
         }
         kq.add(0);

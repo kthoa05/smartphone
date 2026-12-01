@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Mot LAN thanh toan cua don (bang thanh_toan). Chi con du lieu cu.
+ * Mot LAN thanh toan VNPay cua don (bang thanh_toan): moi lan khach bam thanh toan = 1 dong.
  * Phuong thuc nam o don_hang. ma_tham_chieu = vnp_TxnRef (vd DH261029001T1).
  */
 @Entity

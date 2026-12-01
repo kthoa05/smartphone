@@ -18,6 +18,7 @@
   <a th:href="@{/admin/thong-ke/don-hang}" >Đơn hàng</a>
   <a th:href="@{/admin/thong-ke/doanh-thu}" >Doanh thu</a>
   <a th:href="@{/admin/thong-ke/ban-chay}" class="active">Sản phẩm bán chạy</a>
+  <a th:href="@{/admin/thong-ke/khach-hang}">Khách hàng &amp; đổi/trả</a>
  </div>
  <section class="admin-panel">
   <h2>Bộ lọc thời gian &amp; điều kiện</h2>
@@ -59,7 +60,7 @@
      <option value="10" th:selected="${top==10}">Top 10</option>
     </select>
    </div>
-   <div class="filter-actions"><button class="admin-btn">Xem thống kê</button><a class="admin-btn ghost" href="/admin/thong-ke/ban-chay">Đặt lại</a></div>
+   <div class="filter-actions"><button class="admin-btn">Xem thống kê</button><a class="admin-btn ghost" href="/admin/thong-ke/ban-chay">Đặt lại</a><a class="admin-btn secondary" th:href="@{/admin/thong-ke/xuat(loai='ban-chay',tu=${tu},den=${den},nhom=${nhom},danhMucId=${danhMucId},thuongHieuId=${thuongHieuId},top=${top})}"><span class="material-symbols-outlined" style="font-size:18px">download</span>Xuất CSV</a><a class="admin-btn ghost" th:href="@{/admin/thong-ke/xuat(loai='tong-hop',tu=${tu},den=${den},nhom=${nhom})}">Xuất tổng hợp</a></div>
    <div class="admin-inline full" style="width:100%;margin-top:5px">
     <span class="subtext">Lọc nhanh:</span>
     <button type="button" class="admin-btn ghost sm" onclick="adminPreset(this,'day')">Hôm nay</button>

@@ -59,9 +59,12 @@ public class SecurityConfig {
                                 "/favicon.ico", "/error", "/403").permitAll()
                         // Tai lieu API (springdoc): ai cung xem duoc, goi API that van theo quyen ben duoi
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login", "/admin/quen-mat-khau", "/admin/dat-lai-mat-khau").permitAll()
+                        .requestMatchers("/", "/products", "/products/**", "/login", "/admin/login", "/admin/quen-mat-khau", "/admin/dat-lai-mat-khau",
+                                "/kich-hoat", "/kich-hoat/gui-lai").permitAll()
                         // Anh/video danh gia la noi dung cong khai (ten file UUID ngau nhien)
                         .requestMatchers("/uploads/**").permitAll()
+                        // IPN VNPay goi server-server (khong cookie): xac thuc bang chu ky HMAC trong VnPayService
+                        .requestMatchers("/thanh-toan/vnpay/ipn").permitAll()
                         .requestMatchers("/register").hasRole("GUEST")
                         // Gio hang luu Session: Guest + Customer (Admin khong mua hang)
                         .requestMatchers("/cart/**").hasAnyRole("GUEST", "CUSTOMER")

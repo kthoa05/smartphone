@@ -1,0 +1,2415 @@
+{
+  "info": {
+    "_postman_id": "1beaaebc-1c61-4eea-9d3c-ee3a5aa7517f",
+    "name": "Smartphone Guest - Full Feature Tests",
+    "description": "Collection test toan bo chuc nang actor GUEST (MVC endpoints). Chay theo thu tu tu tren xuong (Collection Runner).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Auth & Session",
+      "item": [
+        {
+          "name": "GET /login (Lay CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body chua name=email\", function () { pm.expect(pm.response.text()).to.include(\"name=\\\"email\\\"\"); });",
+                  "const m = pm.response.text().match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || pm.response.text().match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"Lay duoc CSRF token tu form\", function () { pm.expect(m, \"khong thay input _csrf\").to.not.be.null; });",
+                  "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Guest mo trang dang nhap, luu CSRF token + cookie JSESSIONID vao cookie jar."
+          }
+        },
+        {
+          "name": "GET / (Guest, khong co cookie ACCESS_TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Khong co cookie ACCESS_TOKEN (chua dang nhap)\", function () { pm.expect(pm.cookies.has(\"ACCESS_TOKEN\")).to.be.false; });",
+                  "const m = pm.response.text().match(/\\/products\\/(\\d+)/);",
+                  "if (m) { pm.collectionVariables.set(\"productId\", m[1]); }",
+                  "pm.test(\"Trang chu co it nhat 1 san pham (de cac request sau dung)\", function () { pm.expect(m, \"trang chu khong co link /products/{id} - kiem tra du lieu mau\").to.not.be.null; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Trang chu & Danh sach san pham",
+      "item": [
+        {
+          "name": "GET /products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products?keyword=iphone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?keyword=iphone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "iphone"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products?sort=gia-tang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=gia-tang",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "gia-tang"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products?page=abc (tham so sai -> bo qua, khong 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products?sort=khong-ton-tai (sort sai -> mac dinh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "khong-ton-tai"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products?page=99999 (trang vuot qua -> khong 5xx)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Khong loi server\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "99999"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Chi tiet san pham & So sanh",
+      "item": [
+        {
+          "name": "GET /products/{{productId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const m = pm.response.text().match(/name=\"phienBanId\"[^>]*value=\"(\\d+)\"/);",
+                  "pm.test(\"Co form chon phien ban\", function () { pm.expect(m).to.not.be.null; });",
+                  "if (m) { pm.collectionVariables.set(\"phienBanId\", m[1]); }",
+                  "pm.test(\"Body chua pb-data\", function () { pm.expect(pm.response.text()).to.include(\"pb-data\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/999999 (khong ton tai -> 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/abc (id sai kieu -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/compare?ids={{productId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/compare?ids={{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "compare"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "{{productId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/compare?ids=1,abc,2,2,3,4 (id rac -> bo qua, toi da 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/compare?ids=1,abc,2,2,3,4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "compare"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "1,abc,2,2,3,4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/compare (khong tham so)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/compare",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "compare"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /products/{{productId}}/danh-gia (Guest -> /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/danh-gia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "danh-gia"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soSao",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "binhLuan",
+                  "value": "Guest khong duoc danh gia",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Dang ky (Guest)",
+      "item": [
+        {
+          "name": "GET /register (Lay CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body chua name=nhapLaiMatKhau\", function () { pm.expect(pm.response.text()).to.include(\"name=\\\"nhapLaiMatKhau\\\"\"); });",
+                  "const m = pm.response.text().match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || pm.response.text().match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"Lay duoc CSRF token tu form\", function () { pm.expect(m, \"khong thay input _csrf\").to.not.be.null; });",
+                  "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /register - nhap lai mat khau khong khop -> 200 giu form",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now();",
+                  "pm.collectionVariables.set(\"emailMoi\", \"guest\" + n + \"@example.com\");",
+                  "pm.collectionVariables.set(\"sdtMoi\", \"09\" + String(n).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{emailMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "{{sdtMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "654321",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /register - email sai dinh dang -> 200 giu form",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now();",
+                  "pm.collectionVariables.set(\"emailMoi\", \"guest\" + n + \"@example.com\");",
+                  "pm.collectionVariables.set(\"sdtMoi\", \"09\" + String(n).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khong-phai-email",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "{{sdtMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /register - so dien thoai sai -> 200 giu form",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now();",
+                  "pm.collectionVariables.set(\"emailMoi\", \"guest\" + n + \"@example.com\");",
+                  "pm.collectionVariables.set(\"sdtMoi\", \"09\" + String(n).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{emailMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "123",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /register - thieu tat ca truong -> 200 bao loi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /register - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now();",
+                  "pm.collectionVariables.set(\"emailMoi\", \"guest\" + n + \"@example.com\");",
+                  "pm.collectionVariables.set(\"sdtMoi\", \"09\" + String(n).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{emailMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "{{sdtMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Khong gui _csrf nen Spring Security chan."
+          }
+        },
+        {
+          "name": "POST /register - hop le -> 302 /login?registered",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now();",
+                  "pm.collectionVariables.set(\"emailMoi\", \"guest\" + n + \"@example.com\");",
+                  "pm.collectionVariables.set(\"sdtMoi\", \"09\" + String(n).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?registered\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?registered\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{emailMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "{{sdtMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /register - trung email vua dang ky -> 200 bao loi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hoTen",
+                  "value": "Guest Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{emailMoi}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soDienThoai",
+                  "value": "0988888888",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "nhapLaiMatKhau",
+                  "value": "123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diaChiCuThe",
+                  "value": "12 Nguyen Van Bao",
+                  "type": "text"
+                },
+                {
+                  "key": "phuongXa",
+                  "value": "Phuong 4",
+                  "type": "text"
+                },
+                {
+                  "key": "tinhThanh",
+                  "value": "TP HCM",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Dang nhap sai (Guest)",
+      "item": [
+        {
+          "name": "GET /login (Lay CSRF moi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "const m = pm.response.text().match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/) || pm.response.text().match(/value=\"([^\"]+)\"[^>]*name=\"_csrf\"/);",
+                  "pm.test(\"Lay duoc CSRF token tu form\", function () { pm.expect(m, \"khong thay input _csrf\").to.not.be.null; });",
+                  "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /login - sai mat khau -> /login?error=bad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login\\\\?error=bad\")); });",
+                  "pm.test(\"Khong cap cookie ACCESS_TOKEN\", function () { pm.expect(pm.response.headers.get(\"Set-Cookie\") || \"\").to.not.include(\"ACCESS_TOKEN\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "khong-ton-tai@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai-mat-khau",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - thieu mat khau -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "a@example.com",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/login - sai mat khau -> /admin/login?error=bad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /admin/login?error=bad\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/admin/login\\\\?error=bad\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "admin-khong-ton-tai@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "sai",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /login - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "a@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "matKhau",
+                  "value": "123456",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Gio hang (Guest dung duoc)",
+      "item": [
+        {
+          "name": "GET /cart (gio trong)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /cart/them - them phien ban {{phienBanId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /$|/products/d+$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/$|/products/\\\\d+$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "soLuong",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /cart (co hang sau khi them)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /cart/them - thieu phienBanId -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /cart/them - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /cart/them - quayLai ngoai he thong -> ve trang chu (chong open-redirect)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phienBanId",
+                  "value": "{{phienBanId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "quayLai",
+                  "value": "https://evil.example.com",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /cart/them-nhanh/{{productId}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /?page=0$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/\\\\?page=0$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/them-nhanh/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "them-nhanh",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /cart/mua-ngay/{{productId}} (Guest -> checkout/mua-ngay)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /checkout/mua-ngay$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/checkout/mua-ngay$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/mua-ngay/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "mua-ngay",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /cart/ma - Guest nhap ma -> yeu cau dang nhap",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /cart$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/cart$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/ma",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "ma"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "ma",
+                  "value": "EDU5",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /cart/xoa-da-chon (chua chon gi -> bao loi, ve /cart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /cart$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/cart$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/xoa-da-chon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "xoa-da-chon"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST /cart/xoa-tat-ca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /cart$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/cart$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cart/xoa-tat-ca",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart",
+                "xoa-tat-ca"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Khu vuc bi chan voi Guest",
+      "item": [
+        {
+          "name": "GET /tai-khoan (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /tai-khoan/uu-dai (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/uu-dai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "uu-dai"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /checkout (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /checkout/mua-ngay (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/mua-ngay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout",
+                "mua-ngay"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /orders (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin/don-hang (Guest -> 302 /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /login$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/login$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/don-hang",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "don-hang"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /admin/login (cong khai)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Tro ly AI & Tracking",
+      "item": [
+        {
+          "name": "GET /chat/lich-su",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La mang JSON\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/lich-su",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "lich-su"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /chat/don-nhap (Guest -> 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/tin-nhan - rong -> 400 (hoac 503 neu tro ly chua cau hinh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 hoac 503\", function () { pm.expect([400, 503]).to.include(pm.response.code); });",
+                  "pm.test(\"Co truong loi\", function () { pm.expect(pm.response.json()).to.have.property(\"loi\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/tin-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "tin-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "noiDung",
+                  "value": "   ",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/tin-nhan - hop le (200 / 429 / 503 deu chap nhan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Guest duoc phep hoi: 200, 429 hoac 503\", function () { pm.expect([200, 429, 503]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/tin-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "tin-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "noiDung",
+                  "value": "Co iPhone 15 khong?",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/tin-nhan - thieu CSRF -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/tin-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "tin-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "noiDung",
+                  "value": "xin chao",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/don-nhap/xac-nhan (Guest -> 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Thong bao can dang nhap\", function () { pm.expect(pm.response.json().loi).to.include(\"đăng nhập\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap/xac-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap",
+                "xac-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/don-nhap/huy -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/don-nhap/huy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "don-nhap",
+                "huy"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /tracking/su-kien -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking/su-kien",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking",
+                "su-kien"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                },
+                {
+                  "key": "duLieu",
+                  "value": "{\"loai\":\"XEM\",\"sanPhamId\":{{productId}}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /tracking/su-kien - thieu duLieu -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking/su-kien",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracking",
+                "su-kien"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_csrf",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8086"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "phienBanId",
+      "value": "1"
+    },
+    {
+      "key": "emailMoi",
+      "value": ""
+    },
+    {
+      "key": "sdtMoi",
+      "value": ""
+    }
+  ]
+}
