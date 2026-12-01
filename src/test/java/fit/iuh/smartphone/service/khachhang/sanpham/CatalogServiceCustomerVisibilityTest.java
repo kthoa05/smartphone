@@ -1,8 +1,16 @@
-package fit.iuh.smartphone.service;
+package fit.iuh.smartphone.service.khachhang.sanpham;
 
-import fit.iuh.smartphone.dto.LocSanPhamForm;
-import fit.iuh.smartphone.entity.*;
-import fit.iuh.smartphone.repository.*;
+import fit.iuh.smartphone.dto.khachhang.sanpham.LocSanPhamForm;
+import fit.iuh.smartphone.entity.sanpham.DanhMuc;
+import fit.iuh.smartphone.entity.sanpham.PhienBanSanPham;
+import fit.iuh.smartphone.entity.sanpham.SanPham;
+import fit.iuh.smartphone.entity.sanpham.ThuongHieu;
+import fit.iuh.smartphone.entity.sanpham.TrangThaiSanPham;
+import fit.iuh.smartphone.repository.sanpham.DanhMucRepository;
+import fit.iuh.smartphone.repository.sanpham.PhienBanSanPhamRepository;
+import fit.iuh.smartphone.repository.sanpham.SanPhamNoiDungRepository;
+import fit.iuh.smartphone.repository.sanpham.SanPhamRepository;
+import fit.iuh.smartphone.repository.sanpham.ThuongHieuRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
