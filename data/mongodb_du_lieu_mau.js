@@ -1,4 +1,4 @@
-// mongosh mongo_seed.js   (hoặc: mongosh "mongodb://localhost:27017" mongo_seed.js)
+// mongosh mongodb_du_lieu_mau.js   (hoặc: mongosh "mongodb://localhost:27017" mongodb_du_lieu_mau.js)
 // Thời gian đã quy về UTC (giờ VN - 7h). Dữ liệu 'hiện tại' = 2026-10-28 19:30 giờ VN.
 const dbx = db.getSiblingDB('dien_thoai_shop');
 dbx.getCollection('san_pham_noi_dung').drop();

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Schema MariaDB 11.7+  -  He thong ban dien thoai truc tuyen
--- Sinh tu erd_mariadb.dbml. Chay truoc 02_seed.sql
+-- Sinh tu erd_mariadb.dbml. Chay truoc mariadb_2_du_lieu_mau.sql
 -- =====================================================================
 CREATE DATABASE IF NOT EXISTS `dien_thoai_shop` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `dien_thoai_shop`;
@@ -150,6 +150,7 @@ CREATE TABLE `don_hang` (
   `tien_giam` decimal(15,0) NOT NULL DEFAULT 0,
   `phi_van_chuyen` decimal(15,0) NOT NULL DEFAULT 0,
   `tong_thanh_toan` decimal(15,0) NOT NULL,
+  `tien_at_pay` decimal(15,0) NOT NULL DEFAULT 0 COMMENT 'Phan AT Pay tru vao tong_thanh_toan; khach chi tra phan con lai',
   `tong_tien_hoan` decimal(15,0) NOT NULL DEFAULT 0 COMMENT 'Tru vao doanh thu va tong chi tieu 12 thang',
   `han_thanh_toan` datetime COMMENT 'VNPAY: ngay_lap + 15 phut; qua han -> tu huy + hoan ton',
   `ngay_giao` datetime COMMENT 'Ngay giao thanh cong = ngay nhan hang (moc 7 ngay doi/tra)',
@@ -236,6 +237,31 @@ CREATE TABLE `danh_gia` (
   `ly_do_an` varchar(500),
   `admin_an_id` bigint,
   `ngay_an` datetime
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- AT Pay: vi so du hoan tien tra hang. Moi khach 1 vi, so_du khong am (khong rut ra duoc)
+CREATE TABLE `vi_at_pay` (
+  `khach_hang_id` bigint PRIMARY KEY,
+  `so_du` decimal(15,0) NOT NULL DEFAULT 0,
+  `ngay_cap_nhat` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `chk_vi_at_pay_so_du` CHECK (`so_du` >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- So giao dich AT Pay (chi them dong, khong sua/xoa). so_tien luon > 0, chieu tien theo `loai`
+CREATE TABLE `giao_dich_at_pay` (
+  `id` bigint PRIMARY KEY AUTO_INCREMENT,
+  `khach_hang_id` bigint NOT NULL,
+  `loai` ENUM ('CONG_TU_TRA_HANG', 'TRU_VAO_DON_HANG', 'HOAN_TU_HUY_DON') NOT NULL,
+  `so_tien` decimal(15,0) NOT NULL,
+  `so_du_sau` decimal(15,0) NOT NULL COMMENT 'So du ngay sau giao dich nay',
+  `yeu_cau_doi_tra_id` bigint COMMENT 'CONG_TU_TRA_HANG: yeu cau tra hang sinh ra khoan tien',
+  `don_hang_id` bigint COMMENT 'TRU_VAO_DON_HANG / HOAN_TU_HUY_DON: don lien quan',
+  `ghi_chu` varchar(255),
+  `ngay_tao` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `chk_giao_dich_at_pay_so_tien` CHECK (`so_tien` > 0),
+  UNIQUE KEY `uq_gd_at_pay_yeu_cau` (`yeu_cau_doi_tra_id`, `loai`),
+  UNIQUE KEY `uq_gd_at_pay_don` (`don_hang_id`, `loai`),
+  KEY `idx_gd_at_pay_khach_ngay` (`khach_hang_id`, `ngay_tao`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `thong_ke_ngay` (
@@ -375,6 +401,14 @@ ALTER TABLE `danh_gia` ADD FOREIGN KEY (`khach_hang_id`) REFERENCES `khach_hang`
 ALTER TABLE `danh_gia` ADD FOREIGN KEY (`san_pham_id`) REFERENCES `san_pham` (`id`);
 
 ALTER TABLE `danh_gia` ADD FOREIGN KEY (`admin_an_id`) REFERENCES `quan_tri_vien` (`tai_khoan_id`);
+
+ALTER TABLE `vi_at_pay` ADD FOREIGN KEY (`khach_hang_id`) REFERENCES `khach_hang` (`tai_khoan_id`);
+
+ALTER TABLE `giao_dich_at_pay` ADD FOREIGN KEY (`khach_hang_id`) REFERENCES `khach_hang` (`tai_khoan_id`);
+
+ALTER TABLE `giao_dich_at_pay` ADD FOREIGN KEY (`yeu_cau_doi_tra_id`) REFERENCES `yeu_cau_doi_tra` (`id`);
+
+ALTER TABLE `giao_dich_at_pay` ADD FOREIGN KEY (`don_hang_id`) REFERENCES `don_hang` (`id`);
 
 -- ---------- CHECK constraints ----------
 ALTER TABLE `phien_ban_san_pham` ADD CONSTRAINT `ck_pb_ton` CHECK (`so_luong_ton` >= 0), ADD CONSTRAINT `ck_pb_gia` CHECK (`gia` > 0);

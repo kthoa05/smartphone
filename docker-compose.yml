@@ -14,10 +14,9 @@ services:
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - mariadb-data:/var/lib/mysql
-      # Chay theo thu tu ten file: schema -> seed -> AT Pay
-      - ./data/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./data/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
-      - ./data/03_at_pay.sql:/docker-entrypoint-initdb.d/03_at_pay.sql:ro
+      # Chay theo thu tu ten file: mariadb_1 (tao bang) -> mariadb_2 (du lieu mau)
+      - ./data/mariadb_1_tao_bang.sql:/docker-entrypoint-initdb.d/mariadb_1_tao_bang.sql:ro
+      - ./data/mariadb_2_du_lieu_mau.sql:/docker-entrypoint-initdb.d/mariadb_2_du_lieu_mau.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -31,7 +30,7 @@ services:
       - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
       - mongo-data:/data/db
-      - ./data/mongo_seed.js:/docker-entrypoint-initdb.d/mongo_seed.js:ro
+      - ./data/mongodb_du_lieu_mau.js:/docker-entrypoint-initdb.d/mongodb_du_lieu_mau.js:ro
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s

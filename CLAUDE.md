@@ -39,10 +39,9 @@ Swagger UI: `/swagger-ui.html` (`config/hethong/OpenApiConfig`, nhóm `1-api-jso
 
 Máy dev hiện tại: các DB **đang chạy local** và **đã nạp seed** (xem `data/`). Nếu cần nạp lại thủ công:
 ```bash
-mysql -uroot -psapassword < data/01_schema.sql      # tạo DB + bảng
-mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
-mysql -uroot -psapassword dien_thoai_shop < data/03_at_pay.sql   # ví AT Pay (chạy sau 01, 02)
-mongosh "mongodb://localhost:27017" data/mongo_seed.js
+mysql -uroot -psapassword < data/mariadb_1_tao_bang.sql      # tạo DB + bảng
+mysql -uroot -psapassword dien_thoai_shop < data/mariadb_2_du_lieu_mau.sql
+mongosh "mongodb://localhost:27017" data/mongodb_du_lieu_mau.js
 ```
 
 ### Chạy app
@@ -65,10 +64,9 @@ smartphone/
 │   ├── class-diagram/                   # class diagram
 │   └── huong-dan-eshop-spring-boot-maven.pdf  # PDF hướng dẫn code eShop (tham khảo cách làm)
 ├── data/                          # docker compose tự nạp lần đầu
-│   ├── 01_schema.sql                    # schema MariaDB — nguồn chân lý về CSDL
-│   ├── 02_seed.sql                      # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
-│   ├── 03_at_pay.sql                    # ví AT Pay (vi_at_pay, giao_dich_at_pay, don_hang.tien_at_pay)
-│   └── mongo_seed.js                    # seed MongoDB (san_pham_noi_dung, audit_log, ...)
+│   ├── mariadb_1_tao_bang.sql           # schema MariaDB — nguồn chân lý về CSDL
+│   ├── mariadb_2_du_lieu_mau.sql        # seed MariaDB (dữ liệu mẫu, mốc 'hiện tại' = 2026-10-28)
+│   └── mongodb_du_lieu_mau.js           # seed MongoDB (san_pham_noi_dung, audit_log, ...)
 ├── docker/pgvector-init.sql       # bảng vector_store (768 chiều) cho Spring AI + pgvector
 ├── docker-compose.yml, .env.example
 ├── postman/                       # collection + environment Postman theo actor (Admin/Guest/Customer)
@@ -133,7 +131,7 @@ Chức năng đầy đủ của từng actor: đọc `docs/nghiepvu/Dac_ta_he_th
 
 ## 5. Lược đồ dữ liệu (các bảng chính)
 
-Nguồn chân lý: `data/01_schema.sql`. Tên bảng/cột **tiếng Việt không dấu**. Entity map 1-1 theo tên đó.
+Nguồn chân lý: `data/mariadb_1_tao_bang.sql`. Tên bảng/cột **tiếng Việt không dấu**. Entity map 1-1 theo tên đó.
 
 - `tai_khoan` (id, email UK, so_dien_thoai UK, mat_khau_hash, ho_ten, vai_tro, trang_thai, da_kich_hoat, ...)
   - `quan_tri_vien` (tai_khoan_id PK→tai_khoan, ma_admin) — hồ sơ Admin
@@ -179,7 +177,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   còn lại theo bảng mục 3. Logout = POST `/logout` (xóa cookie + session).
 - **Tài khoản demo** (chạy khi bật profile `seed-dev` — xem mục dưới): mật khẩu được đặt lại về giá trị đã biết.
 
-> ⚠️ **Mật khẩu seed gốc không biết** (chỉ có hash BCrypt trong `02_seed.sql`, không có plaintext).
+> ⚠️ **Mật khẩu seed gốc không biết** (chỉ có hash BCrypt trong `mariadb_2_du_lieu_mau.sql`, không có plaintext).
 > Để test login, chạy app **1 lần** với profile `seed-dev`:
 > ```bash
 > ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed-dev
@@ -227,7 +225,7 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 
 ## 9. Quy ước code
 - Package theo lớp: `entity/ repository/ service/ security/ controller/ controller.admin/ config/`.
-- Entity + enum đặt tên **theo bảng trong `01_schema.sql`** (vd `TaiKhoan`, `PhienBanSanPham`, enum `VaiTro`).
+- Entity + enum đặt tên **theo bảng trong `mariadb_1_tao_bang.sql`** (vd `TaiKhoan`, `PhienBanSanPham`, enum `VaiTro`).
 - Biến local ưu tiên `var` (giữ explicit type cho field, tham số, kiểu trả về) — theo thói quen chủ dự án.
 - Dùng `@Getter/@Setter` của Lombok cho entity (tránh `@Data` với quan hệ).
 - Tiền: `DECIMAL(15,0)` (VND, không phần lẻ) → Java `BigDecimal`/`long`. Ngày: `LocalDateTime`.

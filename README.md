@@ -103,10 +103,9 @@ Cả `docker compose` và Spring Boot đều đọc file `.env`.
 ```
 smartphone/
 ├── data/                       # Script CSDL (docker tự nạp lần đầu)
-│   ├── 01_schema.sql           #   tạo database + bảng MariaDB
-│   ├── 02_seed.sql             #   dữ liệu mẫu MariaDB
-│   ├── 03_at_pay.sql           #   ví AT Pay (hoàn tiền trả hàng)
-│   └── mongo_seed.js           #   dữ liệu mẫu MongoDB
+│   ├── mariadb_1_tao_bang.sql      #   MariaDB: tạo database + bảng (chạy trước)
+│   ├── mariadb_2_du_lieu_mau.sql   #   MariaDB: dữ liệu mẫu (chạy sau)
+│   └── mongodb_du_lieu_mau.js      #   MongoDB: tạo collection + dữ liệu mẫu
 ├── docker/pgvector-init.sql    # bảng vector cho trợ lý AI
 ├── docker-compose.yml          # MariaDB + MongoDB + Redis + pgvector
 ├── src/main/java/fit/iuh/smartphone/
@@ -126,10 +125,9 @@ smartphone/
 Cài MariaDB 11.7+, MongoDB, Redis rồi nạp dữ liệu thủ công (mật khẩu root MariaDB phải khớp `DB_PASSWORD`):
 
 ```bash
-mysql -uroot -psapassword < data/01_schema.sql
-mysql -uroot -psapassword dien_thoai_shop < data/02_seed.sql
-mysql -uroot -psapassword dien_thoai_shop < data/03_at_pay.sql
-mongosh "mongodb://localhost:27017" data/mongo_seed.js
+mysql -uroot -psapassword < data/mariadb_1_tao_bang.sql
+mysql -uroot -psapassword dien_thoai_shop < data/mariadb_2_du_lieu_mau.sql
+mongosh "mongodb://localhost:27017" data/mongodb_du_lieu_mau.js
 ```
 
 pgvector chỉ cần cho trợ lý AI.
