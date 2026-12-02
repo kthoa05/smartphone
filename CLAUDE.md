@@ -236,6 +236,10 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   lọc + phân trang 20 dòng trong CSDL (`timChoAdmin`), trả DTO `dto/quantri/kinhdoanh/*View`; form `@Valid`
   (`KhuyenMaiForm`, `HangThanhVienForm`, `TaoTaiKhoanForm`, `PhienBanForm`, `DanhMucForm`). Postman có folder ca lỗi cho 3 actor.
 
+- **Ẩn phụ kiện (feat 040):** đề tài là website *bán điện thoại* nên 9 sản phẩm phụ kiện (SP040–SP048) để `DA_AN` và 4 danh mục
+  Phụ kiện / Sạc & cáp / Ốp lưng / Tai nghe (id 10–13) để `hien_thi = 0` trong `mariadb_2_du_lieu_mau.sql`. **Ẩn, không xóa**: 108 đơn cũ
+  và các đánh giá vẫn tham chiếu tới chúng. Muốn bán lại: admin bật hiển thị danh mục + đổi trạng thái sản phẩm. Ảnh Cloudinary vẫn giữ.
+
 > Phần lớn chức năng Guest/Customer/Admin theo đặc tả đã có (giỏ, đặt hàng, đơn, đánh giá, đổi/trả, hạng, Edu, admin CRUD, thống kê).
 
 ### ⏳ Chưa làm (đối chiếu đặc tả, cập nhật 02/12/2026)
