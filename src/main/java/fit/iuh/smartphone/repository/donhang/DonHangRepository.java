@@ -56,6 +56,9 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     /** Lich su don cua khach, moi nhat truoc (index don_hang_index_7: khach_hang_id, ngay_lap). */
     Page<DonHang> findByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId, Pageable pageable);
 
+    /** Full order history for the admin customer detail page. */
+    List<DonHang> findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId);
+
     Page<DonHang> findByKhachHangTaiKhoanIdAndTrangThaiOrderByNgayLapDesc(Long khachHangId, TrangThaiDonHang trangThai,
                                                                          Pageable pageable);
 
@@ -105,3 +108,4 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     Page<DonHang> locDonHang(@Param("trangThai") TrangThaiDonHang trangThai,
          @Param("tu") LocalDateTime tu,@Param("den") LocalDateTime den,@Param("q") String q,Pageable pageable);
 }
+

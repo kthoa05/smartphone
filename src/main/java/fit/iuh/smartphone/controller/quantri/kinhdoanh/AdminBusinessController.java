@@ -125,14 +125,26 @@ public class AdminBusinessController {
         return thucHien("/admin/tai-khoan", ra, () -> service.taoTaiKhoan(form));
     }
 
+    /** Chi sua tai khoan ADMIN; thong tin khach do khach tu cap nhat (dac ta 2.4.2), service tu chan. */
     @PostMapping("/tai-khoan/{id}/sua")
     public String suaTaiKhoan(@PathVariable Long id, @RequestParam String hoTen, @RequestParam String soDienThoai,
-                              @RequestParam(required = false) Integer hangId,
-                              @RequestParam(defaultValue = "false") boolean laSinhVien,
-                              @RequestParam(required = false) String emailSinhVien,
-                              @AuthenticationPrincipal TaiKhoanPrincipal principal, RedirectAttributes ra) {
-        return thucHien("/admin/tai-khoan", ra,
-                () -> service.suaTaiKhoan(id, hoTen, soDienThoai, hangId, laSinhVien, emailSinhVien, principal.getId()));
+                              RedirectAttributes ra) {
+        return thucHien("/admin/tai-khoan", ra, () -> service.suaTaiKhoan(id, hoTen, soDienThoai));
+    }
+
+    /** Chi tiet khach hang: ho so, dia chi, lich su don (dac ta 2.4.2). */
+    @GetMapping("/tai-khoan/{id}")
+    public String chiTietTaiKhoan(@PathVariable Long id, Model model, RedirectAttributes ra) {
+        try {
+            var ct = service.chiTietKhachHang(id);
+            model.addAttribute("khach", ct.khach());
+            model.addAttribute("diaChis", ct.diaChis());
+            model.addAttribute("donHangs", ct.donHangs());
+            return "admin/account-detail";
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/tai-khoan";
+        }
     }
 
     @PostMapping("/tai-khoan/{id}/khoa")

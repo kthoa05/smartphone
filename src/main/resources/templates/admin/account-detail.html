@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Chi tiết khách hàng')}"></head>
+<body>
+<aside th:replace="~{fragments/admin-layout :: sidebar('khach-hang')}"></aside>
+<header th:replace="~{fragments/admin-layout :: topbar('Chi tiết khách hàng')}"></header>
+
+<main class="admin-main">
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow">AT MOBILE / ADMIN PORTAL</span>
+            <h1>Chi tiết khách hàng</h1>
+            <p>Thông tin hồ sơ, địa chỉ giao hàng và lịch sử mua hàng.</p>
+        </div>
+        <a class="admin-btn ghost" th:href="@{/admin/tai-khoan}">Quay lại danh sách</a>
+    </div>
+
+    <section class="admin-panel">
+        <h2 th:text="${khach.taiKhoan.hoTen}">Tên khách hàng</h2>
+        <div class="admin-form">
+            <div class="field"><label>Email</label><div th:text="${khach.taiKhoan.email}">email</div></div>
+            <div class="field"><label>Số điện thoại</label><div th:text="${khach.taiKhoan.soDienThoai}">0900000000</div></div>
+            <div class="field"><label>Hạng thành viên</label><div th:text="${khach.hang.tenHang}">Đồng</div></div>
+            <div class="field"><label>Chi tiêu 12 tháng</label><div th:text="${#numbers.formatDecimal(khach.tongTien12Thang, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div></div>
+            <div class="field"><label>Ngày tính hạng gần nhất</label>
+                <div th:text="${khach.ngayTinhHang != null ? #temporals.format(khach.ngayTinhHang, 'HH:mm dd/MM/yyyy') : 'Chưa tính'}">Chưa tính</div>
+            </div>
+        </div>
+        <p class="account-profile-note">Hạng và chi tiêu được hệ thống tự tính theo đơn hàng đã giao trong 12 tháng gần nhất.</p>
+    </section>
+
+    <section class="admin-panel">
+        <h2>Địa chỉ giao hàng</h2>
+        <div th:each="dc : ${diaChis}" class="account-address">
+            <strong th:text="${dc.tenNguoiNhan}">Người nhận</strong>
+            <span class="tag" th:if="${dc.laMacDinh}">Mặc định</span>
+            <div th:text="${dc.soDienThoai}">Số điện thoại</div>
+            <div th:text="${dc.diaChiCuThe + ', ' + dc.phuongXa + ', ' + dc.tinhThanh}">Địa chỉ</div>
+        </div>
+        <p th:if="${#lists.isEmpty(diaChis)}" class="panel-note">Khách hàng chưa lưu địa chỉ giao hàng.</p>
+    </section>
+
+    <section class="admin-panel">
+        <h2>Lịch sử đơn hàng</h2>
+        <table class="admin-table">
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Địa chỉ giao</th><th>Trạng thái</th><th class="text-right">Tổng thanh toán</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="don : ${donHangs}">
+                <td th:text="${don.maDonHang}">DH0001</td>
+                <td th:text="${#temporals.format(don.ngayLap, 'HH:mm dd/MM/yyyy')}">01/01/2026</td>
+                <td th:text="${don.diaChiGiao}">Địa chỉ</td>
+                <td th:text="${don.trangThai.nhan}">Đang giao</td>
+                <td class="text-right" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                <td><a class="admin-btn sm secondary" th:href="@{/admin/don-hang/{ma}(ma=${don.maDonHang})}">Xem đơn</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(donHangs)}"><td colspan="6" class="empty">Khách hàng chưa có đơn hàng.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
+
+

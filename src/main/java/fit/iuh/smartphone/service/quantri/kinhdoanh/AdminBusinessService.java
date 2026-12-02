@@ -1,5 +1,8 @@
 package fit.iuh.smartphone.service.quantri.kinhdoanh;
 
+import fit.iuh.smartphone.repository.taikhoan.DiaChiGiaoHangRepository;
+import fit.iuh.smartphone.entity.taikhoan.DiaChiGiaoHang;
+import fit.iuh.smartphone.entity.donhang.DonHang;
 import fit.iuh.smartphone.entity.sanpham.SanPham;
 import java.util.HashMap;
 import org.springframework.data.domain.Sort;
@@ -49,6 +52,7 @@ public class AdminBusinessService {
     private final KhachHangRepository khRepo;
     private final QuanTriVienRepository qtRepo;
     private final DonHangRepository donRepo;
+    private final DiaChiGiaoHangRepository diaChiRepo;
     private final DanhGiaRepository dgRepo;
     private final SanPhamRepository spRepo;
     private final PasswordEncoder encoder;
@@ -120,7 +124,7 @@ public class AdminBusinessService {
         hangRepo.deleteById(id);
     }
     @Transactional
-    public void taoTaiKhoan(String email,String sdt,String hoTen,String matKhau,VaiTro vaiTro,Integer hangId){
+    public void taoTaiKhoan(String email,String sdt,String hoTen,String matKhau,VaiTro vaiTro){
         email=req(email,150,"Email").toLowerCase(Locale.ROOT);sdt=req(sdt,20,"Số điện thoại");hoTen=req(hoTen,150,"Họ tên");
         if(!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))throw new NghiepVuException("Email không hợp lệ.");
         if(!sdt.matches("[0-9+]{9,15}"))throw new NghiepVuException("Số điện thoại không hợp lệ.");
@@ -131,25 +135,16 @@ public class AdminBusinessService {
         tk.setVaiTro(vaiTro);tk.setDaKichHoat(true);tk.setTrangThai(TrangThaiTaiKhoan.HOAT_DONG);
         tk=tkRepo.saveAndFlush(tk);
         if(vaiTro==VaiTro.CUSTOMER){
-            var h=hangId==null?hangRepo.findFirstByOrderByThuTuAsc().orElseThrow(()->new NghiepVuException("Cần tạo hạng thành viên trước."))
-                    :hangRepo.findById(hangId).orElseThrow(()->new NghiepVuException("Hạng không tồn tại."));
+            var h=hangRepo.findFirstByOrderByThuTuAsc().orElseThrow(()->new NghiepVuException("Cần tạo hạng thành viên trước."));
             var k=new KhachHang();k.setTaiKhoan(tk);k.setMaKhachHang("KH"+String.format("%08d",tk.getId()));k.setHang(h);khRepo.save(k);
         } else {var admin=new QuanTriVien();admin.setTaiKhoan(tk);admin.setMaAdmin("AD"+String.format("%08d",tk.getId()));qtRepo.save(admin);}
     }
     @Transactional
-    public void suaTaiKhoan(Long id,String hoTen,String sdt,Integer hangId,boolean sinhVien,String emailSinhVien,Long adminId){
+    public void suaTaiKhoan(Long id,String hoTen,String sdt){
         var tk=tkRepo.findById(id).orElseThrow(()->new NghiepVuException("Tài khoản không tồn tại."));
+        if(tk.getVaiTro()==VaiTro.CUSTOMER)throw new NghiepVuException("Không thể sửa thông tin cá nhân khách hàng hoặc tự gán hạng.");
         sdt=req(sdt,20,"Số điện thoại");if(!sdt.matches("[0-9+]{9,15}")||tkRepo.existsBySoDienThoaiAndIdNot(sdt,id))throw new NghiepVuException("Số điện thoại đã dùng hoặc không hợp lệ.");
         tk.setHoTen(req(hoTen,150,"Họ tên"));tk.setSoDienThoai(sdt);
-        if(tk.getVaiTro()==VaiTro.CUSTOMER){var k=khRepo.findById(id).orElseThrow(()->new NghiepVuException("Không có hồ sơ khách."));
-          if(hangId!=null)k.setHang(hangRepo.findById(hangId).orElseThrow(()->new NghiepVuException("Hạng không tồn tại.")));
-          if(sinhVien){
-              String email=req(emailSinhVien,150,"Email sinh viên").toLowerCase(Locale.ROOT);
-              if(!email.matches("^[^\\s@]+@[^\\s@]+\\.edu\\.vn$"))throw new NghiepVuException("Email sinh viên cần thuộc tên miền .edu.vn.");
-              k.setEmailSinhVien(email);k.setNgayXacMinhSinhVien(LocalDateTime.now());k.setNguoiXacMinhId(adminId);
-          }else{k.setEmailSinhVien(null);k.setNgayXacMinhSinhVien(null);k.setNguoiXacMinhId(null);}
-          k.setLaSinhVien(sinhVien);
-        }
     }
     @Transactional
     public void khoaTaiKhoan(Long id,Long currentAdmin,boolean khoa,String lyDo){
@@ -227,7 +222,7 @@ public class AdminBusinessService {
 
     @Transactional
     public void taoTaiKhoan(TaoTaiKhoanForm f) {
-        taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro(), f.getHangId());
+        taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro());
     }
 
     // ---------- Du lieu cho o chon (dropdown) ----------
@@ -240,5 +235,20 @@ public class AdminBusinessService {
     @Transactional(readOnly = true)
     public List<SanPham> dsSanPhamTheoTen() {
         return spRepo.findAll(Sort.by("tenSanPham"));
+    }
+
+    // ---------- Chi tiet khach hang cho admin (dac ta 2.4.2) ----------
+
+    /** Ho so khach + so dia chi + toan bo lich su don. Khong co mat khau trong du lieu tra ve. */
+    public record ChiTietKhachHang(KhachHang khach, List<DiaChiGiaoHang> diaChis, List<DonHang> donHangs) {
+    }
+
+    @Transactional(readOnly = true)
+    public ChiTietKhachHang chiTietKhachHang(Long id) {
+        var khach = khRepo.findById(id).orElseThrow(() -> new NghiepVuException("Không tìm thấy khách hàng."));
+        khach.getTaiKhoan().getHoTen(); // nap tai khoan + hang truoc khi dong transaction
+        khach.getHang().getTenHang();
+        return new ChiTietKhachHang(khach, diaChiRepo.findByKhachHangIdOrderByLaMacDinhDescIdAsc(id),
+                donRepo.findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(id));
     }
 }

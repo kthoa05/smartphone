@@ -9,7 +9,10 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Form admin tao tai khoan. Trung email / SDT kiem o service. */
+/**
+ * Form admin tao tai khoan. Trung email / SDT kiem o service.
+ * Khong cho chon hang: khach moi luon vao hang thap nhat, hang tu tinh theo chi tieu (dac ta 2.3.6).
+ */
 @Getter
 @Setter
 public class TaoTaiKhoanForm {
@@ -33,6 +36,4 @@ public class TaoTaiKhoanForm {
 
     @NotNull(message = "Vui lòng chọn vai trò")
     private VaiTro vaiTro;
-
-    private Integer hangId;
 }

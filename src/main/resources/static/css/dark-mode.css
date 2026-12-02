@@ -149,3 +149,10 @@ html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gra
 html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-secondary-container { color: #c9d3ee !important; }
 /* Muc dang chon (sidebar admin...): nen primary-container + chu on-primary deu toi -> chu sang */
 html.dark .bg-primary-container.text-on-primary { color: #d6ecff !important; }
+
+/* Trang tai khoan / chi tiet khach (account-actions, account-address cua admin-pro.css) */
+html.dark .account-actions > .admin-btn, html.dark .account-actions > .account-editor > summary { background: #10263a; color: #8cc8ff; border-color: #24476b; }
+html.dark .account-actions > .admin-btn:hover, html.dark .account-actions > .account-editor > summary:hover { background: #163552; }
+html.dark .account-actions > .account-editor[open] { background: #1b2025; border-color: #2c3238; }
+html.dark .account-address { background: #1b2025; border-color: #2c3238; }
+html.dark .account-profile-note { color: #9aa4ae; }

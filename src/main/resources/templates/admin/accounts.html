@@ -49,13 +49,6 @@
                     <option th:each="role:${roles}" th:value="${role}" th:text="${role}"></option>
                 </select>
             </div>
-            <div class="field">
-                <label>Hạng khi tạo khách hàng</label>
-                <select name="hangId">
-                    <option value="">Mặc định</option>
-                    <option th:each="h:${hangs}" th:value="${h.id}" th:text="${h.tenHang}"></option>
-                </select>
-            </div>
             <button class="admin-btn">+ Tạo tài khoản</button>
         </form>
     </section>
@@ -121,9 +114,12 @@
                     <div class="subtext" th:if="${!u.daKichHoat}">Chưa kích hoạt</div>
                 </td>
                 <td>
-                    <details class="editor">
+                    <div class="account-actions">
+                    <a th:if="${u.laKhachHang}" th:href="@{/admin/tai-khoan/{id}(id=${u.id})}" class="admin-btn sm secondary">Chi tiết</a>
+                    <details class="editor account-editor">
                         <summary>Chỉnh sửa / Quản lý</summary>
-                        <form th:action="@{/admin/tai-khoan/{id}/sua(id=${u.id})}" class="admin-form" method="post">
+                        <!-- Thong tin khach do khach tu cap nhat (dac ta 2.4.2): chi sua duoc tai khoan admin -->
+                        <form th:if="${!u.laKhachHang}" th:action="@{/admin/tai-khoan/{id}/sua(id=${u.id})}" class="admin-form" method="post">
                             <div class="field">
                                 <label>Họ tên</label>
                                 <input name="hoTen" th:value="${u.hoTen}" required>
@@ -131,20 +127,6 @@
                             <div class="field">
                                 <label>Điện thoại</label>
                                 <input name="soDienThoai" th:value="${u.soDienThoai}" required>
-                            </div>
-                            <div class="field" th:if="${u.laKhachHang}">
-                                <label>Hạng thành viên</label>
-                                <select name="hangId">
-                                    <option th:each="h:${hangs}" th:value="${h.id}" th:selected="${u.hangId==h.id}" th:text="${h.tenHang}"></option>
-                                </select>
-                            </div>
-                            <div class="field" th:if="${u.laKhachHang}">
-                                <label>Email sinh viên đã kiểm tra (.edu.vn)</label>
-                                <input type="email" name="emailSinhVien" th:value="${u.emailSinhVien}">
-                            </div>
-                            <div class="field check" th:if="${u.laKhachHang}">
-                                <input type="checkbox" name="laSinhVien" value="true" th:checked="${u.laSinhVien}">
-                                <label>Xác nhận đã kiểm tra sinh viên</label>
                             </div>
                             <button class="admin-btn sm">Lưu</button>
                         </form>
@@ -172,6 +154,7 @@
                             </form>
                         </div>
                     </details>
+                    </div>
                 </td>
             </tr>
             <tr th:if="${trangTaiKhoan.isEmpty()}">
