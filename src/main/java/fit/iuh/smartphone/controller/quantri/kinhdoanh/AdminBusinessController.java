@@ -1,139 +1,215 @@
 package fit.iuh.smartphone.controller.quantri.kinhdoanh;
 
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.HangThanhVienForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.KhuyenMaiForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.TaoTaiKhoanForm;
 import fit.iuh.smartphone.entity.khuyenmai.LoaiGiam;
 import fit.iuh.smartphone.entity.khuyenmai.TrangThaiKhuyenMai;
-import fit.iuh.smartphone.entity.sanpham.SanPham;
 import fit.iuh.smartphone.entity.taikhoan.HangThanhVien;
-import fit.iuh.smartphone.entity.taikhoan.KhachHang;
 import fit.iuh.smartphone.entity.taikhoan.TrangThaiTaiKhoan;
 import fit.iuh.smartphone.entity.taikhoan.VaiTro;
-import fit.iuh.smartphone.repository.danhgia.DanhGiaRepository;
-import fit.iuh.smartphone.repository.donhang.DonHangRepository;
-import fit.iuh.smartphone.repository.khuyenmai.KhuyenMaiRepository;
-import fit.iuh.smartphone.repository.sanpham.SanPhamRepository;
-import fit.iuh.smartphone.repository.taikhoan.HangThanhVienRepository;
-import fit.iuh.smartphone.repository.taikhoan.KhachHangRepository;
-import fit.iuh.smartphone.repository.taikhoan.TaiKhoanRepository;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
 import fit.iuh.smartphone.service.quantri.kinhdoanh.AdminBusinessService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 
+/**
+ * Admin: khuyen mai (2.4.4), hang thanh vien (2.4.5), tai khoan (2.4.2), danh gia (2.4.6).
+ * Controller chi nhan request / tra view: truy van + nghiep vu nam o AdminBusinessService.
+ */
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminBusinessController {
-    private final AdminBusinessService service;
-    private final KhuyenMaiRepository kmRepo;
-    private final HangThanhVienRepository hangRepo;
-    private final TaiKhoanRepository tkRepo;
-    private final KhachHangRepository khRepo;
-    private final DanhGiaRepository dgRepo;
-    private final DonHangRepository donRepo;
-    private final SanPhamRepository spRepo;
 
-    private String execute(String url,RedirectAttributes ra,Runnable action){
-        try{action.run();ra.addFlashAttribute("success","Thao tác thành công.");}
-        catch(NghiepVuException|DataIntegrityViolationException e){ra.addFlashAttribute("error",e instanceof NghiepVuException?e.getMessage():"Dữ liệu không thể lưu vì trùng hoặc đang được sử dụng.");}
-        return "redirect:"+url;
-    }
+    private final AdminBusinessService service;
+
+    // ---------- Khuyen mai ----------
+
     @GetMapping("/khuyen-mai")
-    public String khuyenMai(@RequestParam(defaultValue="")String q,@RequestParam(required=false)TrangThaiKhuyenMai trangThai,Model model){
-        var list=kmRepo.findAll(Sort.by(Sort.Direction.DESC,"id")).stream()
-          .filter(x->q.isBlank()||x.getMaKhuyenMai().toLowerCase().contains(q.toLowerCase())||x.getTenKhuyenMai().toLowerCase().contains(q.toLowerCase()))
-          .filter(x->trangThai==null||x.getTrangThai()==trangThai).toList();
-        model.addAttribute("vouchers",list);model.addAttribute("q",q);model.addAttribute("trangThai",trangThai);
-        model.addAttribute("hangs",hangRepo.findAllByOrderByThuTuAsc());model.addAttribute("sanPhams",spRepo.findAll(Sort.by("tenSanPham")));
-        model.addAttribute("loais",LoaiGiam.values());model.addAttribute("trangThais",TrangThaiKhuyenMai.values());
+    public String khuyenMai(@RequestParam(defaultValue = "") String q,
+                            @RequestParam(required = false) TrangThaiKhuyenMai trangThai,
+                            @RequestParam(defaultValue = "0") int trang, Model model) {
+        model.addAttribute("trangVoucher", service.danhSachKhuyenMai(q, trangThai, trang));
+        model.addAttribute("q", q);
+        model.addAttribute("trangThai", trangThai);
+        model.addAttribute("hangs", service.dsHang());
+        model.addAttribute("sanPhams", service.dsSanPhamTheoTen());
+        model.addAttribute("loais", LoaiGiam.values());
+        model.addAttribute("trangThais", TrangThaiKhuyenMai.values());
         return "admin/promotions";
     }
+
     @PostMapping("/khuyen-mai/luu")
-    public String luuKhuyenMai(@RequestParam(required=false)Long id,@RequestParam String maKhuyenMai,@RequestParam String tenKhuyenMai,
-        @RequestParam(required=false)String moTa,@RequestParam LoaiGiam loaiGiam,@RequestParam BigDecimal giaTriGiam,
-        @RequestParam(required=false)BigDecimal giamToiDa,@RequestParam BigDecimal donToiThieu,@RequestParam Integer soLuotToiDa,
-        @RequestParam Integer soLuotMoiKhach,@RequestParam(required=false)Integer hangToiThieuId,
-        @RequestParam(defaultValue="false")boolean chiChoSinhVien,@RequestParam(defaultValue="false")boolean chiDonDauTien,
-        @RequestParam TrangThaiKhuyenMai trangThai,
-        @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)LocalDateTime ngayBatDau,
-        @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)LocalDateTime ngayKetThuc,
-        @RequestParam(required=false)List<Long> sanPhamIds,RedirectAttributes ra){
-        return execute("/admin/khuyen-mai",ra,()->service.luuKhuyenMai(id,maKhuyenMai,tenKhuyenMai,moTa,loaiGiam,giaTriGiam,giamToiDa,donToiThieu,soLuotToiDa,soLuotMoiKhach,hangToiThieuId,chiChoSinhVien,chiDonDauTien,trangThai,ngayBatDau,ngayKetThuc,sanPhamIds));
+    public String luuKhuyenMai(@Valid @ModelAttribute KhuyenMaiForm form, BindingResult br, RedirectAttributes ra) {
+        if (coLoi(br, ra)) {
+            return "redirect:/admin/khuyen-mai";
+        }
+        return thucHien("/admin/khuyen-mai", ra, () -> service.luuKhuyenMai(form));
     }
+
     @PostMapping("/khuyen-mai/{id}/xoa")
-    public String xoaKhuyenMai(@PathVariable Long id,RedirectAttributes ra){return execute("/admin/khuyen-mai",ra,()->service.xoaKhuyenMai(id));}
+    public String xoaKhuyenMai(@PathVariable Long id, RedirectAttributes ra) {
+        return thucHien("/admin/khuyen-mai", ra, () -> service.xoaKhuyenMai(id));
+    }
+
+    // ---------- Hang thanh vien ----------
+
     @GetMapping("/hang-thanh-vien")
-    public String hang(Model m){
-        var list=hangRepo.findAllByOrderByThuTuAsc();
-        m.addAttribute("hangs",list);
-        var max=list.stream().max(java.util.Comparator.comparingInt(HangThanhVien::getThuTu));
-        m.addAttribute("nextTierOrder",max.map(h->h.getThuTu()+1).orElse(1));
-        m.addAttribute("maxTierThreshold",max.map(HangThanhVien::getTongTienToiThieu).orElse(BigDecimal.ZERO));
-        m.addAttribute("suggestedThreshold",max.map(h->h.getTongTienToiThieu().add(BigDecimal.ONE)).orElse(BigDecimal.ZERO));
-        m.addAttribute("highestTierName",max.map(HangThanhVien::getTenHang).orElse("Chưa có"));
+    public String hang(Model model) {
+        var list = service.dsHang();
+        var caoNhat = list.stream().max(Comparator.comparingInt(HangThanhVien::getThuTu));
+        model.addAttribute("hangs", list);
+        model.addAttribute("nextTierOrder", caoNhat.map(h -> h.getThuTu() + 1).orElse(1));
+        model.addAttribute("maxTierThreshold", caoNhat.map(HangThanhVien::getTongTienToiThieu).orElse(BigDecimal.ZERO));
+        model.addAttribute("suggestedThreshold", caoNhat.map(h -> h.getTongTienToiThieu().add(BigDecimal.ONE)).orElse(BigDecimal.ZERO));
+        model.addAttribute("highestTierName", caoNhat.map(HangThanhVien::getTenHang).orElse("Chưa có"));
         return "admin/tiers";
     }
+
     @PostMapping("/hang-thanh-vien/luu")
-    public String luuHang(@RequestParam(required=false)Integer id,@RequestParam String maHang,@RequestParam String tenHang,
-        @RequestParam Integer thuTu,@RequestParam BigDecimal tongTienToiThieu,@RequestParam(required=false)String moTaQuyenLoi,RedirectAttributes ra){
-        return execute("/admin/hang-thanh-vien",ra,()->service.luuHang(id,maHang,tenHang,thuTu,tongTienToiThieu,moTaQuyenLoi));
+    public String luuHang(@Valid @ModelAttribute HangThanhVienForm form, BindingResult br, RedirectAttributes ra) {
+        if (coLoi(br, ra)) {
+            return "redirect:/admin/hang-thanh-vien";
+        }
+        return thucHien("/admin/hang-thanh-vien", ra, () -> service.luuHang(form));
     }
+
     @PostMapping("/hang-thanh-vien/{id}/xoa")
-    public String xoaHang(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/hang-thanh-vien",ra,()->service.xoaHang(id));}
-    @GetMapping({"/tai-khoan","/khach-hang"})
-    public String taiKhoan(@RequestParam(defaultValue="")String q,@RequestParam(required=false)VaiTro vaiTro,
-        @RequestParam(required=false)TrangThaiTaiKhoan trangThai,Model m){
-        var ds=tkRepo.findAll(Sort.by(Sort.Direction.DESC,"id")).stream()
-          .filter(x->q.isBlank()||x.getEmail().toLowerCase().contains(q.toLowerCase())||x.getHoTen().toLowerCase().contains(q.toLowerCase())||x.getSoDienThoai().contains(q))
-          .filter(x->vaiTro==null||x.getVaiTro()==vaiTro).filter(x->trangThai==null||x.getTrangThai()==trangThai).toList();
-        m.addAttribute("users",ds);m.addAttribute("khachHangMap",khRepo.findAll().stream().collect(java.util.stream.Collectors.toMap(KhachHang::getTaiKhoanId, x->x)));
-        m.addAttribute("hangs",hangRepo.findAllByOrderByThuTuAsc());m.addAttribute("roles",VaiTro.values());m.addAttribute("states",TrangThaiTaiKhoan.values());
-        m.addAttribute("q",q);m.addAttribute("vaiTro",vaiTro);m.addAttribute("trangThai",trangThai);return "admin/accounts";
+    public String xoaHang(@PathVariable Integer id, RedirectAttributes ra) {
+        return thucHien("/admin/hang-thanh-vien", ra, () -> service.xoaHang(id));
     }
+
+    // ---------- Tai khoan ----------
+
+    @GetMapping({"/tai-khoan", "/khach-hang"})
+    public String taiKhoan(@RequestParam(defaultValue = "") String q,
+                           @RequestParam(required = false) VaiTro vaiTro,
+                           @RequestParam(required = false) TrangThaiTaiKhoan trangThai,
+                           @RequestParam(required = false) Integer hangId,
+                           @RequestParam(defaultValue = "0") int trang, Model model) {
+        model.addAttribute("trangTaiKhoan", service.danhSachTaiKhoan(q, vaiTro, trangThai, hangId, trang));
+        model.addAttribute("hangs", service.dsHang());
+        model.addAttribute("roles", VaiTro.values());
+        model.addAttribute("states", TrangThaiTaiKhoan.values());
+        model.addAttribute("q", q);
+        model.addAttribute("vaiTro", vaiTro);
+        model.addAttribute("trangThai", trangThai);
+        model.addAttribute("hangId", hangId);
+        return "admin/accounts";
+    }
+
     @PostMapping("/tai-khoan/tao")
-    public String taoTk(@RequestParam String email,@RequestParam String soDienThoai,@RequestParam String hoTen,
-         @RequestParam String matKhau,@RequestParam VaiTro vaiTro,@RequestParam(required=false)Integer hangId,RedirectAttributes ra){
-        return execute("/admin/tai-khoan",ra,()->service.taoTaiKhoan(email,soDienThoai,hoTen,matKhau,vaiTro,hangId));
+    public String taoTaiKhoan(@Valid @ModelAttribute TaoTaiKhoanForm form, BindingResult br, RedirectAttributes ra) {
+        if (coLoi(br, ra)) {
+            return "redirect:/admin/tai-khoan";
+        }
+        return thucHien("/admin/tai-khoan", ra, () -> service.taoTaiKhoan(form));
     }
+
+    /** Chi sua tai khoan ADMIN; thong tin khach do khach tu cap nhat (dac ta 2.4.2), service tu chan. */
     @PostMapping("/tai-khoan/{id}/sua")
-    public String suaTk(@PathVariable Long id,@RequestParam String hoTen,@RequestParam String soDienThoai,
-        @RequestParam(required=false)Integer hangId,@RequestParam(defaultValue="false")boolean laSinhVien,
-        @RequestParam(required=false)String emailSinhVien,@AuthenticationPrincipal TaiKhoanPrincipal principal,RedirectAttributes ra){
-        return execute("/admin/tai-khoan",ra,()->service.suaTaiKhoan(id,hoTen,soDienThoai,hangId,laSinhVien,emailSinhVien,principal.getId()));
+    public String suaTaiKhoan(@PathVariable Long id, @RequestParam String hoTen, @RequestParam String soDienThoai,
+                              RedirectAttributes ra) {
+        return thucHien("/admin/tai-khoan", ra, () -> service.suaTaiKhoan(id, hoTen, soDienThoai));
     }
+
+    /** Chi tiet khach hang: ho so, dia chi, lich su don (dac ta 2.4.2). */
+    @GetMapping("/tai-khoan/{id}")
+    public String chiTietTaiKhoan(@PathVariable Long id, Model model, RedirectAttributes ra) {
+        try {
+            var ct = service.chiTietKhachHang(id);
+            model.addAttribute("khach", ct.khach());
+            model.addAttribute("diaChis", ct.diaChis());
+            model.addAttribute("donHangs", ct.donHangs());
+            return "admin/account-detail";
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/tai-khoan";
+        }
+    }
+
     @PostMapping("/tai-khoan/{id}/khoa")
-    public String khoaTk(@PathVariable Long id,@RequestParam boolean khoa,@RequestParam(defaultValue="")String lyDo,
-        @AuthenticationPrincipal TaiKhoanPrincipal principal,RedirectAttributes ra){
-        return execute("/admin/tai-khoan",ra,()->service.khoaTaiKhoan(id,principal.getId(),khoa,lyDo));
+    public String khoaTaiKhoan(@PathVariable Long id, @RequestParam boolean khoa,
+                               @RequestParam(defaultValue = "") String lyDo,
+                               @AuthenticationPrincipal TaiKhoanPrincipal principal, RedirectAttributes ra) {
+        return thucHien("/admin/tai-khoan", ra, () -> service.khoaTaiKhoan(id, principal.getId(), khoa, lyDo));
     }
+
     @PostMapping("/tai-khoan/{id}/mat-khau")
-    public String pass(@PathVariable Long id,@RequestParam String matKhau,RedirectAttributes ra){return execute("/admin/tai-khoan",ra,()->service.datLaiMatKhau(id,matKhau));}
-    @GetMapping("/danh-gia")
-    public String danhGia(@RequestParam(defaultValue="")String q,@RequestParam(required=false)Boolean hienThi,
-        @RequestParam(required=false)Integer sao,Model m){
-        var ds=dgRepo.findAll(Sort.by(Sort.Direction.DESC,"id")).stream()
-          .filter(d->hienThi==null||d.isHienThi()==hienThi)
-          .filter(d->sao==null||d.getSoSao()==sao)
-          .filter(d->q.isBlank()||d.getBinhLuan()!=null&&d.getBinhLuan().toLowerCase().contains(q.toLowerCase())).toList();
-        m.addAttribute("reviews",ds);m.addAttribute("q",q);m.addAttribute("hienThi",hienThi);m.addAttribute("sao",sao);
-        var sp=spRepo.findAll().stream().collect(java.util.stream.Collectors.toMap(SanPham::getId,SanPham::getTenSanPham));
-        m.addAttribute("tenSanPham",sp);return "admin/reviews";
+    public String datLaiMatKhau(@PathVariable Long id, @RequestParam String matKhau, RedirectAttributes ra) {
+        return thucHien("/admin/tai-khoan", ra, () -> service.datLaiMatKhau(id, matKhau));
     }
+
+    // ---------- Danh gia ----------
+
+    @GetMapping("/danh-gia")
+    public String danhGia(@RequestParam(defaultValue = "") String q,
+                          @RequestParam(required = false) Boolean hienThi,
+                          @RequestParam(required = false) Integer sao,
+                          @RequestParam(required = false) Long sanPhamId,
+                          @RequestParam(defaultValue = "0") int trang, Model model) {
+        model.addAttribute("trangDanhGia", service.danhSachDanhGia(q, hienThi, sao, sanPhamId, trang));
+        model.addAttribute("sanPhams", service.dsSanPhamTheoTen());
+        model.addAttribute("q", q);
+        model.addAttribute("hienThi", hienThi);
+        model.addAttribute("sao", sao);
+        model.addAttribute("sanPhamId", sanPhamId);
+        return "admin/reviews";
+    }
+
     @PostMapping("/danh-gia/{id}/duyet")
-    public String duyet(@PathVariable Long id,@RequestParam boolean hienThi,@RequestParam(defaultValue="")String lyDo,
-        @AuthenticationPrincipal TaiKhoanPrincipal principal,RedirectAttributes ra){
-        return execute("/admin/danh-gia",ra,()->service.duyetDanhGia(id,hienThi,lyDo,principal.getId()));
+    public String duyetDanhGia(@PathVariable Long id, @RequestParam boolean hienThi,
+                               @RequestParam(defaultValue = "") String lyDo,
+                               @AuthenticationPrincipal TaiKhoanPrincipal principal, RedirectAttributes ra) {
+        return thucHien("/admin/danh-gia", ra, () -> service.duyetDanhGia(id, hienThi, lyDo, principal.getId()));
+    }
+
+    // ---------- helpers ----------
+
+    /** Form sai dinh dang (@Valid) -> gom thong bao loi vao flash, khong goi service. */
+    private static boolean coLoi(BindingResult br, RedirectAttributes ra) {
+        if (!br.hasErrors()) {
+            return false;
+        }
+        var thongBao = br.getAllErrors().stream()
+                .map(e -> e instanceof FieldError fe && fe.isBindingFailure()
+                        ? "Giá trị trường " + fe.getField() + " không hợp lệ"
+                        : e.getDefaultMessage())
+                .distinct()
+                .collect(Collectors.joining("; "));
+        ra.addFlashAttribute("error", thongBao);
+        return true;
+    }
+
+    /** Chay thao tac, loi nghiep vu / rang buoc CSDL -> thong bao than thien, luon quay ve trang danh sach. */
+    private static String thucHien(String url, RedirectAttributes ra, Runnable thaoTac) {
+        try {
+            thaoTac.run();
+            ra.addFlashAttribute("success", "Thao tác thành công.");
+        } catch (NghiepVuException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        } catch (DataIntegrityViolationException e) {
+            ra.addFlashAttribute("error", "Dữ liệu không thể lưu vì trùng hoặc đang được sử dụng.");
+        }
+        return "redirect:" + url;
     }
 }
-

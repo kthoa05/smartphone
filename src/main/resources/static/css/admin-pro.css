@@ -137,4 +137,5 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 .password-toggle:hover{background:#e1effa}
 .password-toggle:focus-visible{outline:2px solid #087cc7;outline-offset:2px}
 @media(max-width:680px){.admin-filter-action-group{width:100%;margin-left:0}.admin-filter-action-group>.admin-btn{flex:1}}
-
+/* Thong bao san pham chua mo ban (truoc day viet inline trong product-detail.html) */
+.admin-product-notice .admin-flash:not(.success){background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}

@@ -322,6 +322,38 @@ class AdminBusinessControllerTest {
                 .andExpect(flash().attribute("error", "Loi thao tac"));
     }
 
+    @Test
+    @DisplayName("GET /admin/tai-khoan/{id} -> trang chi tiết khách (hồ sơ, địa chỉ, lịch sử đơn)")
+    void chiTietTaiKhoan() throws Exception {
+        var tk = new TaiKhoan();
+        tk.setId(10L);
+        tk.setHoTen("Khach");
+        tk.setEmail("k@example.com");
+        tk.setSoDienThoai("0911222333");
+        var hang = new HangThanhVien();
+        hang.setTenHang("Bac");
+        var kh = new KhachHang();
+        kh.setTaiKhoan(tk);
+        kh.setTaiKhoanId(10L);
+        kh.setHang(hang);
+        kh.setTongTien12Thang(BigDecimal.ZERO);
+        when(service.chiTietKhachHang(10L)).thenReturn(new AdminBusinessService.ChiTietKhachHang(kh, List.of(), List.of()));
+
+        mvc.perform(get("/admin/tai-khoan/10").with(adminAuth()))
+                .andExpect(view().name("admin/account-detail"))
+                .andExpect(model().attributeExists("khach", "diaChis", "donHangs"));
+    }
+
+    @Test
+    @DisplayName("GET /admin/tai-khoan/{id} không phải khách -> về danh sách kèm lỗi")
+    void chiTietTaiKhoanKhongTonTai() throws Exception {
+        when(service.chiTietKhachHang(999L)).thenThrow(new NghiepVuException("Không tìm thấy khách hàng."));
+
+        mvc.perform(get("/admin/tai-khoan/999").with(adminAuth()))
+                .andExpect(redirectedUrl("/admin/tai-khoan"))
+                .andExpect(flash().attribute("error", "Không tìm thấy khách hàng."));
+    }
+
     private static RequestPostProcessor adminAuth() {
         return authentication(adminAuthentication());
     }

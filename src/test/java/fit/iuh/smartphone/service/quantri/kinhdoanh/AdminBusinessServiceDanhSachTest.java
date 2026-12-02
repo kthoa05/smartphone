@@ -87,6 +87,15 @@ class AdminBusinessServiceDanhSachTest {
         assertNull(page.getContent().get(1).tenSanPham());
     }
 
+    @Test
+    @DisplayName("Đặc tả 2.4.2: admin không được sửa họ tên / SĐT của khách hàng")
+    void khongSuaThongTinKhach() {
+        when(tkRepo.findById(10L)).thenReturn(java.util.Optional.of(taiKhoan(10L, VaiTro.CUSTOMER)));
+
+        assertThrows(fit.iuh.smartphone.service.chung.NghiepVuException.class,
+                () -> service.suaTaiKhoan(10L, "Ten Moi", "0911111111"));
+    }
+
     private static TaiKhoan taiKhoan(Long id, VaiTro vaiTro) {
         var tk = new TaiKhoan();
         tk.setId(id);

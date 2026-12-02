@@ -16,7 +16,7 @@
     <div th:if="${error}" th:text="${error}" class="admin-flash error"></div>
     <div class="admin-product-notice">
     <div class="admin-flash" th:if="${sp.trangThai.name() != 'DANG_BAN'}"
-     style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;margin-bottom:16px">
+     style="margin-bottom:16px">
     <strong>Sản phẩm chưa hiển thị với khách hàng.</strong>
     Thêm ít nhất một phiên bản có giá và bật "Đang bán", sau đó chuyển Trạng thái sản phẩm thành <b>DANG_BAN</b> và bấm Lưu thay đổi.
     Danh mục (kể cả danh mục cha) cũng phải bật "Hiển thị".

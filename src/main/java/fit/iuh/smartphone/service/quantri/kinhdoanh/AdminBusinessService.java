@@ -1,5 +1,8 @@
 package fit.iuh.smartphone.service.quantri.kinhdoanh;
 
+import fit.iuh.smartphone.repository.taikhoan.DiaChiGiaoHangRepository;
+import fit.iuh.smartphone.entity.taikhoan.DiaChiGiaoHang;
+import fit.iuh.smartphone.entity.donhang.DonHang;
 import fit.iuh.smartphone.entity.sanpham.SanPham;
 import java.util.HashMap;
 import org.springframework.data.domain.Sort;
@@ -49,6 +52,7 @@ public class AdminBusinessService {
     private final KhachHangRepository khRepo;
     private final QuanTriVienRepository qtRepo;
     private final DonHangRepository donRepo;
+    private final DiaChiGiaoHangRepository diaChiRepo;
     private final DanhGiaRepository dgRepo;
     private final SanPhamRepository spRepo;
     private final PasswordEncoder encoder;
@@ -218,7 +222,7 @@ public class AdminBusinessService {
 
     @Transactional
     public void taoTaiKhoan(TaoTaiKhoanForm f) {
-        taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro(), f.getHangId());
+        taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro());
     }
 
     // ---------- Du lieu cho o chon (dropdown) ----------
@@ -232,5 +236,19 @@ public class AdminBusinessService {
     public List<SanPham> dsSanPhamTheoTen() {
         return spRepo.findAll(Sort.by("tenSanPham"));
     }
-}
 
+    // ---------- Chi tiet khach hang cho admin (dac ta 2.4.2) ----------
+
+    /** Ho so khach + so dia chi + toan bo lich su don. Khong co mat khau trong du lieu tra ve. */
+    public record ChiTietKhachHang(KhachHang khach, List<DiaChiGiaoHang> diaChis, List<DonHang> donHangs) {
+    }
+
+    @Transactional(readOnly = true)
+    public ChiTietKhachHang chiTietKhachHang(Long id) {
+        var khach = khRepo.findById(id).orElseThrow(() -> new NghiepVuException("Không tìm thấy khách hàng."));
+        khach.getTaiKhoan().getHoTen(); // nap tai khoan + hang truoc khi dong transaction
+        khach.getHang().getTenHang();
+        return new ChiTietKhachHang(khach, diaChiRepo.findByKhachHangIdOrderByLaMacDinhDescIdAsc(id),
+                donRepo.findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(id));
+    }
+}
