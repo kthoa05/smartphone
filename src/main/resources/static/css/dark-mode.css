@@ -1,0 +1,151 @@
+/*
+ * Che do toi cho ca trang khach va trang admin.
+ * Bat bang class "dark" tren <html> (static/js/theme.js). Gom 3 phan:
+ *  1. Bien mau cho Tailwind (2 layout khai bao mau = rgb(var(--c-...))) -> doi bien la doi ca trang.
+ *  2. Ghi de cac lop mau co dinh trong template (bg-white, text-slate-*, bg-[#...]).
+ *  3. Ghi de static/css/admin-pro.css (mau viet cung trong CSS).
+ */
+
+/* ===== 1. Bien mau (RGB tach rieng de Tailwind ghep do trong suot: bg-primary/10) ===== */
+:root {
+    --c-primary: 0 97 148;            --c-on-primary: 255 255 255;      --c-primary-container: 0 123 185;
+    --c-primary-fixed: 204 229 255;   --c-primary-fixed-dim: 147 204 255;
+    --c-on-primary-fixed: 0 29 49;    --c-on-primary-fixed-variant: 0 75 115;
+    --c-secondary: 86 94 116;         --c-secondary-container: 218 226 253;
+    --c-on-secondary-fixed: 19 27 46; --c-on-secondary-container: 92 100 122;
+    --c-tertiary: 130 81 0;           --c-tertiary-fixed: 255 221 184;  --c-tertiary-fixed-dim: 255 185 95;
+    --c-on-tertiary-fixed: 42 23 0;   --c-on-tertiary-fixed-variant: 101 62 0;
+    --c-error: 186 26 26;             --c-on-error: 255 255 255;
+    --c-error-container: 255 218 214; --c-on-error-container: 147 0 10;
+    --c-background: 247 249 251;      --c-on-background: 25 28 30;
+    --c-surface: 247 249 251;         --c-on-surface: 25 28 30;         --c-on-surface-variant: 63 72 80;
+    --c-surface-container-lowest: 255 255 255; --c-surface-container-low: 242 244 246;
+    --c-surface-container: 236 238 240;        --c-surface-container-high: 230 232 234;
+    --c-surface-container-highest: 224 227 229;
+    --c-outline: 112 120 129;         --c-outline-variant: 191 199 210;
+}
+
+html.dark {
+    color-scheme: dark;
+    --c-primary: 147 204 255;         --c-on-primary: 0 51 82;          --c-primary-container: 0 75 115;
+    --c-primary-fixed: 14 58 87;      --c-primary-fixed-dim: 43 106 149;
+    --c-on-primary-fixed: 204 229 255; --c-on-primary-fixed-variant: 147 204 255;
+    --c-secondary: 190 198 220;       --c-secondary-container: 62 71 89;
+    --c-on-secondary-fixed: 213 220 242; --c-on-secondary-container: 193 200 222;
+    --c-tertiary: 255 185 95;         --c-tertiary-fixed: 77 48 0;      --c-tertiary-fixed-dim: 138 90 16;
+    --c-on-tertiary-fixed: 255 221 184; --c-on-tertiary-fixed-variant: 255 207 148;
+    --c-error: 255 180 171;           --c-on-error: 105 0 5;
+    --c-error-container: 107 26 23;   --c-on-error-container: 255 218 214;
+    --c-background: 17 20 24;         --c-on-background: 226 229 233;
+    --c-surface: 17 20 24;            --c-on-surface: 226 229 233;      --c-on-surface-variant: 191 199 210;
+    --c-surface-container-lowest: 24 28 32; --c-surface-container-low: 29 34 38;
+    --c-surface-container: 35 40 45;        --c-surface-container-high: 42 47 52;
+    --c-surface-container-highest: 51 56 61;
+    --c-outline: 138 146 155;         --c-outline-variant: 63 72 80;
+}
+
+html.dark body { background-color: rgb(var(--c-background)); color: rgb(var(--c-on-surface)); }
+html.dark ::-webkit-scrollbar-thumb { background: #3f4850 !important; }
+/* Anh san pham nen trang: giam do choi mot chut */
+html.dark img:not([src$=".svg"]) { filter: brightness(.92); }
+
+/* ===== 2. Lop mau co dinh trong template ===== */
+html.dark .bg-white, html.dark .bg-white\/90 { background-color: #181c20 !important; }
+html.dark .bg-slate-50, html.dark .bg-\[\#F1F5F9\] { background-color: #1d2226 !important; }
+html.dark .bg-slate-100 { background-color: #23282d !important; }
+html.dark .bg-slate-200, html.dark .bg-slate-300 { background-color: #2a2f34 !important; }
+html.dark .text-slate-900, html.dark .text-slate-800 { color: #e2e5e9 !important; }
+html.dark .text-slate-700, html.dark .text-slate-600 { color: #c9d0d8 !important; }
+html.dark .text-slate-500, html.dark .text-slate-400 { color: #9aa4ae !important; }
+html.dark .border-slate-200, html.dark .border-slate-300, html.dark .border-black\/10 { border-color: #343a40 !important; }
+html.dark .divide-slate-200 > * + * { border-color: #343a40 !important; }
+
+/* Xanh thuong hieu trang dat hang */
+html.dark .bg-\[\#EFF6FF\] { background-color: #10263a !important; }
+html.dark .text-\[\#0F5C94\], html.dark .text-\[\#005baa\] { color: #8cc8ff !important; }
+html.dark .border-\[\#0F5C94\] { border-color: #5aa9e6 !important; }
+html.dark .border-blue-200 { border-color: #24476b !important; }
+
+/* Xanh la (thanh cong, tiet kiem) */
+html.dark .bg-\[\#e7f6ec\], html.dark .bg-emerald-50, html.dark .bg-green-50, html.dark .bg-\[\#DCFCE7\] { background-color: #11301f !important; }
+html.dark .text-\[\#0f7a3d\], html.dark .text-emerald-600, html.dark .text-emerald-700, html.dark .text-green-800,
+html.dark .text-\[\#16A34A\], html.dark .text-\[\#16a34a\] { color: #6fdc9a !important; }
+html.dark .border-emerald-200, html.dark .border-\[\#b7e4c7\] { border-color: #24553a !important; }
+
+/* Do (loi, gia) */
+html.dark .text-red-500, html.dark .text-red-600, html.dark .text-red-700, html.dark .text-\[\#DC2626\] { color: #ff8a80 !important; }
+html.dark .bg-red-100 { background-color: #4a1714 !important; }
+
+/* Vang / nau (canh bao, uu dai) */
+html.dark .bg-amber-50, html.dark .bg-amber-100, html.dark .bg-\[\#f6e3d3\] { background-color: #3a2a0e !important; }
+html.dark .text-amber-700, html.dark .text-amber-900, html.dark .text-\[\#7a4a1e\] { color: #ffc777 !important; }
+html.dark .border-amber-200 { border-color: #5a4316 !important; }
+
+/* ===== 3. Trang admin (admin-pro.css) ===== */
+html.dark {
+    --navy: #e2e5e9; --blue: #10263a; --muted: #9aa4ae; --border: #2c3238; --bg: #111418;
+    --shadow: 0 8px 32px rgba(0, 0, 0, .35);
+}
+html.dark .admin-panel, html.dark .metric, html.dark .chart-card { background: #181c20; }
+html.dark .field label, html.dark .panel-note, html.dark .subtext, html.dark .empty,
+html.dark .metric .metric-name { color: #9aa4ae; }
+html.dark .field input:not([type=checkbox]), html.dark .field select, html.dark .field textarea {
+    background: #1d2226; border-color: #343a40; color: #e2e5e9;
+}
+html.dark .field input:focus, html.dark .field select:focus, html.dark .field textarea:focus { box-shadow: 0 0 0 3px #0e3a57; }
+html.dark .field input[readonly] { background: #23282d; color: #9aa4ae; }
+html.dark .admin-btn.secondary { background: #10263a; color: #8cc8ff; }
+html.dark .admin-btn.danger { background: #3a1416; color: #ff8a80; border-color: #5a2023; }
+html.dark .admin-btn.ghost { background: #1d2226; color: #c9d0d8; border-color: #343a40; }
+html.dark .admin-table th { background: #1d2226; color: #9aa4ae; }
+html.dark .admin-table td { border-bottom-color: #2a2f34; }
+html.dark .admin-table tr:hover td { background: #1b2025; }
+html.dark .tag { background: #10263a; color: #8cc8ff; }
+html.dark .tag.green { background: #11301f; color: #6fdc9a; }
+html.dark .tag.orange { background: #3a2a0e; color: #ffc777; }
+html.dark .tag.red { background: #3a1416; color: #ff8a80; }
+html.dark .tag.slate { background: #2a2f34; color: #bfc7d2; }
+html.dark .admin-flash.success { background: #11301f; color: #6fdc9a; border-color: #24553a; }
+html.dark .admin-flash.error { background: #3a1416; color: #ff8a80; border-color: #5a2023; }
+html.dark .editor { background: #1b2025; border-color: #2c3238; }
+html.dark .editor-actions { border-top-color: #2c3238; }
+html.dark .metric .metric-icon { background: #10263a; color: #8cc8ff; }
+html.dark .product-thumb { background: #23282d; }
+html.dark .admin-tabs a { background: #181c20; color: #9aa4ae; border-color: #2c3238; }
+html.dark .admin-tabs a.active, html.dark .admin-tabs a:hover { background: #087cc7; color: #fff; border-color: #087cc7; }
+html.dark .mobile-nav-toggle { background: #10263a; color: #8cc8ff; }
+html.dark .password-toggle { color: #8cc8ff; }
+html.dark .password-toggle:hover { background: #10263a; }
+html.dark .promotion-period { color: #c9d0d8; }
+html.dark .promotion-period .period-separator { color: #9aa4ae; }
+html.dark .review-reason summary { color: #8cc8ff; }
+html.dark .review-reason p { background: #1d2226; color: #bfc7d2; }
+html.dark .tier-hint { background: #10263a; color: #cfe4f4; border-color: #24476b; }
+html.dark .report-insight-grid > div { background: #1b2025; border-color: #2c3238; }
+html.dark .report-insight-grid span, html.dark .report-insight-grid small { color: #9aa4ae; }
+html.dark .report-insight-grid strong { color: #e2e5e9; }
+html.dark .upload-file-list { color: #8cc8ff; }
+
+/* Nut chuyen sang / toi (dung o ca 2 layout) */
+.theme-toggle { width: 36px; height: 36px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+    color: rgb(var(--c-on-surface-variant)); background: transparent; border: 0; cursor: pointer; flex: none; }
+.theme-toggle:hover { background: rgb(var(--c-surface-container)); }
+.theme-toggle:focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+
+/* Khoi navy thuong hieu (dai hotline, nut chinh, banner): giu nen toi + chu sang thay vi dao mau */
+html.dark .bg-on-secondary-fixed { background-color: #1e2a44 !important; color: #e8eefc !important; }
+html.dark .bg-on-secondary-fixed.hover\:bg-primary:hover { background-color: #1f6fa8 !important; }
+html.dark .bg-gradient-to-r.text-on-primary { background-image: linear-gradient(to right, #1e2a44, #0b4a73, #004b73) !important; color: #e8eefc !important; }
+html.dark .bg-gradient-to-br.text-on-primary { background-image: linear-gradient(to bottom right, #1e2a44, #0b4a73, #004b73) !important; color: #e8eefc !important; }
+html.dark .bg-gradient-to-r.text-on-primary .text-primary-fixed,
+html.dark .bg-gradient-to-br.text-on-primary .text-primary-fixed { color: #93ccff !important; }
+html.dark .bg-gradient-to-r.text-on-primary .text-on-primary,
+html.dark .bg-gradient-to-br.text-on-primary .text-on-primary { color: #e8eefc !important; }
+html.dark .admin-product-notice .admin-flash:not(.success) { background: #3a2a0e; border-color: #5a4316; color: #ffc777; }
+
+/* Chu mau "fixed" (von la chu sang tren nen navy) nam trong khoi navy / banner: giu sang */
+html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-tertiary-fixed { color: #ffddb8 !important; }
+html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-primary-fixed { color: #93ccff !important; }
+html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-secondary-container { color: #c9d3ee !important; }
+/* Muc dang chon (sidebar admin...): nen primary-container + chu on-primary deu toi -> chu sang */
+html.dark .bg-primary-container.text-on-primary { color: #d6ecff !important; }

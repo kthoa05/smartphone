@@ -164,6 +164,11 @@ Tóm tắt token (đã nhúng vào Tailwind config; file DESIGN.md gốc từ Go
 - Layout khách: header (top-bar hotline + search + giỏ + đăng nhập) → nav danh mục → hero → lưới sản phẩm (sidebar filter trái) → footer.
 - Layout admin: sidebar trái cố định `w-64` + topbar + nội dung; nhóm menu: Tổng quan / Quản lý bán hàng / Khách hàng & Hội viên / Khuyến mãi / Hệ thống.
 
+- **Dark mode (feat 039):** màu Tailwind ở 2 layout khai báo `rgb(var(--c-<tên>) / <alpha-value>)`, giá trị sáng/tối nằm trong
+  `static/css/dark-mode.css` (`:root` / `html.dark`). `static/js/theme.js` + nút `[data-theme-toggle]` (navbar khách, topbar admin)
+  lưu `localStorage atm-theme`; chưa chọn thì theo máy. Thêm màu mới vào Tailwind config thì phải thêm biến `--c-...` cả 2 chế độ;
+  lớp màu cố định (`bg-white`, `text-slate-*`, `bg-[#...]`) cần thêm luật ghi đè trong `dark-mode.css`.
+
 Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang mới thì `th:replace` các fragment này.
 
 ---
