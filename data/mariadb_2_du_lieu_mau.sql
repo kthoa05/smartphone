@@ -24,13 +24,13 @@ INSERT INTO `thuong_hieu` (`id`, `ten_thuong_hieu`, `logo_url`) VALUES
 (8, 'Honor', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189561/smartphone/thuong-hieu/honor.png'),
 (9, 'Anker', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189563/smartphone/thuong-hieu/anker.png');
 
--- danh_muc: 13 dòng
+-- danh_muc: 17 dòng
 INSERT INTO `danh_muc` (`id`, `danh_muc_cha_id`, `ten_danh_muc`, `mo_ta`, `hien_thi`, `ngay_tao`, `ngay_cap_nhat`) VALUES
 (1, NULL, 'Điện thoại', 'Nhóm điện thoại', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (2, 1, 'iPhone', 'iPhone chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(3, 1, 'Samsung Galaxy', 'Samsung Galaxy chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(3, 1, 'Galaxy S', 'Samsung Galaxy S chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (4, 1, 'Xiaomi', 'Xiaomi chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(5, 1, 'OPPO', 'OPPO chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(5, 1, 'OPPO Reno', 'OPPO Reno chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (6, 1, 'vivo', 'vivo chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (7, 1, 'realme', 'realme chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (8, 1, 'Google Pixel', 'Google Pixel chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
@@ -38,7 +38,11 @@ INSERT INTO `danh_muc` (`id`, `danh_muc_cha_id`, `ten_danh_muc`, `mo_ta`, `hien_
 (10, NULL, 'Phụ kiện', 'Nhóm phụ kiện', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (11, 10, 'Sạc & cáp', 'Sạc & cáp chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (12, 10, 'Ốp lưng', 'Ốp lưng chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(13, 10, 'Tai nghe', 'Tai nghe chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00');
+(13, 10, 'Tai nghe', 'Tai nghe chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(14, 1, 'Galaxy Z (máy gập)', 'Điện thoại gập Samsung Galaxy Z chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(15, 1, 'Galaxy A', 'Samsung Galaxy A chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(16, 1, 'Redmi & POCO', 'Redmi và POCO chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(17, 1, 'OPPO Find', 'OPPO Find chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00');
 
 -- tai_khoan (quản trị viên trước vì quan_tri_vien tham chiếu tai_khoan): 2 dòng
 INSERT INTO `tai_khoan` (`id`, `email`, `so_dien_thoai`, `mat_khau_hash`, `ho_ten`, `vai_tro`, `trang_thai`, `da_kich_hoat`, `ly_do_khoa`, `ngay_khoa`, `nguoi_khoa_id`, `ngay_tao`, `ngay_cap_nhat`) VALUES
@@ -297,20 +301,20 @@ INSERT INTO `san_pham` (`id`, `ma_san_pham`, `ten_san_pham`, `thuong_hieu_id`, `
 (8, 'SP008', 'Samsung Galaxy S25+', 2, 3, 'FLAGSHIP', 'DANG_BAN', 0, 0, 'b80a00eee7a33c7dbc063d6c', '2025-01-18 09:00:00', '2026-09-10 19:30:00'),
 (9, 'SP009', 'Samsung Galaxy S25', 2, 3, 'FLAGSHIP', 'DANG_BAN', 4.75, 4, '63308e11cbc8d002039ac26c', '2025-01-19 09:00:00', '2026-09-20 19:30:00'),
 (10, 'SP010', 'Samsung Galaxy S25 FE', 2, 3, 'MID_RANGE', 'DANG_BAN', 4.0, 1, '095ef33ad7999eb89b80f6a8', '2025-09-25 00:00:00', '2026-10-07 19:30:00'),
-(11, 'SP011', 'Samsung Galaxy Z Fold7', 2, 3, 'FLAGSHIP', 'DANG_BAN', 0, 0, 'd81201aa8d705fa48871a103', '2025-01-21 09:00:00', '2026-09-10 19:30:00'),
-(12, 'SP012', 'Samsung Galaxy Z Flip7', 2, 3, 'FLAGSHIP', 'DANG_BAN', 0, 0, '85f6c4d60e7680974e933b5b', '2025-01-22 09:00:00', '2026-10-21 19:30:00'),
-(13, 'SP013', 'Samsung Galaxy A56 5G', 2, 3, 'MID_RANGE', 'DANG_BAN', 5.0, 1, '84d3a42a41c4db72c9d872e1', '2025-01-23 09:00:00', '2026-10-21 19:30:00'),
-(14, 'SP014', 'Samsung Galaxy A36 5G', 2, 3, 'ENTRY_LEVEL', 'DANG_BAN', 3.0, 1, 'defbe8a76a28c255132abfca', '2025-01-24 09:00:00', '2026-10-13 19:30:00'),
-(15, 'SP015', 'Samsung Galaxy A26 5G', 2, 3, 'ENTRY_LEVEL', 'DANG_BAN', 4.5, 2, '12c7e3aee4e063186ba714f2', '2025-01-25 09:00:00', '2026-09-14 19:30:00'),
-(16, 'SP016', 'Samsung Galaxy A17', 2, 3, 'ENTRY_LEVEL', 'DANG_BAN', 0, 0, '1b49ec6c63f098d8a1384f46', '2025-01-26 09:00:00', '2026-10-16 19:30:00'),
+(11, 'SP011', 'Samsung Galaxy Z Fold7', 2, 14, 'FLAGSHIP', 'DANG_BAN', 0, 0, 'd81201aa8d705fa48871a103', '2025-01-21 09:00:00', '2026-09-10 19:30:00'),
+(12, 'SP012', 'Samsung Galaxy Z Flip7', 2, 14, 'FLAGSHIP', 'DANG_BAN', 0, 0, '85f6c4d60e7680974e933b5b', '2025-01-22 09:00:00', '2026-10-21 19:30:00'),
+(13, 'SP013', 'Samsung Galaxy A56 5G', 2, 15, 'MID_RANGE', 'DANG_BAN', 5.0, 1, '84d3a42a41c4db72c9d872e1', '2025-01-23 09:00:00', '2026-10-21 19:30:00'),
+(14, 'SP014', 'Samsung Galaxy A36 5G', 2, 15, 'ENTRY_LEVEL', 'DANG_BAN', 3.0, 1, 'defbe8a76a28c255132abfca', '2025-01-24 09:00:00', '2026-10-13 19:30:00'),
+(15, 'SP015', 'Samsung Galaxy A26 5G', 2, 15, 'ENTRY_LEVEL', 'DANG_BAN', 4.5, 2, '12c7e3aee4e063186ba714f2', '2025-01-25 09:00:00', '2026-09-14 19:30:00'),
+(16, 'SP016', 'Samsung Galaxy A17', 2, 15, 'ENTRY_LEVEL', 'DANG_BAN', 0, 0, '1b49ec6c63f098d8a1384f46', '2025-01-26 09:00:00', '2026-10-16 19:30:00'),
 (17, 'SP017', 'Xiaomi 15 Ultra', 3, 4, 'FLAGSHIP', 'DANG_BAN', 5.0, 1, 'e1432e2f0fec39d23971522f', '2025-01-27 09:00:00', '2026-09-07 19:30:00'),
 (18, 'SP018', 'Xiaomi 15', 3, 4, 'FLAGSHIP', 'DANG_BAN', 5.0, 1, '0dd60d21e1c3c8a3c578759c', '2025-01-28 09:00:00', '2026-10-04 19:30:00'),
 (19, 'SP019', 'Xiaomi 15T Pro', 3, 4, 'MID_RANGE', 'DANG_BAN', 0, 0, '32192a1111d608caa75d5f87', '2025-10-05 00:00:00', '2026-08-30 19:30:00'),
-(20, 'SP020', 'Redmi Note 14 Pro+ 5G', 3, 4, 'MID_RANGE', 'DANG_BAN', 5.0, 1, 'bde4b13d500b4c0798e5cf9b', '2025-01-10 09:00:00', '2026-09-18 19:30:00'),
-(21, 'SP021', 'Redmi Note 14', 3, 4, 'ENTRY_LEVEL', 'DANG_BAN', 5.0, 1, '2cb35496fd9469e64b2c920f', '2025-01-11 09:00:00', '2026-10-10 19:30:00'),
-(22, 'SP022', 'POCO X7 Pro', 3, 4, 'ENTRY_LEVEL', 'DANG_BAN', 5.0, 2, '23becd0bba91c366addc1ba2', '2025-01-12 09:00:00', '2026-10-27 19:30:00'),
-(23, 'SP023', 'Redmi 14C', 3, 4, 'ENTRY_LEVEL', 'DA_AN', 0, 0, '7741cbb734e40d8179077806', '2025-01-13 09:00:00', '2026-10-11 19:30:00'),
-(24, 'SP024', 'OPPO Find X8', 4, 5, 'FLAGSHIP', 'DANG_BAN', 0, 0, 'd56e036138b38e8a3cd236ec', '2025-01-14 09:00:00', '2026-08-29 19:30:00'),
+(20, 'SP020', 'Redmi Note 14 Pro+ 5G', 3, 16, 'MID_RANGE', 'DANG_BAN', 5.0, 1, 'bde4b13d500b4c0798e5cf9b', '2025-01-10 09:00:00', '2026-09-18 19:30:00'),
+(21, 'SP021', 'Redmi Note 14', 3, 16, 'ENTRY_LEVEL', 'DANG_BAN', 5.0, 1, '2cb35496fd9469e64b2c920f', '2025-01-11 09:00:00', '2026-10-10 19:30:00'),
+(22, 'SP022', 'POCO X7 Pro', 3, 16, 'ENTRY_LEVEL', 'DANG_BAN', 5.0, 2, '23becd0bba91c366addc1ba2', '2025-01-12 09:00:00', '2026-10-27 19:30:00'),
+(23, 'SP023', 'Redmi 14C', 3, 16, 'ENTRY_LEVEL', 'DA_AN', 0, 0, '7741cbb734e40d8179077806', '2025-01-13 09:00:00', '2026-10-11 19:30:00'),
+(24, 'SP024', 'OPPO Find X8', 4, 17, 'FLAGSHIP', 'DANG_BAN', 0, 0, 'd56e036138b38e8a3cd236ec', '2025-01-14 09:00:00', '2026-08-29 19:30:00'),
 (25, 'SP025', 'OPPO Reno14 5G', 4, 5, 'MID_RANGE', 'DANG_BAN', 4.5, 2, 'd87633cbec997ec1e159ed04', '2025-01-15 09:00:00', '2026-09-01 19:30:00'),
 (26, 'SP026', 'OPPO Reno14 F 5G', 4, 5, 'MID_RANGE', 'DANG_BAN', 4.0, 2, '9665a2c5a08c361194bcf2d1', '2025-01-16 09:00:00', '2026-10-20 19:30:00'),
 (27, 'SP027', 'vivo X200 FE', 5, 6, 'MID_RANGE', 'DANG_BAN', 5.0, 1, '4fc5cd34d02a57083fb31458', '2025-01-17 09:00:00', '2026-09-14 19:30:00'),

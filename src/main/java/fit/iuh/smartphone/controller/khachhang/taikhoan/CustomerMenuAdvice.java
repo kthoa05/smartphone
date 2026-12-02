@@ -20,6 +20,5 @@ public class CustomerMenuAdvice {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if (path.equals("/admin") || path.startsWith("/admin/")) return;
         model.addAttribute("menuDanhMucs", customerMenuService.danhMucs());
-        model.addAttribute("menuThuongHieus", customerMenuService.thuongHieus());
     }
 }
