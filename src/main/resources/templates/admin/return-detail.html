@@ -86,7 +86,7 @@
                     </div>
                     <div
                             class="font-display font-extrabold text-[24px] text-primary tabular-nums"
-                            th:text="${#numbers.formatDecimal(tienHoanHienThi, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
+                            th:text="${#numbers.formatDecimal(yc.soTienHoan != null ? yc.soTienHoan : v.soTienHoanDuKien(), 1, 'POINT', 0, 'COMMA')} + ' ₫'">
                         0₫
                     </div>
                 </div>
