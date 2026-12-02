@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -128,72 +129,133 @@ public class CatalogService {
     private record SpKhop(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin, long tongTon, BigDecimal giamMax) {
     }
 
+    /** Bước 1: sản phẩm khách được thấy + toàn bộ phiên bản đang bán (gom theo id sản phẩm). */
+    private record DuLieuDangBan(List<SanPham> sanPhams, Map<Long, List<PhienBanSanPham>> pbTheoSp) {
+    }
+
+    /** Bước 2: điều kiện lọc đã chuẩn hóa để so sánh (từ khóa / tên hãng bỏ dấu, giá "15" triệu -> 15.000.000đ). */
+    private record DieuKienLoc(List<String> tuKhoa, Set<String> hang, Set<String> phanLoai, Integer dm,
+                               BigDecimal giaTu, BigDecimal giaDen, String ram, String rom,
+                               boolean conHang, boolean giamGia) {
+
+        static DieuKienLoc tu(LocSanPhamForm loc) {
+            return new DieuKienLoc(
+                    tachTuKhoa(loc.getKeyword()),
+                    loc.getBrand().stream().map(CatalogService::boDau).collect(Collectors.toSet()),
+                    loc.getPhanLoai().stream().map(String::toUpperCase).collect(Collectors.toSet()),
+                    loc.getDm(),
+                    trieuRaDong(loc.getGiaTu()),
+                    trieuRaDong(loc.getGiaDen()),
+                    loc.getRam(),
+                    loc.getRom(),
+                    loc.isConHang(),
+                    loc.isGiamGia());
+        }
+
+        /** Có điều kiện nào thuộc phiên bản (giá / RAM / ROM / còn hàng / giảm giá) không. */
+        boolean locTheoPhienBan() {
+            return giaTu != null || giaDen != null || !ram.isEmpty() || !rom.isEmpty() || conHang || giamGia;
+        }
+    }
+
+    /**
+     * Tìm kiếm + lọc + sắp xếp + phân trang cho trang danh sách sản phẩm. Mỗi bước là một hàm riêng bên dưới.
+     * Lưu ý: số liệu sidebar (bước 6) đếm trên TOÀN BỘ sản phẩm đang bán, không phụ thuộc điều kiện đang lọc.
+     */
     @Transactional(readOnly = true)
     public KetQuaLoc timKiem(LocSanPhamForm loc, int size) {
-        var sanPhams = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN);
+        var duLieu = taiSanPhamDangBan();                     // 1. tải sản phẩm + phiên bản đang bán
+        var dieuKien = DieuKienLoc.tu(loc);                   // 2. chuẩn hóa điều kiện lọc
+        var khop = locSanPham(duLieu, dieuKien);              // 3. lọc từng sản phẩm
+        khop.sort(boSoSanh(loc.getSort()));                   // 4. sắp xếp
+        var trang = phanTrang(khop, loc.getPage(), size);     // 5. cắt trang + ghép ảnh MongoDB
+        return new KetQuaLoc(trang,                           // 6. số liệu cho sidebar
+                demTheoHang(duLieu.sanPhams()),
+                demTheoPhanLoai(duLieu.sanPhams()),
+                cacMucDungLuong(duLieu, PhienBanSanPham::getRam),
+                cacMucDungLuong(duLieu, PhienBanSanPham::getDungLuong),
+                tenDanhMuc(loc.getDm()));
+    }
+
+    /**
+     * Bước 1. Sản phẩm phải: đang bán, danh mục (và mọi danh mục cha) đang hiển thị, có ít nhất 1 phiên bản đang bán.
+     * pbTheoSp giữ toàn bộ phiên bản đang bán (dùng lại ở bước 3 và để liệt kê RAM/ROM ở bước 6).
+     */
+    private DuLieuDangBan taiSanPhamDangBan() {
         var pbTheoSp = phienBanSanPhamRepository
                 .findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
-        // Sản phẩm phải được mở bán, danh mục (và tất cả cha) đang hiển thị,
-        // đồng thời phải có ít nhất một phiên bản đang bán.
-        sanPhams = sanPhams.stream()
+        var sanPhams = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
                 .filter(sp -> pbTheoSp.containsKey(sp.getId()))
                 .toList();
+        return new DuLieuDangBan(sanPhams, pbTheoSp);
+    }
 
-        // ---- Điều kiện ----
-        var tuKhoa = tachTuKhoa(loc.getKeyword());
-        var giaTu = trieuRaDong(loc.getGiaTu());
-        var giaDen = trieuRaDong(loc.getGiaDen());
-        var hangChon = loc.getBrand().stream().map(CatalogService::boDau).collect(Collectors.toSet());
-        var phanLoaiChon = loc.getPhanLoai().stream().map(String::toUpperCase).collect(Collectors.toSet());
-        var ram = loc.getRam();
-        var rom = loc.getRom();
-        boolean locBienThe = giaTu != null || giaDen != null || !ram.isEmpty() || !rom.isEmpty()
-                || loc.isConHang() || loc.isGiamGia();
-
+    /**
+     * Bước 3. Mỗi sản phẩm qua 3 tầng lọc:
+     * (a) cấp sản phẩm: hãng / phân khúc / danh mục;
+     * (b) cấp phiên bản: giá, RAM, ROM, còn hàng, giảm giá phải đúng trên CÙNG 1 phiên bản;
+     * (c) từ khóa.
+     */
+    private List<SpKhop> locSanPham(DuLieuDangBan duLieu, DieuKienLoc dk) {
         var khop = new ArrayList<SpKhop>();
-        for (var sp : sanPhams) {
-            // -- lọc cấp sản phẩm --
-            if (!hangChon.isEmpty() && !hangChon.contains(boDau(sp.getThuongHieu().getTenThuongHieu()))) continue;
-            if (!phanLoaiChon.isEmpty()
-                    && (sp.getPhanLoai() == null || !phanLoaiChon.contains(sp.getPhanLoai().name()))) continue;
-            if (loc.getDm() != null && !thuocDanhMuc(sp.getDanhMuc(), loc.getDm())) continue;
-
-            // -- lọc cấp phiên bản (giá / RAM / ROM / còn hàng / giảm giá phải cùng 1 phiên bản) --
-            var pbs = pbTheoSp.getOrDefault(sp.getId(), List.of()).stream()
-                    .filter(pb -> giaTu == null || pb.getGiaBan().compareTo(giaTu) >= 0)
-                    .filter(pb -> giaDen == null || pb.getGiaBan().compareTo(giaDen) <= 0)
-                    .filter(pb -> ram.isEmpty() || ram.equalsIgnoreCase(pb.getRam()))
-                    .filter(pb -> rom.isEmpty() || rom.equalsIgnoreCase(pb.getDungLuong()))
-                    .filter(pb -> !loc.isConHang() || pb.getSoLuongTon() > 0)
-                    .filter(pb -> !loc.isGiamGia() || pb.getGiaGiam() != null)
-                    .toList();
-            if (locBienThe && pbs.isEmpty()) continue;
-
-            // -- tìm từ khóa (không dấu, tất cả từ khóa đều phải xuất hiện) --
-            if (!tuKhoa.isEmpty()) {
-                var sb = new StringBuilder();
-                sb.append(sp.getTenSanPham()).append(' ').append(sp.getMaSanPham()).append(' ')
-                        .append(sp.getThuongHieu().getTenThuongHieu()).append(' ')
-                        .append(sp.getDanhMuc().getTenDanhMuc());
-                for (var pb : pbs) {
-                    sb.append(' ').append(pb.getRam()).append(' ').append(pb.getDungLuong())
-                            .append(' ').append(pb.getMauSac());
-                }
-                var kho = boDau(sb.toString());
-                if (!tuKhoa.stream().allMatch(kho::contains)) continue;
-            }
+        for (var sp : duLieu.sanPhams()) {
+            if (!khopCapSanPham(sp, dk)) continue;
+            var pbs = locPhienBan(duLieu.pbTheoSp().getOrDefault(sp.getId(), List.of()), dk);
+            if (dk.locTheoPhienBan() && pbs.isEmpty()) continue;
+            if (!khopTuKhoa(sp, pbs, dk.tuKhoa())) continue;
             khop.add(tinhKhop(sp, pbs));
         }
+        return khop;
+    }
 
-        // ---- Sắp xếp ----
-        khop.sort(boSoSanh(loc.getSort()));
+    /** Bước 3a. Lọc theo hãng (so sánh không dấu), phân khúc, danh mục (danh mục cha gồm cả danh mục con). */
+    private static boolean khopCapSanPham(SanPham sp, DieuKienLoc dk) {
+        if (!dk.hang().isEmpty() && !dk.hang().contains(boDau(sp.getThuongHieu().getTenThuongHieu()))) return false;
+        if (!dk.phanLoai().isEmpty()
+                && (sp.getPhanLoai() == null || !dk.phanLoai().contains(sp.getPhanLoai().name()))) return false;
+        return dk.dm() == null || thuocDanhMuc(sp.getDanhMuc(), dk.dm());
+    }
 
-        // ---- Phân trang ----
+    /** Bước 3b. Giữ các phiên bản thỏa MỌI điều kiện cấp phiên bản; giá so với giá bán (đã trừ giá giảm). */
+    private static List<PhienBanSanPham> locPhienBan(List<PhienBanSanPham> pbs, DieuKienLoc dk) {
+        return pbs.stream()
+                .filter(pb -> dk.giaTu() == null || pb.getGiaBan().compareTo(dk.giaTu()) >= 0)
+                .filter(pb -> dk.giaDen() == null || pb.getGiaBan().compareTo(dk.giaDen()) <= 0)
+                .filter(pb -> dk.ram().isEmpty() || dk.ram().equalsIgnoreCase(pb.getRam()))
+                .filter(pb -> dk.rom().isEmpty() || dk.rom().equalsIgnoreCase(pb.getDungLuong()))
+                .filter(pb -> !dk.conHang() || pb.getSoLuongTon() > 0)
+                .filter(pb -> !dk.giamGia() || pb.getGiaGiam() != null)
+                .toList();
+    }
+
+    /**
+     * Bước 3c. Ghép tên, mã, hãng, danh mục và RAM / ROM / màu của các phiên bản khớp thành 1 chuỗi không dấu;
+     * mọi từ khóa đều phải xuất hiện trong chuỗi đó.
+     */
+    private static boolean khopTuKhoa(SanPham sp, List<PhienBanSanPham> pbs, List<String> tuKhoa) {
+        if (tuKhoa.isEmpty()) return true;
+        var sb = new StringBuilder();
+        sb.append(sp.getTenSanPham()).append(' ').append(sp.getMaSanPham()).append(' ')
+                .append(sp.getThuongHieu().getTenThuongHieu()).append(' ')
+                .append(sp.getDanhMuc().getTenDanhMuc());
+        for (var pb : pbs) {
+            sb.append(' ').append(pb.getRam()).append(' ').append(pb.getDungLuong())
+                    .append(' ').append(pb.getMauSac());
+        }
+        var kho = boDau(sb.toString());
+        return tuKhoa.stream().allMatch(kho::contains);
+    }
+
+    /**
+     * Bước 5. Cắt đúng trang cần hiện (trang vượt quá thì về trang cuối), rồi mới lấy ảnh MongoDB cho các sản phẩm
+     * của trang đó trong 1 truy vấn (tránh truy vấn cho mọi sản phẩm / mỗi sản phẩm 1 lần).
+     */
+    private Page<SanPhamCardView> phanTrang(List<SpKhop> khop, int trangYeuCau, int size) {
         int tong = khop.size();
         int tongTrang = (int) Math.ceil(tong / (double) size);
-        int trangHienTai = Math.min(Math.max(loc.getPage(), 0), Math.max(tongTrang - 1, 0));
+        int trangHienTai = Math.min(Math.max(trangYeuCau, 0), Math.max(tongTrang - 1, 0));
         var cacTrang = khop.subList(Math.min(trangHienTai * size, tong), Math.min((trangHienTai + 1) * size, tong));
 
         var ids = cacTrang.stream().map(k -> k.sp().getId()).toList();
@@ -205,37 +267,48 @@ public class CatalogService {
         var cards = cacTrang.stream()
                 .map(k -> toCard(k.sp(), k.giaMin(), k.giaBanMin(), anhMap.get(k.sp().getId()), k.tongTon()))
                 .toList();
-        Page<SanPhamCardView> trang = new PageImpl<>(cards, PageRequest.of(trangHienTai, size), tong);
+        return new PageImpl<>(cards, PageRequest.of(trangHienTai, size), tong);
+    }
 
-        // ---- Lựa chọn cho sidebar (đếm trên toàn bộ sản phẩm đang bán) ----
-        // Lấy HÃNG từ bảng thuong_hieu, không phải chỉ từ hãng có sản phẩm.
-        // Hãng mới tạo chưa có sản phẩm vẫn hiện ra với số lượng = 0.
+    /**
+     * Bước 6. Danh sách hãng lấy từ bảng thuong_hieu (hãng mới chưa có sản phẩm vẫn hiện, số lượng = 0),
+     * bỏ các hãng chỉ còn sản phẩm bị ẩn (vd Anker khi ẩn danh mục Phụ kiện).
+     */
+    private List<MucDem> demTheoHang(List<SanPham> sanPhams) {
         var demHang = sanPhams.stream()
                 .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), Collectors.counting()));
-        var hangAn = hangBiAn(); // hãng chỉ còn sản phẩm bị ẩn (vd Anker khi ẩn danh mục Phụ kiện)
-        var hang = thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
+        var hangAn = hangBiAn();
+        return thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
                 .filter(h -> !hangAn.contains(h.getTenThuongHieu()))
                 .map(h -> new MucDem(h.getTenThuongHieu(), h.getTenThuongHieu(),
                         demHang.getOrDefault(h.getTenThuongHieu(), 0L)))
                 .toList();
+    }
 
-        var demPhanLoai = sanPhams.stream().filter(sp -> sp.getPhanLoai() != null)
+    /** Bước 6. Số sản phẩm theo từng phân khúc (đủ 3 phân khúc, kể cả phân khúc 0 sản phẩm). */
+    private static List<MucDem> demTheoPhanLoai(List<SanPham> sanPhams) {
+        var dem = sanPhams.stream().filter(sp -> sp.getPhanLoai() != null)
                 .collect(Collectors.groupingBy(SanPham::getPhanLoai, Collectors.counting()));
-        var phanLoai = new ArrayList<MucDem>();
+        var kq = new ArrayList<MucDem>();
         for (var pl : PhanLoaiSanPham.values()) {
-            phanLoai.add(new MucDem(pl.name(), nhanPhanLoai(pl), demPhanLoai.getOrDefault(pl, 0L)));
+            kq.add(new MucDem(pl.name(), nhanPhanLoai(pl), dem.getOrDefault(pl, 0L)));
         }
+        return kq;
+    }
 
-        var tatCaPb = pbTheoSp.values().stream().flatMap(List::stream).toList();
-        var rams = tatCaPb.stream().map(PhienBanSanPham::getRam).filter(x -> x != null && !x.isBlank())
-                .distinct().sorted(Comparator.comparingLong(CatalogService::dungLuongRaMB)).toList();
-        var roms = tatCaPb.stream().map(PhienBanSanPham::getDungLuong).filter(x -> x != null && !x.isBlank())
-                .distinct().sorted(Comparator.comparingLong(CatalogService::dungLuongRaMB)).toList();
+    /** Bước 6. Các mức RAM hoặc ROM đang có, không trùng, sắp tăng dần theo dung lượng thật (8GB < 12GB < 1TB). */
+    private static List<String> cacMucDungLuong(DuLieuDangBan duLieu, Function<PhienBanSanPham, String> layGiaTri) {
+        return duLieu.pbTheoSp().values().stream().flatMap(List::stream)
+                .map(layGiaTri)
+                .filter(x -> x != null && !x.isBlank())
+                .distinct()
+                .sorted(Comparator.comparingLong(CatalogService::dungLuongRaMB))
+                .toList();
+    }
 
-        String tenDanhMuc = loc.getDm() == null ? null
-                : danhMucRepository.findById(loc.getDm()).map(DanhMuc::getTenDanhMuc).orElse(null);
-
-        return new KetQuaLoc(trang, hang, phanLoai, rams, roms, tenDanhMuc);
+    /** Bước 6. Tên danh mục đang lọc, để hiện trên chip "Danh mục: ...". */
+    private String tenDanhMuc(Integer dm) {
+        return dm == null ? null : danhMucRepository.findById(dm).map(DanhMuc::getTenDanhMuc).orElse(null);
     }
 
     private static final Set<String> HANG_AN_THU_CONG = Set.of("anker");
