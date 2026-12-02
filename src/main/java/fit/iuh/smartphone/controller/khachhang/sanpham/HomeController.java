@@ -27,7 +27,11 @@ public class HomeController {
     private final GoiYSanPhamService goiYSanPhamService;
     private final GoiYProperties goiYProps;
 
-    // BindingResult nhận lỗi bind (vd page=abc) để không bị 400; field lỗi giữ giá trị mặc định.
+    /**
+     * BindingResult phải đứng NGAY SAU @ModelAttribute: Spring ghi lỗi gắn dữ liệu (vd page=abc, dm=xyz, conHang=maybe)
+     * vào đây thay vì trả 400; trường lỗi giữ giá trị mặc định nên trang vẫn hiện. Không đọc trong thân hàm là bình thường,
+     * chỉ cần khai báo — đừng xóa vì IDE báo "unused".
+     */
     @GetMapping("/")
     public String home(@ModelAttribute("boLoc") LocSanPhamForm loc, BindingResult br,
                        @AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {

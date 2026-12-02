@@ -2,7 +2,6 @@ package fit.iuh.smartphone.service.khachhang.sanpham;
 
 import fit.iuh.smartphone.dto.khachhang.sanpham.KetQuaLoc;
 import fit.iuh.smartphone.dto.khachhang.sanpham.LocSanPhamForm;
-import fit.iuh.smartphone.dto.khachhang.sanpham.MucDem;
 import fit.iuh.smartphone.dto.khachhang.sanpham.SanPhamCardView;
 import fit.iuh.smartphone.entity.sanpham.DanhMuc;
 import fit.iuh.smartphone.entity.sanpham.PhanLoaiSanPham;
@@ -129,8 +128,12 @@ public class CatalogService {
     private record SpKhop(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin, long tongTon, BigDecimal giamMax) {
     }
 
-    /** Bước 1: sản phẩm khách được thấy + toàn bộ phiên bản đang bán (gom theo id sản phẩm). */
-    private record DuLieuDangBan(List<SanPham> sanPhams, Map<Long, List<PhienBanSanPham>> pbTheoSp) {
+    /**
+     * Bước 1: sản phẩm khách được thấy + toàn bộ phiên bản đang bán (gom theo id sản phẩm)
+     * + tên các hãng có sản phẩm đang bán trong danh mục đang hiện (dùng ở bước 6 để biết hãng nào bị ẩn).
+     */
+    private record DuLieuDangBan(List<SanPham> sanPhams, Map<Long, List<PhienBanSanPham>> pbTheoSp,
+                                 Set<String> hangDangHienThi) {
     }
 
     /** Bước 2: điều kiện lọc đã chuẩn hóa để so sánh (từ khóa / tên hãng bỏ dấu, giá "15" triệu -> 15.000.000đ). */
@@ -160,7 +163,7 @@ public class CatalogService {
 
     /**
      * Tìm kiếm + lọc + sắp xếp + phân trang cho trang danh sách sản phẩm. Mỗi bước là một hàm riêng bên dưới.
-     * Lưu ý: số liệu sidebar (bước 6) đếm trên TOÀN BỘ sản phẩm đang bán, không phụ thuộc điều kiện đang lọc.
+     * Lưu ý: lựa chọn cho bộ lọc (bước 6) lấy trên TOÀN BỘ sản phẩm đang bán, không phụ thuộc điều kiện đang lọc.
      */
     @Transactional(readOnly = true)
     public KetQuaLoc timKiem(LocSanPhamForm loc, int size) {
@@ -169,9 +172,8 @@ public class CatalogService {
         var khop = locSanPham(duLieu, dieuKien);              // 3. lọc từng sản phẩm
         khop.sort(boSoSanh(loc.getSort()));                   // 4. sắp xếp
         var trang = phanTrang(khop, loc.getPage(), size);     // 5. cắt trang + ghép ảnh MongoDB
-        return new KetQuaLoc(trang,                           // 6. số liệu cho sidebar
-                demTheoHang(duLieu.sanPhams()),
-                demTheoPhanLoai(duLieu.sanPhams()),
+        return new KetQuaLoc(trang,                           // 6. lựa chọn cho bộ lọc
+                danhSachHang(duLieu),
                 cacMucDungLuong(duLieu, PhienBanSanPham::getRam),
                 cacMucDungLuong(duLieu, PhienBanSanPham::getDungLuong),
                 tenDanhMuc(loc.getDm()));
@@ -185,11 +187,16 @@ public class CatalogService {
         var pbTheoSp = phienBanSanPhamRepository
                 .findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
-        var sanPhams = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
+        var trongDanhMucHienThi = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
+                .toList();
+        var sanPhams = trongDanhMucHienThi.stream()
                 .filter(sp -> pbTheoSp.containsKey(sp.getId()))
                 .toList();
-        return new DuLieuDangBan(sanPhams, pbTheoSp);
+        var hangDangHienThi = trongDanhMucHienThi.stream()
+                .map(CatalogService::tenHang)
+                .collect(Collectors.toSet());
+        return new DuLieuDangBan(sanPhams, pbTheoSp, hangDangHienThi);
     }
 
     /**
@@ -271,29 +278,16 @@ public class CatalogService {
     }
 
     /**
-     * Bước 6. Danh sách hãng lấy từ bảng thuong_hieu (hãng mới chưa có sản phẩm vẫn hiện, số lượng = 0),
+     * Bước 6. Tên hãng cho bộ lọc, lấy từ bảng thuong_hieu (hãng mới chưa có sản phẩm vẫn hiện),
      * bỏ các hãng chỉ còn sản phẩm bị ẩn (vd Anker khi ẩn danh mục Phụ kiện).
      */
-    private List<MucDem> demTheoHang(List<SanPham> sanPhams) {
-        var demHang = sanPhams.stream()
-                .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), Collectors.counting()));
-        var hangAn = hangBiAn();
-        return thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
-                .filter(h -> !hangAn.contains(h.getTenThuongHieu()))
-                .map(h -> new MucDem(h.getTenThuongHieu(), h.getTenThuongHieu(),
-                        demHang.getOrDefault(h.getTenThuongHieu(), 0L)))
+    private List<String> danhSachHang(DuLieuDangBan duLieu) {
+        var tatCaHang = thuongHieuRepository.findAllByOrderByTenThuongHieuAsc();
+        var hangAn = hangBiAn(duLieu.hangDangHienThi(), tatCaHang);
+        return tatCaHang.stream()
+                .map(ThuongHieu::getTenThuongHieu)
+                .filter(ten -> !hangAn.contains(ten))
                 .toList();
-    }
-
-    /** Bước 6. Số sản phẩm theo từng phân khúc (đủ 3 phân khúc, kể cả phân khúc 0 sản phẩm). */
-    private static List<MucDem> demTheoPhanLoai(List<SanPham> sanPhams) {
-        var dem = sanPhams.stream().filter(sp -> sp.getPhanLoai() != null)
-                .collect(Collectors.groupingBy(SanPham::getPhanLoai, Collectors.counting()));
-        var kq = new ArrayList<MucDem>();
-        for (var pl : PhanLoaiSanPham.values()) {
-            kq.add(new MucDem(pl.name(), nhanPhanLoai(pl), dem.getOrDefault(pl, 0L)));
-        }
-        return kq;
     }
 
     /** Bước 6. Các mức RAM hoặc ROM đang có, không trùng, sắp tăng dần theo dung lượng thật (8GB < 12GB < 1TB). */
@@ -318,18 +312,13 @@ public class CatalogService {
      *  - hãng CÓ sản phẩm nhưng không còn sản phẩm nào hiện ra (ngừng bán hoặc danh mục bị ẩn), và
      *  - hãng nằm trong HANG_AN_THU_CONG (vd Anker).
      * Hãng mới chưa có sản phẩm nào vẫn hiện (không nằm trong tập này).
+     * Dùng lại dữ liệu đã tải ở bước 1 (hangDangHienThi) và danh sách hãng của bước 6; chỉ thêm 1 truy vấn lấy tên hãng.
      */
-    @Transactional(readOnly = true)
-    public Set<String> hangBiAn() {
-        var hienRa = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN).stream()
-                .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
-                .map(CatalogService::tenHang)
-                .collect(Collectors.toSet());
-        var an = sanPhamRepository.findAll().stream()
-                .map(CatalogService::tenHang)
-                .filter(ten -> !ten.isEmpty() && !hienRa.contains(ten))
+    private Set<String> hangBiAn(Set<String> hangDangHienThi, List<ThuongHieu> tatCaHang) {
+        var an = sanPhamRepository.timTenHangCoSanPham().stream()
+                .filter(ten -> ten != null && !ten.isEmpty() && !hangDangHienThi.contains(ten))
                 .collect(Collectors.toCollection(HashSet::new));
-        thuongHieuRepository.findAll().stream()
+        tatCaHang.stream()
                 .map(ThuongHieu::getTenThuongHieu)
                 .filter(ten -> ten != null && HANG_AN_THU_CONG.contains(ten.trim().toLowerCase(Locale.ROOT)))
                 .forEach(an::add);

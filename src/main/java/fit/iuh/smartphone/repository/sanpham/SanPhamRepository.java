@@ -41,6 +41,11 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
     int tinhLaiDiemDanhGia(@Param("ids") Collection<Long> sanPhamIds);
     @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
     List<SanPham> findAllByTrangThai(TrangThaiSanPham trangThai);
+
+    /** Tên các hãng có ít nhất 1 sản phẩm (mọi trạng thái). Chỉ lấy tên, không tải cả bảng san_pham. */
+    @Query("SELECT DISTINCT sp.thuongHieu.tenThuongHieu FROM SanPham sp")
+    List<String> timTenHangCoSanPham();
+
     boolean existsByDanhMucId(Integer id);
     boolean existsByThuongHieuId(Integer id);
     boolean existsByMaSanPhamAndIdNot(String ma, Long id);

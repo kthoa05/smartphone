@@ -60,8 +60,8 @@ class CatalogServiceCustomerVisibilityTest {
         var result = catalog.timKiem(loc, 12);
         assertEquals(1, result.trang().getTotalElements());
         assertEquals("Điện thoại", result.trang().getContent().get(0).tenDanhMuc());
-        assertEquals(2, result.hang().size());
-        assertEquals(0, result.hang().get(1).soLuong());
+        // Hãng mới chưa có sản phẩm vẫn có trong bộ lọc
+        assertEquals(List.of("Apple", "Hãng mới"), result.hang());
     }
 
     private static DanhMuc dm(int id, String ten, boolean visible, DanhMuc parent) {

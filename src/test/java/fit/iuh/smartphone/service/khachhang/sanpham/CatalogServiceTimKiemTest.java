@@ -2,7 +2,6 @@ package fit.iuh.smartphone.service.khachhang.sanpham;
 
 import fit.iuh.smartphone.dto.khachhang.sanpham.KetQuaLoc;
 import fit.iuh.smartphone.dto.khachhang.sanpham.LocSanPhamForm;
-import fit.iuh.smartphone.dto.khachhang.sanpham.MucDem;
 import fit.iuh.smartphone.dto.khachhang.sanpham.SanPhamCardView;
 import fit.iuh.smartphone.entity.sanpham.DanhMuc;
 import fit.iuh.smartphone.entity.sanpham.PhanLoaiSanPham;
@@ -87,11 +86,10 @@ class CatalogServiceTimKiemTest {
                 pb(41, sp4, null, null, "1", null, 50, "Trong suốt"));
 
         when(sanPhamRepo.findAllByTrangThai(TrangThaiSanPham.DANG_BAN)).thenReturn(List.of(sp1, sp2, sp3, sp4, sp5));
-        when(sanPhamRepo.findAll()).thenReturn(List.of(sp1, sp2, sp3, sp4, sp5));
+        when(sanPhamRepo.timTenHangCoSanPham()).thenReturn(List.of("Apple", "Samsung"));
         when(phienBanRepo.findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN)).thenReturn(pbs);
         when(noiDungRepo.findBySanPhamIdIn(any())).thenReturn(List.of());
         when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(apple, samsung));
-        when(thuongHieuRepo.findAll()).thenReturn(List.of(apple, samsung));
         when(danhMucRepo.findById(3)).thenReturn(Optional.of(galaxyS));
     }
 
@@ -215,18 +213,31 @@ class CatalogServiceTimKiemTest {
     }
 
     @Test
-    @DisplayName("Sidebar: đếm theo hãng / phân khúc trên toàn bộ sản phẩm hiện ra; RAM, ROM sắp tăng dần")
-    void soLieuSidebar() {
+    @DisplayName("Lựa chọn cho bộ lọc lấy trên toàn bộ sản phẩm (không phụ thuộc hãng đang chọn); RAM, ROM sắp tăng dần")
+    void luaChonBoLoc() {
         var loc = new LocSanPhamForm();
         loc.setBrand(new ArrayList<>(List.of("Apple")));
         var kq = timKiem(loc);
 
-        assertEquals(List.of(new MucDem("Apple", "Apple", 1), new MucDem("Samsung", "Samsung", 2)), kq.hang());
-        assertEquals(3, kq.phanLoai().size());
-        assertTrue(kq.phanLoai().contains(new MucDem("FLAGSHIP", CatalogService.nhanPhanLoai(PhanLoaiSanPham.FLAGSHIP), 2)));
-        assertTrue(kq.phanLoai().contains(new MucDem("ENTRY_LEVEL", CatalogService.nhanPhanLoai(PhanLoaiSanPham.ENTRY_LEVEL), 0)));
+        assertEquals(List.of("Apple", "Samsung"), kq.hang());
         assertEquals(List.of("8GB", "12GB"), kq.rams());
         assertEquals(List.of("128GB", "256GB", "512GB"), kq.roms());
+    }
+
+    @Test
+    @DisplayName("Sidebar hãng: ẩn hãng chỉ còn sản phẩm bị ẩn và hãng trong danh sách ẩn thủ công; hãng mới chưa có sản phẩm vẫn hiện")
+    void hangBiAnTrongSidebar() {
+        var apple = hang(1, "Apple");
+        var samsung = hang(2, "Samsung");
+        var xiaomi = hang(3, "Xiaomi");      // có sản phẩm nhưng không còn sản phẩm nào đang bán / hiện ra
+        var anker = hang(9, "Anker");        // nằm trong HANG_AN_THU_CONG
+        var hangMoi = hang(10, "Hãng mới");  // chưa có sản phẩm nào
+        when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(anker, apple, hangMoi, samsung, xiaomi));
+        when(sanPhamRepo.timTenHangCoSanPham()).thenReturn(List.of("Apple", "Samsung", "Xiaomi", "Anker"));
+
+        var kq = timKiem(new LocSanPhamForm());
+
+        assertEquals(List.of("Apple", "Hãng mới", "Samsung"), kq.hang());
     }
 
     // ===================== HELPERS =====================
