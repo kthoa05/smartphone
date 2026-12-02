@@ -35,10 +35,10 @@ INSERT INTO `danh_muc` (`id`, `danh_muc_cha_id`, `ten_danh_muc`, `mo_ta`, `hien_
 (7, 1, 'realme', 'realme chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (8, 1, 'Google Pixel', 'Google Pixel chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
 (9, 1, 'Honor', 'Honor chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(10, NULL, 'Phụ kiện', 'Nhóm phụ kiện', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(11, 10, 'Sạc & cáp', 'Sạc & cáp chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(12, 10, 'Ốp lưng', 'Ốp lưng chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
-(13, 10, 'Tai nghe', 'Tai nghe chính hãng', 1, '2025-01-06 09:00:00', '2025-01-06 09:00:00');
+(10, NULL, 'Phụ kiện', 'Nhóm phụ kiện', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(11, 10, 'Sạc & cáp', 'Sạc & cáp chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(12, 10, 'Ốp lưng', 'Ốp lưng chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00'),
+(13, 10, 'Tai nghe', 'Tai nghe chính hãng', 0, '2025-01-06 09:00:00', '2025-01-06 09:00:00');
 
 -- tai_khoan (quản trị viên trước vì quan_tri_vien tham chiếu tai_khoan): 2 dòng
 INSERT INTO `tai_khoan` (`id`, `email`, `so_dien_thoai`, `mat_khau_hash`, `ho_ten`, `vai_tro`, `trang_thai`, `da_kich_hoat`, `ly_do_khoa`, `ngay_khoa`, `nguoi_khoa_id`, `ngay_tao`, `ngay_cap_nhat`) VALUES
@@ -326,15 +326,15 @@ INSERT INTO `san_pham` (`id`, `ma_san_pham`, `ten_san_pham`, `thuong_hieu_id`, `
 (37, 'SP037', 'Honor Magic7 Pro', 8, 9, 'FLAGSHIP', 'DANG_BAN', 0, 0, '754c7cfba111b3a1c2f9a0fb', '2025-01-27 09:00:00', '2026-10-26 19:30:00'),
 (38, 'SP038', 'Honor 400 5G', 8, 9, 'MID_RANGE', 'DANG_BAN', 4.0, 1, '7219f5042daf79d17a43c4d1', '2025-01-28 09:00:00', '2026-09-30 19:30:00'),
 (39, 'SP039', 'Honor X9c 5G', 8, 9, 'ENTRY_LEVEL', 'NHAP', 0, 0, 'f6c3fba887a25745cc741e80', '2025-01-29 09:00:00', '2026-08-31 19:30:00'),
-(40, 'SP040', 'Củ sạc nhanh Anker Nano 30W USB-C', 9, 11, NULL, 'DANG_BAN', 4.0, 2, 'f69339e6a1f5d61ef6d6bea7', '2025-01-10 09:00:00', '2026-10-01 19:30:00'),
-(41, 'SP041', 'Cáp Anker USB-C to USB-C 100W 1.8m', 9, 11, NULL, 'DANG_BAN', 5.0, 1, 'f9e7b8992a74e9bdd18c159b', '2025-01-11 09:00:00', '2026-08-31 19:30:00'),
-(42, 'SP042', 'Sạc dự phòng Anker 10000mAh 22.5W', 9, 11, NULL, 'DANG_BAN', 4.67, 3, '665ec1d0da1af97edebb6cec', '2025-01-12 09:00:00', '2026-09-21 19:30:00'),
-(43, 'SP043', 'Củ sạc nhanh Samsung 45W', 2, 11, NULL, 'DANG_BAN', 5.0, 2, 'cbe968ca008af0232eac8669', '2025-01-13 09:00:00', '2026-10-01 19:30:00'),
-(44, 'SP044', 'Ốp lưng Silicone MagSafe cho iPhone 17', 1, 12, NULL, 'DANG_BAN', 4.67, 3, '00455fafd1f879d221e56c32', '2025-01-14 09:00:00', '2026-10-23 19:30:00'),
-(45, 'SP045', 'Ốp lưng Clear Case cho Galaxy S25 Ultra', 2, 12, NULL, 'DANG_BAN', 4.75, 4, '851300a21706b2f54adbdec7', '2025-01-15 09:00:00', '2026-10-05 19:30:00'),
-(46, 'SP046', 'Tai nghe AirPods Pro 3', 1, 13, NULL, 'DANG_BAN', 0, 0, '44007081fb3319a270a2f697', '2025-01-16 09:00:00', '2026-10-19 19:30:00'),
-(47, 'SP047', 'Tai nghe Samsung Galaxy Buds3 Pro', 2, 13, NULL, 'DANG_BAN', 5.0, 5, '22e9b4cd21828269652f66f4', '2025-01-17 09:00:00', '2026-10-14 19:30:00'),
-(48, 'SP048', 'Tai nghe Anker Soundcore P40i', 9, 13, NULL, 'DANG_BAN', 3.67, 3, '6a1a66531ef497289ac045b8', '2025-01-18 09:00:00', '2026-10-18 19:30:00');
+(40, 'SP040', 'Củ sạc nhanh Anker Nano 30W USB-C', 9, 11, NULL, 'DA_AN', 4.0, 2, 'f69339e6a1f5d61ef6d6bea7', '2025-01-10 09:00:00', '2026-10-01 19:30:00'),
+(41, 'SP041', 'Cáp Anker USB-C to USB-C 100W 1.8m', 9, 11, NULL, 'DA_AN', 5.0, 1, 'f9e7b8992a74e9bdd18c159b', '2025-01-11 09:00:00', '2026-08-31 19:30:00'),
+(42, 'SP042', 'Sạc dự phòng Anker 10000mAh 22.5W', 9, 11, NULL, 'DA_AN', 4.67, 3, '665ec1d0da1af97edebb6cec', '2025-01-12 09:00:00', '2026-09-21 19:30:00'),
+(43, 'SP043', 'Củ sạc nhanh Samsung 45W', 2, 11, NULL, 'DA_AN', 5.0, 2, 'cbe968ca008af0232eac8669', '2025-01-13 09:00:00', '2026-10-01 19:30:00'),
+(44, 'SP044', 'Ốp lưng Silicone MagSafe cho iPhone 17', 1, 12, NULL, 'DA_AN', 4.67, 3, '00455fafd1f879d221e56c32', '2025-01-14 09:00:00', '2026-10-23 19:30:00'),
+(45, 'SP045', 'Ốp lưng Clear Case cho Galaxy S25 Ultra', 2, 12, NULL, 'DA_AN', 4.75, 4, '851300a21706b2f54adbdec7', '2025-01-15 09:00:00', '2026-10-05 19:30:00'),
+(46, 'SP046', 'Tai nghe AirPods Pro 3', 1, 13, NULL, 'DA_AN', 0, 0, '44007081fb3319a270a2f697', '2025-01-16 09:00:00', '2026-10-19 19:30:00'),
+(47, 'SP047', 'Tai nghe Samsung Galaxy Buds3 Pro', 2, 13, NULL, 'DA_AN', 5.0, 5, '22e9b4cd21828269652f66f4', '2025-01-17 09:00:00', '2026-10-14 19:30:00'),
+(48, 'SP048', 'Tai nghe Anker Soundcore P40i', 9, 13, NULL, 'DA_AN', 3.67, 3, '6a1a66531ef497289ac045b8', '2025-01-18 09:00:00', '2026-10-18 19:30:00');
 
 -- phien_ban_san_pham: 266 dòng
 INSERT INTO `phien_ban_san_pham` (`id`, `san_pham_id`, `sku`, `mau_sac`, `ram`, `dung_luong`, `gia`, `gia_giam`, `so_luong_ton`, `dang_ban`, `version`) VALUES
