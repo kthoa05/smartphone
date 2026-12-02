@@ -12,7 +12,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface DanhGiaRepository extends JpaRepository<DanhGia, Long> {
-    /** So danh gia dang hien thi theo tung muc sao. */
+    /** Số đánh giá đang hiển thị theo từng mức sao. */
     interface SaoDem {
         Integer getSao();
 
@@ -25,7 +25,7 @@ public interface DanhGiaRepository extends JpaRepository<DanhGia, Long> {
             """)
     List<SaoDem> demTheoSao(@Param("sanPhamId") Long sanPhamId);
 
-    /** Danh gia moi nhat cua san pham (loc theo so sao neu sao != null), nap san ten khach. */
+    /** Đánh giá mới nhất của sản phẩm (lọc theo số sao nếu sao != null), nạp sẵn tên khách. */
     @EntityGraph(attributePaths = {"khachHang", "khachHang.taiKhoan"})
     @Query("""
             SELECT d FROM DanhGia d
@@ -39,12 +39,12 @@ public interface DanhGiaRepository extends JpaRepository<DanhGia, Long> {
     Double diemTrungBinh(@Param("sanPhamId") Long sanPhamId);
 
     long countBySanPhamIdAndHienThiTrue(Long sanPhamId);
-    /** Danh gia cua cac dong don (de biet dong nao da danh gia). */
+    /** Đánh giá của các dòng đơn (để biết dòng nào đã đánh giá). */
     List<DanhGia> findByChiTietDonHangIdIn(Collection<Long> chiTietDonHangIds);
 
     List<DanhGia> findByIdInOrderByIdAsc(Collection<Long> ids);
 
-    /** Danh sach danh gia cho admin (dac ta 2.4.6): loc san pham, so sao, trang thai hien thi, tim trong noi dung. */
+    /** Danh sách đánh giá cho admin (đặc tả 2.4.6): lọc sản phẩm, số sao, trạng thái hiển thị, tìm trong nội dung. */
     @Query("""
             SELECT d FROM DanhGia d
             WHERE (:q = '' OR LOWER(d.binhLuan) LIKE LOWER(CONCAT('%', :q, '%')))

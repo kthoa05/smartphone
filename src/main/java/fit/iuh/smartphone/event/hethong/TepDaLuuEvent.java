@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Danh sach tep upload da ghi xuong dia trong 1 transaction. Phat ra TRUOC khi ghi tep roi bo sung dan;
- * transaction rollback -> TepUploadListener xoa cac tep nay de khong de lai rac.
+ * Danh sách tệp upload đã ghi xuống đĩa trong 1 transaction. Phát ra TRƯỚC khi ghi tệp rồi bổ sung dần;
+ * transaction rollback -> TepUploadListener xóa các tệp này để không để lại rác.
  */
 public record TepDaLuuEvent(List<String> urls) {
 

@@ -5,8 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Form trang dat hang. KHONG co khachHangId / gia: suy ra tu JWT va doc lai MariaDB.
- * diaChiId != null -> dung dia chi trong so; null -> nhap dia chi moi (cac truong ben duoi).
+ * Form trang đặt hàng. KHÔNG có khachHangId / giá: suy ra từ JWT và đọc lại MariaDB.
+ * diaChiId != null -> dùng địa chỉ trong sổ; null -> nhập địa chỉ mới (các trường bên dưới).
  */
 @Getter
 @Setter
@@ -19,14 +19,14 @@ public class DatHangForm {
     private String diaChiCuThe;
     private String phuongXa;
     private String tinhThanh;
-    /** Luu dia chi moi vao so dia chi. */
+    /** Lưu địa chỉ mới vào sổ địa chỉ. */
     private boolean luuDiaChi = true;
 
     private String ghiChu;
 
     private String maKhuyenMai;
 
-    /** COD hoac VNPAY (dac ta 2.3.2). */
+    /** COD hoặc VNPAY (đặc tả 2.3.2). */
     private PhuongThucThanhToan phuongThucThanhToan = PhuongThucThanhToan.COD;
 
     public boolean dungDiaChiMoi() {

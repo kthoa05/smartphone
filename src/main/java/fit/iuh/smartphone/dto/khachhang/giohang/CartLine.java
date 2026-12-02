@@ -2,7 +2,7 @@ package fit.iuh.smartphone.dto.khachhang.giohang;
 
 import java.math.BigDecimal;
 
-/** Mot dong trong gio hang (da doc lai gia + ton tu MariaDB, anh tu MongoDB). */
+/** Một dòng trong giỏ hàng (đã đọc lại giá + tồn từ MariaDB, ảnh từ MongoDB). */
 public record CartLine(
         Long phienBanId,
         Long sanPhamId,
@@ -10,8 +10,8 @@ public record CartLine(
         String tenThuongHieu,
         String moTaPhienBan,
         String anh,
-        BigDecimal gia,        // gia niem yet
-        BigDecimal giaBan,     // gia ban thuc te (da tinh gia_giam)
+        BigDecimal gia,        // giá niêm yết
+        BigDecimal giaBan,     // giá bán thực tế (đã tính gia_giam)
         int soLuong,
         int tonKho
 ) {

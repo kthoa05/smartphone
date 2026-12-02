@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Unit test kich hoat tai khoan qua email (dac ta 2.2). Redis/mail bi mock. */
+/** Unit test kích hoạt tài khoản qua email (đặc tả 2.2). Redis/mail bị mock. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class KichHoatTaiKhoanServiceTest {
@@ -41,7 +41,7 @@ class KichHoatTaiKhoanServiceTest {
     @BeforeEach
     void setUp() {
         when(redis.opsForValue()).thenReturn(ops);
-        // nguoiGui rong -> khong gui mail that, chi in link ra log
+        // nguoiGui rỗng -> không gửi mail thật, chỉ in link ra log
         service = new KichHoatTaiKhoanService(taiKhoanRepository, redis, mailSender, templateEngine,
                 "", "http://localhost:8086/", 24);
     }

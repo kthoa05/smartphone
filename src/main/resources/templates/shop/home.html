@@ -7,7 +7,7 @@
 
 <main class="max-w-[1280px] mx-auto px-4">
 
-    <!-- HERO (chi hien o trang chu khi chua co dieu kien loc) -->
+    <!-- HERO (chỉ hiện ở trang chủ khi chưa có điều kiện lọc) -->
     <section th:if="${hienHero}" class="mt-6 rounded-3xl overflow-hidden bg-gradient-to-r from-on-secondary-fixed via-primary to-primary-container text-on-primary p-8 sm:p-12 relative">
         <div class="relative z-10 max-w-2xl flex flex-col gap-4">
             <span class="inline-flex items-center gap-1.5 w-fit bg-white/15 px-3 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider text-primary-fixed">
@@ -26,7 +26,7 @@
         </div>
     </section>
 
-    <!-- BRAND SHORTCUTS BAR (so mau that theo hang) -->
+    <!-- THANH LỐI TẮT THƯƠNG HIỆU (số mẫu thật theo hãng) -->
     <section th:if="${hienHero}" class="mt-8 mb-8">
         <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
             <div class="flex items-center gap-3 overflow-x-auto pb-1">
@@ -42,16 +42,16 @@
         </div>
     </section>
 
-    <!-- CATALOG -->
+    <!-- DANH MỤC SẢN PHẨM -->
     <section id="catalog" class="mb-12" th:classappend="${hienHero} ? '' : 'mt-6'">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- SIDEBAR FILTER (GET /products - Guest + Customer) -->
+            <!-- BỘ LỌC BÊN TRÁI (GET /products - Guest + Customer) -->
             <aside class="lg:col-span-3 flex flex-col gap-4">
                 <form id="loc-form" th:action="@{/products}" method="get" class="flex flex-col gap-4">
                     <input type="hidden" name="keyword" th:value="${boLoc.keyword}">
 
-                    <!-- Dieu kien dang ap dung -->
+                    <!-- Điều kiện đang áp dụng -->
                     <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
                         <div class="flex items-center justify-between" th:classappend="${#lists.isEmpty(chips)} ? '' : 'pb-3 mb-3 border-b border-outline-variant'">
                             <span class="font-display font-bold text-[16px] flex items-center gap-2">
@@ -71,7 +71,7 @@
 
                     <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col gap-4">
 
-                        <!-- TINH TRANG -->
+                        <!-- TÌNH TRẠNG -->
                         <div>
                             <span class="font-display font-bold text-[16px] text-on-surface block mb-2.5">Tình trạng</span>
                             <label class="flex items-center gap-2.5 cursor-pointer p-1 mb-1">
@@ -86,7 +86,7 @@
                             </label>
                         </div>
 
-                        <!-- DANH MUC: lay tu CSDL, chon danh muc cha van loc duoc con -->
+                        <!-- DANH MỤC: lấy từ CSDL, chọn danh mục cha vẫn lọc được con -->
                         <div class="pt-2 border-t border-outline-variant/20">
                             <label for="shop-danh-muc" class="font-display font-bold text-[16px] text-on-surface block mb-2">Danh mục sản phẩm</label>
                             <select id="shop-danh-muc" name="dm" onchange="this.form.submit()"
@@ -98,7 +98,7 @@
                             </select>
                         </div>
 
-                        <!-- THUONG HIEU -->
+                        <!-- THƯƠNG HIỆU -->
                         <div class="pt-2 border-t border-outline-variant/20">
                             <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Thương hiệu</span>
                             <div class="flex flex-col gap-0.5">
@@ -113,7 +113,7 @@
                             </div>
                         </div>
 
-                        <!-- KHOANG GIA (don vi: trieu dong) -->
+                        <!-- KHOẢNG GIÁ (đơn vị: triệu đồng) -->
                         <div class="pt-2 border-t border-outline-variant/20">
                             <span class="font-display font-bold text-[16px] block mb-2">Khoảng giá (triệu ₫)</span>
                             <div class="flex items-center gap-2 mb-2">
@@ -133,7 +133,7 @@
                             <button type="submit" class="w-full py-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">Áp dụng</button>
                         </div>
 
-                        <!-- CAU HINH -->
+                        <!-- CẤU HÌNH -->
                         <div class="pt-2 border-t border-outline-variant/20">
                             <span class="font-display font-bold text-[16px] text-on-surface block mb-2">Cấu hình kỹ thuật</span>
                             <div class="flex flex-col gap-3">
@@ -169,10 +169,10 @@
                 </form>
             </aside>
 
-            <!-- MAIN PRODUCT AREA -->
+            <!-- KHU VỰC SẢN PHẨM CHÍNH -->
             <main class="lg:col-span-9 flex flex-col gap-4">
 
-                <!-- TOOLBAR -->
+                <!-- THANH CÔNG CỤ -->
                 <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm">
                     <div class="flex flex-col gap-3 sm:gap-0 sm:flex-row sm:items-center sm:justify-between pb-3 mb-3 border-b border-outline-variant/20">
                         <div class="text-[13px] text-on-surface-variant">
@@ -183,7 +183,7 @@
                         </div>
                     </div>
 
-                    <!-- SORT (radio thuoc form#loc-form qua thuoc tinh form=) -->
+                    <!-- SẮP XẾP (radio thuộc form#loc-form qua thuộc tính form=) -->
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         <span class="text-[12px] text-outline whitespace-nowrap">Sắp xếp:</span>
                         <label th:each="o : ${ {'mac-dinh:Mặc định','moi:Mới nhất','gia-tang:Giá thấp→cao','gia-giam:Giá cao→thấp','rating:Rating cao','giam-nhieu:Giảm nhiều'} }"
@@ -196,18 +196,18 @@
                     </div>
                 </div>
 
-                <!-- PRODUCT GRID -->
+                <!-- LƯỚI SẢN PHẨM -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div th:each="sp : ${sanPhams}"
                          class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between group">
                         <div>
-                            <!-- BADGES -->
+                            <!-- NHÃN -->
                             <div class="flex flex-wrap gap-1.5 mb-2">
                                 <span th:if="${sp.soDanhGia() > 100}" class="px-2 py-0.5 rounded-full bg-error text-on-error text-[11px] font-bold">Top Bán Chạy</span>
                                 <span th:if="${sp.coGiamGia()}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-[11px] font-bold ml-auto">Giảm giá</span>
                             </div>
 
-                            <!-- IMAGE -->
+                            <!-- HÌNH ẢNH -->
                             <div class="w-full h-48 bg-surface-container-low rounded-xl flex items-center justify-center overflow-hidden mb-3 relative">
                                 <img th:if="${sp.anhDaiDien() != null}" th:src="${sp.anhDaiDien()}" th:alt="${sp.tenSanPham()}"
                                      class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
@@ -223,11 +223,11 @@
                                 </div>
                             </div>
 
-                            <!-- BRAND & TITLE -->
+                            <!-- THƯƠNG HIỆU & TÊN -->
                             <span class="text-[12px] text-primary font-bold uppercase tracking-wider" th:text="${sp.tenThuongHieu()}">Apple</span>
                             <h3 class="font-display font-bold text-[16px] mt-0.5 line-clamp-2 min-h-[42px] group-hover:text-primary transition"><a th:href="@{/products/{id}(id=${sp.id()})}" th:text="${sp.tenSanPham()}">iPhone</a></h3>
 
-                            <!-- THONG TIN THUC TU CSDL (khong lap thong so iPhone cho moi sp) -->
+                            <!-- THÔNG TIN THỰC TỪ CSDL (không lặp thông số iPhone cho mọi sp) -->
                             <div class="bg-surface-container-low rounded-lg p-2 my-2.5 flex flex-col gap-1">
                                 <div class="flex items-center gap-1.5 text-on-surface-variant text-[12px]">
                                     <span class="material-symbols-outlined text-[15px] text-primary">category</span>
@@ -243,7 +243,7 @@
                                 </div>
                             </div>
 
-                            <!-- PRICING -->
+                            <!-- GIÁ -->
                             <div class="flex flex-col gap-0.5">
                                 <div class="flex items-baseline gap-2">
                                     <span class="font-display font-bold text-[24px]" th:text="${sp.giaBanMin() != null} ? ${#numbers.formatInteger(sp.giaBanMin(),1,'POINT')} + '₫' : 'Liên hệ'">0₫</span>
@@ -252,7 +252,7 @@
                             </div>
                         </div>
 
-                        <!-- ACTIONS -->
+                        <!-- THAO TÁC -->
                         <div class="pt-4 mt-4 flex flex-col gap-2 border-t border-outline-variant/20">
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" class="cmp-check w-4 h-4 rounded text-primary focus:ring-0" th:attr="data-id=${sp.id()}">
@@ -261,7 +261,7 @@
 
                             <div class="grid grid-cols-2 gap-2">
 
-                                <!-- ADD TO CART: AJAX -->
+                                <!-- THÊM VÀO GIỎ: AJAX -->
                                 <form th:action="@{/cart/them-nhanh/{id}(id=${sp.id()})}"
                                       method="post"
                                       class="contents js-add-cart">
@@ -276,7 +276,7 @@
                                     </button>
                                 </form>
 
-                                <!-- BUY NOW -->
+                                <!-- MUA NGAY -->
                                 <form th:action="@{/cart/mua-ngay/{id}(id=${sp.id()})}" method="post" class="contents">
                                     <button type="submit" class="py-2 px-3 rounded-full bg-on-secondary-fixed text-surface-container-lowest text-[13px] font-semibold text-center hover:bg-primary cursor-pointer border-0">
                                         Mua ngay
@@ -287,14 +287,14 @@
                     </div>
                 </div>
 
-                <!-- EMPTY STATE -->
+                <!-- TRẠNG THÁI RỖNG -->
                 <div th:if="${#lists.isEmpty(sanPhams)}" class="text-center py-16 text-on-surface-variant">
                     <span class="material-symbols-outlined text-[48px]">inventory_2</span>
                     <p class="mt-2" th:text="${dangLoc} ? 'Không tìm thấy sản phẩm phù hợp. Hãy thử bỏ bớt điều kiện lọc hoặc đổi từ khóa.' : 'Chưa có sản phẩm nào đang bán.'">Chưa có sản phẩm nào đang bán.</p>
                     <a th:if="${dangLoc}" th:href="@{/products}" class="inline-block mt-4 px-5 py-2 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Xoá bộ lọc</a>
                 </div>
 
-                <!-- PAGINATION: « 1 2 3 … N » (giu nguyen bo loc qua ${qs}) -->
+                <!-- PHÂN TRANG: « 1 2 3 … N » (giữ nguyên bộ lọc qua ${qs}) -->
                 <nav th:if="${trang.totalPages > 1}" class="flex items-center justify-center gap-1.5 mt-8" aria-label="Phân trang">
                     <a th:if="${!trang.first}" th:href="@{'/products?' + ${qs} + 'page=' + ${trang.number - 1}}" aria-label="Trang trước"
                        class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center hover:bg-surface-container">
@@ -319,12 +319,12 @@
         </div>
     </section>
 
-    <!-- GOI Y: cuoi trang de khong day bo loc + danh sach san pham xuong -->
+    <!-- GỢI Ý: cuối trang để không đẩy bộ lọc + danh sách sản phẩm xuống -->
     <div th:if="${hienHero}" class="-mt-4 mb-12"><section th:replace="~{fragments/goi-y :: luoi(${tieuDeGoiY}, ${coTheThich})}"></section></div>
 </main>
 
 <script>
-    // Nut chon nhanh khoang gia -> dien 2 o roi gui form loc
+    // Nút chọn nhanh khoảng giá -> điền 2 ô rồi gửi form lọc
     document.querySelectorAll('.js-gia').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var f = document.getElementById('loc-form');

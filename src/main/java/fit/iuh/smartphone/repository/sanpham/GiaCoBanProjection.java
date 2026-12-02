@@ -2,16 +2,16 @@ package fit.iuh.smartphone.repository.sanpham;
 
 import java.math.BigDecimal;
 
-/** Ket qua tinh gia co ban (min) theo tung san pham cho trang danh sach. */
+/** Kết quả tính giá cơ bản (min) theo từng sản phẩm cho trang danh sách. */
 public interface GiaCoBanProjection {
     Long getSanPhamId();
 
-    /** Gia niem yet thap nhat trong cac phien ban dang ban. */
+    /** Giá niêm yết thấp nhất trong các phiên bản đang bán. */
     BigDecimal getGiaMin();
 
-    /** Gia ban thuc te thap nhat (da tinh gia_giam). */
+    /** Giá bán thực tế thấp nhất (đã tính gia_giam). */
     BigDecimal getGiaBanMin();
 
-    /** Tong ton kho cua san pham. */
+    /** Tổng tồn kho của sản phẩm. */
     Long getTongTon();
 }

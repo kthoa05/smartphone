@@ -26,11 +26,11 @@ public class TaiKhoanService {
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * Dang ky tai khoan khach hang moi (Guest -> Customer).
-     * Email & SDT phai duy nhat. Dia chi nhap vao luu lam dia chi giao hang mac dinh.
+     * Đăng ký tài khoản khách hàng mới (Guest -> Customer).
+     * Email & SĐT phải duy nhất. Địa chỉ nhập vào lưu làm địa chỉ giao hàng mặc định.
      *
-     * Tai khoan tao voi da_kich_hoat = false (dac ta 2.2): chi dang nhap duoc sau khi bam link
-     * trong email. Email kich hoat gui SAU khi transaction nay commit (KichHoatTaiKhoanService).
+     * Tài khoản tạo với da_kich_hoat = false (đặc tả 2.2): chỉ đăng nhập được sau khi bấm link
+     * trong email. Email kích hoạt gửi SAU khi transaction này commit (KichHoatTaiKhoanService).
      */
     @Transactional
     public TaiKhoan dangKy(DangKyForm form) {
@@ -73,7 +73,7 @@ public class TaiKhoanService {
         return taiKhoan;
     }
 
-    /** Sinh ma khach hang dang KHxxxx, tang dan, tranh trung. */
+    /** Sinh mã khách hàng dạng KHxxxx, tăng dần, tránh trùng. */
     private String sinhMaKhachHang() {
         long n = khachHangRepository.count() + 1;
         String ma;

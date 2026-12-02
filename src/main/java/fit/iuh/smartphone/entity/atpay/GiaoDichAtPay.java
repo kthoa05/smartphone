@@ -10,7 +10,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Mot dong so giao dich AT Pay (bang giao_dich_at_pay). Chi them moi, khong sua / xoa. */
+/** Một dòng sổ giao dịch AT Pay (bảng giao_dich_at_pay). Chỉ thêm mới, không sửa / xóa. */
 @Entity
 @Table(name = "giao_dich_at_pay")
 @Getter
@@ -29,19 +29,19 @@ public class GiaoDichAtPay {
     @Column(name = "loai", nullable = false, length = 20)
     private LoaiGiaoDichAtPay loai;
 
-    /** Luon > 0. */
+    /** Luôn > 0. */
     @Column(name = "so_tien", nullable = false, precision = 15, scale = 0)
     private BigDecimal soTien;
 
     @Column(name = "so_du_sau", nullable = false, precision = 15, scale = 0)
     private BigDecimal soDuSau;
 
-    /** CONG_TU_TRA_HANG: yeu cau tra hang sinh ra khoan tien. */
+    /** CONG_TU_TRA_HANG: yêu cầu trả hàng sinh ra khoản tiền. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "yeu_cau_doi_tra_id")
     private YeuCauDoiTra yeuCauDoiTra;
 
-    /** TRU_VAO_DON_HANG / HOAN_TU_HUY_DON: don hang lien quan. */
+    /** TRU_VAO_DON_HANG / HOAN_TU_HUY_DON: đơn hàng liên quan. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "don_hang_id")
     private DonHang donHang;
@@ -52,7 +52,7 @@ public class GiaoDichAtPay {
     @Column(name = "ngay_tao", nullable = false)
     private LocalDateTime ngayTao;
 
-    /** Tien vao: +so_tien ; tien ra: -so_tien (dung de hien dau + / -). */
+    /** Tiền vào: +so_tien ; tiền ra: -so_tien (dùng để hiện dấu + / -). */
     public BigDecimal soTienCoDau() {
         return loai.isTienVao() ? soTien : soTien.negate();
     }

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Thao tac quan tri phan AI. Quyen ROLE_ADMIN do luat /admin/** trong SecurityConfig. */
+/** Thao tác quản trị phần AI. Quyền ROLE_ADMIN do luật /admin/** trong SecurityConfig. */
 @Controller
 @RequestMapping("/admin/ai")
 @RequiredArgsConstructor
@@ -19,7 +19,7 @@ public class AdminAiController {
 
     private final NoiDungVectorService noiDungVectorService;
 
-    /** Nhung lai san pham: chay sau khi seed, hoac sau khi sua noi dung san pham. */
+    /** Nhúng lại sản phẩm: chạy sau khi seed, hoặc sau khi sửa nội dung sản phẩm. */
     @PostMapping("/nap-vector")
     public String napVector(RedirectAttributes ra) {
         try {

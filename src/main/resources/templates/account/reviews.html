@@ -57,7 +57,7 @@
                                        th:text="${#strings.substring(ten, 0, 1)} + '***' + ${#strings.substring(ten, ten.length() - 1)}">N***n</span>)</span>
                         </div>
                     </div>
-                    <!-- Trang thai: hien ngay sau khi gui; admin co the an -->
+                    <!-- Trạng thái: hiện ngay sau khi gửi; admin có thể ẩn -->
                     <span th:if="${dg == null}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant">Chưa đánh giá</span>
                     <span th:if="${dg != null and dg.hienThi}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center gap-1">
                         <span class="material-symbols-outlined text-[14px]">visibility</span>Đã hiển thị</span>

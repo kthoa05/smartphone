@@ -32,9 +32,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 /**
- * Thanh toan VNPay (API 2.1.0, dac ta 2.3.2). Moi lan khach bam thanh toan = 1 dong thanh_toan moi
- * (ma_tham_chieu = vnp_TxnRef = DH...T{lan}). Ket qua ghi nhan qua IPN (server-server);
- * Return URL goi cung ham (idempotent) de chay duoc tren localhost khi VNPay khong goi IPN vao may dev.
+ * Thanh toán VNPay (API 2.1.0, đặc tả 2.3.2). Mỗi lần khách bấm thanh toán = 1 dòng thanh_toan mới
+ * (ma_tham_chieu = vnp_TxnRef = DH...T{lan}). Kết quả ghi nhận qua IPN (server-server);
+ * Return URL gọi cùng hàm (idempotent) để chạy được trên localhost khi VNPay không gọi IPN vào máy dev.
  */
 @Service
 @RequiredArgsConstructor
@@ -42,7 +42,7 @@ public class VnPayService {
 
     private static final Logger log = LoggerFactory.getLogger(VnPayService.class);
     private static final DateTimeFormatter VNP_DATE = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-    /** VNPay doc vnp_CreateDate / vnp_ExpireDate theo gio Viet Nam (GMT+7). */
+    /** VNPay đọc vnp_CreateDate / vnp_ExpireDate theo giờ Việt Nam (GMT+7). */
     private static final ZoneId GIO_VN = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final VnPayProperties props;
@@ -50,19 +50,19 @@ public class VnPayService {
     private final ThanhToanRepository thanhToanRepository;
     private final DatHangService datHangService;
 
-    /** Ket qua xu ly IPN/Return. rspCode theo bang ma VNPay (00, 01, 02, 04, 97, 99). */
+    /** Kết quả xử lý IPN/Return. rspCode theo bảng mã VNPay (00, 01, 02, 04, 97, 99). */
     public record KetQua(String rspCode, String message, String maDonHang, boolean thanhCong) {
     }
 
     /**
-     * Tao 1 lan thanh toan moi cho don VNPay cua khach va tra ve URL chuyen sang cong.
-     * Chi cho phep khi don chua thanh toan va con trong han 15 phut. So tien = phan con lai sau AT Pay.
+     * Tạo 1 lần thanh toán mới cho đơn VNPay của khách và trả về URL chuyển sang cổng.
+     * Chỉ cho phép khi đơn chưa thanh toán và còn trong hạn 15 phút. Số tiền = phần còn lại sau AT Pay.
      */
     @Transactional
     public String taoUrlThanhToan(String maDonHang, Long khachHangId, String ipKhach, String returnUrl) {
         var donId = donHangRepository.findByMaDonHangAndKhachHangTaiKhoanId(maDonHang, khachHangId)
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy đơn hàng " + maDonHang)).getId();
-        // Khoa don: tranh tao lan thanh toan dung luc job tu huy dang chay
+        // Khóa đơn: tránh tạo lần thanh toán đúng lúc job tự hủy đang chạy
         var don = donHangRepository.khoaTheoId(donId).orElseThrow();
         var now = LocalDateTime.now();
         if (!don.choPhepThanhToanVnPay(now)) {
@@ -92,7 +92,7 @@ public class VnPayService {
         params.put("vnp_ReturnUrl", returnUrl);
         params.put("vnp_IpAddr", ipKhach);
         params.put("vnp_CreateDate", gioVn(now));
-        // Cong VNPay tu chan thanh toan sau han -> khong co chuyen tra tien cho don da tu huy
+        // Cổng VNPay tự chặn thanh toán sau hạn -> không có chuyện trả tiền cho đơn đã tự hủy
         params.put("vnp_ExpireDate", gioVn(don.getHanThanhToan()));
 
         var query = kyVaTaoQuery(params);
@@ -100,7 +100,7 @@ public class VnPayService {
         return (props.isMock() ? "/checkout/vnpay-mock" : props.getPayUrl()) + "?" + query;
     }
 
-    /** Xu ly ket qua tu VNPay (IPN hoac Return URL). Idempotent: goi lai nhieu lan khong ghi nhan 2 lan. */
+    /** Xử lý kết quả từ VNPay (IPN hoặc Return URL). Idempotent: gọi lại nhiều lần không ghi nhận 2 lần. */
     @Transactional
     public KetQua xuLyKetQua(Map<String, String> params) {
         if (!chuKyHopLe(params)) {
@@ -112,7 +112,7 @@ public class VnPayService {
         if (donHangId == null) {
             return new KetQua("01", "Order not found", null, false);
         }
-        // Khoa don TRUOC khi doc thanh_toan: IPN, Return URL va job tu huy cung don se chay tuan tu
+        // Khóa đơn TRƯỚC khi đọc thanh_toan: IPN, Return URL và job tự hủy cùng đơn sẽ chạy tuần tự
         var don = donHangRepository.khoaTheoId(donHangId).orElseThrow();
         var tt = thanhToanRepository.findByMaThamChieu(maThamChieu).orElseThrow();
         var maDon = don.getMaDonHang();
@@ -141,7 +141,7 @@ public class VnPayService {
         tt.setTrangThai(TrangThaiGiaoDich.THANH_CONG);
         tt.setNgayThanhToan(now);
         if (don.getTrangThai() == TrangThaiDonHang.DA_HUY) {
-            // Hiem: tien ve sau khi don da huy. Ghi nhan giao dich de admin hoan tien.
+            // Hiếm: tiền về sau khi đơn đã hủy. Ghi nhận giao dịch để admin hoàn tiền.
             log.warn("VNPay thanh cong cho don da huy {} - can hoan tien giao dich {}", maDon, tt.getMaGiaoDich());
             datHangService.ghiOutbox(don, "PAYMENT_NEEDS_REFUND", now);
             return new KetQua("00", "Confirm Success", maDon, false);
@@ -153,8 +153,8 @@ public class VnPayService {
     }
 
     /**
-     * CHI dung khi app.vnpay.mock=true: tao bo tham so ket qua giong VNPay tra ve (co chu ky)
-     * de trang gia lap chuyen ve Return URL.
+     * CHỈ dùng khi app.vnpay.mock=true: tạo bộ tham số kết quả giống VNPay trả về (có chữ ký)
+     * để trang giả lập chuyển về Return URL.
      */
     public String taoKetQuaGiaLap(Map<String, String> yeuCau, boolean thanhCong) {
         if (!props.isMock()) {
@@ -168,7 +168,7 @@ public class VnPayService {
         params.put("vnp_BankCode", "NCB");
         params.put("vnp_CardType", "ATM");
         params.put("vnp_PayDate", gioVn(LocalDateTime.now()));
-        params.put("vnp_ResponseCode", thanhCong ? "00" : "24"); // 24 = khach huy giao dich
+        params.put("vnp_ResponseCode", thanhCong ? "00" : "24"); // 24 = khách hủy giao dịch
         params.put("vnp_TransactionStatus", thanhCong ? "00" : "02");
         params.put("vnp_TransactionNo", String.valueOf(ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999)));
         return kyVaTaoQuery(params);
@@ -178,7 +178,7 @@ public class VnPayService {
         return props.isMock();
     }
 
-    /** Kiem tra chu ky cua yeu cau tu cong (hoac tu trang gia lap). So sanh hang so thoi gian. */
+    /** Kiểm tra chữ ký của yêu cầu từ cổng (hoặc từ trang giả lập). So sánh hằng số thời gian. */
     public boolean chuKyHopLe(Map<String, String> params) {
         var chuKy = params.get("vnp_SecureHash");
         if (chuKy == null) {
@@ -201,12 +201,12 @@ public class VnPayService {
         return hashData + "&vnp_SecureHash=" + hmacSha512(props.getHashSecret(), hashData);
     }
 
-    /** Gio may chu co the khong phai GMT+7 -> doi ve gio VN truoc khi gui VNPay. */
+    /** Giờ máy chủ có thể không phải GMT+7 -> đổi về giờ VN trước khi gửi VNPay. */
     private static String gioVn(LocalDateTime t) {
         return t.atZone(ZoneId.systemDefault()).withZoneSameInstant(GIO_VN).format(VNP_DATE);
     }
 
-    /** Chuoi ky theo mau VNPay: key sap xep tang dan, value URL-encode US-ASCII, noi bang '&'. */
+    /** Chuỗi ký theo mẫu VNPay: key sắp xếp tăng dần, value URL-encode US-ASCII, nối bằng '&'. */
     static String chuoiKy(TreeMap<String, String> params) {
         return params.entrySet().stream()
                 .filter(e -> e.getValue() != null && !e.getValue().isEmpty())

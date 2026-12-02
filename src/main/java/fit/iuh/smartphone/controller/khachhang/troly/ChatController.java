@@ -30,7 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** API khung chat tro ly AI cho Guest va Customer. CSRF lay tu form trong fragments/chat-widget.html. */
+/** API khung chat trợ lý AI cho Guest và Customer. CSRF lấy từ form trong fragments/chat-widget.html. */
 @RestController
 @RequestMapping("/chat")
 @Tag(name = "Trợ lý AI (chat)", description = "Khung chat trợ lý AI cho Guest và Customer; Customer có thể tạo đơn nháp qua chat")
@@ -89,7 +89,7 @@ public class ChatController {
                 .toList();
     }
 
-    /** Nhap dang cho xac nhan, de hien lai the khi khach chuyen trang. */
+    /** Nháp đang chờ xác nhận, để hiện lại thẻ khi khách chuyển trang. */
     @Operation(summary = "Xem đơn nháp đang chờ xác nhận", description = "200 đơn nháp | 204 không có đơn nháp / chưa đăng nhập")
     @GetMapping("/don-nhap")
     public ResponseEntity<DonNhapView> donNhap(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session) {
@@ -97,7 +97,7 @@ public class ChatController {
         return nhap == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(nhap);
     }
 
-    /** Buoc duy nhat tao don that: chi goi tu nut tren giao dien, tro ly khong co cach goi. */
+    /** Bước duy nhất tạo đơn thật: chỉ gọi từ nút trên giao diện, trợ lý không có cách gọi. */
     @Operation(summary = "Xác nhận đơn nháp -> tạo đơn thật (COD)",
             description = "200 {maDon} | 401 chưa đăng nhập | 409 hết hàng / đơn nháp không hợp lệ")
     @PostMapping("/don-nhap/xac-nhan")

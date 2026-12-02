@@ -1,5 +1,5 @@
 package fit.iuh.smartphone.dto.khachhang.sanpham;
 
-/** Mot lua chon trong bo loc kem so san pham (vd hang Apple - 12 mau). */
+/** Một lựa chọn trong bộ lọc kèm số sản phẩm (vd hãng Apple - 12 mẫu). */
 public record MucDem(String ma, String nhan, long soLuong) {
 }

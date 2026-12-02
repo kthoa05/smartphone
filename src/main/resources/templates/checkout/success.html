@@ -11,7 +11,7 @@
         <span class="text-primary font-semibold">Hoàn tất</span>
     </nav>
 
-    <!-- Stepper: hoan tat (3 buoc, tat ca da xong). Buoc 1: "Mua ngay" neu dat tu nut Mua ngay, nguoc lai "Gio hang" -->
+    <!-- Stepper: hoàn tất (3 bước, tất cả đã xong). Bước 1: "Mua ngay" nếu đặt từ nút Mua ngay, ngược lại "Giỏ hàng" -->
     <ol class="flex flex-wrap items-center justify-center gap-3 text-[13px] sm:text-[14px] mb-6">
         <li class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-[#16a34a] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">check</span></span>
@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <!-- Giao hang + thanh toan -->
+        <!-- Giao hàng + thanh toán -->
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
             <div class="rounded-xl border border-outline-variant/50 bg-surface-container-low p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-2">
@@ -94,7 +94,7 @@
             </div>
         </div>
 
-        <!-- San pham + tong tien -->
+        <!-- Sản phẩm + tổng tiền -->
         <div class="mt-4 rounded-xl border border-outline-variant/50 p-4 sm:p-5">
             <h2 class="font-semibold text-[15px]">Sản phẩm đã đặt (<span th:text="${#lists.size(don.chiTiets)}">1</span>)</h2>
             <div class="divide-y divide-outline-variant/40 mt-2">

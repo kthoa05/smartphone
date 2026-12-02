@@ -32,8 +32,8 @@ import java.util.Comparator;
 import java.util.stream.Collectors;
 
 /**
- * Admin: khuyen mai (2.4.4), hang thanh vien (2.4.5), tai khoan (2.4.2), danh gia (2.4.6).
- * Controller chi nhan request / tra view: truy van + nghiep vu nam o AdminBusinessService.
+ * Admin: khuyến mãi (2.4.4), hạng thành viên (2.4.5), tài khoản (2.4.2), đánh giá (2.4.6).
+ * Controller chỉ nhận request / trả view: truy vấn + nghiệp vụ nằm ở AdminBusinessService.
  */
 @Controller
 @RequestMapping("/admin")
@@ -42,7 +42,7 @@ public class AdminBusinessController {
 
     private final AdminBusinessService service;
 
-    // ---------- Khuyen mai ----------
+    // ---------- Khuyến mãi ----------
 
     @GetMapping("/khuyen-mai")
     public String khuyenMai(@RequestParam(defaultValue = "") String q,
@@ -71,7 +71,7 @@ public class AdminBusinessController {
         return thucHien("/admin/khuyen-mai", ra, () -> service.xoaKhuyenMai(id));
     }
 
-    // ---------- Hang thanh vien ----------
+    // ---------- Hạng thành viên ----------
 
     @GetMapping("/hang-thanh-vien")
     public String hang(Model model) {
@@ -98,7 +98,7 @@ public class AdminBusinessController {
         return thucHien("/admin/hang-thanh-vien", ra, () -> service.xoaHang(id));
     }
 
-    // ---------- Tai khoan ----------
+    // ---------- Tài khoản ----------
 
     @GetMapping({"/tai-khoan", "/khach-hang"})
     public String taiKhoan(@RequestParam(defaultValue = "") String q,
@@ -125,14 +125,14 @@ public class AdminBusinessController {
         return thucHien("/admin/tai-khoan", ra, () -> service.taoTaiKhoan(form));
     }
 
-    /** Chi sua tai khoan ADMIN; thong tin khach do khach tu cap nhat (dac ta 2.4.2), service tu chan. */
+    /** Chỉ sửa tài khoản ADMIN; thông tin khách do khách tự cập nhật (đặc tả 2.4.2), service tự chặn. */
     @PostMapping("/tai-khoan/{id}/sua")
     public String suaTaiKhoan(@PathVariable Long id, @RequestParam String hoTen, @RequestParam String soDienThoai,
                               RedirectAttributes ra) {
         return thucHien("/admin/tai-khoan", ra, () -> service.suaTaiKhoan(id, hoTen, soDienThoai));
     }
 
-    /** Chi tiet khach hang: ho so, dia chi, lich su don (dac ta 2.4.2). */
+    /** Chi tiết khách hàng: hồ sơ, địa chỉ, lịch sử đơn (đặc tả 2.4.2). */
     @GetMapping("/tai-khoan/{id}")
     public String chiTietTaiKhoan(@PathVariable Long id, Model model, RedirectAttributes ra) {
         try {
@@ -159,7 +159,7 @@ public class AdminBusinessController {
         return thucHien("/admin/tai-khoan", ra, () -> service.datLaiMatKhau(id, matKhau));
     }
 
-    // ---------- Danh gia ----------
+    // ---------- Đánh giá ----------
 
     @GetMapping("/danh-gia")
     public String danhGia(@RequestParam(defaultValue = "") String q,
@@ -183,9 +183,9 @@ public class AdminBusinessController {
         return thucHien("/admin/danh-gia", ra, () -> service.duyetDanhGia(id, hienThi, lyDo, principal.getId()));
     }
 
-    // ---------- helpers ----------
+    // ---------- Hàm phụ ----------
 
-    /** Form sai dinh dang (@Valid) -> gom thong bao loi vao flash, khong goi service. */
+    /** Form sai định dạng (@Valid) -> gom thông báo lỗi vào flash, không gọi service. */
     private static boolean coLoi(BindingResult br, RedirectAttributes ra) {
         if (!br.hasErrors()) {
             return false;
@@ -200,7 +200,7 @@ public class AdminBusinessController {
         return true;
     }
 
-    /** Chay thao tac, loi nghiep vu / rang buoc CSDL -> thong bao than thien, luon quay ve trang danh sach. */
+    /** Chạy thao tác, lỗi nghiệp vụ / ràng buộc CSDL -> thông báo thân thiện, luôn quay về trang danh sách. */
     private static String thucHien(String url, RedirectAttributes ra, Runnable thaoTac) {
         try {
             thaoTac.run();

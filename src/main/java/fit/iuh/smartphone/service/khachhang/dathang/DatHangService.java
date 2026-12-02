@@ -46,18 +46,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Dat hang (dac ta 2.3.2). MariaDB la nguon su that: gia/ton luon doc lai, tru ton + luot ma trong
- * CUNG transaction voi tao don. Viec sau commit (email xac nhan...) di qua outbox_event.
+ * Đặt hàng (đặc tả 2.3.2). MariaDB là nguồn sự thật: giá/tồn luôn đọc lại, trừ tồn + lượt mã trong
+ * CÙNG transaction với tạo đơn. Việc sau commit (email xác nhận...) đi qua outbox_event.
  */
 @Service
 @RequiredArgsConstructor
 public class DatHangService {
 
     private static final Logger log = LoggerFactory.getLogger(DatHangService.class);
-    /** Dac ta 2.3.2: don VNPay chua thanh toan sau 15 phut thi tu huy. */
+    /** Đặc tả 2.3.2: đơn VNPay chưa thanh toán sau 15 phút thì tự hủy. */
     public static final int HAN_THANH_TOAN_VNPAY_PHUT = 15;
 
-    /** Don tu 3 trieu mien phi van chuyen, duoi muc nay 30.000d (khop du lieu seed). */
+    /** Đơn từ 3 triệu miễn phí vận chuyển, dưới mức này 30.000đ (khớp dữ liệu seed). */
     static final BigDecimal NGUONG_MIEN_PHI_SHIP = BigDecimal.valueOf(3_000_000);
     static final BigDecimal PHI_SHIP = BigDecimal.valueOf(30_000);
     private static final DateTimeFormatter NGAY_MA_DON = DateTimeFormatter.ofPattern("yyMMdd");
@@ -81,7 +81,7 @@ public class DatHangService {
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy hồ sơ khách hàng"));
     }
 
-    /** Tinh tien don tu cac dong gio (xem truoc). Ma loi khong nem loi ma tra ve loiKhuyenMai de hien. */
+    /** Tính tiền đơn từ các dòng giỏ (xem trước). Mã lỗi không ném lỗi mà trả về loiKhuyenMai để hiện. */
     public TomTatDonHang tinhTomTat(KhachHang khach, List<DongGioHang> dongs, String maKhuyenMai) {
         var tamTinh = dongs.stream().map(DongGioHang::thanhTien).reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -103,15 +103,15 @@ public class DatHangService {
     }
 
     /**
-     * Tao don "Cho xac nhan" tu gio hang. Toan bo trong 1 transaction: loi o bat ky buoc nao
-     * (het hang, het luot ma...) thi rollback, khong tru ton.
+     * Tạo đơn "Chờ xác nhận" từ giỏ hàng. Toàn bộ trong 1 transaction: lỗi ở bất kỳ bước nào
+     * (hết hàng, hết lượt mã...) thì rollback, không trừ tồn.
      */
     @Transactional
     public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio) {
         return datHang(khachHangId, form, gio, NguonDat.WEB);
     }
     /** 4 */
-    /** nguonDat: WEB hoac CHATBOT (khach bam xac nhan trong khung chat). */
+    /** nguonDat: WEB hoặc CHATBOT (khách bấm xác nhận trong khung chat). */
     @Transactional
     public DonHang datHang(Long khachHangId, DatHangForm form, Map<Long, Integer> gio, NguonDat nguonDat) {
         var khach = layKhach(khachHangId);
@@ -119,7 +119,7 @@ public class DatHangService {
             throw new NghiepVuException("Tài khoản đang bị khóa, không thể đặt hàng");
         }
 
-        // 1. Tinh lai gia theo gia hien tai + kiem tra ton
+        // 1. Tính lại giá theo giá hiện tại + kiểm tra tồn
         var dongs = gioHangService.taoDong(gio);
         if (dongs.isEmpty()) {
             throw new NghiepVuException("Giỏ hàng trống");
@@ -133,16 +133,16 @@ public class DatHangService {
             }
         }
 
-        // 2. Ma giam gia: dat hang that thi ma loi phai bao, khong am tham bo qua
+        // 2. Mã giảm giá: đặt hàng thật thì mã lỗi phải báo, không âm thầm bỏ qua
         var tomTat = tinhTomTat(khach, dongs, form.getMaKhuyenMai());
         if (tomTat.loiKhuyenMai() != null) {
             throw new NghiepVuException(tomTat.loiKhuyenMai());
         }
 
-        // 3. Dia chi giao (snapshot vao don)
+        // 3. Địa chỉ giao (snapshot vào đơn)
         var diaChi = chonDiaChi(khach, form);
 
-        // 4. Tao don
+        // 4. Tạo đơn
         var now = LocalDateTime.now();
         var don = new DonHang();
         don.setMaDonHang(sinhMaDon(now));
@@ -158,10 +158,10 @@ public class DatHangService {
         don.setTienGiam(tomTat.tienGiam());
         don.setPhiVanChuyen(tomTat.phiVanChuyen());
         don.setTongThanhToan(tomTat.tongThanhToan());
-        // AT Pay tu dong ap dung: tru toi da bang so du, khach chi tra phan con lai
+        // AT Pay tự động áp dụng: trừ tối đa bằng số dư, khách chỉ trả phần còn lại
         var tienAtPay = atPayService.tinhTienApDung(khachHangId, tomTat.tongThanhToan());
         don.setTienAtPay(tienAtPay);
-        // VNPay chi thu phan con lai sau AT Pay; AT Pay da tra du thi khong con gi de thanh toan online -> COD
+        // VNPay chỉ thu phần còn lại sau AT Pay; AT Pay đã trả đủ thì không còn gì để thanh toán online -> COD
         var phuongThuc = form.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY
                 && don.getTienCanThu().signum() > 0 ? PhuongThucThanhToan.VNPAY : PhuongThucThanhToan.COD;
         don.setPhuongThucThanhToan(phuongThuc);
@@ -183,38 +183,38 @@ public class DatHangService {
         }
         don = donHangRepository.save(don);
 
-        // 5. Tru ton (UPDATE co dieu kien -> chong ban vuot ton khi dat dong thoi)
+        // 5. Trừ tồn (UPDATE có điều kiện -> chống bán vượt tồn khi đặt đồng thời)
         for (var d : dongs) {
             if (phienBanRepository.truTon(d.phienBanId(), d.soLuong()) == 0) {
                 throw new NghiepVuException(d.tenSanPham() + " (" + d.nhanPhienBan() + ") vừa hết hàng, vui lòng giảm số lượng");
             }
         }
 
-        // 6. Tru luot ma
+        // 6. Trừ lượt mã
         if (tomTat.khuyenMai() != null && khuyenMaiRepository.tangLuotDung(tomTat.khuyenMai().getId()) == 0) {
             throw new NghiepVuException("Mã " + tomTat.khuyenMai().getMaKhuyenMai() + " vừa hết lượt sử dụng");
         }
 
-        // 6b. Tru so du AT Pay (UPDATE co dieu kien; that bai -> nem loi -> rollback ca don)
+        // 6b. Trừ số dư AT Pay (UPDATE có điều kiện; thất bại -> ném lỗi -> rollback cả đơn)
         atPayService.truVaoDonHang(khachHangId, don, tienAtPay, now);
 
-        // 7. Lich su trang thai + outbox (email xac nhan don do worker gui sau commit)
+        // 7. Lịch sử trạng thái + outbox (email xác nhận đơn do worker gửi sau commit)
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.CHO_XAC_NHAN,
                 nguonDat == NguonDat.CHATBOT ? "Khách đặt hàng qua trợ lý AI" : "Khách đặt hàng trên website", khachHangId, now));
         ghiOutbox(don, "ORDER_CREATED", now);
         return don;
     }
 
-    /** Don cua dung khach dang dang nhap (chong xem don nguoi khac). */
+    /** Đơn của đúng khách đang đăng nhập (chống xem đơn người khác). */
     @Transactional(readOnly = true)
     public DonHang layDonCuaKhach(String maDonHang, Long khachHangId) {
         var don = donHangRepository.findByMaDonHangAndKhachHangTaiKhoanId(maDonHang, khachHangId)
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy đơn hàng " + maDonHang));
-        don.getChiTiets().size(); // nap chi tiet cho view
+        don.getChiTiets().size(); // nạp chi tiết cho view
         return don;
     }
 
-    /** Anh dai dien (MongoDB) theo chi tiet don: chiTietId -> url. */
+    /** Ảnh đại diện (MongoDB) theo chi tiết đơn: chiTietId -> url. */
     @Transactional(readOnly = true)
     public Map<Long, String> layAnhChiTiet(DonHang don) {
         var spTheoCt = don.getChiTiets().stream().collect(Collectors.toMap(
@@ -231,7 +231,7 @@ public class DatHangService {
         return ketQua;
     }
 
-    /** Id cac don VNPay qua han 15 phut ma chua thanh toan (job tu huy quet moi phut). */
+    /** Id các đơn VNPay quá hạn 15 phút mà chưa thanh toán (job tự hủy quét mỗi phút). */
     @Transactional(readOnly = true)
     public List<Long> timDonQuaHan() {
         return donHangRepository.timDonQuaHan(TrangThaiDonHang.CHO_XAC_NHAN, PhuongThucThanhToan.VNPAY,
@@ -239,14 +239,14 @@ public class DatHangService {
     }
 
     /**
-     * Tu huy don VNPay chua thanh toan sau 15 phut (dac ta 2.3.2): hoan ton, hoan luot ma, tra AT Pay,
-     * danh dau cac lan thanh toan dang cho la that bai. Khoa dong don truoc de khong dung do voi IPN VNPay.
+     * Tự hủy đơn VNPay chưa thanh toán sau 15 phút (đặc tả 2.3.2): hoàn tồn, hoàn lượt mã, trả AT Pay,
+     * đánh dấu các lần thanh toán đang chờ là thất bại. Khóa dòng đơn trước để không đụng độ với IPN VNPay.
      */
     @Transactional
     public void huyDonQuaHan(Long donHangId) {
         var don = donHangRepository.khoaTheoId(donHangId).orElse(null);
         var now = LocalDateTime.now();
-        // Kiem tra lai sau khi khoa: IPN co the vua ghi nhan thanh toan
+        // Kiểm tra lại sau khi khóa: IPN có thể vừa ghi nhận thanh toán
         if (don == null || don.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN
                 || don.getTrangThaiThanhToan() != TrangThaiThanhToan.CHUA_THANH_TOAN
                 || don.getHanThanhToan() == null || now.isBefore(don.getHanThanhToan())) {
@@ -267,7 +267,7 @@ public class DatHangService {
         log.info("Da tu huy don qua han {}", don.getMaDonHang());
     }
 
-    /** Huy don: cong lai ton kho tung dong + hoan luot ma giam gia (khach huy, admin huy, tu huy). */
+    /** Hủy đơn: cộng lại tồn kho từng dòng + hoàn lượt mã giảm giá (khách hủy, admin hủy, tự hủy). */
     public void hoanTonVaLuotMa(DonHang don) {
         for (var ct : don.getChiTiets()) {
             phienBanRepository.congTon(ct.getPhienBan().getId(), ct.getSoLuong());
@@ -304,9 +304,9 @@ public class DatHangService {
         dc.setDiaChiCuThe(form.getDiaChiCuThe().trim());
         dc.setPhuongXa(form.getPhuongXa().trim());
         dc.setTinhThanh(form.getTinhThanh().trim());
-        // Du toi da thi van dat duoc, chi khong luu them vao so
+        // Đủ tối đa thì vẫn đặt được, chỉ không lưu thêm vào sổ
         if (form.isLuuDiaChi() && diaChiRepository.countByKhachHangId(khachId) < DiaChiService.SO_DIA_CHI_TOI_DA) {
-            // So dia chi dang trong thi dia chi dau tien la mac dinh
+            // Sổ địa chỉ đang trống thì địa chỉ đầu tiên là mặc định
             dc.setLaMacDinh(!diaChiRepository.existsByKhachHangId(khachId));
             diaChiRepository.save(dc);
         }
@@ -317,7 +317,7 @@ public class DatHangService {
         return dc.getDiaChiCuThe() + ", " + dc.getPhuongXa() + ", " + dc.getTinhThanh();
     }
 
-    /** Ma don theo dinh dang seed: DH + yyMMdd + so thu tu 3 chu so trong ngay (vd DH261029001). */
+    /** Mã đơn theo định dạng seed: DH + yyMMdd + số thứ tự 3 chữ số trong ngày (vd DH261029001). */
     private String sinhMaDon(LocalDateTime now) {
         var tienTo = "DH" + now.format(NGAY_MA_DON);
         var maLonNhat = donHangRepository.timMaLonNhat(tienTo);

@@ -5,7 +5,7 @@ import fit.iuh.smartphone.entity.doitra.YeuCauHinhAnh;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Du lieu chi tiet yeu cau doi/tra cho man hinh Admin. */
+/** Dữ liệu chi tiết yêu cầu đổi/trả cho màn hình Admin. */
 public record AdminYeuCauChiTietView(
         YeuCauDoiTra yc,
         List<YeuCauHinhAnh> media,

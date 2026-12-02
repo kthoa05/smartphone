@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** So dia chi giao hang cua khach (bang dia_chi_giao_hang). Moi khach dung 1 dia chi mac dinh. */
+/** Sổ địa chỉ giao hàng của khách (bảng dia_chi_giao_hang). Mỗi khách dùng 1 địa chỉ mặc định. */
 @Entity
 @Table(name = "dia_chi_giao_hang")
 @Getter

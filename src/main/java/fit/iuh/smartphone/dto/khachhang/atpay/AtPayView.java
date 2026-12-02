@@ -6,13 +6,13 @@ import org.springframework.data.domain.Page;
 import java.math.BigDecimal;
 
 /**
- * Du lieu trang AT Pay. Tong da nhan / da dung / so giao dich tinh tren TOAN BO lich su (khong phu thuoc bo loc);
- * giaoDichs la trang da loc.
+ * Dữ liệu trang AT Pay. Tổng đã nhận / đã dùng / số giao dịch tính trên TOÀN BỘ lịch sử (không phụ thuộc bộ lọc);
+ * giaoDichs là trang đã lọc.
  */
 public record AtPayView(
         BigDecimal soDu,
-        BigDecimal tongDaNhan,   // tong tien cong tu cac yeu cau tra hang
-        BigDecimal tongDaDung,   // tong tien da tru vao don (da tinh lai phan hoan khi huy don)
+        BigDecimal tongDaNhan,   // tổng tiền cộng từ các yêu cầu trả hàng
+        BigDecimal tongDaDung,   // tổng tiền đã trừ vào đơn (đã tính lại phần hoàn khi hủy đơn)
         long soGiaoDich,
         Page<GiaoDichAtPay> giaoDichs
 ) {

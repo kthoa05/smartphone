@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, Long> {
 
-    /** Danh sach khuyen mai cho admin (dac ta 2.4.4): tim theo ma / ten, loc trang thai. */
+    /** Danh sách khuyến mãi cho admin (đặc tả 2.4.4): tìm theo mã / tên, lọc trạng thái. */
     @Query("""
             SELECT k FROM KhuyenMai k
             WHERE (:q = '' OR LOWER(k.maKhuyenMai) LIKE LOWER(CONCAT('%', :q, '%'))
@@ -28,7 +28,7 @@ public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, Long> {
     @EntityGraph(attributePaths = {"hangToiThieu", "sanPhamIds"})
     Optional<KhuyenMai> findByMaKhuyenMaiIgnoreCase(String maKhuyenMai);
 
-    /** Ma dang chay trong khoang thoi gian, con luot -> goi y tren trang dat hang. */
+    /** Mã đang chạy trong khoảng thời gian, còn lượt -> gợi ý trên trang đặt hàng. */
     @EntityGraph(attributePaths = {"hangToiThieu"})
     @Query("""
             SELECT k FROM KhuyenMai k
@@ -38,12 +38,12 @@ public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, Long> {
             """)
     List<KhuyenMai> timDangChay(@Param("trangThai") TrangThaiKhuyenMai trangThai, @Param("now") LocalDateTime now);
 
-    /** Tang luot dung co dieu kien (atomic). Tra 0 = vua het luot. */
+    /** Tăng lượt dùng có điều kiện (atomic). Trả 0 = vừa hết lượt. */
     @Modifying(flushAutomatically = true)
     @Query("UPDATE KhuyenMai k SET k.soLuotDaDung = k.soLuotDaDung + 1 WHERE k.id = :id AND k.soLuotDaDung < k.soLuotToiDa")
     int tangLuotDung(@Param("id") Long id);
 
-    /** Hoan luot dung khi huy don. */
+    /** Hoàn lượt dùng khi hủy đơn. */
     @Modifying(flushAutomatically = true)
     @Query("UPDATE KhuyenMai k SET k.soLuotDaDung = k.soLuotDaDung - 1 WHERE k.id = :id AND k.soLuotDaDung > 0")
     int hoanLuotDung(@Param("id") Long id);

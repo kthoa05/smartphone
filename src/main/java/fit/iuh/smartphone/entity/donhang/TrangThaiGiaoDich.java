@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.entity.donhang;
 
-/** Trang thai 1 LAN thanh toan (thanh_toan.trang_thai). */
+/** Trạng thái 1 LẦN thanh toán (thanh_toan.trang_thai). */
 public enum TrangThaiGiaoDich {
     DANG_CHO,
     THANH_CONG,

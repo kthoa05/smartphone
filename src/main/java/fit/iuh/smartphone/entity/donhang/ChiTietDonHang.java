@@ -9,9 +9,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Dong san pham trong don (bang chi_tiet_don_hang). Ten / nhan phien ban / don gia la SNAPSHOT luc dat:
- * doi gia san pham sau nay khong anh huong don da dat.
- * thanh_tien = so_luong * don_gia - giam_gia (giam_gia = phan voucher phan bo cho dong nay).
+ * Dòng sản phẩm trong đơn (bảng chi_tiet_don_hang). Tên / nhãn phiên bản / đơn giá là SNAPSHOT lúc đặt:
+ * đổi giá sản phẩm sau này không ảnh hưởng đơn đã đặt.
+ * thanh_tien = so_luong * don_gia - giam_gia (giam_gia = phần voucher phân bổ cho dòng này).
  */
 @Entity
 @Table(name = "chi_tiet_don_hang")

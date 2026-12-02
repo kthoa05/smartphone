@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> {
 
-    /** Su kien chua xu ly, tao tu moc :tu tro di, chua vuot so lan thu. */
+    /** Sự kiện chưa xử lý, tạo từ mốc :tu trở đi, chưa vượt số lần thử. */
     @Query("""
             SELECT e.id FROM OutboxEvent e
             WHERE e.ngayXuLy IS NULL AND e.eventType IN :loai AND e.ngayTao >= :tu AND e.soLanThu < :soLanToiDa
@@ -23,7 +23,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> 
     List<Long> timCanGui(@Param("loai") List<String> loai, @Param("tu") LocalDateTime tu,
                          @Param("soLanToiDa") int soLanToiDa, Pageable pageable);
 
-    /** Khoa dong de listener gui ngay va job khong cung gui 1 su kien 2 lan. */
+    /** Khóa dòng để listener gửi ngay và job không cùng gửi 1 sự kiện 2 lần. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT e FROM OutboxEvent e WHERE e.id = :id")
     Optional<OutboxEvent> khoaTheoId(@Param("id") Long id);

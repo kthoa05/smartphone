@@ -9,17 +9,17 @@ import java.util.Optional;
 
 public interface HangThanhVienRepository extends JpaRepository<HangThanhVien, Integer> {
 
-    /** Hang mac dinh (thap nhat) cho khach moi: thu_tu nho nhat (DONG). */
+    /** Hạng mặc định (thấp nhất) cho khách mới: thu_tu nhỏ nhất (DONG). */
     Optional<HangThanhVien> findFirstByOrderByThuTuAsc();
 
     Optional<HangThanhVien> findByMaHang(String maHang);
 
     List<HangThanhVien> findAllByOrderByThuTuAsc();
 
-    /** Hang ngay tren hang hien tai (de tinh tien do len hang). Rong = dang o hang cao nhat. */
+    /** Hạng ngay trên hạng hiện tại (để tính tiến độ lên hạng). Rỗng = đang ở hạng cao nhất. */
     Optional<HangThanhVien> findFirstByThuTuGreaterThanOrderByThuTuAsc(Integer thuTu);
 
-    /** Hang cao nhat ma tong tien dat nguong toi thieu. */
+    /** Hạng cao nhất mà tổng tiền đạt ngưỡng tối thiểu. */
     Optional<HangThanhVien> findFirstByTongTienToiThieuLessThanEqualOrderByThuTuDesc(BigDecimal tongTien);
     boolean existsByThuTuAndIdNot(Integer thuTu,Integer id);
 }

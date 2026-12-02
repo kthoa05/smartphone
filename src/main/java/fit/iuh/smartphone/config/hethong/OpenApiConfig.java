@@ -16,13 +16,13 @@ import org.springframework.stereotype.Controller;
 import java.util.ArrayList;
 
 /**
- * Tai lieu API (springdoc-openapi). Swagger UI: /swagger-ui.html
+ * Tài liệu API (springdoc-openapi). Swagger UI: /swagger-ui.html
  * <ul>
- *   <li>Nhom "1-api-json": cac endpoint tra JSON (chat tro ly AI, tracking, AJAX admin).</li>
- *   <li>Nhom "2-web-mvc": toan bo endpoint trang Thymeleaf (form POST -> redirect, GET -> HTML).</li>
+ *   <li>Nhóm "1-api-json": các endpoint trả JSON (chat trợ lý AI, tracking, AJAX admin).</li>
+ *   <li>Nhóm "2-web-mvc": toàn bộ endpoint trang Thymeleaf (form POST -> redirect, GET -> HTML).</li>
  * </ul>
- * Xac thuc bang JWT trong cookie HttpOnly ACCESS_TOKEN (lay sau khi POST /login).
- * Moi request POST/PUT/DELETE can them CSRF token (_csrf) do Spring Security bat CSRF.
+ * Xác thực bằng JWT trong cookie HttpOnly ACCESS_TOKEN (lấy sau khi POST /login).
+ * Mọi request POST/PUT/DELETE cần thêm CSRF token (_csrf) do Spring Security bật CSRF.
  */
 @Configuration
 public class OpenApiConfig {
@@ -31,8 +31,8 @@ public class OpenApiConfig {
     private static final String CONTROLLER_PACKAGE = "fit.iuh.smartphone.controller";
 
     /**
-     * Mac dinh springdoc chi quet @RestController / @ResponseBody. Du an chu yeu la @Controller tra view Thymeleaf,
-     * nen dang ky them moi @Controller trong package controller de nhom "2-web-mvc" liet ke du endpoint.
+     * Mặc định springdoc chỉ quét @RestController / @ResponseBody. Dự án chủ yếu là @Controller trả view Thymeleaf,
+     * nên đăng ký thêm mọi @Controller trong package controller để nhóm "2-web-mvc" liệt kê đủ endpoint.
      */
     public OpenApiConfig() throws ClassNotFoundException {
         var scanner = new ClassPathScanningCandidateComponentProvider(false);

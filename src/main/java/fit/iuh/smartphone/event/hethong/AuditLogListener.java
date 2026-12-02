@@ -12,8 +12,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.time.Instant;
 
 /**
- * Ghi audit_log (MongoDB) SAU KHI MariaDB commit (CLAUDE.md muc 4: Maria truoc, Mongo sau).
- * Mongo loi chi log lai, khong lam hong thao tac cua nguoi dung vi du lieu chinh da luu o Maria.
+ * Ghi audit_log (MongoDB) SAU KHI MariaDB commit (CLAUDE.md mục 4: Maria trước, Mongo sau).
+ * Mongo lỗi chỉ log lại, không làm hỏng thao tác của người dùng vì dữ liệu chính đã lưu ở Maria.
  */
 @Component
 @RequiredArgsConstructor

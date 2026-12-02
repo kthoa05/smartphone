@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Dang ky Edu tu dong (2 cach): anh the sinh vien (AI) hoac email truong. Quyen CUSTOMER do luat /tai-khoan/**.
+ * Đăng ký Edu tự động (2 cách): ảnh thẻ sinh viên (AI) hoặc email trường. Quyền CUSTOMER do luật /tai-khoan/**.
  */
 @Controller
 @RequestMapping("/tai-khoan/uu-dai/edu")
@@ -31,7 +31,7 @@ public class XacMinhEduController {
 
     private final XacMinhEduService xacMinhEduService;
 
-    /** Cach 1: anh the sinh vien. */
+    /** Cách 1: ảnh thẻ sinh viên. */
     @PostMapping("/the-sv")
     public String theSinhVien(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam("anh") MultipartFile anh,
                               HttpServletRequest request, RedirectAttributes ra) {
@@ -47,7 +47,7 @@ public class XacMinhEduController {
         return VE_TRANG;
     }
 
-    /** Cach 2, buoc 1: gui lien ket xac minh toi email truong. */
+    /** Cách 2, bước 1: gửi liên kết xác minh tới email trường. */
     @PostMapping("/email")
     public String guiEmail(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam String emailTruong,
                            RedirectAttributes ra) {
@@ -64,7 +64,7 @@ public class XacMinhEduController {
         return VE_TRANG;
     }
 
-    /** Cach 2, buoc 2: bam lien ket trong email (phai dang nhap dung tai khoan). */
+    /** Cách 2, bước 2: bấm liên kết trong email (phải đăng nhập đúng tài khoản). */
     @GetMapping("/xac-nhan")
     public String xacNhan(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam String token,
                           HttpServletRequest request, RedirectAttributes ra) {

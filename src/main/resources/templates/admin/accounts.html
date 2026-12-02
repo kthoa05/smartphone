@@ -118,7 +118,7 @@
                     <a th:if="${u.laKhachHang}" th:href="@{/admin/tai-khoan/{id}(id=${u.id})}" class="admin-btn sm secondary">Chi tiết</a>
                     <details class="editor account-editor">
                         <summary>Chỉnh sửa / Quản lý</summary>
-                        <!-- Thong tin khach do khach tu cap nhat (dac ta 2.4.2): chi sua duoc tai khoan admin -->
+                        <!-- Thông tin khách do khách tự cập nhật (đặc tả 2.4.2): chỉ sửa được tài khoản admin -->
                         <form th:if="${!u.laKhachHang}" th:action="@{/admin/tai-khoan/{id}/sua(id=${u.id})}" class="admin-form" method="post">
                             <div class="field">
                                 <label>Họ tên</label>

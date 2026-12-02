@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Moi phut nhung lai san pham con su kien PRODUCT_CHANGED chua xu ly (lan gui ngay bi loi). Chua co API key thi bo qua. */
+/** Mỗi phút nhúng lại sản phẩm còn sự kiện PRODUCT_CHANGED chưa xử lý (lần gửi ngay bị lỗi). Chưa có API key thì bỏ qua. */
 @Component
 @RequiredArgsConstructor
 public class DongBoVectorJob {
@@ -24,7 +24,7 @@ public class DongBoVectorJob {
         }
         for (var suKienId : noiDungVectorService.timSuKienCanDongBo()) {
             try {
-                noiDungVectorService.xuLySuKien(suKienId); // moi su kien 1 transaction rieng
+                noiDungVectorService.xuLySuKien(suKienId); // mỗi sự kiện 1 transaction riêng
             } catch (RuntimeException e) {
                 log.error("Khong dong bo duoc vector cho su kien {}", suKienId, e);
                 noiDungVectorService.ghiThatBai(suKienId);

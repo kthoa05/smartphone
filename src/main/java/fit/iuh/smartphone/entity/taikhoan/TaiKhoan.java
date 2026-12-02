@@ -8,8 +8,8 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Tai khoan dang nhap (bang tai_khoan). Mot tai khoan la CUSTOMER hoac ADMIN.
- * Dem dang nhap sai / khoa 15 phut nam o Redis; khoa do Admin (BI_KHOA) nam o day.
+ * Tài khoản đăng nhập (bảng tai_khoan). Một tài khoản là CUSTOMER hoặc ADMIN.
+ * Đếm đăng nhập sai / khóa 15 phút nằm ở Redis; khóa do Admin (BI_KHOA) nằm ở đây.
  */
 @Entity
 @Table(name = "tai_khoan")
@@ -28,7 +28,7 @@ public class TaiKhoan {
     @Column(name = "so_dien_thoai", nullable = false, unique = true, length = 20)
     private String soDienThoai;
 
-    /** Hash BCrypt. Khong bao gio xuat ra ngoai. */
+    /** Hash BCrypt. Không bao giờ xuất ra ngoài. */
     @Column(name = "mat_khau_hash", nullable = false, length = 255)
     private String matKhauHash;
 
@@ -43,7 +43,7 @@ public class TaiKhoan {
     @Column(name = "trang_thai", nullable = false, length = 20)
     private TrangThaiTaiKhoan trangThai = TrangThaiTaiKhoan.HOAT_DONG;
 
-    /** Chi dang nhap duoc sau khi bam link kich hoat trong email. */
+    /** Chỉ đăng nhập được sau khi bấm link kích hoạt trong email. */
     @Column(name = "da_kich_hoat", nullable = false)
     private boolean daKichHoat = false;
 
@@ -70,7 +70,7 @@ public class TaiKhoan {
         return trangThai == TrangThaiTaiKhoan.BI_KHOA;
     }
 
-    /** Dang nhap duoc khi da kich hoat va chua bi Admin khoa. */
+    /** Đăng nhập được khi đã kích hoạt và chưa bị Admin khóa. */
     public boolean isDangNhapDuoc() {
         return daKichHoat && trangThai == TrangThaiTaiKhoan.HOAT_DONG;
     }

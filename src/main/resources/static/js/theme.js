@@ -1,7 +1,7 @@
 /*
- * Chuyen che do sang / toi. Lua chon luu o localStorage "atm-theme" (light | dark);
- * chua chon thi theo cai dat cua may. Class "dark" da duoc gan som trong <head> (tranh chop sang),
- * file nay chi gan su kien cho nut [data-theme-toggle] va doi icon.
+ * Chuyển chế độ sáng / tối. Lựa chọn lưu ở localStorage "atm-theme" (light | dark);
+ * chưa chọn thì theo cài đặt của máy. Class "dark" đã được gắn sớm trong <head> (tránh chớp sáng),
+ * file này chỉ gắn sự kiện cho nút [data-theme-toggle] và đổi icon.
  */
 (function () {
     var KHOA = 'atm-theme';
@@ -27,9 +27,9 @@
         document.documentElement.classList.toggle('dark', toi);
         try {
             localStorage.setItem(KHOA, toi ? 'dark' : 'light');
-        } catch (e) { /* trinh duyet chan localStorage: van doi duoc trong trang hien tai */ }
+        } catch (e) { /* trình duyệt chặn localStorage: vẫn đổi được trong trang hiện tại */ }
         capNhatNut();
-        // Bieu do (Chart.js) doc mau luc ve -> trang admin tai lai de ve dung mau
+        // Biểu đồ (Chart.js) đọc màu lúc vẽ -> trang admin tải lại để vẽ đúng màu
         if (window.Chart && document.querySelector('canvas')) {
             location.reload();
         }
@@ -44,11 +44,11 @@
         });
     });
 
-    // Chua tu chon -> di theo may khi nguoi dung doi che do cua he dieu hanh
+    // Chưa tự chọn -> đi theo máy khi người dùng đổi chế độ của hệ điều hành
     if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
             var daChon = null;
-            try { daChon = localStorage.getItem(KHOA); } catch (err) { /* bo qua */ }
+            try { daChon = localStorage.getItem(KHOA); } catch (err) { /* bỏ qua */ }
             if (!daChon) {
                 document.documentElement.classList.toggle('dark', e.matches);
                 capNhatNut();

@@ -17,7 +17,7 @@
             <span class="text-primary font-semibold">Giỏ hàng của bạn</span>
         </nav>
 
-        <!-- Guest: chi xem gio hang, KHONG co thanh quy trinh. Chi Customer moi co (3 buoc). -->
+        <!-- Guest: chỉ xem giỏ hàng, KHÔNG có thanh quy trình. Chỉ Customer mới có (3 bước). -->
         <ol th:if="${daDangNhap}"
             class="flex items-center gap-2 text-[13px] flex-wrap">
 
@@ -42,7 +42,7 @@
         </ol>
     </div>
 
-    <!-- ================= GIO TRONG ================= -->
+    <!-- ================= GIỎ TRỐNG ================= -->
     <section th:if="${#lists.isEmpty(dongs)}"
              class="bg-surface-container-lowest rounded-2xl shadow-sm py-16 px-6 flex flex-col items-center text-center gap-3">
 
@@ -62,14 +62,14 @@
         </a>
     </section>
 
-    <!-- ================= CO SAN PHAM ================= -->
+    <!-- ================= CÓ SẢN PHẨM ================= -->
     <div th:unless="${#lists.isEmpty(dongs)}"
          class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- ===== COT TRAI ===== -->
+        <!-- ===== CỘT TRÁI ===== -->
         <div class="lg:col-span-8 flex flex-col gap-5">
 
-            <!-- 1. Danh sach san pham -->
+            <!-- 1. Danh sách sản phẩm -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm">
 
                 <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-outline-variant/40">
@@ -94,7 +94,7 @@
                     </form>
                 </div>
 
-                <!-- Chon tat ca / Xoa muc da chon (kieu Shopee) -->
+                <!-- Chọn tất cả / Xóa mục đã chọn (kiểu Shopee) -->
                 <div class="flex items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-outline-variant/40 bg-surface-container-low/60">
 
                     <form th:action="@{/cart/chon-tat-ca}" method="post" class="flex items-center gap-3">
@@ -122,7 +122,7 @@
                     <article th:each="d : ${dongs}"
                              class="flex gap-4 px-5 sm:px-6 py-5">
 
-                        <!-- O tich chon (khong tich = khong gui tham so 'chon' -> bo chon dong nay) -->
+                        <!-- Ô tích chọn (không tích = không gửi tham số 'chon' -> bỏ chọn dòng này) -->
                         <form th:action="@{/cart/chon}" method="post" class="shrink-0 flex items-center">
                             <input type="hidden" name="phienBanId" th:value="${d.phienBanId()}">
                             <input type="checkbox" name="chon" value="true"
@@ -132,7 +132,7 @@
                                    class="w-5 h-5 rounded accent-primary cursor-pointer">
                         </form>
 
-                        <!-- Hinh anh -->
+                        <!-- Hình ảnh -->
                         <div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden">
 
                             <img th:if="${d.anh()}"
@@ -185,12 +185,12 @@
                                     </span>
                                 </div>
 
-                                <!-- So luong -->
+                                <!-- Số lượng -->
                                 <div class="flex items-center gap-4 mt-3">
 
                                     <div class="flex items-center border border-outline-variant rounded-lg">
 
-                                        <!-- Giam -->
+                                        <!-- Giảm -->
                                         <form th:action="@{/cart/cap-nhat}" method="post">
 
                                             <input type="hidden"
@@ -213,7 +213,7 @@
                                             1
                                         </span>
 
-                                        <!-- Tang -->
+                                        <!-- Tăng -->
                                         <form th:action="@{/cart/cap-nhat}" method="post">
 
                                             <input type="hidden"
@@ -232,7 +232,7 @@
                                         </form>
                                     </div>
 
-                                    <!-- Xoa san pham -->
+                                    <!-- Xóa sản phẩm -->
                                     <form th:action="@{/cart/xoa}" method="post">
 
                                         <input type="hidden"
@@ -249,7 +249,7 @@
                                 </div>
                             </div>
 
-                            <!-- Gia san pham -->
+                            <!-- Giá sản phẩm -->
                             <div class="sm:text-right shrink-0">
 
                                 <div class="font-bold text-[16px] text-error tabular-nums"
@@ -275,7 +275,7 @@
                 </div>
             </section>
 
-            <!-- 2. Goi y mua cung -->
+            <!-- 2. Gợi ý mua cùng -->
             <section th:if="${!#lists.isEmpty(goiYSanPham)}"
                      class="bg-surface-container-lowest rounded-2xl p-5 sm:p-6 shadow-sm">
 
@@ -333,7 +333,7 @@
             </section>
         </div>
 
-        <!-- ===== COT PHAI: TOM TAT ===== -->
+        <!-- ===== CỘT PHẢI: TÓM TẮT ===== -->
         <aside class="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-36">
 
             <!-- Tóm tắt đơn hàng -->
@@ -396,7 +396,7 @@
                     </div>
                 </dl>
 
-                <!-- Tong thanh toan -->
+                <!-- Tổng thanh toán -->
                 <div class="border-t border-outline-variant/50 mt-4 pt-4 flex items-end justify-between gap-2">
 
                     <div>
@@ -424,7 +424,7 @@
                     </div>
                 </div>
 
-                <!-- Nut dat hang -->
+                <!-- Nút đặt hàng -->
                 <a th:if="${soDaChon > 0 and tomTat.datDuoc()}"
                    th:href="@{/checkout}"
                    class="mt-5 w-full py-3.5 rounded-full bg-on-secondary-fixed text-on-primary font-display font-bold text-[16px] tracking-wide flex items-center justify-center gap-2 hover:bg-primary transition">
@@ -464,7 +464,7 @@
                 </a>
             </section>
 
-            <!-- Chinh sach cua hang -->
+            <!-- Chính sách cửa hàng -->
             <section class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
 
                 <ul class="flex flex-col gap-3 text-[13px]">

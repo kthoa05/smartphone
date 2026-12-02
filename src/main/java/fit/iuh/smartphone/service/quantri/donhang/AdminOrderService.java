@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Nghiep vu admin cho don hang va duyet doi/tra. */
+/** Nghiệp vụ admin cho đơn hàng và duyệt đổi/trả. */
 @Service
 @RequiredArgsConstructor
 public class AdminOrderService {
@@ -103,7 +103,7 @@ public class AdminOrderService {
         if (!chuyenTrangThaiHopLe(trangThaiCu, trangThaiMoi)) {
             throw new NghiepVuException("Khong the chuyen don tu " + trangThaiCu.getNhan() + " sang " + trangThaiMoi.getNhan());
         }
-        // Don VNPay chua thanh toan: chi duoc huy (hoac cho khach tra / job tu huy sau 15 phut), khong xac nhan
+        // Đơn VNPay chưa thanh toán: chỉ được hủy (hoặc chờ khách trả / job tự hủy sau 15 phút), không xác nhận
         if (trangThaiMoi != TrangThaiDonHang.DA_HUY && don.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY
                 && don.getTrangThaiThanhToan() == TrangThaiThanhToan.CHUA_THANH_TOAN) {
             throw new NghiepVuException("Đơn VNPay chưa thanh toán, chưa thể xác nhận. Đơn sẽ tự hủy nếu quá hạn 15 phút.");

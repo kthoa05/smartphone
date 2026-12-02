@@ -40,7 +40,7 @@
                 Địa chỉ mặc định sẽ được tự động chọn khi bạn đặt đơn hàng mới tại AT Mobile.
             </div>
 
-            <!-- Chua co dia chi -->
+            <!-- Chưa có địa chỉ -->
             <section th:if="${#lists.isEmpty(diaChis)}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-10 flex flex-col items-center text-center">
                 <span class="material-symbols-outlined text-outline text-[48px]">location_off</span>
                 <div class="font-semibold mt-3">Bạn chưa lưu địa chỉ nào</div>
@@ -88,7 +88,7 @@
     </div>
 </main>
 
-<!-- Modal xac nhan xoa dung chung -->
+<!-- Modal xác nhận xóa dùng chung -->
 <div id="modal-xoa" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
      role="dialog" aria-modal="true" aria-labelledby="modal-xoa-title">
     <form id="form-xoa" method="post" th:action="@{/tai-khoan/dia-chi}" class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-6">

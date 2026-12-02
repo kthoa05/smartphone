@@ -52,15 +52,15 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Xac minh sinh vien (Edu) TU DONG, khong qua admin, bang 2 cach:
+ * Xác minh sinh viên (Edu) TỰ ĐỘNG, không qua admin, bằng 2 cách:
  * <ol>
- *   <li>Chup anh the sinh vien: Gemini (Spring AI) doc the, server doi chieu ten voi tai khoan + han the + do tin cay.
- *       Anh chi di qua bo nho de nhan dien, KHONG luu lai.</li>
- *   <li>Email truong (.edu / .edu.vn): gui lien ket 1 lan (Redis, het han sau vai chuc phut); bam lien ket
- *       khi dang dang nhap dung tai khoan thi xac minh.</li>
+ *   <li>Chụp ảnh thẻ sinh viên: Gemini (Spring AI) đọc thẻ, server đối chiếu tên với tài khoản + hạn thẻ + độ tin cậy.
+ *       Ảnh chỉ đi qua bộ nhớ để nhận diện, KHÔNG lưu lại.</li>
+ *   <li>Email trường (.edu / .edu.vn): gửi liên kết 1 lần (Redis, hết hạn sau vài chục phút); bấm liên kết
+ *       khi đang đăng nhập đúng tài khoản thì xác minh.</li>
  * </ol>
- * Ket qua ghi vao khach_hang (la_sinh_vien, email_sinh_vien, ngay_xac_minh_sinh_vien; nguoi_xac_minh_id = null vi
- * khong co admin) va audit_log (EDU_VERIFY, kem phuong thuc).
+ * Kết quả ghi vào khach_hang (la_sinh_vien, email_sinh_vien, ngay_xac_minh_sinh_vien; nguoi_xac_minh_id = null vì
+ * không có admin) và audit_log (EDU_VERIFY, kèm phương thức).
  */
 @Service
 public class XacMinhEduService {
@@ -143,7 +143,7 @@ public class XacMinhEduService {
     }
 
     // =====================================================================
-    // CACH 1: ANH THE SINH VIEN + AI
+    // CÁCH 1: ẢNH THẺ SINH VIÊN + AI
     // =====================================================================
 
     public void xacMinhBangThe(Long taiKhoanId, MultipartFile anh, String ip) {
@@ -163,7 +163,7 @@ public class XacMinhEduService {
         }
         var tenTaiKhoan = khach.getTaiKhoan().getHoTen();
 
-        // Moi lan goi AI deu ton tien + de bi thu bua -> gioi han so lan moi ngay (tinh ca lan that bai).
+        // Mỗi lần gọi AI đều tốn tiền + dễ bị thử bừa -> giới hạn số lần mỗi ngày (tính cả lần thất bại).
         gioiHan("edu:ai:" + taiKhoanId + ":" + LocalDate.now(), soLanThuTheMoiNgay, Duration.ofDays(1),
                 "Bạn đã thử xác minh bằng ảnh quá " + soLanThuTheMoiNgay + " lần hôm nay. Vui lòng thử lại ngày mai hoặc dùng email trường.");
 
@@ -174,7 +174,7 @@ public class XacMinhEduService {
             throw new NghiepVuException("Không đọc được ảnh, vui lòng thử lại");
         }
         var kq = hoiAi(bytes, loai == LuuTepService.LoaiTep.ANH_PNG);
-        // DEBUG tam thoi: xem AI doc duoc gi tren the (co ten that, xoa dong nay khi nop bai / chay that)
+        // DEBUG tạm thời: xem AI đọc được gì trên thẻ (có tên thật, xóa dòng này khi nộp bài / chạy thật)
         log.info("[DEBUG] AI doc the SV: laThe={} truong='{}' hoTenTrenThe='{}' tenTaiKhoan='{}' namHetHan={} giaMao={} doTinCay={} lyDo='{}'",
                 kq.laTheSinhVien(), kq.tenTruong(), kq.hoTen(), tenTaiKhoan, kq.namHetHan(),
                 kq.nghiNgoGianLan(), kq.doTinCay(), kq.lyDo());
@@ -216,7 +216,7 @@ public class XacMinhEduService {
         }
     }
 
-    /** Luat duyet o server. Tra ve ly do tu choi (hien cho khach) hoac null neu dat. */
+    /** Luật duyệt ở server. Trả về lý do từ chối (hiện cho khách) hoặc null nếu đạt. */
     private String danhGia(KetQuaTheSinhVien kq, String tenTaiKhoan) {
         var goiY = " Hãy chụp trực tiếp thẻ thật, đủ sáng, rõ nét, không bị chói hoặc che thông tin.";
         if (!Boolean.TRUE.equals(kq.laTheSinhVien())) {
@@ -241,7 +241,7 @@ public class XacMinhEduService {
         return null;
     }
 
-    /** Moi tu cua ten ngan hon phai nam trong ten dai hon (bo dau, khong phan biet hoa thuong), toi thieu 2 tu. */
+    /** Mỗi từ của tên ngắn hơn phải nằm trong tên dài hơn (bỏ dấu, không phân biệt hoa thường), tối thiểu 2 từ. */
     static boolean khopTen(String tenTrenThe, String tenTaiKhoan) {
         var a = tachTu(tenTrenThe);
         var b = tachTu(tenTaiKhoan);
@@ -260,7 +260,7 @@ public class XacMinhEduService {
     }
 
     // =====================================================================
-    // CACH 2: EMAIL TRUONG (.edu / .edu.vn)
+    // CÁCH 2: EMAIL TRƯỜNG (.edu / .edu.vn)
     // =====================================================================
 
     public void guiLienKetEmail(Long taiKhoanId, String emailNhap) {
@@ -286,7 +286,7 @@ public class XacMinhEduService {
         redis.opsForValue().set(khoa, taiKhoanId + "|" + email, Duration.ofMinutes(tokenPhut));
         var lienKet = baseUrl + "/tai-khoan/uu-dai/edu/xac-nhan?token=" + token;
         if (inLienKetConsole) {
-            // CHE DO TEST: khong gui mail, in lien ket ra console (chi bat khi phat trien)
+            // CHẾ ĐỘ TEST: không gửi mail, in liên kết ra console (chỉ bật khi phát triển)
             log.warn("[DEV] Lien ket xac minh Edu cho {}: {}", maskEmail(email), lienKet);
             return;
         }
@@ -300,7 +300,7 @@ public class XacMinhEduService {
         }
     }
 
-    /** Bam lien ket trong email: phai dang nhap DUNG tai khoan da yeu cau; token dung 1 lan. */
+    /** Bấm liên kết trong email: phải đăng nhập ĐÚNG tài khoản đã yêu cầu; token dùng 1 lần. */
     public void xacNhanEmail(Long taiKhoanId, String token, String ip) {
         if (token == null || token.isBlank() || token.length() > 100) {
             throw new NghiepVuException("Liên kết xác minh không hợp lệ");
@@ -340,7 +340,7 @@ public class XacMinhEduService {
     }
 
     // =====================================================================
-    // DUNG CHUNG
+    // DÙNG CHUNG
     // =====================================================================
 
     private KhachHang layKhach(Long taiKhoanId) {
@@ -348,7 +348,7 @@ public class XacMinhEduService {
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy hồ sơ khách hàng"));
     }
 
-    /** Ghi ket qua xac minh + audit (phat trong transaction, ghi Mongo sau khi commit). */
+    /** Ghi kết quả xác minh + audit (phát trong transaction, ghi Mongo sau khi commit). */
     private void danhDau(Long taiKhoanId, String email, String phuongThuc, Map<String, Object> chiTiet, String ip) {
         tx.executeWithoutResult(st -> {
             var khach = layKhach(taiKhoanId);
@@ -360,7 +360,7 @@ public class XacMinhEduService {
             }
             khach.setLaSinhVien(true);
             khach.setNgayXacMinhSinhVien(LocalDateTime.now());
-            khach.setNguoiXacMinhId(null); // tu dong, khong co admin
+            khach.setNguoiXacMinhId(null); // tự động, không có admin
             if (email != null) {
                 khach.setEmailSinhVien(email);
             }
@@ -389,7 +389,7 @@ public class XacMinhEduService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
     }
 
-    /** Redis chi giu bam SHA-256 cua token, lo Redis cung khong dung duoc lien ket. */
+    /** Redis chỉ giữ băm SHA-256 của token, lộ Redis cũng không dùng được liên kết. */
     private static String bam(String token) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));

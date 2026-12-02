@@ -1,4 +1,4 @@
-// Khung chat tro ly AI: gui tin bang fetch, trang khong tai lai. Noi dung luon gan bang textContent de chong XSS.
+// Khung chat trợ lý AI: gửi tin bằng fetch, trang không tải lại. Nội dung luôn gán bằng textContent để chống XSS.
 (function () {
     var nut = document.getElementById('chat-mo');
     var khung = document.getElementById('chat-khung');
@@ -47,7 +47,7 @@
         b.addEventListener('click', xuLy);
         return b;
     };
-    // The xac nhan don nhap. Don that chi tao khi khach bam nut nay.
+    // Thẻ xác nhận đơn nháp. Đơn thật chỉ tạo khi khách bấm nút này.
     var hienThe = function (n) {
         var the = document.createElement('div');
         the.className = 'don-nhap self-stretch rounded-2xl border-2 border-primary bg-surface-container-lowest p-3.5 text-[13px] flex flex-col gap-1.5';
@@ -100,7 +100,7 @@
         khung.classList.toggle('flex', mo);
         nut.classList.toggle('hidden', mo);
         nut.setAttribute('aria-expanded', String(mo));
-        try { sessionStorage.setItem(DA_MO, mo ? '1' : ''); } catch (e) { /* trinh duyet chan storage */ }
+        try { sessionStorage.setItem(DA_MO, mo ? '1' : ''); } catch (e) { /* trình duyệt chặn storage */ }
         if (mo) { napLichSu(); nhap.focus(); }
     };
 
@@ -136,7 +136,7 @@
             });
     });
 
-    // Enter de gui, Shift+Enter xuong dong
+    // Enter để gửi, Shift+Enter xuống dòng
     nhap.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -146,5 +146,5 @@
 
     try {
         if (sessionStorage.getItem(DA_MO)) { moKhung(true); }
-    } catch (e) { /* trinh duyet chan storage */ }
+    } catch (e) { /* trình duyệt chặn storage */ }
 })();

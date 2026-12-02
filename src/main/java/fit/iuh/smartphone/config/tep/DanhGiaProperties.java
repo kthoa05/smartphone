@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.unit.DataSize;
 
 /**
- * Gioi han danh gia san pham (app.danh-gia.* trong application.properties).
- * Gia tri mac dinh o day = gia tri trong application.properties, de app chay dung ca khi file do chua co cau hinh.
+ * Giới hạn đánh giá sản phẩm (app.danh-gia.* trong application.properties).
+ * Giá trị mặc định ở đây = giá trị trong application.properties, để app chạy đúng cả khi file đó chưa có cấu hình.
  */
 @Component
 @ConfigurationProperties(prefix = "app.danh-gia")
@@ -17,7 +17,7 @@ import org.springframework.util.unit.DataSize;
 @Setter
 public class DanhGiaProperties {
 
-    /** Cot danh_gia.binh_luan la varchar(2000) -> khong duoc dat binh-luan-toi-da lon hon. */
+    /** Cột danh_gia.binh_luan là varchar(2000) -> không được đặt binh-luan-toi-da lớn hơn. */
     private static final int COT_BINH_LUAN = 2000;
 
     private int binhLuanToiThieu = 20;
@@ -34,7 +34,7 @@ public class DanhGiaProperties {
         }
     }
 
-    /** Ghi tren giao dien, vd "10MB". */
+    /** Ghi trên giao diện, vd "10MB". */
     public String anhToiDaHienThi() {
         return anhToiDa.toMegabytes() + "MB";
     }

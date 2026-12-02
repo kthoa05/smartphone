@@ -18,9 +18,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Doc JWT tu cookie ACCESS_TOKEN (web) hoac header "Authorization: Bearer ..." (API),
- * hop le thi dat Authentication vao SecurityContext.
- * KHONG danh dau @Component de tranh Spring Boot dang ky lai thanh filter toan cuc (chay 2 lan).
+ * Đọc JWT từ cookie ACCESS_TOKEN (web) hoặc header "Authorization: Bearer ..." (API),
+ * hợp lệ thì đặt Authentication vào SecurityContext.
+ * KHÔNG đánh dấu @Component để tránh Spring Boot đăng ký lại thành filter toàn cục (chạy 2 lần).
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -39,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
                 var email = jwtService.extractUsername(token);
-                // Nap lai tu DB de tai khoan bi khoa / doi quyen co hieu luc ngay.
+                // Nạp lại từ DB để tài khoản bị khóa / đổi quyền có hiệu lực ngay.
                 UserDetails user = userDetailsService.loadUserByUsername(email);
                 if (user.isEnabled()) {
                     var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
@@ -49,7 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.setContext(context);
                 }
             } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
-                // Token sai / het han / tai khoan khong con: bo qua, request tiep tuc nhu khach (GUEST).
+                // Token sai / hết hạn / tài khoản không còn: bỏ qua, request tiếp tục như khách (GUEST).
             }
         }
         chain.doFilter(request, response);

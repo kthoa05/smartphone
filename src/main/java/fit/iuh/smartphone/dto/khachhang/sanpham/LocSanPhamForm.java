@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Tham so tim kiem / loc san pham (GET /products?...). Guest + Customer dung chung.
- * Toan bo field la String/List<String>/Integer de tham so sai khong lam vo binding (se bi bo qua).
- * Gia nhap theo DON VI TRIEU dong (vd 15 = 15.000.000d).
+ * Tham số tìm kiếm / lọc sản phẩm (GET /products?...). Guest + Customer dùng chung.
+ * Toàn bộ field là String/List<String>/Integer để tham số sai không làm vỡ binding (sẽ bị bỏ qua).
+ * Giá nhập theo ĐƠN VỊ TRIỆU đồng (vd 15 = 15.000.000đ).
  */
 @Getter
 @Setter
@@ -23,19 +23,19 @@ public class LocSanPhamForm {
             Set.of(SORT_MAC_DINH, "moi", "gia-tang", "gia-giam", "rating", "giam-nhieu");
 
     private String keyword = "";
-    private List<String> brand = new ArrayList<>();      // ten thuong hieu (Apple, Samsung...)
+    private List<String> brand = new ArrayList<>();      // tên thương hiệu (Apple, Samsung...)
     private List<String> phanLoai = new ArrayList<>();   // ENTRY_LEVEL / MID_RANGE / FLAGSHIP
     private String ram = "";                              // vd "8GB"
-    private String rom = "";                              // vd "256GB" (cot dung_luong)
-    private String giaTu = "";                            // trieu dong
-    private String giaDen = "";                           // trieu dong
+    private String rom = "";                              // vd "256GB" (cột dung_luong)
+    private String giaTu = "";                            // triệu đồng
+    private String giaDen = "";                           // triệu đồng
     private boolean conHang;
     private boolean giamGia;
-    private Integer dm;                                   // danh muc (cha hoac con)
+    private Integer dm;                                   // danh mục (cha hoặc con)
     private String sort = SORT_MAC_DINH;
     private Integer page = 0;
 
-    /** Lam sach du lieu nguoi dung gui len. Goi 1 lan ngay sau khi bind. */
+    /** Làm sạch dữ liệu người dùng gửi lên. Gọi 1 lần ngay sau khi bind. */
     public void chuanHoa() {
         keyword = keyword == null ? "" : keyword.trim();
         if (keyword.length() > 100) {
@@ -67,7 +67,7 @@ public class LocSanPhamForm {
         return kq;
     }
 
-    // ---------- Tien ich cho Thymeleaf ----------
+    // ---------- Tiện ích cho Thymeleaf ----------
 
     public boolean coBrand(String ten) {
         return brand.stream().anyMatch(b -> b.equalsIgnoreCase(ten));
@@ -77,7 +77,7 @@ public class LocSanPhamForm {
         return phanLoai.stream().anyMatch(p -> p.equalsIgnoreCase(ma));
     }
 
-    /** Co dieu kien loc / tim nao (khong tinh sap xep, trang). */
+    /** Có điều kiện lọc / tìm nào (không tính sắp xếp, trang). */
     public boolean coLoc() {
         return !keyword.isEmpty() || !brand.isEmpty() || !phanLoai.isEmpty() || !ram.isEmpty()
                 || !rom.isEmpty() || !giaTu.isEmpty() || !giaDen.isEmpty() || conHang || giamGia || dm != null;
@@ -88,8 +88,8 @@ public class LocSanPhamForm {
     }
 
     /**
-     * Query string (da encode, KHONG co page, KHONG co dau ? dau) de giu bo loc khi chuyen trang / bo 1 chip.
-     * boLoai/boGiaTri: bo 1 dieu kien ra khoi query (null = giu het). boLoai: keyword, brand, phanLoai,
+     * Query string (đã encode, KHÔNG có page, KHÔNG có dấu ? đầu) để giữ bộ lọc khi chuyển trang / bỏ 1 chip.
+     * boLoai/boGiaTri: bỏ 1 điều kiện ra khỏi query (null = giữ hết). boLoai: keyword, brand, phanLoai,
      * ram, rom, gia, conHang, giamGia, dm.
      */
     public String queryString(String boLoai, String boGiaTri) {

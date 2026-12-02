@@ -11,19 +11,19 @@ import fit.iuh.smartphone.entity.donhang.ThanhToan;
 import java.util.List;
 import java.util.Map;
 
-/** Trang chi tiet 1 don cua khach. */
+/** Trang chi tiết 1 đơn của khách. */
 public record DonHangChiTietView(
         DonHang don,
         List<ChiTietDonHang> chiTiets,
-        Map<Long, String> anh,               // chiTietId -> url anh
-        Map<Long, DanhGia> danhGia,          // chiTietId -> danh gia da gui
-        List<LichSuTrangThaiDonHang> lichSu, // dong thoi gian trang thai
-        ThanhToan thanhToan,                 // lan thanh toan gan nhat (co the null)
+        Map<Long, String> anh,               // chiTietId -> url ảnh
+        Map<Long, DanhGia> danhGia,          // chiTietId -> đánh giá đã gửi
+        List<LichSuTrangThaiDonHang> lichSu, // dòng thời gian trạng thái
+        ThanhToan thanhToan,                 // lần thanh toán gần nhất (có thể null)
         boolean choPhepHuy,
         DieuKienDoiTra dieuKien,
-        Map<Long, List<YeuCauDoiTra>> yeuCau  // chiTietId -> yeu cau doi / tra (moi nhat truoc)
+        Map<Long, List<YeuCauDoiTra>> yeuCau  // chiTietId -> yêu cầu đổi / trả (mới nhất trước)
 ) {
-    /** Con han va con dong chua bi yeu cau het so luong (khong tinh yeu cau bi tu choi). */
+    /** Còn hạn và còn dòng chưa bị yêu cầu hết số lượng (không tính yêu cầu bị từ chối). */
     public boolean choPhepDoiTra() {
         if (!dieuKien.conHan()) {
             return false;

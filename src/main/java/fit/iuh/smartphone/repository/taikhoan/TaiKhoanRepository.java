@@ -21,14 +21,14 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
 
     boolean existsBySoDienThoai(String soDienThoai);
 
-    /** SDT da thuoc tai khoan KHAC (dung khi sua ho so). */
+    /** SĐT đã thuộc tài khoản KHÁC (dùng khi sửa hồ sơ). */
     boolean existsBySoDienThoaiAndIdNot(String soDienThoai, Long id);
 
     long countByVaiTro(VaiTro vaiTro);
 
     /**
-     * Danh sach tai khoan cho admin (dac ta 2.4.2): tim theo email / ho ten / SDT, loc vai tro, trang thai, hang.
-     * q rong = khong loc. Loc trong CSDL + phan trang, khong tai ca bang.
+     * Danh sách tài khoản cho admin (đặc tả 2.4.2): tìm theo email / họ tên / SĐT, lọc vai trò, trạng thái, hạng.
+     * q rỗng = không lọc. Lọc trong CSDL + phân trang, không tải cả bảng.
      */
     @Query("""
             SELECT t FROM TaiKhoan t
@@ -42,7 +42,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
                                @Param("trangThai") TrangThaiTaiKhoan trangThai, @Param("hangId") Integer hangId,
                                Pageable pageable);
 
-    /** Ngay tao cac tai khoan theo vai tro trong khoang [tu, den) -> thong ke khach moi (dac ta 2.4.7). */
+    /** Ngày tạo các tài khoản theo vai trò trong khoảng [tu, den) -> thống kê khách mới (đặc tả 2.4.7). */
     @Query("SELECT t.ngayTao FROM TaiKhoan t WHERE t.vaiTro = :vaiTro AND t.ngayTao >= :tu AND t.ngayTao < :den")
     List<LocalDateTime> ngayTaoTrongKhoang(@Param("vaiTro") VaiTro vaiTro,
                                            @Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den);

@@ -1,5 +1,5 @@
 package fit.iuh.smartphone.dto.khachhang.sanpham;
 
-/** Mot "the" dieu kien loc dang ap dung; url = trang hien tai nhung da bo dieu kien nay. */
+/** Một "thẻ" điều kiện lọc đang áp dụng; url = trang hiện tại nhưng đã bỏ điều kiện này. */
 public record ChipLoc(String nhan, String url) {
 }

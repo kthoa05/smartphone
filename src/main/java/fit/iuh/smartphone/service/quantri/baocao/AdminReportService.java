@@ -44,9 +44,9 @@ public class AdminReportService {
     public record OrderReport(long total,long pending,long processing,long delivered,long cancelled,
                               Series series,List<String> statusLabels,List<Long> statusValues,Map<String,Long> statusTable) {}
     public record RevenueReport(BigDecimal total,long count,MoneySeries series,List<Long> orderCounts) {}
-    /** Khach moi trong ky + so khach hien tai theo hang (dac ta 2.4.7). */
+    /** Khách mới trong kỳ + số khách hiện tại theo hạng (đặc tả 2.4.7). */
     public record CustomerReport(long newCustomers,long totalCustomers,Series newSeries,List<String> tierLabels,List<Long> tierValues) {}
-    /** Yeu cau doi/tra gui trong ky: theo trang thai, theo loai, tien da hoan (dac ta 2.4.7). */
+    /** Yêu cầu đổi/trả gửi trong kỳ: theo trạng thái, theo loại, tiền đã hoàn (đặc tả 2.4.7). */
     public record ReturnReport(long total,long exchanges,long refunds,BigDecimal refundedAmount,Series series,
                                List<String> statusLabels,List<Long> statusValues) {
         public long count(String label){int i=statusLabels.indexOf(label);return i<0?0:statusValues.get(i);}
@@ -65,7 +65,7 @@ public class AdminReportService {
            case "THANG" -> date.format(DateTimeFormatter.ofPattern("MM/yyyy"));
            default -> date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));};
     }
-    /** Sinh day thoi gian ke ca ngay khong co du lieu. */
+    /** Sinh dãy thời gian kể cả ngày không có dữ liệu. */
     private List<String> buckets(Period p){
         var list=new ArrayList<String>();
         LocalDate d=p.from();

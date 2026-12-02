@@ -20,15 +20,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Goi y san pham bang vector. Lay vector da luu de so khop ngay trong pgvector nen KHONG goi embedding moi lan xem
- * trang. Gia, ton va trang thai doc lai MariaDB. pgvector loi thi tra rong va tam nghi 1 phut de trang khong bi cham.
+ * Gợi ý sản phẩm bằng vector. Lấy vector đã lưu để so khớp ngay trong pgvector nên KHÔNG gọi embedding mỗi lần xem
+ * trang. Giá, tồn và trạng thái đọc lại MariaDB. pgvector lỗi thì trả rỗng và tạm nghỉ 1 phút để trang không bị chậm.
  */
 @Service
 @RequiredArgsConstructor
 public class GoiYSanPhamService {
 
     private static final Logger log = LoggerFactory.getLogger(GoiYSanPhamService.class);
-    /** Lay du hon so can hien thi vi co the bi loai do het hang / ngung ban. */
+    /** Lấy dư hơn số cần hiển thị vì có thể bị loại do hết hàng / ngừng bán. */
     private static final int HE_SO_LAY_THEM = 3;
     private static final long TAM_NGHI_MS = 60_000;
 
@@ -40,7 +40,7 @@ public class GoiYSanPhamService {
             LIMIT ?
             """;
 
-    /** Vector trung binh cua cac san pham vua xem, tim san pham gan nhat cung nhom va chua xem. %s: danh sach ? */
+    /** Vector trung bình của các sản phẩm vừa xem, tìm sản phẩm gần nhất cùng nhóm và chưa xem. %s: danh sách ? */
     private static final String SQL_CO_THE_THICH = """
             WITH da_xem AS (SELECT id, embedding, metadata->>'nhom' AS nhom FROM vector_store WHERE id IN (%s)),
                  goc AS (SELECT avg(embedding) AS embedding FROM da_xem)
@@ -58,7 +58,7 @@ public class GoiYSanPhamService {
     private final GoiYProperties props;
     private volatile long nghiDen = 0;
 
-    /** Goi y theo cac san pham vua xem (tu tracking). Chua xem gi thi tra rong. */
+    /** Gợi ý theo các sản phẩm vừa xem (từ tracking). Chưa xem gì thì trả rỗng. */
     public List<SanPhamCardView> coTheThich(List<Long> vuaXem, int soLuong) {
         if (vuaXem.isEmpty() || System.currentTimeMillis() < nghiDen) {
             return List.of();
@@ -80,7 +80,7 @@ public class GoiYSanPhamService {
         }
     }
 
-    /** Du phong khi chua co du lieu xem / pgvector loi: ban nhieu nhat app.goi-y.so-ngay-ban-chay ngay qua, con ban va con hang. */
+    /** Dự phòng khi chưa có dữ liệu xem / pgvector lỗi: bán nhiều nhất app.goi-y.so-ngay-ban-chay ngày qua, còn bán và còn hàng. */
     public List<SanPhamCardView> banChay(int soLuong) {
         var ids = chiTietRepository.timSanPhamBanChay(LocalDateTime.now().minusDays(props.getSoNgayBanChay()),
                 TrangThaiDonHang.DA_HUY, PageRequest.of(0, soLuong * HE_SO_LAY_THEM));
@@ -90,7 +90,7 @@ public class GoiYSanPhamService {
                 .toList();
     }
 
-    /** San pham gan nghia nhat cung nhom (dien thoai / phu kien), da loc con ban va con hang. */
+    /** Sản phẩm gần nghĩa nhất cùng nhóm (điện thoại / phụ kiện), đã lọc còn bán và còn hàng. */
     public List<SanPhamCardView> tuongTu(Long sanPhamId, int soLuong) {
         if (System.currentTimeMillis() < nghiDen) {
             return List.of();

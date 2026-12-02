@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long> {
 
-    /** Yeu cau cua dung khach (chong xem yeu cau nguoi khac qua URL). */
+    /** Yêu cầu của đúng khách (chống xem yêu cầu người khác qua URL). */
     @EntityGraph(attributePaths = {"chiTietDonHang", "chiTietDonHang.donHang", "chiTietDonHang.phienBan",
             "chiTietDonHang.phienBan.sanPham", "phienBanMoi", "donHangThayThe"})
     Optional<YeuCauDoiTra> findByMaYeuCauAndKhachHangId(String maYeuCau, Long khachHangId);
@@ -36,18 +36,18 @@ public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long
             "chiTietDonHang.phienBan.sanPham", "phienBanMoi"})
     Page<YeuCauDoiTra> findByTrangThaiOrderByNgayGuiDesc(TrangThaiYeuCau trangThai, Pageable pageable);
 
-    /** Yeu cau cua cac dong don (hien tren lich su / chi tiet don). Moi nhat truoc. */
+    /** Yêu cầu của các dòng đơn (hiện trên lịch sử / chi tiết đơn). Mới nhất trước. */
     @EntityGraph(attributePaths = {"chiTietDonHang"})
     List<YeuCauDoiTra> findByChiTietDonHangIdInOrderByNgayGuiDesc(Collection<Long> chiTietDonHangIds);
 
-    /** Tong so luong da yeu cau (khong tinh yeu cau bi tu choi) cua 1 dong -> khong vuot so luong da mua. */
+    /** Tổng số lượng đã yêu cầu (không tính yêu cầu bị từ chối) của 1 dòng -> không vượt số lượng đã mua. */
     @Query("""
             SELECT COALESCE(SUM(y.soLuong), 0) FROM YeuCauDoiTra y
             WHERE y.chiTietDonHang.id = :chiTietId AND y.trangThai <> :tuChoi
             """)
     long tongSoLuongDaYeuCau(@Param("chiTietId") Long chiTietId, @Param("tuChoi") TrangThaiYeuCau tuChoi);
 
-    /** Ma lon nhat theo tien to ngay (vd 'YC261030') de sinh so thu tu tiep theo. */
+    /** Mã lớn nhất theo tiền tố ngày (vd 'YC261030') để sinh số thứ tự tiếp theo. */
     @Query("SELECT MAX(y.maYeuCau) FROM YeuCauDoiTra y WHERE y.maYeuCau LIKE CONCAT(:tienTo, '%')")
     String timMaLonNhat(@Param("tienTo") String tienTo);
 
@@ -55,7 +55,7 @@ public interface YeuCauDoiTraRepository extends JpaRepository<YeuCauDoiTra, Long
 
     long countByTrangThai(TrangThaiYeuCau trangThai);
 
-    /** Yeu cau gui trong khoang [tu, den) -> thong ke doi/tra (dac ta 2.4.7): [loai, trangThai, ngayGui, soTienHoan]. */
+    /** Yêu cầu gửi trong khoảng [tu, den) -> thống kê đổi/trả (đặc tả 2.4.7): [loai, trangThai, ngayGui, soTienHoan]. */
     @Query("SELECT y.loai, y.trangThai, y.ngayGui, y.soTienHoan FROM YeuCauDoiTra y WHERE y.ngayGui >= :tu AND y.ngayGui < :den")
     List<Object[]> thongKeTrongKhoang(@Param("tu") LocalDateTime tu, @Param("den") LocalDateTime den);
 }

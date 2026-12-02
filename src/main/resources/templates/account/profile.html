@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/customer-layout :: navbar}"></header>
 <div th:replace="~{fragments/customer-layout :: alerts}"></div>
 
-<!-- Toast thong bao (vd luu ma khong co gi thay doi) -->
+<!-- Toast thông báo (vd lưu mà không có gì thay đổi) -->
 <div th:if="${toast}" id="toast"
      class="fixed top-24 right-4 z-[60] max-w-sm bg-surface-container-lowest border border-primary-fixed shadow-lg rounded-2xl px-4 py-3 flex items-start gap-3">
     <span class="material-symbols-outlined text-primary mt-0.5">info</span>
@@ -39,7 +39,7 @@
                    th:text="${cheDoSua} ? 'Cập nhật thông tin cá nhân và địa chỉ giao hàng mặc định' : 'Quản lý thông tin cá nhân và thông tin liên hệ mặc định khi mua hàng tại AT Mobile.'">Quản lý thông tin</p>
             </div>
 
-            <!-- ======================= CHE DO XEM ======================= -->
+            <!-- ======================= CHẾ ĐỘ XEM ======================= -->
             <th:block th:unless="${cheDoSua}">
                 <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -141,9 +141,9 @@
                 </section>
             </th:block>
 
-            <!-- ======================= CHE DO SUA ======================= -->
+            <!-- ======================= CHẾ ĐỘ SỬA ======================= -->
             <th:block th:if="${cheDoSua}">
-                <!-- Loi he thong khi luu: giu du lieu, cho thu lai -->
+                <!-- Lỗi hệ thống khi lưu: giữ dữ liệu, cho thử lại -->
                 <div th:if="${loiHeThong}" class="rounded-2xl bg-error-container px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 shadow-sm">
                     <span class="w-12 h-12 rounded-full bg-error text-on-error flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined">dns</span>
@@ -159,7 +159,7 @@
                     </button>
                 </div>
 
-                <!-- Loi validation -->
+                <!-- Lỗi validation -->
                 <div th:if="${soLoi > 0}" id="loi-validation"
                      class="rounded-2xl bg-error-container px-5 py-4 flex items-start gap-3 shadow-sm">
                     <span class="material-symbols-outlined text-error text-[28px]">error</span>
@@ -278,7 +278,7 @@
                     </div>
                 </form>
 
-                <!-- Modal xac nhan huy thay doi -->
+                <!-- Modal xác nhận hủy thay đổi -->
                 <div id="modal-huy" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
                      role="dialog" aria-modal="true" aria-labelledby="modal-huy-title">
                     <div class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-6">
@@ -324,7 +324,7 @@
         diaChi.addEventListener('input', capNhatDem);
         capNhatDem();
 
-        // Huy: neu da sua (hoac dang hien loi -> du lieu khac ban da luu) thi hoi xac nhan, khong thi ve trang xem
+        // Hủy: nếu đã sửa (hoặc đang hiện lỗi -> dữ liệu khác bản đã lưu) thì hỏi xác nhận, không thì về trang xem
         var banDau = new FormData(form);
         var coLoi = !!document.getElementById('loi-validation') || form.querySelector('.border-error') !== null;
         function daThayDoi() {

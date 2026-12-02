@@ -15,14 +15,14 @@ public interface ViAtPayRepository extends JpaRepository<ViAtPay, Long> {
     @Query("SELECT v.soDu FROM ViAtPay v WHERE v.khachHangId = :khachHangId")
     Optional<BigDecimal> laySoDu(@Param("khachHangId") Long khachHangId);
 
-    /** Cong tien; chua co vi thi tao moi (1 cau lenh, an toan khi 2 yeu cau cung luc). */
+    /** Cộng tiền; chưa có ví thì tạo mới (1 câu lệnh, an toàn khi 2 yêu cầu cùng lúc). */
     @Modifying
     @Query(value = "INSERT INTO vi_at_pay (khach_hang_id, so_du, ngay_cap_nhat) VALUES (:khachHangId, :soTien, :now) "
             + "ON DUPLICATE KEY UPDATE so_du = so_du + :soTien, ngay_cap_nhat = :now", nativeQuery = true)
     int congSoDu(@Param("khachHangId") Long khachHangId, @Param("soTien") BigDecimal soTien,
                  @Param("now") LocalDateTime now);
 
-    /** Tru tien co dieu kien (so_du >= soTien). Tra 0 neu khong du -> khong bao gio am, chong dat 2 don cung luc. */
+    /** Trừ tiền có điều kiện (so_du >= soTien). Trả 0 nếu không đủ -> không bao giờ âm, chống đặt 2 đơn cùng lúc. */
     @Modifying
     @Query("UPDATE ViAtPay v SET v.soDu = v.soDu - :soTien, v.ngayCapNhat = :now "
             + "WHERE v.khachHangId = :khachHangId AND v.soDu >= :soTien")

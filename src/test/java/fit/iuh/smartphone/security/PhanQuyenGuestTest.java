@@ -29,14 +29,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Ma tran phan quyen cua {@link SecurityConfig} nhin tu actor Guest (chua dang nhap = ROLE_GUEST).
- * Chi kiem tra tang Security (filter chain), khong quan tam handler co ton tai hay khong:
- * duong bi chan tra 302 -> /login (Guest) hoac 403 (da dang nhap sai vai tro);
- * duong cong khai KHONG duoc la 302 /login hay 403.
+ * Ma trận phân quyền của {@link SecurityConfig} nhìn từ actor Guest (chưa đăng nhập = ROLE_GUEST).
+ * Chỉ kiểm tra tầng Security (filter chain), không quan tâm handler có tồn tại hay không:
+ * đường bị chặn trả 302 -> /login (Guest) hoặc 403 (đã đăng nhập sai vai trò);
+ * đường công khai KHÔNG được là 302 /login hay 403.
  */
 @WebMvcTest(AuthController.class)
 @Import(SecurityConfig.class)
-// UploadConfig (WebMvcConfigurer) duoc @WebMvcTest nap vao va can 2 properties nay
+// UploadConfig (WebMvcConfigurer) được @WebMvcTest nạp vào và cần 2 properties này
 @EnableConfigurationProperties({DanhGiaProperties.class, DoiTraProperties.class})
 class PhanQuyenGuestTest {
 

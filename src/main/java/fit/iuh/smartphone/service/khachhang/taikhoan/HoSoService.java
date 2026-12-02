@@ -22,7 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Ho so tai khoan khach hang (dac ta 2.3.1): xem + sua ten, so dien thoai, dia chi giao hang mac dinh. */
+/** Hồ sơ tài khoản khách hàng (đặc tả 2.3.1): xem + sửa tên, số điện thoại, địa chỉ giao hàng mặc định. */
 @Service
 @RequiredArgsConstructor
 public class HoSoService {
@@ -45,7 +45,7 @@ public class HoSoService {
         var phanTram = 100;
         var conThieu = BigDecimal.ZERO;
         if (hangTiep != null) {
-            // Tien do tinh trong khoang [nguong hang hien tai, nguong hang tiep theo)
+            // Tiến độ tính trong khoảng [ngưỡng hạng hiện tại, ngưỡng hạng tiếp theo)
             var tu = hang.getTongTienToiThieu();
             var khoang = hangTiep.getTongTienToiThieu().subtract(tu);
             var daCo = khach.getTongTien12Thang().subtract(tu).max(BigDecimal.ZERO);
@@ -57,7 +57,7 @@ public class HoSoService {
                 donHangRepository.countByKhachHangTaiKhoanId(khachHangId));
     }
 
-    /** Form chinh sua dien san tu du lieu hien tai. */
+    /** Form chỉnh sửa điền sẵn từ dữ liệu hiện tại. */
     @Transactional(readOnly = true)
     public HoSoForm taoForm(Long khachHangId) {
         var tk = taiKhoanRepository.findById(khachHangId)
@@ -75,9 +75,9 @@ public class HoSoService {
     }
 
     /**
-     * Luu ho so. Tra false neu khong co gi thay doi (khong ghi DB).
-     * So dien thoai trung tai khoan khac -> NghiepVuException (dac ta: SDT la duy nhat).
-     * Thanh cong -> ghi audit_log PROFILE_UPDATE (chi cac truong thay doi) sau khi commit.
+     * Lưu hồ sơ. Trả false nếu không có gì thay đổi (không ghi DB).
+     * Số điện thoại trùng tài khoản khác -> NghiepVuException (đặc tả: SĐT là duy nhất).
+     * Thành công -> ghi audit_log PROFILE_UPDATE (chỉ các trường thay đổi) sau khi commit.
      */
     @Transactional
     public boolean capNhat(Long khachHangId, HoSoForm form, String ip) {
@@ -116,7 +116,7 @@ public class HoSoService {
 
         if (doiDiaChi) {
             if (dc == null) {
-                // Chua co dia chi mac dinh: tao moi, nguoi nhan = chu tai khoan
+                // Chưa có địa chỉ mặc định: tạo mới, người nhận = chủ tài khoản
                 dc = new DiaChiGiaoHang();
                 dc.setKhachHangId(khachHangId);
                 dc.setTenNguoiNhan(hoTen);
@@ -128,7 +128,7 @@ public class HoSoService {
             dc.setTinhThanh(tinhThanh);
             diaChiRepository.save(dc);
         }
-        // Flush ngay de loi UNIQUE (SDT trung do ghi dong thoi) nem ra trong ham nay, khong de toi luc commit
+        // Flush ngay để lỗi UNIQUE (SĐT trùng do ghi đồng thời) ném ra trong hàm này, không để tới lúc commit
         taiKhoanRepository.flush();
         eventPublisher.publishEvent(new AuditEvent(khachHangId, "CUSTOMER", "PROFILE_UPDATE", "TAI_KHOAN",
                 khachHangId, truoc, sau, ip));
@@ -136,8 +136,8 @@ public class HoSoService {
     }
 
     /**
-     * Doi mat khau: mat khau hien tai phai dung (BCrypt). Sai -> NghiepVuException (controller gan vao o mat khau hien tai).
-     * Ghi audit_log PASSWORD_CHANGE sau commit, KHONG kem gia tri mat khau.
+     * Đổi mật khẩu: mật khẩu hiện tại phải đúng (BCrypt). Sai -> NghiepVuException (controller gắn vào ô mật khẩu hiện tại).
+     * Ghi audit_log PASSWORD_CHANGE sau commit, KHÔNG kèm giá trị mật khẩu.
      */
     @Transactional
     public void doiMatKhau(Long khachHangId, String matKhauHienTai, String matKhauMoi, String ip) {

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/** Transaction rollback -> xoa tep vua upload (MariaDB khong luu thi file tren dia cung khong giu). */
+/** Transaction rollback -> xóa tệp vừa upload (MariaDB không lưu thì file trên đĩa cũng không giữ). */
 @Component
 @RequiredArgsConstructor
 public class TepUploadListener {

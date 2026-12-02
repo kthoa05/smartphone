@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <body>
-<!-- Thong bao theo doi hanh vi + script gui su kien. Lua chon luu o cookie at_tracking. -->
+<!-- Thông báo theo dõi hành vi + script gửi sự kiện. Lựa chọn lưu ở cookie at_tracking. -->
 <div th:fragment="tracking" id="tracking" class="print:hidden"
      th:attr="data-url=@{/tracking/su-kien},data-csrf=${_csrf.token},data-tham-so=${_csrf.parameterName}">
     <section id="tracking-thong-bao" aria-label="Thông báo theo dõi hành vi"

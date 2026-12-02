@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Dang nhap (khach + admin), dang ky, dang xuat. Cap JWT qua cookie HttpOnly. */
+/** Đăng nhập (khách + admin), đăng ký, đăng xuất. Cấp JWT qua cookie HttpOnly. */
 @Controller
 @RequiredArgsConstructor
 public class AuthController {
@@ -41,10 +41,10 @@ public class AuthController {
     private final TaiKhoanService taiKhoanService;
     private final KichHoatTaiKhoanService kichHoatService;
     private final GioiHanDangNhapService gioiHanDangNhap;
-    /** Spring Security luu request bi chan vi chua dang nhap vao day (ExceptionTranslationFilter). */
+    /** Spring Security lưu request bị chặn vì chưa đăng nhập vào đây (ExceptionTranslationFilter). */
     private final RequestCache requestCache = new HttpSessionRequestCache();
 
-    // ---------- Dang nhap khach hang ----------
+    // ---------- Đăng nhập khách hàng ----------
 
     @GetMapping("/login")
     public String loginPage() {
@@ -64,7 +64,7 @@ public class AuthController {
             if (laAdmin(user)) {
                 return "redirect:/admin";
             }
-            // Quay lai trang dang do (vd /checkout sau khi Guest bam "Mua ngay"); gio Session giu nguyen
+            // Quay lại trang đang dở (vd /checkout sau khi Guest bấm "Mua ngay"); giỏ Session giữ nguyên
             var daLuu = requestCache.getRequest(request, response);
             if (daLuu != null) {
                 requestCache.removeRequest(request, response);
@@ -84,7 +84,7 @@ public class AuthController {
         }
     }
 
-    // ---------- Dang nhap admin ----------
+    // ---------- Đăng nhập admin ----------
 
     @GetMapping("/admin/login")
     public String adminLoginPage() {
@@ -101,7 +101,7 @@ public class AuthController {
             var user = xacThuc(email, matKhau);
             gioiHanDangNhap.xoaDemSai(email);
             if (!laAdmin(user)) {
-                // Tai khoan hop le nhung khong co quyen quan tri -> khong cap cookie.
+                // Tài khoản hợp lệ nhưng không có quyền quản trị -> không cấp cookie.
                 return "redirect:/admin/login?error=notadmin";
             }
             datCookieJwt(response, user);
@@ -115,7 +115,7 @@ public class AuthController {
         }
     }
 
-    // ---------- Dang ky khach hang ----------
+    // ---------- Đăng ký khách hàng ----------
 
     @GetMapping("/register")
     public String registerForm(Model model) {
@@ -141,14 +141,14 @@ public class AuthController {
             result.reject("register", e.getMessage());
             return "auth/register";
         }
-        // Transaction dang ky da commit -> moi tao token Redis + gui email
+        // Transaction đăng ký đã commit -> mới tạo token Redis + gửi email
         kichHoatService.guiEmailKichHoat(taiKhoan);
         ra.addFlashAttribute("message", "Đăng ký thành công! Chúng tôi đã gửi email kích hoạt tới " + taiKhoan.getEmail()
                 + ". Vui lòng bấm liên kết trong email trước khi đăng nhập.");
         return "redirect:/login?registered";
     }
 
-    // ---------- Kich hoat tai khoan qua email (dac ta 2.2) ----------
+    // ---------- Kích hoạt tài khoản qua email (đặc tả 2.2) ----------
 
     @GetMapping("/kich-hoat")
     public String kichHoat(@RequestParam(required = false) String token, RedirectAttributes ra) {
@@ -164,14 +164,14 @@ public class AuthController {
     @PostMapping("/kich-hoat/gui-lai")
     public String guiLaiKichHoat(@RequestParam String email, RedirectAttributes ra) {
         kichHoatService.guiLai(email);
-        // Thong bao giong nhau du email co ton tai hay khong
+        // Thông báo giống nhau dù email có tồn tại hay không
         ra.addFlashAttribute("message", "Nếu email này thuộc một tài khoản chưa kích hoạt, chúng tôi đã gửi lại liên kết kích hoạt.");
         return "redirect:/login?resent";
     }
 
-    // ---------- Helpers ----------
+    // ---------- Hàm phụ ----------
 
-    /** Dang bi tam khoa do sai mat khau nhieu lan -> khong goi xac thuc, bao so phut con lai. */
+    /** Đang bị tạm khóa do sai mật khẩu nhiều lần -> không gọi xác thực, báo số phút còn lại. */
     private boolean dangBiKhoa(String email, RedirectAttributes ra) {
         var phut = gioiHanDangNhap.phutConBiKhoa(email);
         if (phut > 0) {
@@ -181,7 +181,7 @@ public class AuthController {
         return false;
     }
 
-    /** Sai mat khau: tang bo dem. Tra ve true neu lan sai nay lam tai khoan bi tam khoa. */
+    /** Sai mật khẩu: tăng bộ đếm. Trả về true nếu lần sai này làm tài khoản bị tạm khóa. */
     private boolean ghiNhanSai(String email, RedirectAttributes ra) {
         var soLanConLai = gioiHanDangNhap.ghiNhanSai(email);
         if (soLanConLai == 0) {
@@ -209,7 +209,7 @@ public class AuthController {
                 .path("/")
                 .maxAge(jwtService.getExpirationSeconds())
                 .sameSite("Lax")
-                // .secure(true) // bat khi chay HTTPS
+                // .secure(true) // bật khi chạy HTTPS
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }

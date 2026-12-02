@@ -20,7 +20,7 @@
         </div>
 
         <div class="lg:col-span-9 flex flex-col gap-5">
-            <!-- Tieu de -->
+            <!-- Tiêu đề -->
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 class="font-display font-extrabold text-[30px] leading-tight">AT Pay</h1>
@@ -31,7 +31,7 @@
                     <span class="material-symbols-outlined text-[18px]">assignment_return</span>Xem yêu cầu trả hàng</a>
             </div>
 
-            <!-- So du + tong quan -->
+            <!-- Số dư + tổng quan -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6 grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
                 <div class="md:col-span-3 rounded-2xl p-6 text-on-primary bg-gradient-to-br from-primary to-[#1e3a8a]">
                     <div class="flex items-center gap-3">
@@ -66,7 +66,7 @@
                 </dl>
             </section>
 
-            <!-- Hoat dong nhu the nao -->
+            <!-- Hoạt động như thế nào -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <h2 class="font-display font-bold text-[18px]">AT Pay hoạt động như thế nào?</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
@@ -101,10 +101,10 @@
                 </div>
             </section>
 
-            <!-- Lich su giao dich -->
+            <!-- Lịch sử giao dịch -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
                 <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40">
-                    <!-- Tab tat ca / tien vao / tien ra -->
+                    <!-- Tab tất cả / tiền vào / tiền ra -->
                     <div class="flex gap-5 text-[14px] font-semibold">
                         <a th:each="t : ${ {'tat-ca', 'vao', 'ra'} }"
                            th:href="@{/tai-khoan/at-pay(loai=${t}, tu=${tu}, den=${den})}"
@@ -112,7 +112,7 @@
                            th:classappend="${loc == t} ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'"
                            th:text="${t == 'tat-ca'} ? 'Tất cả' : (${t == 'vao'} ? 'Tiền vào' : 'Tiền ra')">Tất cả</a>
                     </div>
-                    <!-- Loc theo khoang ngay -->
+                    <!-- Lọc theo khoảng ngày -->
                     <form th:action="@{/tai-khoan/at-pay}" method="get" class="flex flex-wrap items-center gap-2 text-[13px]">
                         <input type="hidden" name="loai" th:value="${loc}">
                         <input type="date" name="tu" th:value="${tu}" aria-label="Từ ngày"
@@ -158,7 +158,7 @@
                                 </span>
                             </td>
                             <td class="px-3 py-4" th:switch="${g.loai.name()}">
-                                <!-- Cong tu yeu cau tra hang -->
+                                <!-- Cộng từ yêu cầu trả hàng -->
                                 <th:block th:case="'CONG_TU_TRA_HANG'">
                                     <div>Từ yêu cầu trả hàng
                                         <a th:if="${g.yeuCauDoiTra != null}" th:href="@{/tai-khoan/doi-tra/{m}(m=${g.yeuCauDoiTra.maYeuCau})}"
@@ -166,7 +166,7 @@
                                     <div th:if="${g.yeuCauDoiTra != null}" class="text-[12px] text-on-surface-variant mt-0.5"
                                          th:text="'Đơn gốc #' + ${g.yeuCauDoiTra.chiTietDonHang.donHang.maDonHang} + ' • ' + ${g.yeuCauDoiTra.chiTietDonHang.tenSanPham} + ' ' + ${g.yeuCauDoiTra.chiTietDonHang.nhanPhienBan}">Đơn gốc</div>
                                 </th:block>
-                                <!-- Tru vao don dat hang -->
+                                <!-- Trừ vào đơn đặt hàng -->
                                 <th:block th:case="'TRU_VAO_DON_HANG'">
                                     <div>Thanh toán đơn hàng
                                         <a th:href="@{/tai-khoan/don-hang/{m}(m=${g.donHang.maDonHang})}"
@@ -176,7 +176,7 @@
                                                   + ${#numbers.formatDecimal(g.soTien, 1, 'POINT', 0, 'COMMA')} + 'đ • Thanh toán thêm '
                                                   + ${#numbers.formatDecimal(g.donHang.tienCanThu, 1, 'POINT', 0, 'COMMA')} + 'đ'">Tổng đơn ...</div>
                                 </th:block>
-                                <!-- Hoan lai khi huy don -->
+                                <!-- Hoàn lại khi hủy đơn -->
                                 <th:block th:case="*">
                                     <div>Hoàn lại do hủy đơn
                                         <a th:if="${g.donHang != null}" th:href="@{/tai-khoan/don-hang/{m}(m=${g.donHang.maDonHang})}"
@@ -194,7 +194,7 @@
                     </table>
                 </div>
 
-                <!-- Phan trang -->
+                <!-- Phân trang -->
                 <div th:unless="${v.giaoDichs().isEmpty()}"
                      class="px-5 py-3 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-3 text-[12px] text-on-surface-variant">
                     <span th:text="'Hiển thị ' + ${v.giaoDichs().number * v.giaoDichs().size + 1} + '-'

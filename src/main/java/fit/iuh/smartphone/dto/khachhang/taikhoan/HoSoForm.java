@@ -7,8 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Form chinh sua ho so (dac ta 2.3.1: ten, so dien thoai) + dia chi giao hang mac dinh.
- * Email KHONG co trong form: la dinh danh dang nhap, khong cho sua.
+ * Form chỉnh sửa hồ sơ (đặc tả 2.3.1: tên, số điện thoại) + địa chỉ giao hàng mặc định.
+ * Email KHÔNG có trong form: là định danh đăng nhập, không cho sửa.
  */
 @Getter
 @Setter

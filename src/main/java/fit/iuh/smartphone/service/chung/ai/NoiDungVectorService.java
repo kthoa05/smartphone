@@ -32,16 +32,16 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Nap noi dung san pham vao vector store: doc MariaDB + MongoDB, ghep thanh van ban roi nhung.
- * KHONG dua gia / ton vao vector vi de cu; gia luon doc lai MariaDB. Id vector co dinh theo san pham nen nap lai
- * nhieu lan chi ghi de, khong sinh dong trung.
+ * Nạp nội dung sản phẩm vào vector store: đọc MariaDB + MongoDB, ghép thành văn bản rồi nhúng.
+ * KHÔNG đưa giá / tồn vào vector vì dễ cũ; giá luôn đọc lại MariaDB. Id vector cố định theo sản phẩm nên nạp lại
+ * nhiều lần chỉ ghi đè, không sinh dòng trùng.
  */
 @Service
 @RequiredArgsConstructor
 public class NoiDungVectorService {
 
     private static final Logger log = LoggerFactory.getLogger(NoiDungVectorService.class);
-    /** Su kien outbox khi admin sua / an san pham hoac noi dung (ghi tu AdminCatalogService). */
+    /** Sự kiện outbox khi admin sửa / ẩn sản phẩm hoặc nội dung (ghi từ AdminCatalogService). */
     public static final String SAN_PHAM_THAY_DOI = "PRODUCT_CHANGED";
     private static final int SO_TAI_LIEU_MOI_LO = 20;
     private static final int SO_LAN_THU_TOI_DA = 5;
@@ -53,17 +53,17 @@ public class NoiDungVectorService {
     private final VectorStore vectorStore;
     private final OutboxEventRepository outboxRepository;
 
-    /** Id vector cua 1 san pham. */
+    /** Id vector của 1 sản phẩm. */
     public static String idVector(Long sanPhamId) {
         return UUID.nameUUIDFromBytes(("san-pham:" + sanPhamId).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Id vector cua 1 muc chinh sach, co dinh theo tieu de. */
+    /** Id vector của 1 mục chính sách, cố định theo tiêu đề. */
     private static String idChinhSach(String tieuDe) {
         return UUID.nameUUIDFromBytes(("chinh-sach:" + tieuDe).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** ai/chinh-sach.txt: moi muc cach nhau bang ---, dong dau la tieu de. */
+    /** ai/chinh-sach.txt: mỗi mục cách nhau bằng ---, dòng đầu là tiêu đề. */
     private List<Document> docChinhSach() {
         try (var luong = new ClassPathResource("ai/chinh-sach.txt").getInputStream()) {
             var noiDung = new String(luong.readAllBytes(), StandardCharsets.UTF_8);
@@ -76,7 +76,7 @@ public class NoiDungVectorService {
         }
     }
 
-    /** Nhung lai toan bo san pham dang ban va chinh sach, xoa vector san pham da an. Tra ve so san pham da nap. */
+    /** Nhúng lại toàn bộ sản phẩm đang bán và chính sách, xóa vector sản phẩm đã ẩn. Trả về số sản phẩm đã nạp. */
     public int napLaiTatCa() {
         var dangBan = sanPhamRepository.findAllByTrangThai(TrangThaiSanPham.DANG_BAN);
         var noiDung = noiDungRepository.findBySanPhamIdIn(dangBan.stream().map(SanPham::getId).toList()).stream()
@@ -107,8 +107,8 @@ public class NoiDungVectorService {
     }
 
     /**
-     * Nhung lai 1 san pham theo su kien outbox: dang ban thi ghi de vector, khong ban thi xoa. Khoa dong outbox de
-     * listener va job khong xu ly trung; loi thi nem ra de ghi so lan thu.
+     * Nhúng lại 1 sản phẩm theo sự kiện outbox: đang bán thì ghi đè vector, không bán thì xóa. Khóa dòng outbox để
+     * listener và job không xử lý trùng; lỗi thì ném ra để ghi số lần thử.
      */
     @Transactional
     public void xuLySuKien(Long suKienId) {
@@ -156,7 +156,7 @@ public class NoiDungVectorService {
         metadata.put("loai", "SAN_PHAM");
         metadata.put("productId", sp.getId());
         metadata.put("hang", hang);
-        // Dien thoai co phan_loai; phu kien de NULL
+        // Điện thoại có phan_loai; phụ kiện để NULL
         metadata.put("nhom", sp.getPhanLoai() != null ? "DIEN_THOAI" : "PHU_KIEN");
         return new Document(idVector(sp.getId()), String.join("\n", dong), metadata);
     }

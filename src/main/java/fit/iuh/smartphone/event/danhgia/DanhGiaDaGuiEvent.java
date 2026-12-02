@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Phat ra TRONG transaction gui danh gia, TRUOC khi ghi tep, roi bo sung dan:
- * commit -> ghi moRongs vao Mongo ; rollback -> xoa cac tep da ghi (urlDaLuu) de khong de lai rac.
+ * Phát ra TRONG transaction gửi đánh giá, TRƯỚC khi ghi tệp, rồi bổ sung dần:
+ * commit -> ghi moRongs vào Mongo ; rollback -> xóa các tệp đã ghi (urlDaLuu) để không để lại rác.
  */
 public record DanhGiaDaGuiEvent(List<DanhGiaMoRong> moRongs, List<String> urlDaLuu) {
 

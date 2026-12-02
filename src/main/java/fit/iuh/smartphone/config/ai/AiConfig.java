@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Vector store tren PostgreSQL + pgvector (docker compose). DataSource nay KHONG khai bao lam bean de JPA van dung
- * MySQL. Khong tao schema luc khoi dong va ket noi luc can, nen tat pgvector thi web ban hang van chay.
+ * Vector store trên PostgreSQL + pgvector (docker compose). DataSource này KHÔNG khai báo làm bean để JPA vẫn dùng
+ * MySQL. Không tạo schema lúc khởi động và kết nối lúc cần, nên tắt pgvector thì web bán hàng vẫn chạy.
  */
 @Configuration
 public class AiConfig {

@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.convert.DefaultMongoTypeMapper;
 import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
 
-/** Khong ghi truong "_class" vao document (giu dung dinh dang du lieu seed MongoDB). */
+/** Không ghi trường "_class" vào document (giữ đúng định dạng dữ liệu seed MongoDB). */
 @Configuration
 public class MongoConfig implements InitializingBean {
 

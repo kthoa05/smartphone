@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Form doi mat khau (dac ta 2.3.1: phai nhap dung mat khau hien tai). Do dai giong luc dang ky. */
+/** Form đổi mật khẩu (đặc tả 2.3.1: phải nhập đúng mật khẩu hiện tại). Độ dài giống lúc đăng ký. */
 @Getter
 @Setter
 public class DoiMatKhauForm {

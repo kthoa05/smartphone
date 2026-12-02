@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Unit test thanh toan VNPay (dac ta 2.3.2): tao URL co chu ky, xu ly IPN/Return idempotent. */
+/** Unit test thanh toán VNPay (đặc tả 2.3.2): tạo URL có chữ ký, xử lý IPN/Return idempotent. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class VnPayServiceTest {
@@ -176,7 +176,7 @@ class VnPayServiceTest {
         assertEquals("01", service.xuLyKetQua(params).rspCode());
     }
 
-    /** Ket qua giong VNPay tra ve cho lan DH261201001T1 (8.000.000d), ky bang cung khoa. */
+    /** Kết quả giống VNPay trả về cho lần DH261201001T1 (8.000.000đ), ký bằng cùng khóa. */
     private Map<String, String> ketQuaTuCong(boolean thanhCong) {
         var yeuCau = new HashMap<String, String>();
         yeuCau.put("vnp_Amount", "800000000");

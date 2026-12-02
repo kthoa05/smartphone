@@ -11,7 +11,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Snapshot thong ke ngay (bang thong_ke_ngay). */
+/** Snapshot thống kê ngày (bảng thong_ke_ngay). */
 @Entity
 @Table(name = "thong_ke_ngay")
 @Getter

@@ -14,14 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Xuat bao cao thong ke ra file CSV (dac ta 2.4.7 "Xuat bao cao thong ke").
- * CSV UTF-8 co BOM de Excel mo dung tieng Viet. Dung chung so lieu voi trang thong ke (AdminReportService).
+ * Xuất báo cáo thống kê ra file CSV (đặc tả 2.4.7 "Xuất báo cáo thống kê").
+ * CSV UTF-8 có BOM để Excel mở đúng tiếng Việt. Dùng chung số liệu với trang thống kê (AdminReportService).
  */
 @Service
 @RequiredArgsConstructor
 public class XuatBaoCaoService {
 
-    /** Cac loai bao cao xuat duoc: khop voi tab tren trang thong ke + 1 file tong hop. */
+    /** Các loại báo cáo xuất được: khớp với tab trên trang thống kê + 1 file tổng hợp. */
     public static final List<String> LOAI = List.of("don-hang", "doanh-thu", "ban-chay", "khach-hang", "tong-hop");
     private static final DateTimeFormatter NGAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
@@ -29,7 +29,7 @@ public class XuatBaoCaoService {
 
     private final AdminReportService reports;
 
-    /** Noi dung file + ten file goi y. */
+    /** Nội dung file + tên file gợi ý. */
     public record FileBaoCao(String tenFile, byte[] noiDung) {
     }
 
@@ -159,7 +159,7 @@ public class XuatBaoCaoService {
                 : BigDecimal.valueOf(phan * 100).divide(BigDecimal.valueOf(tong), 1, RoundingMode.HALF_UP);
     }
 
-    /** Ghi CSV: dau phay phan cach, bao gia tri co ky tu dac biet trong ngoac kep, chong CSV injection. */
+    /** Ghi CSV: dấu phẩy phân cách, bao giá trị có ký tự đặc biệt trong ngoặc kép, chống CSV injection. */
     static final class Csv {
         private final StringBuilder sb = new StringBuilder();
 
@@ -180,7 +180,7 @@ public class XuatBaoCaoService {
             sb.append(String.join(",", o)).append("\r\n");
         }
 
-        /** Gia tri bat dau bang = + - @ (vd ten san pham do admin nhap) se bi Excel hieu la cong thuc -> them dau '. */
+        /** Giá trị bắt đầu bằng = + - @ (vd tên sản phẩm do admin nhập) sẽ bị Excel hiểu là công thức -> thêm dấu '. */
         static String o(Object v) {
             if (v == null) {
                 return "";

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/** MariaDB truoc, Mongo / dia sau (CLAUDE.md muc 4). */
+/** MariaDB trước, Mongo / đĩa sau (CLAUDE.md mục 4). */
 @Component
 @RequiredArgsConstructor
 public class DanhGiaListener {
@@ -27,7 +27,7 @@ public class DanhGiaListener {
         try {
             moRongRepository.saveAll(e.moRongs());
         } catch (RuntimeException ex) {
-            // Danh gia (sao + binh luan) da luu o Maria; chi mat tag / anh -> log de xu ly tay
+            // Đánh giá (sao + bình luận) đã lưu ở Maria; chỉ mất tag / ảnh -> log để xử lý tay
             log.error("Khong ghi duoc danh_gia_mo_rong cho danh gia {}",
                     e.moRongs().stream().map(m -> m.getDanhGiaId()).toList(), ex);
         }

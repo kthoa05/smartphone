@@ -12,7 +12,7 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Long> {
 
     boolean existsByMaKhachHang(String maKhachHang);
 
-    /** Email truong da dung xac minh cho tai khoan khac (moi email edu chi gan cho 1 tai khoan). */
+    /** Email trường đã dùng xác minh cho tài khoản khác (mỗi email edu chỉ gắn cho 1 tài khoản). */
     boolean existsByEmailSinhVienIgnoreCaseAndTaiKhoanIdNot(String emailSinhVien, Long taiKhoanId);
 
     Optional<KhachHang> findByTaiKhoan(TaiKhoan taiKhoan);
@@ -21,7 +21,7 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, Long> {
     List<Long> layTatCaId();
     boolean existsByHangId(Integer id);
 
-    /** So khach theo tung hang, ke ca hang chua co khach (thu tu hang tang dan): [tenHang, soKhach]. */
+    /** Số khách theo từng hạng, kể cả hạng chưa có khách (thứ tự hạng tăng dần): [tenHang, soKhach]. */
     @Query("""
             SELECT h.tenHang, COUNT(k) FROM HangThanhVien h LEFT JOIN KhachHang k ON k.hang = h
             GROUP BY h.id, h.tenHang, h.thuTu ORDER BY h.thuTu

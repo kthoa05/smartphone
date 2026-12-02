@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Thuong hieu (Apple, Samsung, ...). */
+/** Thương hiệu (Apple, Samsung, ...). */
 @Entity
 @Table(name = "thuong_hieu")
 @Getter

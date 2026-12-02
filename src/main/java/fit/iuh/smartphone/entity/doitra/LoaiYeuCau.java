@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.entity.doitra;
 
-/** yeu_cau_doi_tra.loai: doi hang / tra hang hoan tien. */
+/** yeu_cau_doi_tra.loai: đổi hàng / trả hàng hoàn tiền. */
 public enum LoaiYeuCau {
     DOI("Đổi hàng"),
     TRA("Trả hàng & hoàn tiền");

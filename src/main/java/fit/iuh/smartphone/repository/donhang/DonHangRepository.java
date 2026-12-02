@@ -26,15 +26,15 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
     @Query("SELECT d FROM DonHang d WHERE d.maDonHang = :maDonHang")
     Optional<DonHang> findWithKhachHangByMaDonHang(@Param("maDonHang") String maDonHang);
 
-    /** Don cua dung khach (chong xem don nguoi khac qua URL). */
+    /** Đơn của đúng khách (chống xem đơn người khác qua URL). */
     Optional<DonHang> findByMaDonHangAndKhachHangTaiKhoanId(String maDonHang, Long khachHangId);
 
-    /** Khoa dong don (SELECT ... FOR UPDATE): chong tranh chap khi nhieu ben doi trang thai don. */
+    /** Khóa dòng đơn (SELECT ... FOR UPDATE): chống tranh chấp khi nhiều bên đổi trạng thái đơn. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM DonHang d WHERE d.id = :id")
     Optional<DonHang> khoaTheoId(@Param("id") Long id);
 
-    /** Don VNPay qua han thanh toan (index don_hang_index_9: trang_thai, han_thanh_toan). */
+    /** Đơn VNPay quá hạn thanh toán (index don_hang_index_9: trang_thai, han_thanh_toan). */
     @Query("""
             SELECT d.id FROM DonHang d
             WHERE d.trangThai = :trangThai AND d.phuongThucThanhToan = :phuongThuc
@@ -45,7 +45,7 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
                             @Param("trangThaiThanhToan") TrangThaiThanhToan trangThaiThanhToan,
                             @Param("now") LocalDateTime now);
 
-    /** Ma don lon nhat theo tien to ngay (vd 'DH261029') de sinh so thu tu tiep theo. */
+    /** Mã đơn lớn nhất theo tiền tố ngày (vd 'DH261029') để sinh số thứ tự tiếp theo. */
     @Query("SELECT MAX(d.maDonHang) FROM DonHang d WHERE d.maDonHang LIKE CONCAT(:tienTo, '%')")
     String timMaLonNhat(@Param("tienTo") String tienTo);
 
@@ -53,10 +53,10 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
 
     List<DonHang> findByKhachHangTaiKhoanId(Long khachHangId);
 
-    /** Lich su don cua khach, moi nhat truoc (index don_hang_index_7: khach_hang_id, ngay_lap). */
+    /** Lịch sử đơn của khách, mới nhất trước (index don_hang_index_7: khach_hang_id, ngay_lap). */
     Page<DonHang> findByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId, Pageable pageable);
 
-    /** Full order history for the admin customer detail page. */
+    /** Toàn bộ lịch sử đơn cho trang chi tiết khách hàng của admin. */
     List<DonHang> findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(Long khachHangId);
 
     Page<DonHang> findByKhachHangTaiKhoanIdAndTrangThaiOrderByNgayLapDesc(Long khachHangId, TrangThaiDonHang trangThai,
@@ -70,18 +70,18 @@ public interface DonHangRepository extends JpaRepository<DonHang, Long> {
 
     long countByTrangThai(TrangThaiDonHang trangThai);
 
-    /** So don theo tung trang thai cua khach -> so tren cac tab loc. Moi phan tu: [TrangThaiDonHang, Long]. */
+    /** Số đơn theo từng trạng thái của khách -> số trên các tab lọc. Mỗi phần tử: [TrangThaiDonHang, Long]. */
     @Query("SELECT d.trangThai, COUNT(d) FROM DonHang d WHERE d.khachHang.taiKhoanId = :khachHangId GROUP BY d.trangThai")
     List<Object[]> demTheoTrangThai(@Param("khachHangId") Long khachHangId);
 
-    /** So don (khong tinh don huy) cua khach. 0 = chua co don dau tien. */
+    /** Số đơn (không tính đơn hủy) của khách. 0 = chưa có đơn đầu tiên. */
     long countByKhachHangTaiKhoanIdAndTrangThaiNot(Long khachHangId, TrangThaiDonHang trangThai);
 
-    /** So lan khach da dung 1 ma (khong tinh don huy vi da hoan luot). */
+    /** Số lần khách đã dùng 1 mã (không tính đơn hủy vì đã hoàn lượt). */
     long countByKhachHangTaiKhoanIdAndKhuyenMaiIdAndTrangThaiNot(Long khachHangId, Long khuyenMaiId,
                                                                    TrangThaiDonHang trangThai);
 
-    /** Tong chi tieu cua khach tu moc :tu (tinh theo ngay_giao): tong_thanh_toan - tong_tien_hoan. Khong co don = 0. */
+    /** Tổng chi tiêu của khách từ mốc :tu (tính theo ngay_giao): tong_thanh_toan - tong_tien_hoan. Không có đơn = 0. */
     @Query("""
             SELECT COALESCE(SUM(d.tongThanhToan - d.tongTienHoan), 0) FROM DonHang d
             WHERE d.khachHang.taiKhoanId = :khachHangId AND d.trangThai = :trangThai

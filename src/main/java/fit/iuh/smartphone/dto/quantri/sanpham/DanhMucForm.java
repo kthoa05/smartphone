@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Form them / sua danh muc (dac ta 2.4.1). Danh muc cha khong duoc la chinh no: kiem o service. */
+/** Form thêm / sửa danh mục (đặc tả 2.4.1). Danh mục cha không được là chính nó: kiểm ở service. */
 @Getter
 @Setter
 public class DanhMucForm {

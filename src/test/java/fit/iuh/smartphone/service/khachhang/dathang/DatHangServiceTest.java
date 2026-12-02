@@ -61,7 +61,7 @@ class DatHangServiceTest {
         assertThrows(NghiepVuException.class, () -> service.layKhach(100L));
     }
 
-    // ===== Tu huy don VNPay qua han 15 phut (dac ta 2.3.2) =====
+    // ===== Tự hủy đơn VNPay quá hạn 15 phút (đặc tả 2.3.2) =====
 
     @Test
     @DisplayName("Đơn VNPay quá hạn chưa trả -> DA_HUY, hoàn tồn, trả AT Pay, lần thanh toán đang chờ -> THAT_BAI")

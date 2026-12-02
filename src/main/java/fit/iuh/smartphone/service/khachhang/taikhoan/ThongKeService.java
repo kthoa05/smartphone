@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * Thong ke ca nhan cua khach. Chi tieu tinh giong hang thanh vien: don DA_GIAO da thanh toan, theo ngay_giao,
- * tru tien hoan. Don da hoan tien het thi tien = 0. Don dat va don huy tinh theo ngay_lap.
+ * Thống kê cá nhân của khách. Chi tiêu tính giống hạng thành viên: đơn DA_GIAO đã thanh toán, theo ngay_giao,
+ * trừ tiền hoàn. Đơn đã hoàn tiền hết thì tiền = 0. Đơn đặt và đơn hủy tính theo ngay_lap.
  */
 @Service
 @RequiredArgsConstructor

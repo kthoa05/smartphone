@@ -15,13 +15,13 @@ public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham
 
     List<PhienBanSanPham> findBySanPhamIdOrderByGiaAsc(Long sanPhamId);
     List<PhienBanSanPham> findBySanPhamIdIn(Collection<Long> sanPhamIds);
-    /** Nap phien ban kem san pham (ten, trang thai) cho gio hang / dat hang. */
+    /** Nạp phiên bản kèm sản phẩm (tên, trạng thái) cho giỏ hàng / đặt hàng. */
     @EntityGraph(attributePaths = {"sanPham"})
     List<PhienBanSanPham> findByIdIn(Collection<Long> ids);
 
     /**
-     * Gia co ban (min) + tong ton theo tung san pham, chi tinh phien ban dang ban.
-     * Dung cho trang danh sach de hien "gia tu ...".
+     * Giá cơ bản (min) + tổng tồn theo từng sản phẩm, chỉ tính phiên bản đang bán.
+     * Dùng cho trang danh sách để hiện "giá từ ...".
      */
     @Query("""
             SELECT pb.sanPham.id AS sanPhamId,
@@ -34,7 +34,7 @@ public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham
             """)
     List<GiaCoBanProjection> timGiaCoBan(@Param("sanPhamIds") List<Long> sanPhamIds);
 
-    /** Tru ton co dieu kien (atomic, chong ban vuot ton khi 2 don dat cung luc). Tra 0 = khong du hang. */
+    /** Trừ tồn có điều kiện (atomic, chống bán vượt tồn khi 2 đơn đặt cùng lúc). Trả 0 = không đủ hàng. */
     @Modifying(flushAutomatically = true)
     @Query("""
             UPDATE PhienBanSanPham p SET p.soLuongTon = p.soLuongTon - :soLuong, p.version = p.version + 1
@@ -42,7 +42,7 @@ public interface PhienBanSanPhamRepository extends JpaRepository<PhienBanSanPham
             """)
     int truTon(@Param("id") Long id, @Param("soLuong") int soLuong);
 
-    /** Hoan ton khi huy don. */
+    /** Hoàn tồn khi hủy đơn. */
     @Modifying(flushAutomatically = true)
     @Query("UPDATE PhienBanSanPham p SET p.soLuongTon = p.soLuongTon + :soLuong, p.version = p.version + 1 WHERE p.id = :id")
     int congTon(@Param("id") Long id, @Param("soLuong") int soLuong);

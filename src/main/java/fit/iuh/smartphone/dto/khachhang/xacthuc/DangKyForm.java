@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Form dang ky tai khoan khach hang (Guest -> Customer). */
+/** Form đăng ký tài khoản khách hàng (Guest -> Customer). */
 @Getter
 @Setter
 public class DangKyForm {
@@ -32,7 +32,7 @@ public class DangKyForm {
     @NotBlank(message = "Vui long nhap lai mat khau")
     private String nhapLaiMatKhau;
 
-    // Dia chi giao hang mac dinh (theo dac ta 2.2)
+    // Địa chỉ giao hàng mặc định (theo đặc tả 2.2)
     @NotBlank(message = "Vui long nhap so nha / duong")
     @Size(max = 255)
     private String diaChiCuThe;

@@ -11,10 +11,10 @@ import java.util.Optional;
 
 public interface ThanhToanRepository extends JpaRepository<ThanhToan, Long> {
 
-    /** Tra theo vnp_TxnRef. */
+    /** Tra cứu theo vnp_TxnRef. */
     Optional<ThanhToan> findByMaThamChieu(String maThamChieu);
 
-    /** Chi lay id don (khong nap entity) de khoa don truoc khi doc thanh_toan. */
+    /** Chỉ lấy id đơn (không nạp entity) để khóa đơn trước khi đọc thanh_toan. */
     @Query("SELECT t.donHang.id FROM ThanhToan t WHERE t.maThamChieu = :ma")
     Optional<Long> timDonHangId(@Param("ma") String maThamChieu);
 

@@ -15,7 +15,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-/** Bo nho hoi thoai ngan tren Redis (chat:memory:{sessionId}), tu het han. Chi giu tin nhan user / assistant. */
+/** Bộ nhớ hội thoại ngắn trên Redis (chat:memory:{sessionId}), tự hết hạn. Chỉ giữ tin nhắn user / assistant. */
 @Repository
 @RequiredArgsConstructor
 public class RedisChatMemoryRepository implements ChatMemoryRepository {

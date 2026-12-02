@@ -10,8 +10,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Form admin tao tai khoan. Trung email / SDT kiem o service.
- * Khong cho chon hang: khach moi luon vao hang thap nhat, hang tu tinh theo chi tieu (dac ta 2.3.6).
+ * Form admin tạo tài khoản. Trùng email / SĐT kiểm ở service.
+ * Không cho chọn hạng: khách mới luôn vào hạng thấp nhất, hạng tự tính theo chi tiêu (đặc tả 2.3.6).
  */
 @Getter
 @Setter
