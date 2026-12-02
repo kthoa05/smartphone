@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Kiem tra @RestControllerAdvice tra dung ma HTTP + body loi thong nhat cho API JSON. */
+/** Kiểm tra @RestControllerAdvice trả đúng mã HTTP + body lỗi thống nhất cho API JSON. */
 class ApiExceptionHandlerTest {
 
     MockMvc mvc;

@@ -34,7 +34,7 @@
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>Quay lại đơn hàng</a>
             </div>
 
-            <!-- Loi tong -->
+            <!-- Lỗi tổng -->
             <div th:if="${#fields.hasAnyErrors()}" class="rounded-2xl bg-error-container px-5 py-4 flex items-start gap-3">
                 <span class="material-symbols-outlined text-error">error</span>
                 <div class="text-[13px] text-on-error-container">
@@ -50,7 +50,7 @@
                 <span th:text="'Đơn hàng #' + ${don.maDonHang} + (${don.ngayGiao != null} ? ' • Đã giao ngày ' + ${#temporals.format(don.ngayGiao, 'dd/MM/yyyy')} : '')">Đơn hàng</span>
             </div>
 
-            <!-- Moi san pham chua danh gia -->
+            <!-- Mỗi sản phẩm chưa đánh giá -->
             <section th:each="d, st : *{dongs}" th:with="v=${dongMap.get(d.chiTietId)}, i=${st.index}"
                      class="dong-danh-gia bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
                 <input type="hidden" th:field="*{dongs[__${i}__].chiTietId}">
@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="p-5 flex flex-col gap-4">
-                    <!-- So sao -->
+                    <!-- Số sao -->
                     <div>
                         <div class="text-[13px] font-semibold mb-1.5"
                              th:classappend="${#fields.hasErrors('dongs[__${i}__].soSao')} ? 'text-error'">Chất lượng sản phẩm <span class="text-error">*</span></div>
@@ -97,7 +97,7 @@
                             <span class="material-symbols-outlined text-[14px]">error</span><span th:errors="*{dongs[__${i}__].tags}"></span></p>
                     </div>
 
-                    <!-- Binh luan -->
+                    <!-- Bình luận -->
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="text-[13px] font-semibold" th:for="|dongs${i}.binhLuan|"
@@ -114,7 +114,7 @@
                            th:text="'Không bắt buộc. Nếu viết, tối thiểu ' + ${gioiHan.binhLuanToiThieu} + ' ký tự.'"></p>
                     </div>
 
-                    <!-- Anh / video -->
+                    <!-- Ảnh / video -->
                     <div>
                         <div class="text-[13px] font-semibold mb-1.5">Hình ảnh / Video thực tế
                             <span class="font-normal text-on-surface-variant"
@@ -141,7 +141,7 @@
                 </div>
             </section>
 
-            <!-- San pham da danh gia truoc do -->
+            <!-- Sản phẩm đã đánh giá trước đó -->
             <section th:if="${!#lists.isEmpty(daDanhGia)}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5">
                 <div class="text-[13px] font-semibold mb-3">Đã đánh giá trước đó</div>
                 <div th:each="v : ${daDanhGia}" class="flex items-center gap-3 py-1 text-[13px]">
@@ -150,7 +150,7 @@
                 </div>
             </section>
 
-            <!-- Thanh gui -->
+            <!-- Thanh gửi -->
             <div class="sticky bottom-4 bg-surface-container-lowest rounded-2xl shadow-lg px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-primary">rate_review</span>
@@ -207,14 +207,14 @@
             radios.forEach(function (r) { r.addEventListener('change', veSao); });
             veSao();
 
-            // Dem ky tu binh luan
+            // Đếm ký tự bình luận
             var bl = dong.querySelector('.o-binh-luan');
             var dem = dong.querySelector('.dem-bl');
             function demBl() { dem.textContent = bl.value.length; }
             bl.addEventListener('input', demBl);
             demBl();
 
-            // Xem truoc + kiem tra tep phia client (server van kiem tra lai bang magic bytes)
+            // Xem trước + kiểm tra tệp phía client (server vẫn kiểm tra lại bằng magic bytes)
             var tep = dong.querySelector('.o-tep');
             var xem = dong.querySelector('.xem-truoc');
             var loi = dong.querySelector('.loi-tep-client');

@@ -30,7 +30,7 @@
                 </span>
             </div>
 
-            <!-- The hang -->
+            <!-- Thẻ hạng -->
             <section class="rounded-2xl shadow-sm p-5 sm:p-6 bg-gradient-to-br from-tertiary-fixed via-tertiary-fixed-dim to-[#c98a2b] text-on-tertiary-fixed">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
@@ -69,7 +69,7 @@
                 </div>
             </section>
 
-            <!-- Cac hang -->
+            <!-- Các hạng -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <h2 class="font-display font-bold text-[18px] border-l-4 border-primary pl-3">Các hạng thành viên &amp; Mốc chi tiêu</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
@@ -108,9 +108,9 @@
                         </div>
                     </div>
 
-                    <!-- Dang ky Edu: 2 cach (chi hien khi chua xac minh) -->
+                    <!-- Đăng ký Edu: 2 cách (chỉ hiện khi chưa xác minh) -->
                     <div th:unless="${k.laSinhVien}" class="mt-3 grid grid-cols-1 gap-3">
-                        <!-- Cach 1: anh the sinh vien + AI -->
+                        <!-- Cách 1: ảnh thẻ sinh viên + AI -->
                         <form th:action="@{/tai-khoan/uu-dai/edu/the-sv}" method="post" enctype="multipart/form-data"
                               class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
                             <div class="flex items-center gap-2 font-display font-bold text-[15px]">
@@ -127,7 +127,7 @@
                             <button type="submit" class="self-start px-5 py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-primary-container">Gửi ảnh để xác minh</button>
                         </form>
 
-                        <!-- Cach 2: email truong -->
+                        <!-- Cách 2: email trường -->
                         <form th:action="@{/tai-khoan/uu-dai/edu/email}" method="post"
                               class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
                             <div class="flex items-center gap-2 font-display font-bold text-[15px]">

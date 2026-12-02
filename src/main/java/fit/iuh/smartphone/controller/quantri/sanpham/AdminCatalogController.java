@@ -126,7 +126,7 @@ public class AdminCatalogController {
                 f.getMauSac(), f.getRam(), f.getDungLuong(), f.getGia(), f.getGiaGiam(), f.getSoLuongTon(), f.isDangBan()));
     }
 
-    /** Form sai dinh dang (@Valid) -> gom thong bao loi vao flash, khong goi service. */
+    /** Form sai định dạng (@Valid) -> gom thông báo lỗi vào flash, không gọi service. */
     private static boolean coLoi(BindingResult br, RedirectAttributes ra) {
         if (!br.hasErrors()) {
             return false;

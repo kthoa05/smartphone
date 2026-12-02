@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Don hang (bang don_hang). Dia chi giao la SNAPSHOT luc dat (khong FK sang so dia chi).
+ * Đơn hàng (bảng don_hang). Địa chỉ giao là SNAPSHOT lúc đặt (không FK sang sổ địa chỉ).
  * tong_thanh_toan = tong_tien_hang - tien_giam + phi_van_chuyen.
  */
 @Entity
@@ -34,7 +34,7 @@ public class DonHang {
     @JoinColumn(name = "khach_hang_id", nullable = false)
     private KhachHang khachHang;
 
-    /** Toi da 1 ma / don. */
+    /** Tối đa 1 mã / đơn. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "khuyen_mai_id")
     private KhuyenMai khuyenMai;
@@ -82,15 +82,15 @@ public class DonHang {
     @Column(name = "tong_thanh_toan", nullable = false, precision = 15, scale = 0)
     private BigDecimal tongThanhToan;
 
-    /** Phan AT Pay da tru vao tong_thanh_toan luc dat; khach chi tra phan con lai. */
+    /** Phần AT Pay đã trừ vào tong_thanh_toan lúc đặt; khách chỉ trả phần còn lại. */
     @Column(name = "tien_at_pay", nullable = false, precision = 15, scale = 0)
     private BigDecimal tienAtPay = BigDecimal.ZERO;
 
-    /** Tru vao doanh thu va tong chi tieu 12 thang. */
+    /** Trừ vào doanh thu và tổng chi tiêu 12 tháng. */
     @Column(name = "tong_tien_hoan", nullable = false, precision = 15, scale = 0)
     private BigDecimal tongTienHoan = BigDecimal.ZERO;
 
-    /** Ngay giao thanh cong = moc 7 ngay doi/tra. */
+    /** Ngày giao thành công = mốc 7 ngày đổi/trả. */
     @Column(name = "ngay_giao")
     private LocalDateTime ngayGiao;
 
@@ -103,7 +103,7 @@ public class DonHang {
     @Column(name = "ngay_huy")
     private LocalDateTime ngayHuy;
 
-    /** VNPAY: ngay_lap + 15 phut; qua han chua thanh toan -> tu huy + hoan ton. COD: null. */
+    /** VNPAY: ngay_lap + 15 phút; quá hạn chưa thanh toán -> tự hủy + hoàn tồn. COD: null. */
     @Column(name = "han_thanh_toan")
     private LocalDateTime hanThanhToan;
 
@@ -111,12 +111,12 @@ public class DonHang {
     @OrderBy("id ASC")
     private List<ChiTietDonHang> chiTiets = new ArrayList<>();
 
-    /** So tien khach con phai tra khi nhan hang (COD) = tong thanh toan - AT Pay. */
+    /** Số tiền khách còn phải trả khi nhận hàng (COD) = tổng thanh toán - AT Pay. */
     public BigDecimal getTienCanThu() {
         return tongThanhToan.subtract(tienAtPay == null ? BigDecimal.ZERO : tienAtPay).max(BigDecimal.ZERO);
     }
 
-    /** Don VNPay chua thanh toan, chua huy, con trong han 15 phut -> cho phep thanh toan (lai). */
+    /** Đơn VNPay chưa thanh toán, chưa hủy, còn trong hạn 15 phút -> cho phép thanh toán (lại). */
     public boolean choPhepThanhToanVnPay(LocalDateTime now) {
         return phuongThucThanhToan == PhuongThucThanhToan.VNPAY
                 && trangThai == TrangThaiDonHang.CHO_XAC_NHAN

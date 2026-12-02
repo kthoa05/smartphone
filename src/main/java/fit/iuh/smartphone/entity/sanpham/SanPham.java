@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * San pham (bang san_pham). Gia & ton kho nam o phien_ban_san_pham.
- * Noi dung chi tiet (mo ta, thong so, anh) nam o MongoDB (noi_dung_id -> san_pham_noi_dung).
+ * Sản phẩm (bảng san_pham). Giá & tồn kho nằm ở phien_ban_san_pham.
+ * Nội dung chi tiết (mô tả, thông số, ảnh) nằm ở MongoDB (noi_dung_id -> san_pham_noi_dung).
  */
 @Entity
 @Table(name = "san_pham")
@@ -53,7 +53,7 @@ public class SanPham {
     @Column(name = "so_danh_gia", nullable = false)
     private int soDanhGia = 0;
 
-    /** ObjectId cua document san_pham_noi_dung ben MongoDB. */
+    /** ObjectId của document san_pham_noi_dung bên MongoDB. */
     @Column(name = "noi_dung_id", length = 24)
     private String noiDungId;
 

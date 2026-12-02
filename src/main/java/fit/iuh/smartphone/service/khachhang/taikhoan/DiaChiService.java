@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * So dia chi nhan hang (dac ta 2.3.1). Ghi MariaDB, audit_log (MongoDB) ghi sau commit qua AuditEvent.
- * Don hang luu ban sao dia chi nen xoa / sua o day khong anh huong don cu.
+ * Sổ địa chỉ nhận hàng (đặc tả 2.3.1). Ghi MariaDB, audit_log (MongoDB) ghi sau commit qua AuditEvent.
+ * Đơn hàng lưu bản sao địa chỉ nên xóa / sửa ở đây không ảnh hưởng đơn cũ.
  */
 @Service
 @RequiredArgsConstructor
@@ -56,7 +56,7 @@ public class DiaChiService {
         return form;
     }
 
-    /** Dia chi dau tien luon la mac dinh. */
+    /** Địa chỉ đầu tiên luôn là mặc định. */
     @Transactional
     public DiaChiGiaoHang them(Long khachHangId, DiaChiForm form, String ip) {
         var soDaLuu = diaChiRepository.countByKhachHangId(khachHangId);
@@ -76,7 +76,7 @@ public class DiaChiService {
         return dc;
     }
 
-    /** Dia chi dang mac dinh khong the tu bo mac dinh: phai chon dia chi khac lam mac dinh. */
+    /** Địa chỉ đang mặc định không thể tự bỏ mặc định: phải chọn địa chỉ khác làm mặc định. */
     @Transactional
     public void sua(Long id, Long khachHangId, DiaChiForm form, String ip) {
         var dc = lay(id, khachHangId);
@@ -120,7 +120,7 @@ public class DiaChiService {
         dc.setLoaiDiaChi(form.getLoai());
     }
 
-    /** Khong ghi ten / so dien thoai / dia chi vao log. */
+    /** Không ghi tên / số điện thoại / địa chỉ vào log. */
     private void audit(Long khachHangId, String action, DiaChiGiaoHang dc, String ip) {
         eventPublisher.publishEvent(new AuditEvent(khachHangId, "CUSTOMER", action, "DIA_CHI_GIAO_HANG", dc.getId(),
                 null, Map.of("laMacDinh", dc.isLaMacDinh()), ip));

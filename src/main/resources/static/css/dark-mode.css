@@ -1,12 +1,12 @@
 /*
- * Che do toi cho ca trang khach va trang admin.
- * Bat bang class "dark" tren <html> (static/js/theme.js). Gom 3 phan:
- *  1. Bien mau cho Tailwind (2 layout khai bao mau = rgb(var(--c-...))) -> doi bien la doi ca trang.
- *  2. Ghi de cac lop mau co dinh trong template (bg-white, text-slate-*, bg-[#...]).
- *  3. Ghi de static/css/admin-pro.css (mau viet cung trong CSS).
+ * Chế độ tối cho cả trang khách và trang admin.
+ * Bật bằng class "dark" trên <html> (static/js/theme.js). Gồm 3 phần:
+ *  1. Biến màu cho Tailwind (2 layout khai báo màu = rgb(var(--c-...))) -> đổi biến là đổi cả trang.
+ *  2. Ghi đè các lớp màu cố định trong template (bg-white, text-slate-*, bg-[#...]).
+ *  3. Ghi đè static/css/admin-pro.css (màu viết cứng trong CSS).
  */
 
-/* ===== 1. Bien mau (RGB tach rieng de Tailwind ghep do trong suot: bg-primary/10) ===== */
+/* ===== 1. Biến màu (RGB tách riêng để Tailwind ghép độ trong suốt: bg-primary/10) ===== */
 :root {
     --c-primary: 0 97 148;            --c-on-primary: 255 255 255;      --c-primary-container: 0 123 185;
     --c-primary-fixed: 204 229 255;   --c-primary-fixed-dim: 147 204 255;
@@ -46,10 +46,10 @@ html.dark {
 
 html.dark body { background-color: rgb(var(--c-background)); color: rgb(var(--c-on-surface)); }
 html.dark ::-webkit-scrollbar-thumb { background: #3f4850 !important; }
-/* Anh san pham nen trang: giam do choi mot chut */
+/* Ảnh sản phẩm nền trắng: giảm độ chói một chút */
 html.dark img:not([src$=".svg"]) { filter: brightness(.92); }
 
-/* ===== 2. Lop mau co dinh trong template ===== */
+/* ===== 2. Lớp màu cố định trong template ===== */
 html.dark .bg-white, html.dark .bg-white\/90 { background-color: #181c20 !important; }
 html.dark .bg-slate-50, html.dark .bg-\[\#F1F5F9\] { background-color: #1d2226 !important; }
 html.dark .bg-slate-100 { background-color: #23282d !important; }
@@ -60,23 +60,23 @@ html.dark .text-slate-500, html.dark .text-slate-400 { color: #9aa4ae !important
 html.dark .border-slate-200, html.dark .border-slate-300, html.dark .border-black\/10 { border-color: #343a40 !important; }
 html.dark .divide-slate-200 > * + * { border-color: #343a40 !important; }
 
-/* Xanh thuong hieu trang dat hang */
+/* Xanh thương hiệu trang đặt hàng */
 html.dark .bg-\[\#EFF6FF\] { background-color: #10263a !important; }
 html.dark .text-\[\#0F5C94\], html.dark .text-\[\#005baa\] { color: #8cc8ff !important; }
 html.dark .border-\[\#0F5C94\] { border-color: #5aa9e6 !important; }
 html.dark .border-blue-200 { border-color: #24476b !important; }
 
-/* Xanh la (thanh cong, tiet kiem) */
+/* Xanh lá (thành công, tiết kiệm) */
 html.dark .bg-\[\#e7f6ec\], html.dark .bg-emerald-50, html.dark .bg-green-50, html.dark .bg-\[\#DCFCE7\] { background-color: #11301f !important; }
 html.dark .text-\[\#0f7a3d\], html.dark .text-emerald-600, html.dark .text-emerald-700, html.dark .text-green-800,
 html.dark .text-\[\#16A34A\], html.dark .text-\[\#16a34a\] { color: #6fdc9a !important; }
 html.dark .border-emerald-200, html.dark .border-\[\#b7e4c7\] { border-color: #24553a !important; }
 
-/* Do (loi, gia) */
+/* Đỏ (lỗi, giá) */
 html.dark .text-red-500, html.dark .text-red-600, html.dark .text-red-700, html.dark .text-\[\#DC2626\] { color: #ff8a80 !important; }
 html.dark .bg-red-100 { background-color: #4a1714 !important; }
 
-/* Vang / nau (canh bao, uu dai) */
+/* Vàng / nâu (cảnh báo, ưu đãi) */
 html.dark .bg-amber-50, html.dark .bg-amber-100, html.dark .bg-\[\#f6e3d3\] { background-color: #3a2a0e !important; }
 html.dark .text-amber-700, html.dark .text-amber-900, html.dark .text-\[\#7a4a1e\] { color: #ffc777 !important; }
 html.dark .border-amber-200 { border-color: #5a4316 !important; }
@@ -126,13 +126,13 @@ html.dark .report-insight-grid span, html.dark .report-insight-grid small { colo
 html.dark .report-insight-grid strong { color: #e2e5e9; }
 html.dark .upload-file-list { color: #8cc8ff; }
 
-/* Nut chuyen sang / toi (dung o ca 2 layout) */
+/* Nút chuyển sáng / tối (dùng ở cả 2 layout) */
 .theme-toggle { width: 36px; height: 36px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
     color: rgb(var(--c-on-surface-variant)); background: transparent; border: 0; cursor: pointer; flex: none; }
 .theme-toggle:hover { background: rgb(var(--c-surface-container)); }
 .theme-toggle:focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
 
-/* Khoi navy thuong hieu (dai hotline, nut chinh, banner): giu nen toi + chu sang thay vi dao mau */
+/* Khối navy thương hiệu (dải hotline, nút chính, banner): giữ nền tối + chữ sáng thay vì đảo màu */
 html.dark .bg-on-secondary-fixed { background-color: #1e2a44 !important; color: #e8eefc !important; }
 html.dark .bg-on-secondary-fixed.hover\:bg-primary:hover { background-color: #1f6fa8 !important; }
 html.dark .bg-gradient-to-r.text-on-primary { background-image: linear-gradient(to right, #1e2a44, #0b4a73, #004b73) !important; color: #e8eefc !important; }
@@ -143,14 +143,14 @@ html.dark .bg-gradient-to-r.text-on-primary .text-on-primary,
 html.dark .bg-gradient-to-br.text-on-primary .text-on-primary { color: #e8eefc !important; }
 html.dark .admin-product-notice .admin-flash:not(.success) { background: #3a2a0e; border-color: #5a4316; color: #ffc777; }
 
-/* Chu mau "fixed" (von la chu sang tren nen navy) nam trong khoi navy / banner: giu sang */
+/* Chữ màu "fixed" (vốn là chữ sáng trên nền navy) nằm trong khối navy / banner: giữ sáng */
 html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-tertiary-fixed { color: #ffddb8 !important; }
 html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-primary-fixed { color: #93ccff !important; }
 html.dark :is(.bg-on-secondary-fixed, .bg-gradient-to-r.text-on-primary, .bg-gradient-to-br.text-on-primary) .text-secondary-container { color: #c9d3ee !important; }
-/* Muc dang chon (sidebar admin...): nen primary-container + chu on-primary deu toi -> chu sang */
+/* Mục đang chọn (sidebar admin...): nền primary-container + chữ on-primary đều tối -> chữ sáng */
 html.dark .bg-primary-container.text-on-primary { color: #d6ecff !important; }
 
-/* Trang tai khoan / chi tiet khach (account-actions, account-address cua admin-pro.css) */
+/* Trang tài khoản / chi tiết khách (account-actions, account-address của admin-pro.css) */
 html.dark .account-actions > .admin-btn, html.dark .account-actions > .account-editor > summary { background: #10263a; color: #8cc8ff; border-color: #24476b; }
 html.dark .account-actions > .admin-btn:hover, html.dark .account-actions > .account-editor > summary:hover { background: #163552; }
 html.dark .account-actions > .account-editor[open] { background: #1b2025; border-color: #2c3238; }

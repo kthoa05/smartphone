@@ -11,8 +11,8 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Gui email ngay SAU KHI MariaDB commit (dat hang, yeu cau doi/tra), chay nen de khong lam cham trang.
- * Loi thi chi ghi so lan thu; GuiEmailJob se gui lai o luot sau.
+ * Gửi email ngay SAU KHI MariaDB commit (đặt hàng, yêu cầu đổi/trả), chạy nền để không làm chậm trang.
+ * Lỗi thì chỉ ghi số lần thử; GuiEmailJob sẽ gửi lại ở lượt sau.
  */
 @Component
 @RequiredArgsConstructor

@@ -8,8 +8,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Phien ban san pham (mau sac / RAM / dung luong). Day la noi luu GIA va TON KHO thuc.
- * "Gia co ban" cua san pham = min(gia) cua cac phien ban.
+ * Phiên bản sản phẩm (màu sắc / RAM / dung lượng). Đây là nơi lưu GIÁ và TỒN KHO thực.
+ * "Giá cơ bản" của sản phẩm = min(gia) của các phiên bản.
  */
 @Entity
 @Table(name = "phien_ban_san_pham")
@@ -41,7 +41,7 @@ public class PhienBanSanPham {
     @Column(nullable = false, precision = 15, scale = 0)
     private BigDecimal gia;
 
-    /** Gia khuyen mai cua phien ban (khac voucher). Co the null. */
+    /** Giá khuyến mãi của phiên bản (khác voucher). Có thể null. */
     @Column(name = "gia_giam", precision = 15, scale = 0)
     private BigDecimal giaGiam;
 
@@ -51,12 +51,12 @@ public class PhienBanSanPham {
     @Column(name = "dang_ban", nullable = false)
     private boolean dangBan = true;
 
-    /** Optimistic lock khi tru/cong ton kho. */
+    /** Optimistic lock khi trừ/cộng tồn kho. */
     @Version
     @Column(name = "version", nullable = false)
     private int version = 0;
 
-    /** Gia ban thuc te: uu tien gia_giam neu co. */
+    /** Giá bán thực tế: ưu tiên gia_giam nếu có. */
     public BigDecimal getGiaBan() {
         return giaGiam != null ? giaGiam : gia;
     }

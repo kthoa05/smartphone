@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Don nhap dat hang qua chat, luu Redis co han. Tro ly chi tao duoc nhap; don that chi tao khi khach bam nut Xac nhan
- * tren giao dien (endpoint rieng co CSRF). Nhap chi giu id va so luong, gia tinh lai tu MariaDB luc hien va luc dat.
+ * Đơn nháp đặt hàng qua chat, lưu Redis có hạn. Trợ lý chỉ tạo được nháp; đơn thật chỉ tạo khi khách bấm nút Xác nhận
+ * trên giao diện (endpoint riêng có CSRF). Nháp chỉ giữ id và số lượng, giá tính lại từ MariaDB lúc hiện và lúc đặt.
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +40,7 @@ public class DonNhapService {
     private final DatHangService datHangService;
     private final DiaChiGiaoHangRepository diaChiRepository;
 
-    /** Kiem tra va luu nhap. Nem NghiepVuException kem ly do neu khong tao duoc. */
+    /** Kiểm tra và lưu nháp. Ném NghiepVuException kèm lý do nếu không tạo được. */
     public DonNhapView tao(String maHoiThoai, Long khachHangId, Long phienBanId, int soLuong) {
         if (soLuong < 1 || soLuong > SO_LUONG_TOI_DA) {
             throw new NghiepVuException("Đặt qua chat được từ 1 đến " + SO_LUONG_TOI_DA + " sản phẩm");
@@ -55,13 +55,13 @@ public class DonNhapService {
         return view;
     }
 
-    /** Ma cua nhap hien tai, de biet luot chat nay co tao nhap moi khong. */
+    /** Mã của nháp hiện tại, để biết lượt chat này có tạo nháp mới không. */
     public String maHienTai(String maHoiThoai) {
         var nhap = doc(maHoiThoai);
         return nhap == null ? null : nhap.ma();
     }
 
-    /** Nhap cua dung khach; khong co hoac khong con hop le thi tra null. */
+    /** Nháp của đúng khách; không có hoặc không còn hợp lệ thì trả null. */
     public DonNhapView xem(String maHoiThoai, Long khachHangId) {
         var nhap = doc(maHoiThoai);
         if (nhap == null || !nhap.khachHangId().equals(khachHangId)) {
@@ -78,7 +78,7 @@ public class DonNhapService {
         redis.delete(TIEN_TO + maHoiThoai);
     }
 
-    /** Khach bam Xac nhan. Xoa nhap truoc khi dat de bam 2 lan khong tao 2 don. Tra ve ma don. */
+    /** Khách bấm Xác nhận. Xóa nháp trước khi đặt để bấm 2 lần không tạo 2 đơn. Trả về mã đơn. */
     public String xacNhan(String maHoiThoai, Long khachHangId) {
         var nhap = doc(maHoiThoai);
         if (nhap == null || !nhap.khachHangId().equals(khachHangId)

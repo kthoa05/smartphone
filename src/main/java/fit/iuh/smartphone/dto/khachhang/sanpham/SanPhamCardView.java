@@ -3,8 +3,8 @@ package fit.iuh.smartphone.dto.khachhang.sanpham;
 import java.math.BigDecimal;
 
 /**
- * Du lieu 1 the san pham tren trang danh sach (gop tu MariaDB + MongoDB).
- * Record view-only cho Thymeleaf.
+ * Dữ liệu 1 thẻ sản phẩm trên trang danh sách (gộp từ MariaDB + MongoDB).
+ * Record chỉ dùng cho view Thymeleaf.
  */
 public record SanPhamCardView(
         Long id,
@@ -13,11 +13,11 @@ public record SanPhamCardView(
         String tenThuongHieu,
         String tenDanhMuc,
         String phanLoai,
-        BigDecimal giaMin,      // gia niem yet thap nhat
-        BigDecimal giaBanMin,   // gia ban thuc te thap nhat (da tinh gia_giam)
+        BigDecimal giaMin,      // giá niêm yết thấp nhất
+        BigDecimal giaBanMin,   // giá bán thực tế thấp nhất (đã tính gia_giam)
         BigDecimal diemDanhGiaTb,
         int soDanhGia,
-        String anhDaiDien,      // URL anh (Mongo), co the null
+        String anhDaiDien,      // URL ảnh (Mongo), có thể null
         long tongTon
 ) {
     public boolean coGiamGia() {

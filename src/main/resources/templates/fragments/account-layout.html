@@ -3,11 +3,11 @@
 <body>
 
 <!--
-  Sidebar khu vuc tai khoan khach hang. Dung lai cho cac trang /tai-khoan/**:
+  Sidebar khu vực tài khoản khách hàng. Dùng lại cho các trang /tai-khoan/**:
   th:replace="~{fragments/account-layout :: sidebar(${hoSo}, 'ho-so')}"
   hoSo: fit.iuh.smartphone.dto.khachhang.taikhoan.HoSoView ; active: ho-so | don-hang | thong-ke | doi-tra | dia-chi | uu-dai | at-pay | bao-hanh
 -->
-<!-- Badge trang thai don: th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}" -->
+<!-- Badge trạng thái đơn: th:replace="~{fragments/account-layout :: badgeTrangThai(${don.trangThai})}" -->
 <span th:fragment="badgeTrangThai(tt)"
       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap"
       th:classappend="${tt.name() == 'CHO_XAC_NHAN'} ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
@@ -20,7 +20,7 @@
     <span th:text="${tt.nhan}">Chờ xác nhận</span>
 </span>
 
-<!-- Badge trang thai yeu cau doi / tra: th:replace="~{fragments/account-layout :: badgeYeuCau(${yc})}" -->
+<!-- Badge trạng thái yêu cầu đổi / trả: th:replace="~{fragments/account-layout :: badgeYeuCau(${yc})}" -->
 <span th:fragment="badgeYeuCau(yc)"
       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap"
       th:classappend="${yc.trangThai.name() == 'CHO_DUYET'} ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
@@ -32,7 +32,7 @@
     <span th:text="${yc.trangThai.name() == 'DA_DUYET' and yc.daNhanLaiHang} ? 'Đang xử lý' : ${yc.trangThai.nhan}">Chờ xét duyệt</span>
 </span>
 
-<!-- Tien trinh 4 buoc yeu cau doi / tra: th:replace="~{fragments/account-layout :: tienTrinhYeuCau(${yc})}" -->
+<!-- Tiến trình 4 bước yêu cầu đổi / trả: th:replace="~{fragments/account-layout :: tienTrinhYeuCau(${yc})}" -->
 <ol th:fragment="tienTrinhYeuCau(yc)" class="grid grid-cols-2 md:grid-cols-4 gap-3" th:with="b=${yc.buocHienTai()}, tuChoi=${yc.trangThai.name() == 'TU_CHOI'}">
     <li th:each="buoc : ${ {1, 2, 3, 4} }" class="rounded-xl p-4 border"
         th:classappend="${tuChoi and buoc == 2} ? 'border-error bg-error-container/40' : (${buoc == b} ? 'border-primary bg-primary-fixed/40' : (${buoc < b} ? 'border-transparent bg-surface-container-low' : 'border-transparent bg-surface-container-low opacity-60'))">
@@ -55,7 +55,7 @@
     </li>
 </ol>
 
-<!-- Anh / video minh chung: th:replace="~{fragments/account-layout :: mediaYeuCau(${media})}" -->
+<!-- Ảnh / video minh chứng: th:replace="~{fragments/account-layout :: mediaYeuCau(${media})}" -->
 <div th:fragment="mediaYeuCau(media)" class="flex flex-wrap gap-2">
     <th:block th:each="m : ${media}">
         <a th:unless="${m.laVideo()}" th:href="${m.url}" target="_blank" rel="noopener" class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container-low block">
@@ -64,7 +64,7 @@
     </th:block>
 </div>
 
-<!-- Hang sao 1..5: th:replace="~{fragments/account-layout :: sao(${dg.soSao}, 'text-[18px]')}" -->
+<!-- Hàng sao 1..5: th:replace="~{fragments/account-layout :: sao(${dg.soSao}, 'text-[18px]')}" -->
 <span th:fragment="sao(soSao, coChu)" class="inline-flex text-tertiary">
     <span th:each="n : ${#numbers.sequence(1, 5)}" class="material-symbols-outlined" th:classappend="${coChu}"
           th:style="${n <= soSao} ? 'font-variation-settings: \'FILL\' 1' : ''">star</span>
@@ -72,7 +72,7 @@
 
 <aside th:fragment="sidebar(hoSo, active)" class="flex flex-col gap-4">
     <div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
-        <!-- The thanh vien -->
+        <!-- Thẻ thành viên -->
         <div class="p-6 flex flex-col items-center text-center border-b border-outline-variant/40"
              th:with="tk=${hoSo.khach().taiKhoan}, hang=${hoSo.khach().hang}">
             <div class="w-20 h-20 rounded-full bg-primary text-on-primary flex items-center justify-center font-display font-extrabold text-[28px]"
@@ -115,7 +115,7 @@
                 <span class="flex-1">Hồ sơ tài khoản</span>
                 <span th:if="${active == 'ho-so'}" class="material-symbols-outlined text-[18px]">chevron_right</span>
             </a>
-            <!-- Cac muc chua lam: hien "Sap co" thay vi link 404 -->
+            <!-- Các mục chưa làm: hiện "Sắp có" thay vì link 404 -->
             <a th:href="@{/tai-khoan/don-hang}"
                class="flex items-center gap-3 px-4 py-3 rounded-xl"
                th:classappend="${active == 'don-hang'} ? 'bg-primary-fixed/50 text-primary font-semibold border-l-4 border-primary' : 'text-on-surface hover:bg-surface-container-low'">

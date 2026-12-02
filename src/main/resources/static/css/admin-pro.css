@@ -73,7 +73,7 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 #content-save-feedback[hidden]{display:none}
 
 
-/* Admin feedback round 2 */
+/* Chỉnh theo góp ý admin, đợt 2 */
 .filter-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-height:40px}
 .admin-filter>.admin-btn{margin-left:auto}
 .admin-filter>.admin-inline.full{justify-content:flex-end}
@@ -117,7 +117,7 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 /* Nút lọc và đặt lại có kích thước và khoảng cách thống nhất. */
 .admin-filter-action-group{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
 .admin-filter-action-group>.admin-btn{height:40px;min-width:92px;white-space:nowrap;text-decoration:none}
-/* Account actions share one compact button style and stay aligned in the table. */
+/* Các nút thao tác tài khoản dùng chung một kiểu nút gọn và thẳng hàng trong bảng. */
 .account-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:150px}
 .account-actions>.admin-btn,.account-actions>.account-editor>summary{min-height:34px;padding:7px 11px;border:1px solid #dce5ef;border-radius:9px;background:#e9f1f9;color:#215b83;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
 .account-actions>.admin-btn:hover,.account-actions>.account-editor>summary:hover{background:#dcebf7;filter:none}
@@ -137,5 +137,5 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 .password-toggle:hover{background:#e1effa}
 .password-toggle:focus-visible{outline:2px solid #087cc7;outline-offset:2px}
 @media(max-width:680px){.admin-filter-action-group{width:100%;margin-left:0}.admin-filter-action-group>.admin-btn{flex:1}}
-/* Thong bao san pham chua mo ban (truoc day viet inline trong product-detail.html) */
+/* Thông báo sản phẩm chưa mở bán (trước đây viết inline trong product-detail.html) */
 .admin-product-notice .admin-flash:not(.success){background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}

@@ -6,15 +6,15 @@ import fit.iuh.smartphone.entity.taikhoan.TrangThaiTaiKhoan;
 import fit.iuh.smartphone.entity.taikhoan.VaiTro;
 
 /**
- * 1 dong trong trang quan ly tai khoan (dac ta 2.4.2). Chi gom truong can hien thi:
- * KHONG co mat_khau_hash, khong tra entity ra view.
+ * 1 dòng trong trang quản lý tài khoản (đặc tả 2.4.2). Chỉ gồm trường cần hiển thị:
+ * KHÔNG có mat_khau_hash, không trả entity ra view.
  */
 public record TaiKhoanAdminView(Long id, String hoTen, String email, String soDienThoai, VaiTro vaiTro,
                                 TrangThaiTaiKhoan trangThai, boolean daKichHoat, String lyDoKhoa,
                                 boolean laKhachHang, Integer hangId, String tenHang,
                                 boolean laSinhVien, String emailSinhVien) {
 
-    /** khach = null voi tai khoan ADMIN (khong co ho so khach hang). */
+    /** khach = null với tài khoản ADMIN (không có hồ sơ khách hàng). */
     public static TaiKhoanAdminView tu(TaiKhoan tk, KhachHang khach) {
         var hang = khach == null ? null : khach.getHang();
         return new TaiKhoanAdminView(tk.getId(), tk.getHoTen(), tk.getEmail(), tk.getSoDienThoai(), tk.getVaiTro(),

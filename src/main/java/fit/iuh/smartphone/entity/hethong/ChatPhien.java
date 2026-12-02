@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 
-/** Phien chat cua khach da dang nhap (MongoDB chat_session). Guest khong luu lau dai. */
+/** Phiên chat của khách đã đăng nhập (MongoDB chat_session). Guest không lưu lâu dài. */
 @Document(collection = "chat_session")
 @Getter
 @Setter

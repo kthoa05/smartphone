@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 
-/** Tab "Thong ke" trong tai khoan: so lieu mua sam cua chinh khach, mac dinh 12 thang gan nhat. Chi doc MariaDB. */
+/** Tab "Thống kê" trong tài khoản: số liệu mua sắm của chính khách, mặc định 12 tháng gần nhất. Chỉ đọc MariaDB. */
 @Controller
 @RequestMapping("/tai-khoan/thong-ke")
 @RequiredArgsConstructor

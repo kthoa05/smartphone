@@ -12,8 +12,8 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Nhung lai san pham ngay sau khi admin luu (chay nen). fallbackExecution vi luu noi dung Mongo khong nam trong
- * transaction MariaDB. Loi thi chi ghi so lan thu; DongBoVectorJob se lam lai o luot sau.
+ * Nhúng lại sản phẩm ngay sau khi admin lưu (chạy nền). fallbackExecution vì lưu nội dung Mongo không nằm trong
+ * transaction MariaDB. Lỗi thì chỉ ghi số lần thử; DongBoVectorJob sẽ làm lại ở lượt sau.
  */
 @Component
 @RequiredArgsConstructor

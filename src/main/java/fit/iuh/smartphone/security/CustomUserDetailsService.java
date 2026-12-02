@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/** Noi Spring Security voi bang tai_khoan. Dang nhap bang EMAIL. */
+/** Nối Spring Security với bảng tai_khoan. Đăng nhập bằng EMAIL. */
 @Service
 @RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {

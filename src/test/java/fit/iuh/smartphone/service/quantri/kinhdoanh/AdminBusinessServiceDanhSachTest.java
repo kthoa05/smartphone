@@ -29,7 +29,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Danh sach admin: loc + phan trang o CSDL, tra DTO (khong lo mat khau), khong N+1. */
+/** Danh sách admin: lọc + phân trang ở CSDL, trả DTO (không lộ mật khẩu), không N+1. */
 @ExtendWith(MockitoExtension.class)
 class AdminBusinessServiceDanhSachTest {
 

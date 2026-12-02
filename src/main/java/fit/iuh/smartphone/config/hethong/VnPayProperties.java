@@ -10,9 +10,9 @@ import java.security.SecureRandom;
 import java.util.HexFormat;
 
 /**
- * Cau hinh cong VNPay (app.vnpay.*), doc tu .env: VNPAY_MOCK, VNPAY_TMN_CODE, VNPAY_HASH_SECRET.
- * Dang ky sandbox tai https://sandbox.vnpayment.vn/devreg de lay tmn-code + hash-secret.
- * mock=true: dung trang gia lap cong VNPay noi bo (khong can tai khoan). KHONG commit hash-secret that.
+ * Cấu hình cổng VNPay (app.vnpay.*), đọc từ .env: VNPAY_MOCK, VNPAY_TMN_CODE, VNPAY_HASH_SECRET.
+ * Đăng ký sandbox tại https://sandbox.vnpayment.vn/devreg để lấy tmn-code + hash-secret.
+ * mock=true: dùng trang giả lập cổng VNPay nội bộ (không cần tài khoản). KHÔNG commit hash-secret thật.
  */
 @Component
 @ConfigurationProperties(prefix = "app.vnpay")
@@ -31,7 +31,7 @@ public class VnPayProperties {
             if (!mock) {
                 throw new IllegalStateException("Thieu VNPAY_HASH_SECRET khi VNPAY_MOCK=false (xem docs/third/vnpay-dang-ky-sandbox.md)");
             }
-            // Cong gia lap ky va kiem chu ky trong cung tien trinh -> dung khoa ngau nhien moi lan chay
+            // Cổng giả lập ký và kiểm chữ ký trong cùng tiến trình -> dùng khóa ngẫu nhiên mỗi lần chạy
             var khoa = new byte[32];
             new SecureRandom().nextBytes(khoa);
             hashSecret = HexFormat.of().formatHex(khoa);

@@ -30,9 +30,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Gop du lieu san pham cho trang khach (home / danh sach):
- * MariaDB (san_pham + gia/ton tu phien_ban) + MongoDB (anh dai dien).
- * Day la tang gop du lieu nhieu DB (dac ta muc 3 Spring Boot).
+ * Gộp dữ liệu sản phẩm cho trang khách (home / danh sách):
+ * MariaDB (san_pham + giá/tồn từ phien_ban) + MongoDB (ảnh đại diện).
+ * Đây là tầng gộp dữ liệu nhiều DB (đặc tả mục 3 Spring Boot).
  */
 @Service
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ public class CatalogService {
     private final DanhMucRepository danhMucRepository;
     private final ThuongHieuRepository thuongHieuRepository;
 
-    /** Trang goi y san pham: cung chinh sach hien thi voi /products. */
+    /** Trang gợi ý sản phẩm: cùng chính sách hiển thị với /products. */
     @Transactional(readOnly = true)
     public Page<SanPhamCardView> trangSanPhamDangBan(int page, int size) {
         int pageSize = Math.max(1, size);
@@ -80,7 +80,7 @@ public class CatalogService {
         return new PageImpl<>(cards, pageable, total);
     }
 
-    /** The san pham dang ban theo dung thu tu ids (dung cho goi y); id khong con ban thi bo qua. */
+    /** Thẻ sản phẩm đang bán theo đúng thứ tự ids (dùng cho gợi ý); id không còn bán thì bỏ qua. */
     public List<SanPhamCardView> theoDanhSachId(List<Long> ids) {
         if (ids.isEmpty()) {
             return List.of();
@@ -118,13 +118,13 @@ public class CatalogService {
     }
 
     // =====================================================================
-    //  TIM KIEM + LOC (Guest + Customer)
-    //  Du lieu catalog nho (vai chuc - vai tram may) nen nap 1 lan roi loc/sap xep/phan trang
-    //  tren bo nho: ho tro tim khong dau, nhieu tu khoa, loc theo tung phien ban (gia/RAM/ROM).
-    //  Khi catalog lon (hang nghin san pham) thi doi sang truy van SQL co phan trang.
+    //  TÌM KIẾM + LỌC (Guest + Customer)
+    //  Dữ liệu catalog nhỏ (vài chục - vài trăm máy) nên nạp 1 lần rồi lọc/sắp xếp/phân trang
+    //  trên bộ nhớ: hỗ trợ tìm không dấu, nhiều từ khóa, lọc theo từng phiên bản (giá/RAM/ROM).
+    //  Khi catalog lớn (hàng nghìn sản phẩm) thì đổi sang truy vấn SQL có phân trang.
     // =====================================================================
 
-    /** Ket qua tinh san cho 1 san pham sau khi loc: chi tinh tren cac phien ban KHOP bo loc. */
+    /** Kết quả tính sẵn cho 1 sản phẩm sau khi lọc: chỉ tính trên các phiên bản KHỚP bộ lọc. */
     private record SpKhop(SanPham sp, BigDecimal giaMin, BigDecimal giaBanMin, long tongTon, BigDecimal giamMax) {
     }
 
@@ -134,14 +134,14 @@ public class CatalogService {
         var pbTheoSp = phienBanSanPhamRepository
                 .findByDangBanTrueAndSanPhamTrangThai(TrangThaiSanPham.DANG_BAN).stream()
                 .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
-        // San pham phai duoc mo ban, danh muc (va tat ca cha) dang hien thi,
-        // dong thoi phai co it nhat mot phien ban dang ban.
+        // Sản phẩm phải được mở bán, danh mục (và tất cả cha) đang hiển thị,
+        // đồng thời phải có ít nhất một phiên bản đang bán.
         sanPhams = sanPhams.stream()
                 .filter(sp -> danhMucDangHienThi(sp.getDanhMuc()))
                 .filter(sp -> pbTheoSp.containsKey(sp.getId()))
                 .toList();
 
-        // ---- Dieu kien ----
+        // ---- Điều kiện ----
         var tuKhoa = tachTuKhoa(loc.getKeyword());
         var giaTu = trieuRaDong(loc.getGiaTu());
         var giaDen = trieuRaDong(loc.getGiaDen());
@@ -154,13 +154,13 @@ public class CatalogService {
 
         var khop = new ArrayList<SpKhop>();
         for (var sp : sanPhams) {
-            // -- loc cap san pham --
+            // -- lọc cấp sản phẩm --
             if (!hangChon.isEmpty() && !hangChon.contains(boDau(sp.getThuongHieu().getTenThuongHieu()))) continue;
             if (!phanLoaiChon.isEmpty()
                     && (sp.getPhanLoai() == null || !phanLoaiChon.contains(sp.getPhanLoai().name()))) continue;
             if (loc.getDm() != null && !thuocDanhMuc(sp.getDanhMuc(), loc.getDm())) continue;
 
-            // -- loc cap phien ban (gia / RAM / ROM / con hang / giam gia phai cung 1 phien ban) --
+            // -- lọc cấp phiên bản (giá / RAM / ROM / còn hàng / giảm giá phải cùng 1 phiên bản) --
             var pbs = pbTheoSp.getOrDefault(sp.getId(), List.of()).stream()
                     .filter(pb -> giaTu == null || pb.getGiaBan().compareTo(giaTu) >= 0)
                     .filter(pb -> giaDen == null || pb.getGiaBan().compareTo(giaDen) <= 0)
@@ -171,7 +171,7 @@ public class CatalogService {
                     .toList();
             if (locBienThe && pbs.isEmpty()) continue;
 
-            // -- tim tu khoa (khong dau, tat ca tu khoa deu phai xuat hien) --
+            // -- tìm từ khóa (không dấu, tất cả từ khóa đều phải xuất hiện) --
             if (!tuKhoa.isEmpty()) {
                 var sb = new StringBuilder();
                 sb.append(sp.getTenSanPham()).append(' ').append(sp.getMaSanPham()).append(' ')
@@ -187,10 +187,10 @@ public class CatalogService {
             khop.add(tinhKhop(sp, pbs));
         }
 
-        // ---- Sap xep ----
+        // ---- Sắp xếp ----
         khop.sort(boSoSanh(loc.getSort()));
 
-        // ---- Phan trang ----
+        // ---- Phân trang ----
         int tong = khop.size();
         int tongTrang = (int) Math.ceil(tong / (double) size);
         int trangHienTai = Math.min(Math.max(loc.getPage(), 0), Math.max(tongTrang - 1, 0));
@@ -207,12 +207,12 @@ public class CatalogService {
                 .toList();
         Page<SanPhamCardView> trang = new PageImpl<>(cards, PageRequest.of(trangHienTai, size), tong);
 
-        // ---- Lua chon cho sidebar (dem tren toan bo san pham dang ban) ----
-        // Lay HANG tu bang thuong_hieu, khong phai chi tu hang co san pham.
-        // Hang moi tao chua co san pham van hien ra voi so luong = 0.
+        // ---- Lựa chọn cho sidebar (đếm trên toàn bộ sản phẩm đang bán) ----
+        // Lấy HÃNG từ bảng thuong_hieu, không phải chỉ từ hãng có sản phẩm.
+        // Hãng mới tạo chưa có sản phẩm vẫn hiện ra với số lượng = 0.
         var demHang = sanPhams.stream()
                 .collect(Collectors.groupingBy(sp -> sp.getThuongHieu().getTenThuongHieu(), Collectors.counting()));
-        var hangAn = hangBiAn(); // hang chi con san pham bi an (vd Anker khi an danh muc Phu kien)
+        var hangAn = hangBiAn(); // hãng chỉ còn sản phẩm bị ẩn (vd Anker khi ẩn danh mục Phụ kiện)
         var hang = thuongHieuRepository.findAllByOrderByTenThuongHieuAsc().stream()
                 .filter(h -> !hangAn.contains(h.getTenThuongHieu()))
                 .map(h -> new MucDem(h.getTenThuongHieu(), h.getTenThuongHieu(),
@@ -241,10 +241,10 @@ public class CatalogService {
     private static final Set<String> HANG_AN_THU_CONG = Set.of("anker");
 
     /**
-     * Hang khong hien trong menu / bo loc cho khach:
-     *  - hang CO san pham nhung khong con san pham nao hien ra (ngung ban hoac danh muc bi an), va
-     *  - hang nam trong HANG_AN_THU_CONG (vd Anker).
-     * Hang moi chua co san pham nao van hien (khong nam trong tap nay).
+     * Hãng không hiện trong menu / bộ lọc cho khách:
+     *  - hãng CÓ sản phẩm nhưng không còn sản phẩm nào hiện ra (ngừng bán hoặc danh mục bị ẩn), và
+     *  - hãng nằm trong HANG_AN_THU_CONG (vd Anker).
+     * Hãng mới chưa có sản phẩm nào vẫn hiện (không nằm trong tập này).
      */
     @Transactional(readOnly = true)
     public Set<String> hangBiAn() {
@@ -304,7 +304,7 @@ public class CatalogService {
         };
     }
 
-    /** Nhom danh muc co the long nhieu cap, khong chi 1 cap cha-con. */
+    /** Nhóm danh mục có thể lồng nhiều cấp, không chỉ 1 cấp cha-con. */
     private static boolean thuocDanhMuc(DanhMuc dm, Integer id) {
         var seen = new HashSet<Integer>();
         for (var current = dm; current != null && seen.add(current.getId()); current = current.getDanhMucCha()) {
@@ -313,7 +313,7 @@ public class CatalogService {
         return false;
     }
 
-    /** Danh muc bi an (hoac co cha bi an) khong duoc xuat hien ben Customer. */
+    /** Danh mục bị ẩn (hoặc có cha bị ẩn) không được xuất hiện bên Customer. */
     private static boolean danhMucDangHienThi(DanhMuc dm) {
         var seen = new HashSet<Integer>();
         for (var current = dm; current != null; current = current.getDanhMucCha()) {
@@ -322,7 +322,7 @@ public class CatalogService {
         return dm != null;
     }
 
-    /** "15" / "15,5" (trieu) -> VND; rong / sai dinh dang / am -> null (bo qua dieu kien). */
+    /** "15" / "15,5" (triệu) -> VND; rỗng / sai định dạng / âm -> null (bỏ qua điều kiện). */
     private static BigDecimal trieuRaDong(String trieu) {
         if (trieu == null || trieu.isBlank()) return null;
         try {
@@ -333,7 +333,7 @@ public class CatalogService {
         }
     }
 
-    /** Toi da 6 tu khoa, da bo dau + chu thuong. */
+    /** Tối đa 6 từ khóa, đã bỏ dấu + chữ thường. */
     private static List<String> tachTuKhoa(String keyword) {
         if (keyword == null || keyword.isBlank()) return List.of();
         return Arrays.stream(boDau(keyword).split("\\s+")).filter(t -> !t.isEmpty()).limit(6).toList();
@@ -346,7 +346,7 @@ public class CatalogService {
         return n.replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);
     }
 
-    /** "8GB" -> 8192, "1TB" -> 1048576 de sap xep tang dan dung thu tu. */
+    /** "8GB" -> 8192, "1TB" -> 1048576 để sắp xếp tăng dần đúng thứ tự. */
     private static long dungLuongRaMB(String s) {
         var m = java.util.regex.Pattern.compile("(\\d+)\\s*(TB|GB|MB)?", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(s);
         if (!m.find()) return Long.MAX_VALUE;

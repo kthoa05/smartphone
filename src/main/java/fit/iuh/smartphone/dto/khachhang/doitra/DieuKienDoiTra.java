@@ -6,8 +6,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 /**
- * Dieu kien doi / tra cua 1 don (dac ta 2.3.5): don DA_GIAO va con trong N ngay ke tu ngay nhan hang (ngay_giao).
- * soNgayConLai lam tron len (con 1 gio cung tinh la "con 1 ngay").
+ * Điều kiện đổi / trả của 1 đơn (đặc tả 2.3.5): đơn DA_GIAO và còn trong N ngày kể từ ngày nhận hàng (ngay_giao).
+ * soNgayConLai làm tròn lên (còn 1 giờ cũng tính là "còn 1 ngày").
  */
 public record DieuKienDoiTra(boolean daGiao, LocalDateTime hanCuoi, long soNgayConLai, boolean conHan) {
 

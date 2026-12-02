@@ -27,8 +27,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Tro ly AI tu van san pham va chinh sach (RAG). Bo nho ngan o Redis, lich su khach da dang nhap o MongoDB.
- * Noi dung lay tu vector store chi co mo ta, khong co gia / ton: gia phai xem o trang san pham.
+ * Trợ lý AI tư vấn sản phẩm và chính sách (RAG). Bộ nhớ ngắn ở Redis, lịch sử khách đã đăng nhập ở MongoDB.
+ * Nội dung lấy từ vector store chỉ có mô tả, không có giá / tồn: giá phải xem ở trang sản phẩm.
  */
 @Service
 public class TroLyService {
@@ -95,12 +95,12 @@ public class TroLyService {
         this.luotKhach = luotKhach;
     }
 
-    /** Khong co API key thi an khung chat. */
+    /** Không có API key thì ẩn khung chat. */
     public boolean isSanSang() {
         return sanSang;
     }
 
-    /** Tang luot chat trong ngay, het luot thi nem NghiepVuException. maNguoiDung: u:{id} hoac ip:{ip}. */
+    /** Tăng lượt chat trong ngày, hết lượt thì ném NghiepVuException. maNguoiDung: u:{id} hoặc ip:{ip}. */
     public void kiemTraLuot(String maNguoiDung, boolean daDangNhap) {
         var khoa = "chat:luot:" + maNguoiDung;
         var daDung = redis.opsForValue().increment(khoa);
@@ -115,8 +115,8 @@ public class TroLyService {
     }
 
     /**
-     * RAG: tim tai lieu gan nghia roi dua vao system prompt. Ghep them cau hoi va tra loi truoc de cau noi tiep
-     * nhu "may dau tien co sac nhanh khong" van tim dung san pham. Ngu canh khong luu vao bo nho hoi thoai.
+     * RAG: tìm tài liệu gần nghĩa rồi đưa vào system prompt. Ghép thêm câu hỏi và trả lời trước để câu nối tiếp
+     * như "máy đầu tiên có sạc nhanh không" vẫn tìm đúng sản phẩm. Ngữ cảnh không lưu vào bộ nhớ hội thoại.
      */
     public String traLoi(String maHoiThoai, String cauHoi, Long khachHangId) {
         var timKiem = SearchRequest.builder().query(cauTruyVan(maHoiThoai, cauHoi))
@@ -142,12 +142,12 @@ public class TroLyService {
         return (phanTruoc + " " + cauHoi).strip();
     }
 
-    /** Tin nhan hien tai de khoi phuc khung chat khi khach chuyen trang. */
+    /** Tin nhắn hiện tại để khôi phục khung chat khi khách chuyển trang. */
     public List<Message> lichSu(String maHoiThoai) {
         return boNho.get(maHoiThoai);
     }
 
-    /** Luu lich su khach da dang nhap. Loi MongoDB khong lam hong cau tra loi. Tra ve id phien. */
+    /** Lưu lịch sử khách đã đăng nhập. Lỗi MongoDB không làm hỏng câu trả lời. Trả về id phiên. */
     public String luuLichSu(String phienId, Long khachHangId, String cauHoi, String traLoi) {
         try {
             var bayGio = Instant.now();

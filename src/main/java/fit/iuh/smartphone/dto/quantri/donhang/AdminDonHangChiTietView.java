@@ -8,7 +8,7 @@ import fit.iuh.smartphone.entity.donhang.ThanhToan;
 import java.util.List;
 import java.util.Map;
 
-/** Du lieu chi tiet don cho man hinh Admin. */
+/** Dữ liệu chi tiết đơn cho màn hình Admin. */
 public record AdminDonHangChiTietView(
         DonHang don,
         List<ChiTietDonHang> chiTiets,

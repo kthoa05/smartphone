@@ -7,7 +7,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Hang thanh vien: DONG / BAC / VANG / KIM_CUONG theo tong_tien_toi_thieu. */
+/** Hạng thành viên: DONG / BAC / VANG / KIM_CUONG theo tong_tien_toi_thieu. */
 @Entity
 @Table(name = "hang_thanh_vien")
 @Getter

@@ -168,7 +168,7 @@ public class AdminBusinessService {
         dgRepo.saveAndFlush(dg);spRepo.tinhLaiDiemDanhGia(List.of(dg.getSanPhamId()));
     }
 
-    // ---------- Danh sach cho trang admin: loc + phan trang trong CSDL, tra DTO (khong tra entity) ----------
+    // ---------- Danh sách cho trang admin: lọc + phân trang trong CSDL, trả DTO (không trả entity) ----------
 
     public static final int SO_DONG_MOI_TRANG = 20;
 
@@ -185,7 +185,7 @@ public class AdminBusinessService {
         return kmRepo.timChoAdmin(chuanHoaTuKhoa(q), trangThai, trang(trang));
     }
 
-    /** Tai khoan + ho so khach (hang, sinh vien) cua dung trang dang xem: 2 truy van, khong N+1. */
+    /** Tài khoản + hồ sơ khách (hạng, sinh viên) của đúng trang đang xem: 2 truy vấn, không N+1. */
     @Transactional(readOnly = true)
     public Page<TaiKhoanAdminView> danhSachTaiKhoan(String q, VaiTro vaiTro, TrangThaiTaiKhoan trangThai,
                                                     Integer hangId, int trang) {
@@ -205,7 +205,7 @@ public class AdminBusinessService {
         return page.map(d -> DanhGiaAdminView.tu(d, tenTheoId.get(d.getSanPhamId())));
     }
 
-    // ---------- Nhan form da @Valid tu controller ----------
+    // ---------- Nhận form đã @Valid từ controller ----------
 
     @Transactional
     public void luuKhuyenMai(KhuyenMaiForm f) {
@@ -225,7 +225,7 @@ public class AdminBusinessService {
         taoTaiKhoan(f.getEmail(), f.getSoDienThoai(), f.getHoTen(), f.getMatKhau(), f.getVaiTro());
     }
 
-    // ---------- Du lieu cho o chon (dropdown) ----------
+    // ---------- Dữ liệu cho ô chọn (dropdown) ----------
 
     @Transactional(readOnly = true)
     public List<HangThanhVien> dsHang() {
@@ -237,16 +237,16 @@ public class AdminBusinessService {
         return spRepo.findAll(Sort.by("tenSanPham"));
     }
 
-    // ---------- Chi tiet khach hang cho admin (dac ta 2.4.2) ----------
+    // ---------- Chi tiết khách hàng cho admin (đặc tả 2.4.2) ----------
 
-    /** Ho so khach + so dia chi + toan bo lich su don. Khong co mat khau trong du lieu tra ve. */
+    /** Hồ sơ khách + sổ địa chỉ + toàn bộ lịch sử đơn. Không có mật khẩu trong dữ liệu trả về. */
     public record ChiTietKhachHang(KhachHang khach, List<DiaChiGiaoHang> diaChis, List<DonHang> donHangs) {
     }
 
     @Transactional(readOnly = true)
     public ChiTietKhachHang chiTietKhachHang(Long id) {
         var khach = khRepo.findById(id).orElseThrow(() -> new NghiepVuException("Không tìm thấy khách hàng."));
-        khach.getTaiKhoan().getHoTen(); // nap tai khoan + hang truoc khi dong transaction
+        khach.getTaiKhoan().getHoTen(); // nạp tài khoản + hạng trước khi đóng transaction
         khach.getHang().getTenHang();
         return new ChiTietKhachHang(khach, diaChiRepo.findByKhachHangIdOrderByLaMacDinhDescIdAsc(id),
                 donRepo.findAllByKhachHangTaiKhoanIdOrderByNgayLapDesc(id));

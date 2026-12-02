@@ -41,7 +41,7 @@ public class AdminCatalogService {
     private final OutboxEventRepository outboxRepo;
     private final ApplicationEventPublisher eventPublisher;
 
-    /** Bao vector store nhung lai san pham (NoiDungVectorService.xuLySuKien) sau khi luu xong. */
+    /** Báo vector store nhúng lại sản phẩm (NoiDungVectorService.xuLySuKien) sau khi lưu xong. */
     private void ghiOutboxSanPham(Long sanPhamId){
         var suKien=outboxRepo.save(new OutboxEvent("SAN_PHAM",sanPhamId,NoiDungVectorService.SAN_PHAM_THAY_DOI,
             "{\"sanPhamId\":"+sanPhamId+"}",LocalDateTime.now()));
@@ -148,7 +148,7 @@ public class AdminCatalogService {
         sku=required(sku,50,"SKU").toUpperCase(Locale.ROOT);
         if(phienBanRepo.existsBySkuAndIdNot(sku,id==null?-1L:id))throw new NghiepVuException("SKU đã tồn tại.");
         amount(gia,"Giá",false);
-        // 0 nghia la khong co khuyen mai; giaGiam la GIA BAN SAU GIAM (khong phai so tien giam).
+        // 0 nghĩa là không có khuyến mãi; giaGiam là GIÁ BÁN SAU GIẢM (không phải số tiền giảm).
         if(giaGiam!=null && giaGiam.signum()==0) giaGiam=null;
         if(giaGiam!=null){amount(giaGiam,"Giá giảm",false);if(giaGiam.compareTo(gia)>=0)throw new NghiepVuException("Giá giảm phải nhỏ hơn giá gốc.");}
         if(ton==null||ton<0)throw new NghiepVuException("Tồn kho không thể âm.");
@@ -160,7 +160,7 @@ public class AdminCatalogService {
         if(chiTietRepo.existsByPhienBanId(id)) throw new NghiepVuException("Phiên bản đã có giao dịch. Hãy tắt 'Đang bán'.");
         phienBanRepo.deleteById(id);
     }
-    /** Mongo noi dung duoc luu rieng; tranh vo tinh ghi de tai lieu giua hai CSDL. */
+    /** Mongo nội dung được lưu riêng; tránh vô tình ghi đè tài liệu giữa hai CSDL. */
     public void luuNoiDung(Long sanPhamId,String moTa,String dsAnh){
         var sp=sanPhamRepo.findById(sanPhamId).orElseThrow(()->new NghiepVuException("Sản phẩm không tồn tại."));
         if(moTa!=null&&moTa.length()>20000)throw new NghiepVuException("Mô tả quá dài.");

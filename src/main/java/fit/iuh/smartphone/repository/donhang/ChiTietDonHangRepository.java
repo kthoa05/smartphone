@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, Long> {
 
-    /** Nap chi tiet cho ca 1 trang don trong 1 query (tranh N+1), kem phien ban + san pham. */
+    /** Nạp chi tiết cho cả 1 trang đơn trong 1 query (tránh N+1), kèm phiên bản + sản phẩm. */
     @EntityGraph(attributePaths = {"phienBan", "phienBan.sanPham"})
     List<ChiTietDonHang> findByDonHangIdInOrderByIdAsc(Collection<Long> donHangIds);
 
@@ -30,7 +30,7 @@ public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, 
                                            @Param("trangThai") TrangThaiDonHang trangThai);
     boolean existsByPhienBanId(Long id);
 
-    /** Id san pham ban nhieu nhat theo so luong tu moc :tu, bo don da huy. */
+    /** Id sản phẩm bán nhiều nhất theo số lượng từ mốc :tu, bỏ đơn đã hủy. */
     @Query("""
             SELECT c.phienBan.sanPham.id FROM ChiTietDonHang c
             WHERE c.donHang.ngayLap >= :tu AND c.donHang.trangThai <> :daHuy

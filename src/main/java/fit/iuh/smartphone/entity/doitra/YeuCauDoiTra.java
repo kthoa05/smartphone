@@ -12,8 +12,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Yeu cau doi / tra 1 dong don da giao, trong 7 ngay ke tu ngay nhan hang (dac ta 2.3.5).
- * Doi: phien_ban_moi + chenh_lech_gia, khi hoan tat tao don_hang_thay_the. Tra: so_tien_hoan khi hoan tat.
+ * Yêu cầu đổi / trả 1 dòng đơn đã giao, trong 7 ngày kể từ ngày nhận hàng (đặc tả 2.3.5).
+ * Đổi: phien_ban_moi + chenh_lech_gia, khi hoàn tất tạo don_hang_thay_the. Trả: so_tien_hoan khi hoàn tất.
  */
 @Entity
 @Table(name = "yeu_cau_doi_tra")
@@ -53,7 +53,7 @@ public class YeuCauDoiTra {
     @Column(name = "trang_thai", nullable = false, length = 20)
     private TrangThaiYeuCau trangThai = TrangThaiYeuCau.CHO_DUYET;
 
-    /** Bat buoc khi TU_CHOI. */
+    /** Bắt buộc khi TU_CHOI. */
     @Column(name = "ghi_chu_admin", length = 500)
     private String ghiChuAdmin;
 
@@ -75,12 +75,12 @@ public class YeuCauDoiTra {
     @Column(name = "ngay_hoan_tat")
     private LocalDateTime ngayHoanTat;
 
-    /** Doi hang: phien ban khach muon doi sang. */
+    /** Đổi hàng: phiên bản khách muốn đổi sang. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "phien_ban_moi_id")
     private PhienBanSanPham phienBanMoi;
 
-    /** Doi hang: > 0 khach tra them, < 0 khach duoc hoan. */
+    /** Đổi hàng: > 0 khách trả thêm, < 0 khách được hoàn. */
     @Column(name = "chenh_lech_gia", precision = 15, scale = 0)
     private BigDecimal chenhLechGia;
 
@@ -94,7 +94,7 @@ public class YeuCauDoiTra {
     @Column(name = "ngay_hoan_tien")
     private LocalDateTime ngayHoanTien;
 
-    /** Buoc tren thanh tien trinh 4 buoc: 1 cho duyet, 2 da duyet, 3 dang xu ly (da nhan lai hang), 4 hoan tat. */
+    /** Bước trên thanh tiến trình 4 bước: 1 chờ duyệt, 2 đã duyệt, 3 đang xử lý (đã nhận lại hàng), 4 hoàn tất. */
     public int buocHienTai() {
         return switch (trangThai) {
             case CHO_DUYET -> 1;

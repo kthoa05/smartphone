@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Form them / sua dia chi nhan hang (dac ta 2.3.1). KHONG co khachHangId: suy ra tu JWT. */
+/** Form thêm / sửa địa chỉ nhận hàng (đặc tả 2.3.1). KHÔNG có khachHangId: suy ra từ JWT. */
 @Getter
 @Setter
 public class DiaChiForm {

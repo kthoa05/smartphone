@@ -43,8 +43,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Trang chi tiet san pham (/products/{id}), so sanh (/products/compare) va danh gia.
- * MariaDB: san pham, phien ban (gia/ton), danh gia, don hang. MongoDB: mo ta, hinh anh, thong so ky thuat.
+ * Trang chi tiết sản phẩm (/products/{id}), so sánh (/products/compare) và đánh giá.
+ * MariaDB: sản phẩm, phiên bản (giá/tồn), đánh giá, đơn hàng. MongoDB: mô tả, hình ảnh, thông số kỹ thuật.
  */
 @Service
 @RequiredArgsConstructor
@@ -63,7 +63,7 @@ public class ProductService {
     private final KhachHangRepository khachHangRepository;
     private final KhuyenMaiRepository khuyenMaiRepository;
 
-    // ---------- Dinh nghia cac dong thong so (nhom, nhan, duong dan trong thongSoKyThuat cua Mongo) ----------
+    // ---------- Định nghĩa các dòng thông số (nhóm, nhãn, đường dẫn trong thongSoKyThuat của Mongo) ----------
 
     private record DongDef(String nhom, String nhan, String[] duongDan) {
     }
@@ -95,7 +95,7 @@ public class ProductService {
             "Pin & Sạc", "battery_charging_full",
             "Kết nối & Thiết kế", "settings_input_antenna");
 
-    /** Doc 1 gia tri long nhau trong thongSoKyThuat; list -> noi bang ", "; khong co -> null. */
+    /** Đọc 1 giá trị lồng nhau trong thongSoKyThuat; list -> nối bằng ", "; không có -> null. */
     private static String giaTri(Map<String, Object> goc, String[] duongDan) {
         Object cur = goc;
         for (String k : duongDan) {
@@ -142,13 +142,13 @@ public class ProductService {
         };
     }
 
-    // ================= CHI TIET SAN PHAM =================
+    // ================= CHI TIẾT SẢN PHẨM =================
 
     @Transactional(readOnly = true)
     public SanPhamChiTietView chiTiet(Long id, Integer sao, Long khachHangId) {
         var sp = sanPhamRepository.findByIdAndTrangThai(id, TrangThaiSanPham.DANG_BAN)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm"));
-        // Danh muc an: khong cho vao trang chi tiet bang URL truc tiep.
+        // Danh mục ẩn: không cho vào trang chi tiết bằng URL trực tiếp.
         var dm = sp.getDanhMuc();
         var visited = new HashSet<Integer>();
         for (var current = dm; current != null; current = current.getDanhMucCha()) {
@@ -158,7 +158,7 @@ public class ProductService {
         }
         var nd = noiDungRepository.findBySanPhamId(id).orElse(null);
 
-        // --- Phien ban + gia Edu du kien ---
+        // --- Phiên bản + giá Edu dự kiến ---
         var edu = voucherEdu();
         var phienBans = phienBanRepository.findBySanPhamIdOrderByGiaAsc(id).stream()
                 .filter(PhienBanSanPham::isDangBan)
@@ -173,7 +173,7 @@ public class ProductService {
                 .or(() -> phienBans.stream().findFirst())
                 .map(PhienBanView::id).orElse(null);
 
-        // --- Danh gia ---
+        // --- Đánh giá ---
         var dem = new HashMap<Integer, Long>();
         danhGiaRepository.demTheoSao(id).forEach(r -> dem.put(r.getSao(), r.getSoLuong()));
         long tong = dem.values().stream().mapToLong(Long::longValue).sum();
@@ -197,7 +197,7 @@ public class ProductService {
         boolean coTheDanhGia = khachHangId != null && !chiTietDonHangRepository
                 .timDongChoDanhGia(khachHangId, id, TrangThaiDonHang.DA_GIAO).isEmpty();
 
-        // --- So sanh nhanh voi 2 san pham cung phan khuc khac hang ---
+        // --- So sánh nhanh với 2 sản phẩm cùng phân khúc khác hãng ---
         var soSanhNhanh = soSanhNhanh(sp, nd);
         var idsSoSanh = soSanhNhanh.stream().map(c -> String.valueOf(c.id())).collect(Collectors.joining(","));
 
@@ -225,7 +225,7 @@ public class ProductService {
         phienBanRepository.timGiaCoBan(idsGia).forEach(g -> gia.put(g.getSanPhamId(), g));
         var giaHienTai = gia.get(sp.getId()) != null ? gia.get(sp.getId()).getGiaBanMin() : null;
 
-        // Chon toi da 2 san pham co gia gan nhat, moi thuong hieu 1 san pham.
+        // Chọn tối đa 2 sản phẩm có giá gần nhất, mỗi thương hiệu 1 sản phẩm.
         var chon = new ArrayList<SanPham>();
         var daLayHang = new HashSet<Integer>();
         ungVien.stream()
@@ -260,7 +260,7 @@ public class ProductService {
                 giaTri(ts, new String[]{"camera", "chinh"}), giaTri(ts, new String[]{"pin", "dungLuong"}), hienTai);
     }
 
-    // ---------- Gia Edu du kien (tu voucher chi_cho_sinh_vien dang chay) ----------
+    // ---------- Giá Edu dự kiến (từ voucher chi_cho_sinh_vien đang chạy) ----------
 
     private KhuyenMai voucherEdu() {
         return khuyenMaiRepository.timDangChay(TrangThaiKhuyenMai.DANG_CHAY, LocalDateTime.now()).stream()
@@ -287,7 +287,7 @@ public class ProductService {
         return giaBan.subtract(giam.min(giaBan)).setScale(0, RoundingMode.HALF_UP);
     }
 
-    // ---------- Ten khach hien thi o phan danh gia ----------
+    // ---------- Tên khách hiển thị ở phần đánh giá ----------
 
     /** "Trần Quang Huy" -> "Trần Quang H." (khong lo ten day du). */
     private static String rutGonTen(String hoTen) {
@@ -315,11 +315,11 @@ public class ProductService {
         return (dau + cuoi).toUpperCase();
     }
 
-    // ================= GUI DANH GIA =================
+    // ================= GỬI ĐÁNH GIÁ =================
 
     /**
-     * Khach da NHAN HANG (don DA_GIAO) moi duoc danh gia, moi dong don 1 lan. Cap nhat lai diem trung binh
-     * va so danh gia cua san pham ngay trong cung giao dich.
+     * Khách đã NHẬN HÀNG (đơn DA_GIAO) mới được đánh giá, mỗi dòng đơn 1 lần. Cập nhật lại điểm trung bình
+     * và số đánh giá của sản phẩm ngay trong cùng giao dịch.
      */
     @Transactional
     public void guiDanhGia(Long khachHangId, Long sanPhamId, int soSao, String binhLuan) {
@@ -353,7 +353,7 @@ public class ProductService {
         sp.setSoDanhGia((int) danhGiaRepository.countBySanPhamIdAndHienThiTrue(sanPhamId));
     }
 
-    // ================= SO SANH =================
+    // ================= SO SÁNH =================
 
     @Transactional(readOnly = true)
     public SoSanhView soSanh(List<Long> ids) {
@@ -375,7 +375,7 @@ public class ProductService {
                     .collect(Collectors.groupingBy(pb -> pb.getSanPham().getId()));
         }
 
-        // --- Cot dau bang ---
+        // --- Cột đầu bảng ---
         var cots = sx.stream().map(sp -> {
             var g = gia.get(sp.getId());
             var n = noiDung.get(sp.getId());
@@ -387,7 +387,7 @@ public class ProductService {
                     g != null && g.getTongTon() != null && g.getTongTon() > 0, conLai);
         }).toList();
 
-        // --- Cac nhom dong so sanh ---
+        // --- Các nhóm dòng so sánh ---
         var nhoms = new ArrayList<NhomSoSanh>();
         if (!sx.isEmpty()) {
             nhoms.add(new NhomSoSanh("Tổng quan", ICON.get("Tổng quan"), List.of(
@@ -411,7 +411,7 @@ public class ProductService {
         }
         theoNhom.forEach((ten, dongs) -> nhoms.add(new NhomSoSanh(ten, ICON.getOrDefault(ten, "info"), dongs)));
 
-        // --- Bang gia theo dung luong ---
+        // --- Bảng giá theo dung lượng ---
         final var pbMap = pbTheoSp;
         var dungLuongs = pbMap.values().stream().flatMap(List::stream).map(ProductService::nhanDungLuong)
                 .distinct().sorted(Comparator.comparingInt(ProductService::soGb)).toList();
@@ -425,7 +425,7 @@ public class ProductService {
             return new OGia(min, nhom.stream().anyMatch(pb -> pb.getSoLuongTon() > 0));
         }).toList())).toList();
 
-        // --- Danh sach de them san pham vao so sanh ---
+        // --- Danh sách để thêm sản phẩm vào so sánh ---
         var luaChon = daChon.size() >= GIOI_HAN_SO_SANH ? List.<LuaChon>of()
                 : sanPhamRepository.findByTrangThai(TrangThaiSanPham.DANG_BAN,
                         PageRequest.of(0, 200, Sort.by("tenSanPham"))).getContent().stream()
@@ -444,7 +444,7 @@ public class ProductService {
         return pb.getDungLuong() == null || pb.getDungLuong().isBlank() ? "Mặc định" : pb.getDungLuong();
     }
 
-    /** "256GB" -> 256, "1TB" -> 1024, khong co so -> 0 (de sap xep dung luong tang dan). */
+    /** "256GB" -> 256, "1TB" -> 1024, không có số -> 0 (để sắp xếp dung lượng tăng dần). */
     private static int soGb(String s) {
         var m = SO_DUNG_LUONG.matcher(s);
         if (!m.find()) {

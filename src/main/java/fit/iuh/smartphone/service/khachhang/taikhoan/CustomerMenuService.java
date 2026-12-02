@@ -10,12 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
-/** Menu cho khach hang: doc truc tiep DB, khong hard-code ma hang/danh muc. */
+/** Menu cho khách hàng: đọc trực tiếp DB, không hard-code mã hãng/danh mục. */
 @Service
 @RequiredArgsConstructor
 public class CustomerMenuService {
 
-    /** Hang khong hien tren thanh thuong hieu (san pham cua hang van ban binh thuong). Viet thuong. */
+    /** Hãng không hiện trên thanh thương hiệu (sản phẩm của hãng vẫn bán bình thường). Viết thường. */
     public static final Set<String> HANG_AN_KHOI_MENU = Set.of("anker");
     private final DanhMucRepository danhMucRepository;
     private final ThuongHieuRepository thuongHieuRepository;
@@ -40,8 +40,8 @@ public class CustomerMenuService {
     private void duyetDanhMuc(Map<Integer, List<DanhMuc>> children, Integer chaId, int cap,
                               List<DanhMucMenu> result, Set<Integer> visited) {
         for (var d : children.getOrDefault(chaId, List.of())) {
-            if (!visited.add(d.getId())) continue; // phong tru truong hop du lieu loi tao vong
-            if (!d.isHienThi()) continue; // danh muc cha an => cac danh muc con cung khong hien
+            if (!visited.add(d.getId())) continue; // phòng trừ trường hợp dữ liệu lỗi tạo vòng
+            if (!d.isHienThi()) continue; // danh mục cha ẩn => các danh mục con cũng không hiện
             result.add(new DanhMucMenu(d.getId(), d.getTenDanhMuc(), cap));
             duyetDanhMuc(children, d.getId(), cap + 1, result, visited);
         }

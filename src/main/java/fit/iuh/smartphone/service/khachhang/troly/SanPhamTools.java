@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Tool cho tro ly AI, chi doc. Gia va ton luon lay tu MariaDB qua service, khong lay tu vector. */
+/** Tool cho trợ lý AI, chỉ đọc. Giá và tồn luôn lấy từ MariaDB qua service, không lấy từ vector. */
 @Component
 @RequiredArgsConstructor
 public class SanPhamTools {
@@ -80,7 +80,7 @@ public class SanPhamTools {
                 .toList();
     }
 
-    /** Khop dung ten xep truoc: "iPhone 17" uu tien iPhone 17, khong phai iPhone 17 Pro. */
+    /** Khớp đúng tên xếp trước: "iPhone 17" ưu tiên iPhone 17, không phải iPhone 17 Pro. */
     private List<SanPhamCardView> timTheoTen(String ten) {
         var loc = new LocSanPhamForm();
         loc.setKeyword(ten);

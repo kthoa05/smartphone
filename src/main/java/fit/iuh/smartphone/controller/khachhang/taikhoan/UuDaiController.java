@@ -11,7 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-/** Tab "Uu dai AT Club & Edu" (dac ta 2.3.6): hang thanh vien, voucher cua khach, trang thai Edu. Chi doc MariaDB. */
+/** Tab "Ưu đãi AT Club & Edu" (đặc tả 2.3.6): hạng thành viên, voucher của khách, trạng thái Edu. Chỉ đọc MariaDB. */
 @Controller
 @RequestMapping("/tai-khoan/uu-dai")
 @RequiredArgsConstructor

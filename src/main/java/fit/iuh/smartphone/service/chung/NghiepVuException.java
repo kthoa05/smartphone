@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.service.chung;
 
-/** Loi nghiep vu co thong bao than thien de hien cho nguoi dung (het hang, ma giam gia khong hop le...). */
+/** Lỗi nghiệp vụ có thông báo thân thiện để hiện cho người dùng (hết hàng, mã giảm giá không hợp lệ...). */
 public class NghiepVuException extends RuntimeException {
 
     public NghiepVuException(String message) {

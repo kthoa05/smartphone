@@ -21,9 +21,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Vi AT Pay: tien hoan tu don tra hang, khong rut ra duoc, tu dong tru vao don dat sau.
- * MariaDB la nguon su that: so du doi bang UPDATE co dieu kien + 1 dong giao_dich_at_pay trong CUNG transaction
- * cua nghiep vu goi (dat hang / hoan tat tra hang / huy don).
+ * Ví AT Pay: tiền hoàn từ đơn trả hàng, không rút ra được, tự động trừ vào đơn đặt sau.
+ * MariaDB là nguồn sự thật: số dư đổi bằng UPDATE có điều kiện + 1 dòng giao_dich_at_pay trong CÙNG transaction
+ * của nghiệp vụ gọi (đặt hàng / hoàn tất trả hàng / hủy đơn).
  */
 @Service
 @RequiredArgsConstructor
@@ -41,13 +41,13 @@ public class AtPayService {
         return viRepository.laySoDu(khachHangId).orElse(BigDecimal.ZERO);
     }
 
-    /** So tien AT Pay se tru vao don = min(so du, tong thanh toan cua don). */
+    /** Số tiền AT Pay sẽ trừ vào đơn = min(số dư, tổng thanh toán của đơn). */
     @Transactional(readOnly = true)
     public BigDecimal tinhTienApDung(Long khachHangId, BigDecimal tongThanhToan) {
         return laySoDu(khachHangId).min(tongThanhToan).max(BigDecimal.ZERO);
     }
 
-    /** Trang AT Pay: so du, 3 con so tong quan + danh sach giao dich da loc (tab, khoang ngay) co phan trang. */
+    /** Trang AT Pay: số dư, 3 con số tổng quan + danh sách giao dịch đã lọc (tab, khoảng ngày) có phân trang. */
     @Transactional(readOnly = true)
     public AtPayView xem(Long khachHangId, String loc, LocalDate tu, LocalDate den, int trang) {
         if (tu != null && den != null && tu.isAfter(den)) {
@@ -65,7 +65,7 @@ public class AtPayService {
                 giaoDichRepository.countByKhachHangId(khachHangId), page);
     }
 
-    /** Goi tu admin khi HOAN_TAT yeu cau TRA: cong so tien hoan vao vi. Moi yeu cau chi cong 1 lan. */
+    /** Gọi từ admin khi HOAN_TAT yêu cầu TRẢ: cộng số tiền hoàn vào ví. Mỗi yêu cầu chỉ cộng 1 lần. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void congTuTraHang(YeuCauDoiTra yc, BigDecimal soTien, LocalDateTime now) {
         if (soTien.signum() <= 0
@@ -77,7 +77,7 @@ public class AtPayService {
         g.setYeuCauDoiTra(yc);
     }
 
-    /** Goi luc dat hang: tru vao vi. Khong du so du (vua bi dung o don khac) -> NghiepVuException, rollback ca don. */
+    /** Gọi lúc đặt hàng: trừ vào ví. Không đủ số dư (vừa bị dùng ở đơn khác) -> NghiepVuException, rollback cả đơn. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void truVaoDonHang(Long khachHangId, DonHang don, BigDecimal soTien, LocalDateTime now) {
         if (soTien.signum() <= 0) {
@@ -97,7 +97,7 @@ public class AtPayService {
         giaoDichRepository.save(g);
     }
 
-    /** Huy don da dung AT Pay: tra lai dung phan da tru. Moi don chi hoan 1 lan. */
+    /** Hủy đơn đã dùng AT Pay: trả lại đúng phần đã trừ. Mỗi đơn chỉ hoàn 1 lần. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void hoanTuHuyDon(DonHang don, LocalDateTime now) {
         var soTien = don.getTienAtPay();
@@ -110,7 +110,7 @@ public class AtPayService {
         g.setDonHang(don);
     }
 
-    /** Cong vi + ghi 1 dong so giao dich (so_du_sau doc lai sau khi cong). */
+    /** Cộng ví + ghi 1 dòng sổ giao dịch (so_du_sau đọc lại sau khi cộng). */
     private GiaoDichAtPay ghiGiaoDich(Long khachHangId, LoaiGiaoDichAtPay loai, BigDecimal soTien,
                                       LocalDateTime now, String ghiChu) {
         viRepository.congSoDu(khachHangId, soTien, now);

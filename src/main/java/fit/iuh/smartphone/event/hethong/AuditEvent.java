@@ -3,8 +3,8 @@ package fit.iuh.smartphone.event.hethong;
 import java.util.Map;
 
 /**
- * Su kien can ghi audit_log. Phat ra TRONG transaction MariaDB; AuditLogListener chi ghi Mongo
- * sau khi transaction commit (rollback thi khong ghi).
+ * Sự kiện cần ghi audit_log. Phát ra TRONG transaction MariaDB; AuditLogListener chỉ ghi Mongo
+ * sau khi transaction commit (rollback thì không ghi).
  */
 public record AuditEvent(
         Long actorId,

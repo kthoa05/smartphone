@@ -25,8 +25,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
 /**
- * Yeu cau doi / tra hang cua khach (dac ta 2.3.5).
- * Gui tu don: /tai-khoan/don-hang/{ma}/doi-tra ; theo doi: /tai-khoan/doi-tra/**.
+ * Yêu cầu đổi / trả hàng của khách (đặc tả 2.3.5).
+ * Gửi từ đơn: /tai-khoan/don-hang/{ma}/doi-tra ; theo dõi: /tai-khoan/doi-tra/**.
  */
 @Controller
 @RequestMapping("/tai-khoan")
@@ -47,14 +47,14 @@ public class DoiTraController {
         }
         var form = new DoiTraForm();
         form.setLoai(loai);
-        // Chon san dong duoc truyen vao, khong thi dong dau tien con yeu cau duoc
+        // Chọn sẵn dòng được truyền vào, không thì dòng đầu tiên còn yêu cầu được
         form.setChiTietId(view.chiTiets().stream()
                 .filter(c -> view.conLai().get(c.getId()) > 0 && (ct == null || c.getId().equals(ct)))
                 .map(c -> c.getId()).findFirst()
                 .orElseGet(() -> view.chiTiets().stream().filter(c -> view.conLai().get(c.getId()) > 0)
                         .map(c -> c.getId()).findFirst().orElse(null)));
         if (loai == LoaiYeuCau.DOI && form.getChiTietId() != null) {
-            // Mac dinh doi sang dung phien ban dang co (1 doi 1) neu con hang
+            // Mặc định đổi sang đúng phiên bản đang có (1 đổi 1) nếu còn hàng
             var pbCu = view.chiTiets().stream().filter(c -> c.getId().equals(form.getChiTietId())).findFirst()
                     .map(c -> c.getPhienBan().getId()).orElse(null);
             view.phienBanDoi().get(form.getChiTietId()).stream().filter(pb -> pb.getId().equals(pbCu)).findFirst()
@@ -95,7 +95,7 @@ public class DoiTraController {
     @GetMapping("/doi-tra/{maYeuCau}/thanh-cong")
     public String thanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maYeuCau, Model model) {
         if (model.getAttribute("vuaGui") == null) {
-            return "redirect:/tai-khoan/doi-tra/" + maYeuCau; // F5 / vao thang URL
+            return "redirect:/tai-khoan/doi-tra/" + maYeuCau; // F5 / vào thẳng URL
         }
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("v", doiTraService.chiTiet(maYeuCau, user.getId()));
@@ -103,7 +103,7 @@ public class DoiTraController {
         return "account/return-success";
     }
 
-    /** Don / yeu cau khong hop le (qua han, chua giao, khong phai cua khach...) -> ve lich su don kem thong bao. */
+    /** Đơn / yêu cầu không hợp lệ (quá hạn, chưa giao, không phải của khách...) -> về lịch sử đơn kèm thông báo. */
     @ExceptionHandler(NghiepVuException.class)
     public String loiNghiepVu(NghiepVuException e, HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", e.getMessage());

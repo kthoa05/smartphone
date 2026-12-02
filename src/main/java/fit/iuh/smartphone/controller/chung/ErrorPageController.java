@@ -2,8 +2,8 @@ package fit.iuh.smartphone.controller.chung;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
-/*merge*/
-/** Trang 403 (nhan ca GET va POST vi accessDeniedPage forward nguyen method). */
+/*gộp*/
+/** Trang 403 (nhận cả GET và POST vì accessDeniedPage forward nguyên method). */
 @Controller
 public class ErrorPageController {
 

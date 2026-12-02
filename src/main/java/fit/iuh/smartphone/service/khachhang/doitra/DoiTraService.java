@@ -45,9 +45,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Yeu cau doi / tra hang (dac ta 2.3.5): tung dong cua don DA_GIAO, trong N ngay ke tu ngay nhan hang.
- * Khach chi gui + theo doi; duyet / tu choi / nhan lai hang / hoan tat do Admin (dac ta 2.4.3).
- * Gui yeu cau KHONG tru ton: ton chi tru khi Admin duyet va tao don thay the.
+ * Yêu cầu đổi / trả hàng (đặc tả 2.3.5): từng dòng của đơn DA_GIAO, trong N ngày kể từ ngày nhận hàng.
+ * Khách chỉ gửi + theo dõi; duyệt / từ chối / nhận lại hàng / hoàn tất do Admin (đặc tả 2.4.3).
+ * Gửi yêu cầu KHÔNG trừ tồn: tồn chỉ trừ khi Admin duyệt và tạo đơn thay thế.
  */
 @Service
 @RequiredArgsConstructor
@@ -86,7 +86,7 @@ public class DoiTraService {
         return loai == LoaiYeuCau.DOI ? LY_DO_DOI : LY_DO_TRA;
     }
 
-    /** Du lieu form: don phai DA_GIAO va con han; nem NghiepVuException kem ly do neu khong. */
+    /** Dữ liệu form: đơn phải DA_GIAO và còn hạn; ném NghiepVuException kèm lý do nếu không. */
     @Transactional(readOnly = true)
     public DoiTraFormView layFormView(String maDonHang, Long khachHangId) {
         var don = lichSuDonHangService.layDon(maDonHang, khachHangId);
@@ -111,7 +111,7 @@ public class DoiTraService {
         return new DoiTraFormView(don, dk, cts, lichSuDonHangService.layAnh(cts), conLai, phienBanDoi, giaThucTra);
     }
 
-    /** Kiem tra form, ghi loi theo tung o. Chay TRUOC khi ghi tep. */
+    /** Kiểm tra form, ghi lỗi theo từng ô. Chạy TRƯỚC khi ghi tệp. */
     public boolean kiemTra(DoiTraForm form, DoiTraFormView view, BindingResult br) {
         if (form.getLoai() == null) {
             br.rejectValue("loai", "required", "Vui lòng chọn đổi hàng hoặc trả hàng");
@@ -178,14 +178,14 @@ public class DoiTraService {
     }
 
     /**
-     * Gui yeu cau (form da kiem tra). Khoa dong don de 2 yeu cau dong thoi cung 1 dong khong vuot so luong da mua.
-     * Ghi tep -> insert yeu_cau_doi_tra + yeu_cau_hinh_anh + outbox; rollback thi xoa tep vua ghi.
+     * Gửi yêu cầu (form đã kiểm tra). Khóa dòng đơn để 2 yêu cầu đồng thời cùng 1 dòng không vượt số lượng đã mua.
+     * Ghi tệp -> insert yeu_cau_doi_tra + yeu_cau_hinh_anh + outbox; rollback thì xóa tệp vừa ghi.
      */
     @Transactional
     public YeuCauDoiTra guiYeuCau(String maDonHang, Long khachHangId, DoiTraForm form) {
         var donId = lichSuDonHangService.layDon(maDonHang, khachHangId).getId();
         donHangRepository.khoaTheoId(donId);
-        var view = layFormView(maDonHang, khachHangId); // doc lai sau khi khoa: con han, con so luong
+        var view = layFormView(maDonHang, khachHangId); // đọc lại sau khi khóa: còn hạn, còn số lượng
         var ct = view.chiTiets().stream().filter(c -> c.getId().equals(form.getChiTietId())).findFirst()
                 .orElseThrow(() -> new NghiepVuException("Sản phẩm không thuộc đơn hàng này"));
         if (form.getSoLuong() > view.conLai().get(ct.getId())) {
@@ -207,14 +207,14 @@ public class DoiTraService {
                     .filter(pb -> pb.getId().equals(form.getPhienBanMoiId())).findFirst()
                     .orElseThrow(() -> new NghiepVuException("Phiên bản muốn đổi không còn hàng"));
             yc.setPhienBanMoi(pbMoi);
-            // > 0: khach tra them ; < 0: khach duoc hoan (dac ta 2.3.5)
+            // > 0: khách trả thêm ; < 0: khách được hoàn (đặc tả 2.3.5)
             yc.setChenhLechGia(pbMoi.getGiaBan().multiply(BigDecimal.valueOf(form.getSoLuong()))
                     .subtract(tienThucTra(ct, form.getSoLuong())));
         }
         yc = yeuCauRepository.save(yc);
 
         var tep = new TepDaLuuEvent();
-        eventPublisher.publishEvent(tep); // dang ky truoc khi ghi tep -> rollback se xoa
+        eventPublisher.publishEvent(tep); // đăng ký trước khi ghi tệp -> rollback sẽ xóa
         var thuMuc = Path.of("doi-tra", yc.getMaYeuCau());
         var thuTu = 0;
         for (var f : form.anhCoNoiDung()) {
@@ -247,7 +247,7 @@ public class DoiTraService {
                 tienThucTra(ct, yc.getSoLuong()));
     }
 
-    /** Anh dai dien theo yeu cau (trang danh sach yeu cau). */
+    /** Ảnh đại diện theo yêu cầu (trang danh sách yêu cầu). */
     @Transactional(readOnly = true)
     public Map<Long, String> anhTheoYeuCau(Collection<YeuCauDoiTra> ycs) {
         var anhCt = lichSuDonHangService.layAnh(ycs.stream().map(YeuCauDoiTra::getChiTietDonHang).toList());
@@ -255,13 +255,13 @@ public class DoiTraService {
                 .collect(Collectors.toMap(YeuCauDoiTra::getId, y -> anhCt.get(y.getChiTietDonHang().getId())));
     }
 
-    /** Tien khach thuc tra cho n san pham cua dong = thanh_tien (da tru voucher) chia deu theo so luong. */
+    /** Tiền khách thực trả cho n sản phẩm của dòng = thanh_tien (đã trừ voucher) chia đều theo số lượng. */
     public static BigDecimal tienThucTra(ChiTietDonHang ct, int soLuong) {
         return ct.getThanhTien().multiply(BigDecimal.valueOf(soLuong))
                 .divide(BigDecimal.valueOf(ct.getSoLuong()), 0, RoundingMode.HALF_UP);
     }
 
-    /** Ma theo dinh dang seed: YC + yyMMdd + so thu tu 3 chu so trong ngay (vd YC261030001). */
+    /** Mã theo định dạng seed: YC + yyMMdd + số thứ tự 3 chữ số trong ngày (vd YC261030001). */
     private String sinhMa(LocalDateTime now) {
         var tienTo = "YC" + now.format(NGAY_MA);
         var maLonNhat = yeuCauRepository.timMaLonNhat(tienTo);

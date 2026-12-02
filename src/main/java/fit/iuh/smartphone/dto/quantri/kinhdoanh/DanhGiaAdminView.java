@@ -4,7 +4,7 @@ import fit.iuh.smartphone.entity.danhgia.DanhGia;
 
 import java.time.LocalDateTime;
 
-/** 1 dong trong trang quan ly danh gia (dac ta 2.4.6). tenSanPham = null neu san pham da bi xoa. */
+/** 1 dòng trong trang quản lý đánh giá (đặc tả 2.4.6). tenSanPham = null nếu sản phẩm đã bị xóa. */
 public record DanhGiaAdminView(Long id, Long sanPhamId, String tenSanPham, Long khachHangId, int soSao,
                                String binhLuan, LocalDateTime ngayTao, boolean hienThi, String lyDoAn) {
 

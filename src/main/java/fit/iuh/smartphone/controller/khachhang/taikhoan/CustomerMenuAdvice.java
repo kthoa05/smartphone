@@ -7,7 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** Nap menu tu MariaDB cho cac trang khach (bao gom navbar dung chung). */
+/** Nạp menu từ MariaDB cho các trang khách (bao gồm navbar dùng chung). */
 @ControllerAdvice
 @RequiredArgsConstructor
 public class CustomerMenuAdvice {
@@ -16,7 +16,7 @@ public class CustomerMenuAdvice {
 
     @ModelAttribute
     public void customerMenu(Model model, HttpServletRequest request) {
-        // Admin khong su dung customer navbar: khong can truy van menu khi xu ly Admin.
+        // Admin không sử dụng customer navbar: không cần truy vấn menu khi xử lý Admin.
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if (path.equals("/admin") || path.startsWith("/admin/")) return;
         model.addAttribute("menuDanhMucs", customerMenuService.danhMucs());

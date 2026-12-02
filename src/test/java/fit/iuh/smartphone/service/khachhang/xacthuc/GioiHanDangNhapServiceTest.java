@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Unit test khoa dang nhap 5 lan sai lien tiep / 15 phut (dac ta 2.3.1). Redis bi mock. */
+/** Unit test khóa đăng nhập 5 lần sai liên tiếp / 15 phút (đặc tả 2.3.1). Redis bị mock. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class GioiHanDangNhapServiceTest {

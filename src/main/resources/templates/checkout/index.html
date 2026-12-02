@@ -15,7 +15,7 @@
             <span class="text-slate-400">/</span>
             <span class="font-semibold text-[#0F5C94] shrink-0">Đặt hàng</span>
         </nav>
-        <!-- 3 buoc: (1) Gio hang / Mua ngay = da xong, (2) Thong tin & thanh toan = dang lam, (3) Hoan tat -->
+        <!-- 3 bước: (1) Giỏ hàng / Mua ngay = đã xong, (2) Thông tin & thanh toán = đang làm, (3) Hoàn tất -->
         <ol class="flex flex-wrap items-center gap-y-1 text-[12px]">
             <li class="flex items-center gap-1.5 font-semibold text-[#16A34A]">
                 <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[14px]">check</span></span>
@@ -49,13 +49,13 @@
     <form th:action="@{/checkout}" th:object="${form}" method="post" id="checkout-form"
           class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <input type="hidden" name="muaNgay" th:value="${muaNgay}">
-        <!-- Enter trong o nhap -> chi tinh lai (khong dat hang, khong bam nham nut +/-) -->
+        <!-- Enter trong ô nhập -> chỉ tính lại (không đặt hàng, không bấm nhầm nút +/-) -->
         <button type="submit" name="hanhDong" value="cap-nhat" class="absolute w-px h-px overflow-hidden opacity-0" tabindex="-1" aria-hidden="true"></button>
 
-        <!-- ================= COT TRAI ================= -->
+        <!-- ================= CỘT TRÁI ================= -->
         <div class="lg:col-span-8 space-y-4 min-w-0">
 
-            <!-- 1. San pham -->
+            <!-- 1. Sản phẩm -->
             <section id="khung-san-pham" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -106,7 +106,7 @@
                 </div>
             </section>
 
-            <!-- 2. Thong tin khach hang + dia chi: chon tu so dia chi hoac nhap moi -->
+            <!-- 2. Thông tin khách hàng + địa chỉ: chọn từ sổ địa chỉ hoặc nhập mới -->
             <section class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -189,7 +189,7 @@
                 </div>
             </section>
 
-            <!-- 3. Hinh thuc nhan hang -->
+            <!-- 3. Hình thức nhận hàng -->
             <section id="khung-nhan-hang" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -222,7 +222,7 @@
                 </div>
             </section>
 
-            <!-- 4. Phuong thuc thanh toan: COD hoac VNPay (dac ta 2.3.2) -->
+            <!-- 4. Phương thức thanh toán: COD hoặc VNPay (đặc tả 2.3.2) -->
             <section class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -255,7 +255,7 @@
                 </div>
             </section>
 
-            <!-- 5. Ma giam gia -->
+            <!-- 5. Mã giảm giá -->
             <section id="khung-voucher" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                     <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -278,7 +278,7 @@
                 <p th:if="${tomTat.loiKhuyenMai() != null}" class="text-red-600 text-[12px] mt-2 flex items-center gap-1">
                     <span class="material-symbols-outlined text-[16px]">error</span><span th:text="${tomTat.loiKhuyenMai()}"></span>
                 </p>
-                <!-- Ma khach dung duoc cho don nay -->
+                <!-- Mã khách dùng được cho đơn này -->
                 <div class="mt-4">
                     <div class="text-[12px] font-semibold text-slate-700 mb-2" th:text="'Mã của bạn (' + ${#lists.size(vouchers)} + ')'">Mã của bạn (2)</div>
                     <p th:if="${#lists.isEmpty(vouchers)}" class="text-[12px] text-slate-500">Hiện chưa có mã nào dùng được cho đơn này.</p>
@@ -304,7 +304,7 @@
             </section>
         </div>
 
-        <!-- ================= COT PHAI: TOM TAT ================= -->
+        <!-- ================= CỘT PHẢI: TÓM TẮT ================= -->
         <aside class="lg:col-span-4 lg:sticky lg:top-36 space-y-3.5 min-w-0">
             <section id="khung-tom-tat" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
                 <h2 class="font-display font-bold text-base text-slate-900 pb-3 border-b border-slate-200">Tóm tắt đơn hàng</h2>
@@ -399,7 +399,7 @@
 <footer th:replace="~{fragments/customer-layout :: footer}"></footer>
 
 <script>
-    // Chon dia chi trong so -> dien san va khoa o nhap; "Nhap dia chi moi" -> mo khoa
+    // Chọn địa chỉ trong sổ -> điền sẵn và khóa ô nhập; "Nhập địa chỉ mới" -> mở khóa
     (function () {
         var chon = document.getElementById('so-dia-chi');
         var luu = document.getElementById('luu-dia-chi');
@@ -426,14 +426,14 @@
         var form = document.getElementById('checkout-form');
         var cacKhung = ['khung-thong-bao', 'khung-san-pham', 'khung-nhan-hang', 'khung-voucher', 'khung-tom-tat'];
 
-        // Ap / bo ma, doi so luong: gui ngam roi thay dung cac khung lien quan, trang dung yen va giu du lieu da nhap
+        // Áp / bỏ mã, đổi số lượng: gửi ngầm rồi thay đúng các khung liên quan, trang đứng yên và giữ dữ liệu đã nhập
         var capNhatTaiCho = function (nut) {
             var duLieu = new FormData(form);
             duLieu.set(nut.name, nut.value);
             nut.disabled = true;
             fetch(form.action, {method: 'POST', body: new URLSearchParams(duLieu)})
                 .then(function (res) {
-                    if (res.redirected) { // don het san pham -> server chuyen ve trang khac
+                    if (res.redirected) { // đơn hết sản phẩm -> server chuyển về trang khác
                         window.location.href = res.url;
                         return null;
                     }
@@ -459,7 +459,7 @@
 
         form.addEventListener('submit', function (e) {
             var nut = e.submitter;
-            if (nut && nut.id === 'btn-dat-hang') { // Chong bam dat hang 2 lan
+            if (nut && nut.id === 'btn-dat-hang') { // Chống bấm đặt hàng 2 lần
                 setTimeout(function () { nut.disabled = true; nut.firstChild.textContent = 'ĐANG XỬ LÝ...'; }, 0);
                 return;
             }

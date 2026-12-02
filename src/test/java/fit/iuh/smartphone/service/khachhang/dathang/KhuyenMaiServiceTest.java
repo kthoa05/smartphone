@@ -36,8 +36,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit test cho {@link KhuyenMaiService#apMa}: kiem tra dieu kien ap voucher (dac ta 2.3.2).
- * Mock 2 repository -> khong can DB. Moi rule nghiep vu co 1 test loi rieng.
+ * Unit test cho {@link KhuyenMaiService#apMa}: kiểm tra điều kiện áp voucher (đặc tả 2.3.2).
+ * Mock 2 repository -> không cần DB. Mỗi rule nghiệp vụ có 1 test lỗi riêng.
  */
 @ExtendWith(MockitoExtension.class)
 class KhuyenMaiServiceTest {
@@ -56,7 +56,7 @@ class KhuyenMaiServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Voucher hop le mac dinh: giam 500.000d, don toi thieu 5 trieu, con luot, ap dung moi san pham
+        // Voucher hợp lệ mặc định: giảm 500.000đ, đơn tối thiểu 5 triệu, còn lượt, áp dụng mọi sản phẩm
         km = new KhuyenMai();
         km.setId(KM_ID);
         km.setMaKhuyenMai("GIAM500K");
@@ -75,23 +75,23 @@ class KhuyenMaiServiceTest {
         khach.setTaiKhoanId(KHACH_ID);
         khach.setHang(hang(1, "Đồng"));
 
-        // Gio: 2 x 6.000.000 (SP 1) + 1 x 3.000.000 (SP 2) = 15.000.000
+        // Giỏ: 2 x 6.000.000 (SP 1) + 1 x 3.000.000 (SP 2) = 15.000.000
         gio = List.of(dong(101L, 1L, "6000000", 2), dong(201L, 2L, "3000000", 1));
         tamTinh = new BigDecimal("15000000");
     }
 
-    /** Voucher tim thay theo ma. */
+    /** Voucher tìm thấy theo mã. */
     private void coVoucher() {
         when(khuyenMaiRepository.findByMaKhuyenMaiIgnoreCase("GIAM500K")).thenReturn(Optional.of(km));
     }
 
-    /** Khach chua dung voucher nay lan nao. */
+    /** Khách chưa dùng voucher này lần nào. */
     private void khachChuaDungMa() {
         when(donHangRepository.countByKhachHangTaiKhoanIdAndKhuyenMaiIdAndTrangThaiNot(
                 KHACH_ID, KM_ID, TrangThaiDonHang.DA_HUY)).thenReturn(0L);
     }
 
-    // ===================== TRUONG HOP THANH CONG =====================
+    // ===================== TRƯỜNG HỢP THÀNH CÔNG =====================
 
     @Nested
     @DisplayName("Áp mã thành công")
@@ -113,8 +113,8 @@ class KhuyenMaiServiceTest {
         @DisplayName("Giảm % bị chặn bởi mức giảm tối đa")
         void giamPhanTramBiChanToiDa() {
             km.setLoaiGiam(LoaiGiam.PHAN_TRAM);
-            km.setGiaTriGiam(new BigDecimal("10"));        // 10% cua 15tr = 1.5tr
-            km.setGiamToiDa(new BigDecimal("1000000"));    // nhung chi giam toi da 1tr
+            km.setGiaTriGiam(new BigDecimal("10"));        // 10% của 15tr = 1.5tr
+            km.setGiamToiDa(new BigDecimal("1000000"));    // nhưng chỉ giảm tối đa 1tr
             coVoucher();
             khachChuaDungMa();
 
@@ -131,7 +131,7 @@ class KhuyenMaiServiceTest {
 
             var kq = service.apMa("GIAM500K", khach, gio, tamTinh);
 
-            // 12tr/15tr * 500k = 400k ; dong cuoi nhan phan con lai 100k
+            // 12tr/15tr * 500k = 400k ; dòng cuối nhận phần còn lại 100k
             assertEquals(new BigDecimal("400000"), kq.phanBo().get(101L));
             assertEquals(new BigDecimal("100000"), kq.phanBo().get(201L));
             var tong = kq.phanBo().values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -143,7 +143,7 @@ class KhuyenMaiServiceTest {
         void chiApDungChoSanPhamTrongDanhSach() {
             km.setLoaiGiam(LoaiGiam.PHAN_TRAM);
             km.setGiaTriGiam(new BigDecimal("10"));
-            km.setSanPhamIds(Set.of(2L));                  // chi SP 2 (3tr) -> giam 300k
+            km.setSanPhamIds(Set.of(2L));                  // chỉ SP 2 (3tr) -> giảm 300k
             coVoucher();
             khachChuaDungMa();
 
@@ -155,7 +155,7 @@ class KhuyenMaiServiceTest {
         }
     }
 
-    // ===================== TRUONG HOP LOI =====================
+    // ===================== TRƯỜNG HỢP LỖI =====================
 
     @Nested
     @DisplayName("Áp mã thất bại")
@@ -221,7 +221,7 @@ class KhuyenMaiServiceTest {
         @Test
         @DisplayName("Hạng thành viên chưa đủ")
         void hangChuaDu() {
-            km.setHangToiThieu(hang(3, "Vàng"));          // khach dang hang Dong (thu tu 1)
+            km.setHangToiThieu(hang(3, "Vàng"));          // khách đang hạng Đồng (thứ tự 1)
             coVoucher();
 
             var ex = assertThrows(NghiepVuException.class,
@@ -284,7 +284,7 @@ class KhuyenMaiServiceTest {
         }
     }
 
-    // ===================== HELPERS =====================
+    // ===================== HÀM PHỤ =====================
 
     private static HangThanhVien hang(int thuTu, String ten) {
         var h = new HangThanhVien();

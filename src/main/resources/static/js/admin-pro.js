@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!confirm(form.dataset.confirm||'Xác nhận thao tác này?'))e.preventDefault();
  }));
 });
-// Che do toi: mau chu / luoi / vien cua bieu do doc theo class "dark" tren <html> (xem static/js/theme.js)
+// Chế độ tối: màu chữ / lưới / viền của biểu đồ đọc theo class "dark" trên <html> (xem static/js/theme.js)
 const adminToi=()=>document.documentElement.classList.contains('dark');
 const adminMauBieuDo=()=>{if(typeof Chart==='undefined')return;Chart.defaults.color=adminToi()?'#9aa4ae':'#666';Chart.defaults.borderColor=adminToi()?'#2c3238':'rgba(0,0,0,0.1)';};
 window.adminLine=(element,labels,values,label='Số lượng',money=false)=>{

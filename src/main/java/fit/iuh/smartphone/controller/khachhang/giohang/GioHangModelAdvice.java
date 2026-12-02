@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** Dua so luong san pham trong gio vao moi view (badge tren header). Khong tao session moi. */
+/** Đưa số lượng sản phẩm trong giỏ vào mọi view (badge trên header). Không tạo session mới. */
 @ControllerAdvice
 @RequiredArgsConstructor
 public class GioHangModelAdvice {

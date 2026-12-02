@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Ho so quan tri vien (bang quan_tri_vien). PK dong thoi la FK tro ve tai_khoan.id. */
+/** Hồ sơ quản trị viên (bảng quan_tri_vien). PK đồng thời là FK trỏ về tai_khoan.id. */
 @Entity
 @Table(name = "quan_tri_vien")
 @Getter

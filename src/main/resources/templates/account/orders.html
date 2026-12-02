@@ -26,7 +26,7 @@
                    th:text="'Theo dõi trạng thái đơn, thời hạn đổi/trả (' + ${soNgayDoiTra} + ' ngày kể từ ngày nhận hàng thực tế) và gửi yêu cầu trực tuyến.'">Theo dõi</p>
             </div>
 
-            <!-- Chinh sach doi tra -->
+            <!-- Chính sách đổi trả -->
             <div class="rounded-2xl bg-primary-fixed/40 border border-primary-fixed px-5 py-4 flex items-start gap-3 text-[13px]">
                 <span class="material-symbols-outlined text-primary">verified_user</span>
                 <div class="text-on-primary-fixed-variant">
@@ -36,7 +36,7 @@
                 </div>
             </div>
 
-            <!-- Tab loc theo trang thai -->
+            <!-- Tab lọc theo trạng thái -->
             <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-2 flex gap-1 overflow-x-auto">
                 <a th:href="@{/tai-khoan/don-hang}"
                    class="shrink-0 px-4 py-2 rounded-xl text-[14px] font-semibold flex items-center gap-2"
@@ -55,7 +55,7 @@
                 </a>
             </div>
 
-            <!-- Trong -->
+            <!-- Trống -->
             <div th:if="${trangDon.isEmpty()}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-10 flex flex-col items-center text-center">
                 <span class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center">
                     <span class="material-symbols-outlined text-on-surface-variant text-[32px]">receipt_long</span>
@@ -65,7 +65,7 @@
                 <a th:href="@{/}" class="mt-4 px-5 py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px] hover:bg-primary-container">Mua sắm ngay</a>
             </div>
 
-            <!-- Danh sach don -->
+            <!-- Danh sách đơn -->
             <article th:each="t : ${trangDon.content}" th:with="don=${t.don()}"
                      class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-5 py-3 bg-surface-container-low flex flex-wrap items-center justify-between gap-2">
@@ -100,7 +100,7 @@
                     <div th:if="${#lists.size(t.chiTiets()) > 2}" class="text-[12px] text-on-surface-variant"
                          th:text="'+ ' + ${#lists.size(t.chiTiets()) - 2} + ' sản phẩm khác'">+ 1 sản phẩm khác</div>
 
-                    <!-- Yeu cau doi / tra da gui -->
+                    <!-- Yêu cầu đổi / trả đã gửi -->
                     <th:block th:with="ycMoi=${#lists.isEmpty(t.yeuCaus())} ? null : ${t.yeuCaus()[0]}">
                         <div th:if="${ycMoi != null}" class="rounded-xl border border-primary-fixed bg-primary-fixed/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 text-[13px]">
                             <span class="material-symbols-outlined text-primary">sync_alt</span>
@@ -119,7 +119,7 @@
                     </th:block>
                 </div>
 
-                <!-- Footer the don: hang 1 tong tien, hang 2 cac nut (canh phai, 1 hang tren desktop) -->
+                <!-- Footer thẻ đơn: hàng 1 tổng tiền, hàng 2 các nút (canh phải, 1 hàng trên desktop) -->
                 <div class="px-5 py-3 border-t border-outline-variant/40 flex flex-col gap-3">
                     <div class="flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
                         <span class="text-on-surface-variant" th:text="${t.tongSoLuong()} + ' sản phẩm'">2 sản phẩm</span>
@@ -150,7 +150,7 @@
                 </div>
             </article>
 
-            <!-- Phan trang -->
+            <!-- Phân trang -->
             <nav th:if="${trangDon.totalPages > 1}" class="flex items-center justify-center gap-1">
                 <a th:if="${trangDon.hasPrevious()}"
                    th:href="@{/tai-khoan/don-hang(trangThai=${loc != null ? loc.name() : null}, trang=${trangDon.number - 1})}"
@@ -170,7 +170,7 @@
     </div>
 </main>
 
-<!-- Modal huy don dung chung cho cac the don (bat buoc chon ly do) -->
+<!-- Modal hủy đơn dùng chung cho các thẻ đơn (bắt buộc chọn lý do) -->
 <div id="modal-huy" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
      role="dialog" aria-modal="true" aria-labelledby="modal-huy-title">
     <form id="form-huy" method="post" th:attr="data-action-goc=@{/tai-khoan/don-hang/}"

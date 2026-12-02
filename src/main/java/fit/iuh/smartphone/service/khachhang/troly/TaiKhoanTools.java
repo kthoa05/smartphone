@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tool can biet khach la ai. khachHangId lay tu JWT va di qua ToolContext, model khong thay va khong truyen duoc,
- * nen khong the tra du lieu nguoi khac. Khong tra dia chi, so dien thoai, email cho model.
+ * Tool cần biết khách là ai. khachHangId lấy từ JWT và đi qua ToolContext, model không thấy và không truyền được,
+ * nên không thể trả dữ liệu người khác. Không trả địa chỉ, số điện thoại, email cho model.
  */
 @Component
 @RequiredArgsConstructor

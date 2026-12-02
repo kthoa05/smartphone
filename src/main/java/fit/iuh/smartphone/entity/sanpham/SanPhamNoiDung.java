@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Noi dung san pham luu o MongoDB (collection san_pham_noi_dung):
- * mo ta, thong so ky thuat, hinh anh. Lien ket voi MariaDB qua sanPhamId = san_pham.id.
- * Day la DOCUMENT Mongo - khong lan voi entity JPA.
+ * Nội dung sản phẩm lưu ở MongoDB (collection san_pham_noi_dung):
+ * mô tả, thông số kỹ thuật, hình ảnh. Liên kết với MariaDB qua sanPhamId = san_pham.id.
+ * Đây là DOCUMENT Mongo - không lẫn với entity JPA.
  */
 @Document(collection = "san_pham_noi_dung")
 @Getter
@@ -36,7 +36,7 @@ public class SanPhamNoiDung {
     private List<String> tags;
     private Map<String, Object> thongSoKyThuat;
 
-    /** Anh dai dien (anh dau tien), null neu khong co. */
+    /** Ảnh đại diện (ảnh đầu tiên), null nếu không có. */
     public String anhDaiDien() {
         return (hinhAnh != null && !hinhAnh.isEmpty()) ? hinhAnh.get(0) : null;
     }
