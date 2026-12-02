@@ -1,0 +1,74 @@
+[
+ {
+  "thuongHieu": "Apple",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189548/smartphone/thuong-hieu/apple.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg",
+  "tac_gia": "Original:  Rob Janoff",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "Samsung",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189550/smartphone/thuong-hieu/samsung.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Samsung_Logo.svg",
+  "tac_gia": "Samsung",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "Xiaomi",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189552/smartphone/thuong-hieu/xiaomi.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Xiaomi_logo_(2021-).svg",
+  "tac_gia": "Xiaomi",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "OPPO",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189554/smartphone/thuong-hieu/oppo.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:OPPO_LOGO_2019.svg",
+  "tac_gia": "Guandong Oppo Mobile Telecommunications Corp,. Ltd.\n\nConvert",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "vivo",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189555/smartphone/thuong-hieu/vivo.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Vivo_logo_2019.svg",
+  "tac_gia": "Vivo Mobile Communication Co., Ltd. (China)",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "realme",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189557/smartphone/thuong-hieu/realme.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Realme_logo.svg",
+  "tac_gia": "Unknown authorUnknown author",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "Google",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189559/smartphone/thuong-hieu/google.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Google_2015_logo.svg",
+  "tac_gia": "Google LLC",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "Honor",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189561/smartphone/thuong-hieu/honor.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Honor_Logo_(2020).svg",
+  "tac_gia": "HONOR",
+  "giay_phep": "Public domain"
+ },
+ {
+  "thuongHieu": "Anker",
+  "cloudinary": "https://res.cloudinary.com/datt6ztt/image/upload/v1796189563/smartphone/thuong-hieu/anker.png",
+  "nguon": "Wikimedia Commons",
+  "trang": "https://commons.wikimedia.org/wiki/File:Anker_logo.svg",
+  "tac_gia": "Anker",
+  "giay_phep": "Public domain"
+ }
+]
