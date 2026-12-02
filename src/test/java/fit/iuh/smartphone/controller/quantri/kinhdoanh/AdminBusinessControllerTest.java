@@ -1,5 +1,13 @@
 package fit.iuh.smartphone.controller.quantri.kinhdoanh;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.hamcrest.Matchers.containsString;
+import org.springframework.data.domain.PageImpl;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.TaoTaiKhoanForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.TaiKhoanAdminView;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.KhuyenMaiForm;
+import fit.iuh.smartphone.dto.quantri.kinhdoanh.DanhGiaAdminView;
 import fit.iuh.smartphone.config.tep.DanhGiaProperties;
 import fit.iuh.smartphone.config.tep.DoiTraProperties;
 import fit.iuh.smartphone.entity.danhgia.DanhGia;
@@ -12,13 +20,6 @@ import fit.iuh.smartphone.entity.taikhoan.KhachHang;
 import fit.iuh.smartphone.entity.taikhoan.TaiKhoan;
 import fit.iuh.smartphone.entity.taikhoan.TrangThaiTaiKhoan;
 import fit.iuh.smartphone.entity.taikhoan.VaiTro;
-import fit.iuh.smartphone.repository.danhgia.DanhGiaRepository;
-import fit.iuh.smartphone.repository.donhang.DonHangRepository;
-import fit.iuh.smartphone.repository.khuyenmai.KhuyenMaiRepository;
-import fit.iuh.smartphone.repository.sanpham.SanPhamRepository;
-import fit.iuh.smartphone.repository.taikhoan.HangThanhVienRepository;
-import fit.iuh.smartphone.repository.taikhoan.KhachHangRepository;
-import fit.iuh.smartphone.repository.taikhoan.TaiKhoanRepository;
 import fit.iuh.smartphone.security.CustomUserDetailsService;
 import fit.iuh.smartphone.security.JwtService;
 import fit.iuh.smartphone.security.SecurityConfig;
@@ -35,7 +36,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -69,13 +69,6 @@ class AdminBusinessControllerTest {
     @Autowired MockMvc mvc;
 
     @MockitoBean AdminBusinessService service;
-    @MockitoBean KhuyenMaiRepository kmRepo;
-    @MockitoBean HangThanhVienRepository hangRepo;
-    @MockitoBean TaiKhoanRepository tkRepo;
-    @MockitoBean KhachHangRepository khRepo;
-    @MockitoBean DanhGiaRepository dgRepo;
-    @MockitoBean DonHangRepository donRepo;
-    @MockitoBean SanPhamRepository spRepo;
     @MockitoBean JwtService jwtService;
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
@@ -92,13 +85,11 @@ class AdminBusinessControllerTest {
         km.setLoaiGiam(LoaiGiam.PHAN_TRAM);
         km.setGiaTriGiam(BigDecimal.TEN);
         km.setTrangThai(TrangThaiKhuyenMai.DANG_CHAY);
-        when(kmRepo.findAll(any(Sort.class))).thenReturn(List.of(km));
-        when(hangRepo.findAllByOrderByThuTuAsc()).thenReturn(List.of());
-        when(spRepo.findAll(any(Sort.class))).thenReturn(List.of());
+        when(service.danhSachKhuyenMai("KM", null, 0)).thenReturn(new PageImpl<>(List.of(km)));
 
         mvc.perform(get("/admin/khuyen-mai").with(adminAuth()).param("q", "KM"))
                 .andExpect(view().name("admin/promotions"))
-                .andExpect(model().attributeExists("vouchers", "q", "hangs", "sanPhams", "loais", "trangThais"));
+                .andExpect(model().attributeExists("trangVoucher", "q", "hangs", "sanPhams", "loais", "trangThais"));
     }
 
     @Test
@@ -117,6 +108,47 @@ class AdminBusinessControllerTest {
                         .param("ngayKetThuc", "2026-12-31T23:00:00"))
                 .andExpect(redirectedUrl("/admin/khuyen-mai"))
                 .andExpect(flash().attributeExists("success"));
+        verify(service).luuKhuyenMai(any(KhuyenMaiForm.class));
+    }
+
+    @Test
+    @DisplayName("POST /admin/khuyen-mai/luu thiếu mã, giá trị âm -> @Valid chặn, báo lỗi, không gọi service")
+    void luuKhuyenMaiSaiDinhDang() throws Exception {
+        mvc.perform(post("/admin/khuyen-mai/luu").with(adminAuth()).with(csrf())
+                        .param("maKhuyenMai", "")
+                        .param("tenKhuyenMai", "Giam")
+                        .param("loaiGiam", LoaiGiam.PHAN_TRAM.name())
+                        .param("giaTriGiam", "-5")
+                        .param("donToiThieu", "0")
+                        .param("soLuotToiDa", "0")
+                        .param("soLuotMoiKhach", "1")
+                        .param("trangThai", TrangThaiKhuyenMai.DANG_CHAY.name())
+                        .param("ngayBatDau", "2026-12-01T08:00:00")
+                        .param("ngayKetThuc", "2026-12-31T23:00:00"))
+                .andExpect(redirectedUrl("/admin/khuyen-mai"))
+                .andExpect(flash().attribute("error", containsString("Vui lòng nhập mã khuyến mãi")))
+                .andExpect(flash().attribute("error", containsString("Giá trị giảm phải lớn hơn 0")))
+                .andExpect(flash().attribute("error", containsString("Tổng số lượt dùng tối thiểu là 1")));
+        verify(service, never()).luuKhuyenMai(any(KhuyenMaiForm.class));
+    }
+
+    @Test
+    @DisplayName("POST /admin/khuyen-mai/luu ngày sai định dạng -> báo lỗi trường, không gọi service")
+    void luuKhuyenMaiSaiNgay() throws Exception {
+        mvc.perform(post("/admin/khuyen-mai/luu").with(adminAuth()).with(csrf())
+                        .param("maKhuyenMai", "KM10")
+                        .param("tenKhuyenMai", "Giam 10%")
+                        .param("loaiGiam", LoaiGiam.PHAN_TRAM.name())
+                        .param("giaTriGiam", "10")
+                        .param("donToiThieu", "0")
+                        .param("soLuotToiDa", "100")
+                        .param("soLuotMoiKhach", "1")
+                        .param("trangThai", TrangThaiKhuyenMai.DANG_CHAY.name())
+                        .param("ngayBatDau", "khong-phai-ngay")
+                        .param("ngayKetThuc", "2026-12-31T23:00:00"))
+                .andExpect(redirectedUrl("/admin/khuyen-mai"))
+                .andExpect(flash().attribute("error", containsString("ngayBatDau")));
+        verify(service, never()).luuKhuyenMai(any(KhuyenMaiForm.class));
     }
 
     @Test
@@ -139,7 +171,7 @@ class AdminBusinessControllerTest {
         h.setTenHang("Bac");
         h.setThuTu(2);
         h.setTongTienToiThieu(BigDecimal.valueOf(1000000));
-        when(hangRepo.findAllByOrderByThuTuAsc()).thenReturn(List.of(h));
+        when(service.dsHang()).thenReturn(List.of(h));
 
         mvc.perform(get("/admin/hang-thanh-vien").with(adminAuth()))
                 .andExpect(view().name("admin/tiers"))
@@ -174,13 +206,12 @@ class AdminBusinessControllerTest {
         hang.setTenHang("Bac");
         kh.setHang(hang);
 
-        when(tkRepo.findAll(any(Sort.class))).thenReturn(List.of(tk));
-        when(khRepo.findAll()).thenReturn(List.of(kh));
-        when(hangRepo.findAllByOrderByThuTuAsc()).thenReturn(List.of());
+        when(service.danhSachTaiKhoan("u@", null, null, null, 0))
+                .thenReturn(new PageImpl<>(List.of(TaiKhoanAdminView.tu(tk, kh))));
 
         mvc.perform(get("/admin/tai-khoan").with(adminAuth()).param("q", "u@"))
                 .andExpect(view().name("admin/accounts"))
-                .andExpect(model().attributeExists("users", "khachHangMap", "hangs", "roles", "states"));
+                .andExpect(model().attributeExists("trangTaiKhoan", "hangs", "roles", "states"));
     }
 
     @Test
@@ -194,6 +225,21 @@ class AdminBusinessControllerTest {
                         .param("vaiTro", VaiTro.CUSTOMER.name()))
                 .andExpect(redirectedUrl("/admin/tai-khoan"))
                 .andExpect(flash().attributeExists("success"));
+    }
+
+    @Test
+    @DisplayName("POST /admin/tai-khoan/tao email sai, mật khẩu ngắn -> @Valid chặn, không gọi service")
+    void taoTaiKhoanSaiDinhDang() throws Exception {
+        mvc.perform(post("/admin/tai-khoan/tao").with(adminAuth()).with(csrf())
+                        .param("email", "khong-phai-email")
+                        .param("soDienThoai", "0901234567")
+                        .param("hoTen", "New User")
+                        .param("matKhau", "123")
+                        .param("vaiTro", VaiTro.CUSTOMER.name()))
+                .andExpect(redirectedUrl("/admin/tai-khoan"))
+                .andExpect(flash().attribute("error", containsString("Email không đúng định dạng")))
+                .andExpect(flash().attribute("error", containsString("Mật khẩu phải có 8–72 ký tự")));
+        verify(service, never()).taoTaiKhoan(any(TaoTaiKhoanForm.class));
     }
 
     @Test
@@ -245,12 +291,13 @@ class AdminBusinessControllerTest {
         sp.setMaSanPham("GS");
         sp.setNgayTao(LocalDateTime.now());
 
-        when(dgRepo.findAll(any(Sort.class))).thenReturn(List.of(dg));
-        when(spRepo.findAll()).thenReturn(List.of(sp));
+        when(service.danhSachDanhGia("tot", true, null, null, 0))
+                .thenReturn(new PageImpl<>(List.of(DanhGiaAdminView.tu(dg, sp.getTenSanPham()))));
+        when(service.dsSanPhamTheoTen()).thenReturn(List.of(sp));
 
         mvc.perform(get("/admin/danh-gia").with(adminAuth()).param("q", "tot").param("hienThi", "true"))
                 .andExpect(view().name("admin/reviews"))
-                .andExpect(model().attributeExists("reviews", "tenSanPham", "q", "hienThi"));
+                .andExpect(model().attributeExists("trangDanhGia", "sanPhams", "q", "hienThi"));
     }
 
     @Test
@@ -273,6 +320,38 @@ class AdminBusinessControllerTest {
                         .param("khoa", "true"))
                 .andExpect(redirectedUrl("/admin/tai-khoan"))
                 .andExpect(flash().attribute("error", "Loi thao tac"));
+    }
+
+    @Test
+    @DisplayName("GET /admin/tai-khoan/{id} -> trang chi tiết khách (hồ sơ, địa chỉ, lịch sử đơn)")
+    void chiTietTaiKhoan() throws Exception {
+        var tk = new TaiKhoan();
+        tk.setId(10L);
+        tk.setHoTen("Khach");
+        tk.setEmail("k@example.com");
+        tk.setSoDienThoai("0911222333");
+        var hang = new HangThanhVien();
+        hang.setTenHang("Bac");
+        var kh = new KhachHang();
+        kh.setTaiKhoan(tk);
+        kh.setTaiKhoanId(10L);
+        kh.setHang(hang);
+        kh.setTongTien12Thang(BigDecimal.ZERO);
+        when(service.chiTietKhachHang(10L)).thenReturn(new AdminBusinessService.ChiTietKhachHang(kh, List.of(), List.of()));
+
+        mvc.perform(get("/admin/tai-khoan/10").with(adminAuth()))
+                .andExpect(view().name("admin/account-detail"))
+                .andExpect(model().attributeExists("khach", "diaChis", "donHangs"));
+    }
+
+    @Test
+    @DisplayName("GET /admin/tai-khoan/{id} không phải khách -> về danh sách kèm lỗi")
+    void chiTietTaiKhoanKhongTonTai() throws Exception {
+        when(service.chiTietKhachHang(999L)).thenThrow(new NghiepVuException("Không tìm thấy khách hàng."));
+
+        mvc.perform(get("/admin/tai-khoan/999").with(adminAuth()))
+                .andExpect(redirectedUrl("/admin/tai-khoan"))
+                .andExpect(flash().attribute("error", "Không tìm thấy khách hàng."));
     }
 
     private static RequestPostProcessor adminAuth() {

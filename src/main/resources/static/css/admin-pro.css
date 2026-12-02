@@ -117,6 +117,15 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 /* Nút lọc và đặt lại có kích thước và khoảng cách thống nhất. */
 .admin-filter-action-group{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-left:auto}
 .admin-filter-action-group>.admin-btn{height:40px;min-width:92px;white-space:nowrap;text-decoration:none}
+/* Account actions share one compact button style and stay aligned in the table. */
+.account-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:150px}
+.account-actions>.admin-btn,.account-actions>.account-editor>summary{min-height:34px;padding:7px 11px;border:1px solid #dce5ef;border-radius:9px;background:#e9f1f9;color:#215b83;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.account-actions>.admin-btn:hover,.account-actions>.account-editor>summary:hover{background:#dcebf7;filter:none}
+.account-actions>.account-editor{flex:0 0 auto;margin:0;padding:0;border:0;background:transparent}
+.account-actions>.account-editor[open]{flex-basis:100%;padding:13px;background:#f8fbff;border:1px solid #e0eaf4}
+.account-actions>.account-editor[open]>summary{display:inline-flex}
+.account-profile-note{margin:14px 0 0;color:#6b7d91;font-size:12px;line-height:1.5}
+.account-address{padding:13px 15px;margin-bottom:10px;border:1px solid #e4ebf3;border-radius:12px;background:#f8fbfe;line-height:1.55}
 /* Sidebar: nhãn 1 dòng; khi không đủ rộng thì cắt nhẹ, không bẻ dòng. */
 .admin-sidebar .admin-nav-link{min-width:0;width:100%;white-space:nowrap;gap:10px}
 .admin-sidebar .admin-nav-link>.material-symbols-outlined{flex:0 0 22px}
@@ -128,3 +137,5 @@ main.admin-main{padding:100px 28px 45px 284px;min-height:100vh;max-width:1800px;
 .password-toggle:hover{background:#e1effa}
 .password-toggle:focus-visible{outline:2px solid #087cc7;outline-offset:2px}
 @media(max-width:680px){.admin-filter-action-group{width:100%;margin-left:0}.admin-filter-action-group>.admin-btn{flex:1}}
+/* Thong bao san pham chua mo ban (truoc day viet inline trong product-detail.html) */
+.admin-product-notice .admin-flash:not(.success){background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}

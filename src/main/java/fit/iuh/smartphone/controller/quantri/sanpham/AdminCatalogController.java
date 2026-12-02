@@ -1,5 +1,11 @@
 package fit.iuh.smartphone.controller.quantri.sanpham;
 
+import java.util.stream.Collectors;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.BindingResult;
+import jakarta.validation.Valid;
+import fit.iuh.smartphone.dto.quantri.sanpham.PhienBanForm;
+import fit.iuh.smartphone.dto.quantri.sanpham.DanhMucForm;
 import io.swagger.v3.oas.annotations.Operation;
 import fit.iuh.smartphone.entity.sanpham.PhanLoaiSanPham;
 import fit.iuh.smartphone.entity.sanpham.TrangThaiSanPham;
@@ -45,9 +51,13 @@ public class AdminCatalogController {
         return "admin/categories";
     }
     @PostMapping("/danh-muc/luu")
-    public String luuDanhMuc(@RequestParam(required=false) Integer id,@RequestParam String tenDanhMuc,@RequestParam(required=false)String moTa,
-        @RequestParam(required=false)Integer danhMucChaId,@RequestParam(defaultValue="false")boolean hienThi,RedirectAttributes ra){
-        return execute("/admin/danh-muc",ra,()->service.luuDanhMuc(id,tenDanhMuc,moTa,danhMucChaId,hienThi),id == null ? "Đã thêm danh mục thành công." : "Đã cập nhật danh mục thành công.");
+    public String luuDanhMuc(@Valid @ModelAttribute DanhMucForm f, BindingResult br, RedirectAttributes ra) {
+        if (coLoi(br, ra)) {
+            return "redirect:/admin/danh-muc";
+        }
+        return execute("/admin/danh-muc", ra,
+                () -> service.luuDanhMuc(f.getId(), f.getTenDanhMuc(), f.getMoTa(), f.getDanhMucChaId(), f.isHienThi()),
+                f.getId() == null ? "Đã thêm danh mục thành công." : "Đã cập nhật danh mục thành công.");
     }
     @PostMapping("/danh-muc/{id}/xoa")
     public String xoaDanhMuc(@PathVariable Integer id,RedirectAttributes ra){return execute("/admin/danh-muc",ra,()->service.xoaDanhMuc(id),"Đã xóa danh mục thành công.");}
@@ -107,10 +117,27 @@ public class AdminCatalogController {
     @PostMapping("/san-pham/{id}/an")
     public String anSanPham(@PathVariable Long id,RedirectAttributes ra){return execute("/admin/san-pham",ra,()->service.anSanPham(id));}
     @PostMapping("/san-pham/{id}/phien-ban/luu")
-    public String luuPhienBan(@PathVariable Long id,@RequestParam(required=false)Long phienBanId,@RequestParam String sku,@RequestParam String mauSac,
-        @RequestParam(required=false)String ram,@RequestParam(required=false)String dungLuong,@RequestParam BigDecimal gia,
-        @RequestParam(required=false)BigDecimal giaGiam,@RequestParam Integer soLuongTon,@RequestParam(defaultValue="false")boolean dangBan,RedirectAttributes ra){
-        return execute("/admin/san-pham/"+id,ra,()->service.luuPhienBan(phienBanId,id,sku,mauSac,ram,dungLuong,gia,giaGiam,soLuongTon,dangBan));
+    public String luuPhienBan(@PathVariable Long id, @Valid @ModelAttribute PhienBanForm f, BindingResult br,
+                              RedirectAttributes ra) {
+        if (coLoi(br, ra)) {
+            return "redirect:/admin/san-pham/" + id;
+        }
+        return execute("/admin/san-pham/" + id, ra, () -> service.luuPhienBan(f.getPhienBanId(), id, f.getSku(),
+                f.getMauSac(), f.getRam(), f.getDungLuong(), f.getGia(), f.getGiaGiam(), f.getSoLuongTon(), f.isDangBan()));
+    }
+
+    /** Form sai dinh dang (@Valid) -> gom thong bao loi vao flash, khong goi service. */
+    private static boolean coLoi(BindingResult br, RedirectAttributes ra) {
+        if (!br.hasErrors()) {
+            return false;
+        }
+        ra.addFlashAttribute("error", br.getAllErrors().stream()
+                .map(e -> e instanceof FieldError fe && fe.isBindingFailure()
+                        ? "Giá trị trường " + fe.getField() + " không hợp lệ"
+                        : e.getDefaultMessage())
+                .distinct()
+                .collect(Collectors.joining("; ")));
+        return true;
     }
     @PostMapping("/san-pham/{id}/phien-ban/{phienBanId}/xoa")
     public String xoaPhienBan(@PathVariable Long id,@PathVariable Long phienBanId,RedirectAttributes ra){return execute("/admin/san-pham/"+id,ra,()->service.xoaPhienBan(phienBanId));}

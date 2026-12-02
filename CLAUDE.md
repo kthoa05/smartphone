@@ -164,6 +164,11 @@ Tóm tắt token (đã nhúng vào Tailwind config; file DESIGN.md gốc từ Go
 - Layout khách: header (top-bar hotline + search + giỏ + đăng nhập) → nav danh mục → hero → lưới sản phẩm (sidebar filter trái) → footer.
 - Layout admin: sidebar trái cố định `w-64` + topbar + nội dung; nhóm menu: Tổng quan / Quản lý bán hàng / Khách hàng & Hội viên / Khuyến mãi / Hệ thống.
 
+- **Dark mode (feat 039):** màu Tailwind ở 2 layout khai báo `rgb(var(--c-<tên>) / <alpha-value>)`, giá trị sáng/tối nằm trong
+  `static/css/dark-mode.css` (`:root` / `html.dark`). `static/js/theme.js` + nút `[data-theme-toggle]` (navbar khách, topbar admin)
+  lưu `localStorage atm-theme`; chưa chọn thì theo máy. Thêm màu mới vào Tailwind config thì phải thêm biến `--c-...` cả 2 chế độ;
+  lớp màu cố định (`bg-white`, `text-slate-*`, `bg-[#...]`) cần thêm luật ghi đè trong `dark-mode.css`.
+
 Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang mới thì `th:replace` các fragment này.
 
 ---
@@ -203,7 +208,8 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
 
 ## 8. Việc đã làm & chưa làm (roadmap)
 
-> 📋 **Checklist để track progress:** Xem interactive checklist trong transcript (21 features, chia 3 nhóm: Customer 9, Security 2, Admin 9) — click checkbox để mark done, progress bar tự update và lưu ở localStorage. Giúp theo dõi tiến độ dễ dàng giữa các agent.
+> 📋 **Checklist tiến độ:** artifact "Việc cần làm đồ án" (https://claude.ai/artifact/JPGAx9fsNuUAPST91nAA69) — 2 tab *Việc cần làm* / *Tính năng*.
+> Làm xong việc nào thì thêm id việc vào mảng `DA_LAM` trong trang rồi republish.
 
 ### ✅ Đã có (base)
 - Cấu hình pom + 3 DB + security.
@@ -225,12 +231,19 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   loại/trạng thái + tiền đã hoàn. **Xuất báo cáo** `GET /admin/thong-ke/xuat?loai=...` (`XuatBaoCaoService`): CSV UTF-8 có BOM,
   loại `don-hang|doanh-thu|ban-chay|khach-hang|tong-hop`; ô bắt đầu bằng `= + - @` thêm `'` để chống chèn công thức Excel.
 
-### ⏳ Chưa làm — làm tiếp theo đặc tả (ưu tiên trên xuống)
-1. **Guest/Customer:** chi tiết sản phẩm (gộp Maria + Mongo, chọn phiên bản → POST `/cart/them`), tìm kiếm/lọc/phân trang, so sánh ≤3, trang giỏ riêng.
-2. **Customer:** worker `outbox_event` gửi email xác nhận đơn, lịch sử đơn (`/orders`), hủy đơn, hồ sơ + sổ địa chỉ, đổi mật khẩu, đánh giá, đổi/trả, hạng thành viên, ưu đãi Edu.
-3. **Auth nâng cao:** đã làm (email kích hoạt, khóa 5-lần-sai).
-4. **Admin CRUD:** danh mục, thương hiệu, sản phẩm + phiên bản, đơn hàng (đổi trạng thái), khóa/mở tài khoản, voucher, hạng, duyệt đổi/trả, ẩn đánh giá, **thống kê**.
-5. Hạ tầng: `outbox_event` worker, cache Redis cho home/chi tiết.
+- **Chất lượng mã (feat 038):** `ApiExceptionHandler` (`@RestControllerAdvice` cho `@RestController`: 400/404/405/409/500, body
+  `{thoiDiem, trangThai, loi, duongDan, chiTiet}`); trang `error/404.html`, `error/5xx.html`. Admin khuyến mãi / tài khoản / đánh giá:
+  lọc + phân trang 20 dòng trong CSDL (`timChoAdmin`), trả DTO `dto/quantri/kinhdoanh/*View`; form `@Valid`
+  (`KhuyenMaiForm`, `HangThanhVienForm`, `TaoTaiKhoanForm`, `PhienBanForm`, `DanhMucForm`). Postman có folder ca lỗi cho 3 actor.
+
+> Phần lớn chức năng Guest/Customer/Admin theo đặc tả đã có (giỏ, đặt hàng, đơn, đánh giá, đổi/trả, hạng, Edu, admin CRUD, thống kê).
+
+### ⏳ Chưa làm (đối chiếu đặc tả, cập nhật 02/12/2026)
+1. **Admin làm ngược đặc tả 2.4.2 / 2.3.6:** `AdminBusinessService.suaTaiKhoan` vẫn cho admin sửa họ tên, SĐT và chỉnh tay hạng khách → bỏ, chỉ giữ xác minh Edu.
+2. **Admin 2.4.2:** trang chi tiết tài khoản khách (địa chỉ, hạng, chi tiêu 12 tháng, lịch sử đơn).
+3. **Admin 2.4.1:** xóa hẳn sản phẩm chưa từng bán (hiện chỉ có Ẩn).
+4. **Admin sản phẩm:** `AdminCatalogController.dsSanPham` còn `findAll()` + lọc trong bộ nhớ, gọi repository trực tiếp → chuyển sang service + phân trang như các trang admin khác.
+5. Hồ sơ nộp: nhật ký AI, báo cáo tự đánh giá (xem checklist).
 
 > Cách làm từng phần: tham khảo `docs/huong-dan-eshop-spring-boot-maven.pdf`
 > (Phần 1 CRUD, Phần 2 giỏ hàng/thanh toán, Phần 3 Security+JWT) — nhưng **tuân theo schema & nghiệp vụ của dự án này**, không copy nguyên eShop (schema khác, tiếng Việt, 3 DB).

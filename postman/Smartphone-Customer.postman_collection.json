@@ -3589,6 +3589,266 @@
           ]
         }
       ]
+    },
+    {
+      "name": "09 - Loi & phan quyen",
+      "item": [
+        {
+          "name": "GET /admin - Customer khong co quyen -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/thong-ke/xuat - Customer khong tai duoc bao cao -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/thong-ke/xuat?loai=tong-hop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "thong-ke",
+                "xuat"
+              ],
+              "query": [
+                {
+                  "key": "loai",
+                  "value": "tong-hop"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /chat/tin-nhan - noi dung rong -> 400 JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Body co truong loi\", function () { pm.expect(pm.response.json()).to.have.property(\"loi\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chat/tin-nhan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat",
+                "tin-nhan"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "noiDung",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /checkout/vnpay-return - sai chu ky -> ve trang chu, khong ghi nhan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/vnpay-return?vnp_TxnRef=DH000000000T1&vnp_Amount=100&vnp_ResponseCode=00&vnp_SecureHash=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout",
+                "vnpay-return"
+              ],
+              "query": [
+                {
+                  "key": "vnp_TxnRef",
+                  "value": "DH000000000T1"
+                },
+                {
+                  "key": "vnp_Amount",
+                  "value": "100"
+                },
+                {
+                  "key": "vnp_ResponseCode",
+                  "value": "00"
+                },
+                {
+                  "key": "vnp_SecureHash",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /checkout/cho-thanh-toan/DH000000000 - don khong ton tai -> ve trang chu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", function () { pm.response.to.have.status(302); });",
+                  "pm.test(\"Location khop /$\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(new RegExp(\"/$\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checkout/cho-thanh-toan/DH000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout",
+                "cho-thanh-toan",
+                "DH000000000"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /tai-khoan/don-hang/DH000000000 - don khong ton tai / cua nguoi khac",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Khong hien don (chuyen huong)\", function () { pm.expect(pm.response.code).to.equal(302); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tai-khoan/don-hang/DH000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tai-khoan",
+                "don-hang",
+                "DH000000000"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /trang-khong-ton-tai -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Hien trang 404 than thien\", function () { pm.expect(pm.response.text()).to.include(\"Trang bạn tìm không tồn tại\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/trang-khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trang-khong-ton-tai"
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
     }
   ]
 }
