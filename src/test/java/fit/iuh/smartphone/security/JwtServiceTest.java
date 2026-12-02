@@ -7,10 +7,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Tao va kiem tra JWT (HS256) cap qua cookie ACCESS_TOKEN. */
+/** Tạo và kiểm tra JWT (HS256) cấp qua cookie ACCESS_TOKEN. */
 class JwtServiceTest {
 
-    /** Base64 cua chuoi 51 byte (HS256 can toi thieu 32 byte). */
+    /** Base64 của chuỗi 51 byte (HS256 cần tối thiểu 32 byte). */
     private static final String SECRET = "c21hcnRwaG9uZS11bml0LXRlc3Qtc2VjcmV0LWtleS0wMTIzNDU2Nzg5LUFCQ0RFRkdI";
     private static final String SECRET_KHAC = "b3RoZXItc2VjcmV0LWtleS1vdGhlci1zZWNyZXQta2V5LW90aGVyLXNlY3JldC1rZXk=";
 
@@ -45,7 +45,7 @@ class JwtServiceTest {
         var jwt = new JwtService(SECRET, 60_000);
         var cuaKhach = jwt.generateToken(nguoiDung("khach@example.com", "CUSTOMER")).split("\\.");
         var cuaAdmin = jwt.generateToken(nguoiDung("admin@example.com", "ADMIN")).split("\\.");
-        // header + payload cua admin nhung chu ky cua khach -> chu ky khong khop
+        // header + payload của admin nhưng chữ ký của khách -> chữ ký không khớp
         var gia = cuaAdmin[0] + "." + cuaAdmin[1] + "." + cuaKhach[2];
         assertThrows(JwtException.class, () -> jwt.extractUsername(gia));
     }

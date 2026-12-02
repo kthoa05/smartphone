@@ -25,21 +25,21 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Xu ly loi chung cho API JSON (cac @RestController: tro ly AI, tracking, IPN...).
- * Tra cung 1 dang body, dung ma HTTP: 400 du lieu sai, 404 khong tim thay, 409 trung / xung dot, 500 loi he thong.
- * Trang web Thymeleaf (@Controller) khong qua day: van redirect kem thong bao, loi 404/500 hien templates/error/*.html.
- * Controller nao tu bat loi (@ExceptionHandler rieng) thi uu tien handler cua controller do.
+ * Xử lý lỗi chung cho API JSON (các @RestController: trợ lý AI, tracking, IPN...).
+ * Trả cùng 1 dạng body, đúng mã HTTP: 400 dữ liệu sai, 404 không tìm thấy, 409 trùng / xung đột, 500 lỗi hệ thống.
+ * Trang web Thymeleaf (@Controller) không qua đây: vẫn redirect kèm thông báo, lỗi 404/500 hiện templates/error/*.html.
+ * Controller nào tự bắt lỗi (@ExceptionHandler riêng) thì ưu tiên handler của controller đó.
  */
 @RestControllerAdvice(annotations = RestController.class)
 public class ApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-    /** Body loi thong nhat. "loi" giu cung ten khoa voi ChatController de giao dien doc duoc. */
+    /** Body lỗi thống nhất. "loi" giữ cùng tên khóa với ChatController để giao diện đọc được. */
     public record LoiApi(LocalDateTime thoiDiem, int trangThai, String loi, String duongDan, Map<String, String> chiTiet) {
     }
 
-    /** @Valid tren @RequestBody / @ModelAttribute sai -> 400 kem loi tung truong. */
+    /** @Valid trên @RequestBody / @ModelAttribute sai -> 400 kèm lỗi từng trường. */
     @ExceptionHandler(BindException.class)
     public ResponseEntity<LoiApi> duLieuKhongHopLe(BindException e, HttpServletRequest req) {
         var chiTiet = new LinkedHashMap<String, String>();
@@ -47,7 +47,7 @@ public class ApiExceptionHandler {
         return tra(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", req, chiTiet);
     }
 
-    /** @NotBlank / @Size... tren tham so method (@Validated) sai -> 400. */
+    /** @NotBlank / @Size... trên tham số method (@Validated) sai -> 400. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<LoiApi> rangBuocSai(ConstraintViolationException e, HttpServletRequest req) {
         var chiTiet = new LinkedHashMap<String, String>();
@@ -55,7 +55,7 @@ public class ApiExceptionHandler {
         return tra(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", req, chiTiet);
     }
 
-    /** Thieu tham so, sai kieu (vd chu vao o so), JSON hong -> 400. */
+    /** Thiếu tham số, sai kiểu (vd chữ vào ô số), JSON hỏng -> 400. */
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class,
             HttpMessageNotReadableException.class})
     public ResponseEntity<LoiApi> yeuCauSai(Exception e, HttpServletRequest req) {
@@ -70,7 +70,7 @@ public class ApiExceptionHandler {
         return tra(HttpStatus.BAD_REQUEST, thongBao, req, null);
     }
 
-    /** Vi pham quy tac nghiep vu (het hang, ma giam gia het luot...) -> 400 kem thong bao cho nguoi dung. */
+    /** Vi phạm quy tắc nghiệp vụ (hết hàng, mã giảm giá hết lượt...) -> 400 kèm thông báo cho người dùng. */
     @ExceptionHandler(NghiepVuException.class)
     public ResponseEntity<LoiApi> nghiepVu(NghiepVuException e, HttpServletRequest req) {
         return tra(HttpStatus.BAD_REQUEST, e.getMessage(), req, null);
@@ -81,7 +81,7 @@ public class ApiExceptionHandler {
         return tra(HttpStatus.NOT_FOUND, "Không tìm thấy dữ liệu yêu cầu", req, null);
     }
 
-    /** Trung khoa duy nhat / dang duoc tham chieu (vd email da ton tai) -> 409. */
+    /** Trùng khóa duy nhất / đang được tham chiếu (vd email đã tồn tại) -> 409. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<LoiApi> xungDot(DataIntegrityViolationException e, HttpServletRequest req) {
         return tra(HttpStatus.CONFLICT, "Dữ liệu bị trùng hoặc đang được sử dụng", req, null);
@@ -98,7 +98,7 @@ public class ApiExceptionHandler {
         return tra(status, e.getReason() != null ? e.getReason() : status.getReasonPhrase(), req, null);
     }
 
-    /** Loi khong luong truoc -> 500, ghi log day du nhung khong lo chi tiet ben trong ra client. */
+    /** Lỗi không lường trước -> 500, ghi log đầy đủ nhưng không lộ chi tiết bên trong ra client. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<LoiApi> loiHeThong(Exception e, HttpServletRequest req) {
         log.error("Loi khong xu ly duoc tai {} {}", req.getMethod(), req.getRequestURI(), e);

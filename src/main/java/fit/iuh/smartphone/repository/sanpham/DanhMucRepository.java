@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface DanhMucRepository extends JpaRepository<DanhMuc, Integer> {
 
-    /** Danh muc goc dang hien thi (danh_muc_cha_id IS NULL). */
+    /** Danh mục gốc đang hiển thị (danh_muc_cha_id IS NULL). */
     List<DanhMuc> findByDanhMucChaIsNullAndHienThiTrueOrderByIdAsc();
 
     List<DanhMuc> findByHienThiTrueOrderByIdAsc();

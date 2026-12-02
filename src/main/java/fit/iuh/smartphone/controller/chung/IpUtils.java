@@ -2,7 +2,7 @@ package fit.iuh.smartphone.controller.chung;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-/** Lay IP client (uu tien X-Forwarded-For khi chay sau proxy), chuan hoa IPv6 localhost. */
+/** Lấy IP client (ưu tiên X-Forwarded-For khi chạy sau proxy), chuẩn hóa IPv6 localhost. */
 public final class IpUtils {
 
     private IpUtils() {

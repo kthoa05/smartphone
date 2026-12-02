@@ -6,14 +6,14 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
-/** Du lieu trang Thong ke ca nhan trong khoang [tu, den]. cacThang xep tang dan theo thoi gian. */
+/** Dữ liệu trang Thống kê cá nhân trong khoảng [tu, den]. cacThang xếp tăng dần theo thời gian. */
 public record ThongKeView(
         LocalDate tu,
         LocalDate den,
-        int tongDon,          // moi don dat trong khoang, ke ca dang xu ly va da huy
-        int soDonThanhCong,   // don da giao, da thanh toan
+        int tongDon,          // mọi đơn đặt trong khoảng, kể cả đang xử lý và đã hủy
+        int soDonThanhCong,   // đơn đã giao, đã thanh toán
         int soDonHuy,
-        BigDecimal tongChi,   // da tru tien hoan
+        BigDecimal tongChi,   // đã trừ tiền hoàn
         List<ThongKeThang> cacThang
 ) {
     public BigDecimal giaTriTrungBinh() {
@@ -25,13 +25,13 @@ public record ThongKeView(
         return tongDon == 0 ? 0 : Math.round(soDonHuy * 100f / tongDon);
     }
 
-    /** Thang co nhieu don nhat; null neu chua co don thanh cong. */
+    /** Tháng có nhiều đơn nhất; null nếu chưa có đơn thành công. */
     public ThongKeThang thangNhieuDon() {
         return cacThang.stream().filter(t -> t.soDon() > 0)
                 .max(Comparator.comparingInt(ThongKeThang::soDon)).orElse(null);
     }
 
-    /** Thang chi nhieu nhat; null neu chua chi tieu. */
+    /** Tháng chi nhiều nhất; null nếu chưa chi tiêu. */
     public ThongKeThang thangChiNhieu() {
         return cacThang.stream().filter(t -> t.tien().signum() > 0)
                 .max(Comparator.comparing(ThongKeThang::tien)).orElse(null);

@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
-/** Tab "Dia chi nhan hang" trong tai khoan (dac ta 2.3.1): xem, them, sua, xoa, dat mac dinh. */
+/** Tab "Địa chỉ nhận hàng" trong tài khoản (đặc tả 2.3.1): xem, thêm, sửa, xóa, đặt mặc định. */
 @Controller
 @RequestMapping("/tai-khoan/dia-chi")
 @RequiredArgsConstructor
@@ -111,14 +111,14 @@ public class DiaChiController {
         return VE_DANH_SACH;
     }
 
-    /** Dia chi khong ton tai / khong phai cua khach -> ve danh sach, khong lo du lieu nguoi khac. */
+    /** Địa chỉ không tồn tại / không phải của khách -> về danh sách, không lộ dữ liệu người khác. */
     @ExceptionHandler(NghiepVuException.class)
     public String loiNghiepVu(NghiepVuException e, HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", e.getMessage());
         return VE_DANH_SACH;
     }
 
-    /** 2 tab cung doi mac dinh: UNIQUE mac_dinh_key chan ban ghi thu 2. */
+    /** 2 tab cùng đổi mặc định: UNIQUE mac_dinh_key chặn bản ghi thứ 2. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public String xungDot(HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", "Địa chỉ vừa được thay đổi, vui lòng thử lại");

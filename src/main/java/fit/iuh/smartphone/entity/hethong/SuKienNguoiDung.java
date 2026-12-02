@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
 
-/** 1 su kien hanh vi (MongoDB user_event), tu xoa sau 90 ngay. Khong luu email, SDT, IP hay noi dung o nhap. */
+/** 1 sự kiện hành vi (MongoDB user_event), tự xóa sau 90 ngày. Không lưu email, SĐT, IP hay nội dung ô nhập. */
 @Document(collection = "user_event")
 @Getter
 @Setter

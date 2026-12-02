@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gui email tu bang outbox_event. Nguoi nhan doc tu MariaDB, khong luu email trong payload.
- * Chi gui su kien tao tu moc app.mail.gui-tu tro di de khong gui lai du lieu seed / su kien cu.
+ * Gửi email từ bảng outbox_event. Người nhận đọc từ MariaDB, không lưu email trong payload.
+ * Chỉ gửi sự kiện tạo từ mốc app.mail.gui-tu trở đi để không gửi lại dữ liệu seed / sự kiện cũ.
  */
 @Service
 public class GuiEmailService {
@@ -75,7 +75,7 @@ public class GuiEmailService {
                 PageRequest.of(0, SO_SU_KIEN_MOI_LUOT));
     }
 
-    /** Gui xong moi danh dau da xu ly; loi thi nem ra de job ghi so lan thu. */
+    /** Gửi xong mới đánh dấu đã xử lý; lỗi thì ném ra để job ghi số lần thử. */
     @Transactional
     public void guiSuKien(Long suKienId) {
         var suKien = outboxRepository.khoaTheoId(suKienId).orElseThrow();
@@ -111,7 +111,7 @@ public class GuiEmailService {
         gui(email, "AT Mobile - Đã nhận yêu cầu #" + yc.getMaYeuCau(), "email/doi-tra", Map.of("yc", yc));
     }
 
-    /** buoc: DUYET / TU_CHOI / NHAN_HANG / HOAN_TAT -> mau email/doi-tra-tien-do chon noi dung theo buoc. */
+    /** buoc: DUYET / TU_CHOI / NHAN_HANG / HOAN_TAT -> mẫu email/doi-tra-tien-do chọn nội dung theo bước. */
     private void guiTienDoDoiTra(Long yeuCauId, String buoc, String moTa) {
         var yc = yeuCauRepository.findById(yeuCauId).orElseThrow();
         var email = taiKhoanRepository.findById(yc.getKhachHangId()).orElseThrow().getEmail();

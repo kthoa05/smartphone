@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Anh / video minh chung cua yeu cau doi tra (bang yeu_cau_hinh_anh). Video nhan biet qua duoi .mp4. */
+/** Ảnh / video minh chứng của yêu cầu đổi trả (bảng yeu_cau_hinh_anh). Video nhận biết qua đuôi .mp4. */
 @Entity
 @Table(name = "yeu_cau_hinh_anh")
 @Getter

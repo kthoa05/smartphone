@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.entity.doitra;
 
-/** yeu_cau_doi_tra.trang_thai. CHO_DUYET -> DA_DUYET (-> da nhan lai hang) -> HOAN_TAT, hoac TU_CHOI. */
+/** yeu_cau_doi_tra.trang_thai. CHO_DUYET -> DA_DUYET (-> đã nhận lại hàng) -> HOAN_TAT, hoặc TU_CHOI. */
 public enum TrangThaiYeuCau {
     CHO_DUYET("Chờ xét duyệt"),
     DA_DUYET("Đã duyệt"),

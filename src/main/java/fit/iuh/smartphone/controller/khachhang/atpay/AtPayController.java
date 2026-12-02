@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 
-/** Man hinh AT Pay cua khach: so du, lich su cong / tru, loc theo tab va khoang ngay. */
+/** Màn hình AT Pay của khách: số dư, lịch sử cộng / trừ, lọc theo tab và khoảng ngày. */
 @Controller
 @RequestMapping("/tai-khoan/at-pay")
 @RequiredArgsConstructor
@@ -34,7 +34,7 @@ public class AtPayController {
         try {
             model.addAttribute("v", atPayService.xem(user.getId(), loc, tu, den, trang));
         } catch (NghiepVuException e) {
-            // Khoang ngay sai: bao loi, hien lai toan bo lich su
+            // Khoảng ngày sai: báo lỗi, hiện lại toàn bộ lịch sử
             model.addAttribute("error", e.getMessage());
             model.addAttribute("v", atPayService.xem(user.getId(), loc, null, null, 0));
             tu = null;

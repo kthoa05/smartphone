@@ -43,11 +43,11 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * Dat hang & thanh toan (Customer). Luong:
- * GET /checkout (tu gio) | GET /checkout/mua-ngay (tu nut Mua ngay) -> POST /checkout (hanhDong=dat-hang)
+ * Đặt hàng & thanh toán (Customer). Luồng:
+ * GET /checkout (từ giỏ) | GET /checkout/mua-ngay (từ nút Mua ngay) -> POST /checkout (hanhDong=dat-hang)
  * -> COD: /checkout/thanh-cong/{ma}
- * -> VNPay: cong VNPay (hoac /checkout/vnpay-mock khi gia lap) -> /checkout/vnpay-return
- *    -> thanh-cong hoac cho-thanh-toan (thanh toan lai trong 15 phut, qua han job tu huy don).
+ * -> VNPay: cổng VNPay (hoặc /checkout/vnpay-mock khi giả lập) -> /checkout/vnpay-return
+ *    -> thanh-cong hoặc cho-thanh-toan (thanh toán lại trong 15 phút, quá hạn job tự hủy đơn).
  */
 @Controller
 @RequestMapping("/checkout")
@@ -70,7 +70,7 @@ public class CheckoutController {
         return moTrang(user, false, session, model, ra);
     }
 
-    /** Dat hang tu nut "Mua ngay": chi co san pham do, gio hang giu nguyen. */
+    /** Đặt hàng từ nút "Mua ngay": chỉ có sản phẩm đó, giỏ hàng giữ nguyên. */
     @GetMapping("/mua-ngay")
     public String trangMuaNgay(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session,
                                Model model, RedirectAttributes ra) {
@@ -89,7 +89,7 @@ public class CheckoutController {
             form.setDiaChiId(soDiaChi.get(0).getId());
         }
         if (!muaNgay) {
-            form.setMaKhuyenMai(gioHangService.layMa(session)); // ma khach da ap o trang gio
+            form.setMaKhuyenMai(gioHangService.layMa(session)); // mã khách đã áp ở trang giỏ
         }
         form.setTenNguoiNhan(khach.getTaiKhoan().getHoTen());
         form.setSoDienThoaiNhan(khach.getTaiKhoan().getSoDienThoai());
@@ -97,9 +97,9 @@ public class CheckoutController {
     }
 
     /**
-     * 1 form duy nhat, nut bam quyet dinh hanh dong: tang/giam/xoa dong gio, ap/bo ma, dat hang.
-     * Cac hanh dong khac dat hang chi tinh lai va hien lai trang (giu du lieu da nhap).
-     * muaNgay=true: thao tac tren san pham "Mua ngay" thay vi gio hang.
+     * 1 form duy nhất, nút bấm quyết định hành động: tăng/giảm/xóa dòng giỏ, áp/bỏ mã, đặt hàng.
+     * Các hành động khác đặt hàng chỉ tính lại và hiện lại trang (giữ dữ liệu đã nhập).
+     * muaNgay=true: thao tác trên sản phẩm "Mua ngay" thay vì giỏ hàng.
      */
     @PostMapping
     public String xuLy(@AuthenticationPrincipal TaiKhoanPrincipal user,
@@ -107,7 +107,7 @@ public class CheckoutController {
                        @RequestParam(defaultValue = "cap-nhat") String hanhDong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
                        HttpSession session, HttpServletRequest request, Model model, RedirectAttributes ra) {
-        if (gioDat(session, muaNgay).isEmpty()) { // vd bam Back quay lai trang da dat xong
+        if (gioDat(session, muaNgay).isEmpty()) { // vd bấm Back quay lại trang đã đặt xong
             return khongCoGiDeDat(muaNgay, session, ra);
         }
         var khach = datHangService.layKhach(user.getId());
@@ -134,7 +134,7 @@ public class CheckoutController {
             model.addAttribute("error", e.getMessage());
         }
         if (gioDat(session, muaNgay).isEmpty()) {
-            if (!muaNgay && !gioHangService.trong(session)) { // con sp trong gio nhung da bo het sp dang chon
+            if (!muaNgay && !gioHangService.trong(session)) { // còn sp trong giỏ nhưng đã bỏ hết sp đang chọn
                 ra.addFlashAttribute("error", "Bạn chưa chọn sản phẩm nào để đặt hàng");
                 return "redirect:/cart";
             }
@@ -142,7 +142,7 @@ public class CheckoutController {
             return "redirect:/";
         }
         if (!muaNgay) {
-            gioHangService.datMa(session, form.getMaKhuyenMai()); // giu ma dong bo giua trang gio va trang dat hang
+            gioHangService.datMa(session, form.getMaKhuyenMai()); // giữ mã đồng bộ giữa trang giỏ và trang đặt hàng
         }
         return hienTrang(khach, form, muaNgay, session, model);
     }
@@ -159,14 +159,14 @@ public class CheckoutController {
             if (muaNgay) {
                 gioHangService.xoaMuaNgay(session);
             } else {
-                gioHangService.xoaDaChon(session); // chi bo cac mon vua dat, mon khong chon van con trong gio
+                gioHangService.xoaDaChon(session); // chỉ bỏ các món vừa đặt, món không chọn vẫn còn trong giỏ
             }
             if (don.getPhuongThucThanhToan() == PhuongThucThanhToan.VNPAY) {
-                // Don da tao (giu hang 15 phut) -> chuyen sang cong VNPay
+                // Đơn đã tạo (giữ hàng 15 phút) -> chuyển sang cổng VNPay
                 return "redirect:" + vnPayService.taoUrlThanhToan(don.getMaDonHang(), user.getId(),
                         IpUtils.ipKhach(request), returnUrl());
             }
-            // Mua ngay: kem co muaNgay=true de trang thanh cong hien dung thanh tien trinh
+            // Mua ngay: kèm cờ muaNgay=true để trang thành công hiện đúng thanh tiến trình
             return "redirect:/checkout/thanh-cong/" + don.getMaDonHang() + (muaNgay ? "?muaNgay=true" : "");
         } catch (NghiepVuException e) {
             model.addAttribute("error", e.getMessage());
@@ -190,9 +190,9 @@ public class CheckoutController {
         return "checkout/success";
     }
 
-    // ---------- VNPay (dac ta 2.3.2) ----------
+    // ---------- VNPay (đặc tả 2.3.2) ----------
 
-    /** Thanh toan lai VNPay (lan truoc that bai / khach huy) trong han 15 phut. */
+    /** Thanh toán lại VNPay (lần trước thất bại / khách hủy) trong hạn 15 phút. */
     @PostMapping("/{maDonHang}/thanh-toan-lai")
     public String thanhToanLai(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang,
                                HttpServletRequest request, RedirectAttributes ra) {
@@ -204,7 +204,7 @@ public class CheckoutController {
         }
     }
 
-    /** VNPay chuyen trinh duyet ve day sau khi khach thanh toan / huy. Ghi nhan giong IPN (idempotent). */
+    /** VNPay chuyển trình duyệt về đây sau khi khách thanh toán / hủy. Ghi nhận giống IPN (idempotent). */
     @GetMapping("/vnpay-return")
     public String vnPayReturn(@RequestParam Map<String, String> params, RedirectAttributes ra) {
         var ketQua = vnPayService.xuLyKetQua(params);
@@ -235,7 +235,7 @@ public class CheckoutController {
         return "checkout/payment-pending";
     }
 
-    // ---------- Cong VNPay gia lap (CHI khi VNPAY_MOCK=true) ----------
+    // ---------- Cổng VNPay giả lập (CHỈ khi VNPAY_MOCK=true) ----------
 
     @GetMapping("/vnpay-mock")
     public String vnPayMock(@RequestParam Map<String, String> params, Model model) {
@@ -256,7 +256,7 @@ public class CheckoutController {
         if (!vnPayService.laGiaLap()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        // vnp_ReturnUrl nam trong phan da ky -> khong bi sua thanh link ngoai
+        // vnp_ReturnUrl nằm trong phần đã ký -> không bị sửa thành link ngoài
         if (!vnPayService.chuKyHopLe(params)) {
             ra.addFlashAttribute("error", "Sai chữ ký yêu cầu thanh toán");
             return "redirect:/";
@@ -264,25 +264,25 @@ public class CheckoutController {
         return "redirect:" + params.get("vnp_ReturnUrl") + "?" + vnPayService.taoKetQuaGiaLap(params, thanhCong);
     }
 
-    /** Don khong ton tai / khong phai cua khach -> ve trang chu kem thong bao (khong lo don nguoi khac). */
+    /** Đơn không tồn tại / không phải của khách -> về trang chủ kèm thông báo (không lộ đơn người khác). */
     @ExceptionHandler(NghiepVuException.class)
     public String loiNghiepVu(NghiepVuException e, HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", e.getMessage());
         return "redirect:/";
     }
 
-    // ---------- helpers ----------
+    // ---------- Hàm phụ ----------
 
     private static String returnUrl() {
         return ServletUriComponentsBuilder.fromCurrentContextPath().path("/checkout/vnpay-return").toUriString();
     }
 
-    /** Cac dong dang dat: san pham "Mua ngay" hoac gio hang. */
+    /** Các dòng đang đặt: sản phẩm "Mua ngay" hoặc giỏ hàng. */
     private Map<Long, Integer> gioDat(HttpSession session, boolean muaNgay) {
         return muaNgay ? gioHangService.layMuaNgay(session) : gioHangService.layGioDaChon(session);
     }
 
-    /** Khong co dong nao de dat: gio van con hang nhung chua tich chon -> ve gio; gio trong -> ve trang chu. */
+    /** Không có dòng nào để đặt: giỏ vẫn còn hàng nhưng chưa tích chọn -> về giỏ; giỏ trống -> về trang chủ. */
     private String khongCoGiDeDat(boolean muaNgay, HttpSession session, RedirectAttributes ra) {
         if (!muaNgay && !gioHangService.trong(session)) {
             ra.addFlashAttribute("error", "Vui lòng tích chọn ít nhất 1 sản phẩm trong giỏ hàng để đặt hàng");
@@ -299,7 +299,7 @@ public class CheckoutController {
         model.addAttribute("form", form);
         model.addAttribute("tomTat", tomTat);
         model.addAttribute("khach", khach);
-        // AT Pay tu dong tru vao don: tien AT Pay se dung + so khach con phai tra
+        // AT Pay tự động trừ vào đơn: tiền AT Pay sẽ dùng + số khách còn phải trả
         var soDuAtPay = atPayService.laySoDu(khach.getTaiKhoanId());
         var tienAtPay = atPayService.tinhTienApDung(khach.getTaiKhoanId(), tomTat.tongThanhToan());
         model.addAttribute("soDuAtPay", soDuAtPay);

@@ -12,10 +12,10 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Khoa dang nhap tam thoi khi sai mat khau nhieu lan lien tiep (dac ta 2.3.1).
- * Redis: auth:fail:{email} dem so lan sai, auth:lock:{email} = dang bi khoa; ca hai co TTL.
- * Dang nhap dung thi xoa bo dem (vi la "lien tiep").
- * Redis loi -> bo qua gioi han (fail-open) de khong chan dang nhap cua moi nguoi.
+ * Khóa đăng nhập tạm thời khi sai mật khẩu nhiều lần liên tiếp (đặc tả 2.3.1).
+ * Redis: auth:fail:{email} đếm số lần sai, auth:lock:{email} = đang bị khóa; cả hai có TTL.
+ * Đăng nhập đúng thì xóa bộ đếm (vì là "liên tiếp").
+ * Redis lỗi -> bỏ qua giới hạn (fail-open) để không chặn đăng nhập của mọi người.
  */
 @Service
 public class GioiHanDangNhapService {
@@ -36,7 +36,7 @@ public class GioiHanDangNhapService {
         this.thoiGianKhoa = Duration.ofMinutes(khoaPhut);
     }
 
-    /** So phut con bi khoa (lam tron len); 0 = khong bi khoa. */
+    /** Số phút còn bị khóa (làm tròn lên); 0 = không bị khóa. */
     public long phutConBiKhoa(String email) {
         try {
             var giay = redis.getExpire(KHOA_BI_KHOA + chuanHoa(email), TimeUnit.SECONDS);
@@ -51,8 +51,8 @@ public class GioiHanDangNhapService {
     }
 
     /**
-     * Ghi nhan 1 lan sai mat khau. Tra ve so lan con duoc thu; 0 = vua bi khoa.
-     * Bo dem song trong cung khoang thoi gian khoa, qua han thi tu dem lai tu dau.
+     * Ghi nhận 1 lần sai mật khẩu. Trả về số lần còn được thử; 0 = vừa bị khóa.
+     * Bộ đếm sống trong cùng khoảng thời gian khóa, quá hạn thì tự đếm lại từ đầu.
      */
     public int ghiNhanSai(String email) {
         var e = chuanHoa(email);
@@ -77,7 +77,7 @@ public class GioiHanDangNhapService {
         }
     }
 
-    /** Dang nhap thanh cong -> chuoi sai lien tiep bi ngat. */
+    /** Đăng nhập thành công -> chuỗi sai liên tiếp bị ngắt. */
     public void xoaDemSai(String email) {
         try {
             redis.delete(KHOA_DEM_SAI + chuanHoa(email));

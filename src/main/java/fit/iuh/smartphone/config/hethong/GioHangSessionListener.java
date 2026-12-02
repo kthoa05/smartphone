@@ -7,8 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Session bi huy (dang xuat, het han) thi xoa luon gio cart:{sessionId} trong Redis:
- * id session cu khong dung lai duoc nen khong de key mo coi cho den het TTL.
+ * Session bị hủy (đăng xuất, hết hạn) thì xóa luôn giỏ cart:{sessionId} trong Redis:
+ * id session cũ không dùng lại được nên không để key mồ côi cho đến hết TTL.
  */
 @Component
 @RequiredArgsConstructor

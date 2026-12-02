@@ -1,5 +1,5 @@
 package fit.iuh.smartphone.event.hethong;
 
-/** Phat ra TRONG transaction khi ghi 1 dong outbox_event; sau commit thi gui email ngay (khong cho job). */
+/** Phát ra TRONG transaction khi ghi 1 dòng outbox_event; sau commit thì gửi email ngay (không chờ job). */
 public record OutboxDaGhiEvent(Long suKienId, String eventType) {
 }

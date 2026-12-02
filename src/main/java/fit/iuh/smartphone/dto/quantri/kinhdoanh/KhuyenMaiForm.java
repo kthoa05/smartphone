@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Form them / sua khuyen mai (dac ta 2.4.4). Validation dinh dang o day (@Valid);
- * quy tac nghiep vu (ma trung, % <= 100, luot >= da dung...) kiem tiep o AdminBusinessService.
+ * Form thêm / sửa khuyến mãi (đặc tả 2.4.4). Validation định dạng ở đây (@Valid);
+ * quy tắc nghiệp vụ (mã trùng, % <= 100, lượt >= đã dùng...) kiểm tiếp ở AdminBusinessService.
  */
 @Getter
 @Setter
@@ -75,6 +75,6 @@ public class KhuyenMaiForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime ngayKetThuc;
 
-    /** Bo trong = ap dung toan bo san pham. */
+    /** Bỏ trống = áp dụng toàn bộ sản phẩm. */
     private List<Long> sanPhamIds;
 }

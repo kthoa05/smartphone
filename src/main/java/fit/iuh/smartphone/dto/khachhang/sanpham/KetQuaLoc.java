@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-/** Ket qua tim kiem/loc: trang san pham + cac lua chon cho sidebar (tinh tren toan bo san pham dang ban). */
+/** Kết quả tìm kiếm/lọc: trang sản phẩm + các lựa chọn cho sidebar (tính trên toàn bộ sản phẩm đang bán). */
 public record KetQuaLoc(
         Page<SanPhamCardView> trang,
         List<MucDem> hang,

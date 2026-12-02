@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Gio hang (Guest + Customer, luu Session). Trang gio rieng chua lam: gio duoc xem / sua ngay tren trang dat hang.
+ * Giỏ hàng (Guest + Customer, lưu Session). Trang giỏ riêng chưa làm: giỏ được xem / sửa ngay trên trang đặt hàng.
  */
 @Controller
 @RequestMapping("/cart")
@@ -37,21 +37,21 @@ public class CartController {
     private final KhuyenMaiService khuyenMaiService;
     private final CatalogService catalogService;
 
-    // ---------- Xem gio ----------
+    // ---------- Xem giỏ ----------
 
     @GetMapping
     public String xemGio(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
-        var dongs = gioHangService.layDong(session);                  // tat ca dong trong gio (hien thi)
-        var daChonIds = gioHangService.layIdDaChon(session);          // cac dong dang tich chon
+        var dongs = gioHangService.layDong(session);                  // tất cả dòng trong giỏ (hiển thị)
+        var daChonIds = gioHangService.layIdDaChon(session);          // các dòng đang tích chọn
         var dongsChon = dongs.stream().filter(d -> daChonIds.contains(d.phienBanId())).toList();
         var khach = user == null ? null : datHangService.layKhach(user.getId());
 
-        // Guest khong ap duoc ma (can hang thanh vien / sinh vien / lich su don) nen bo qua ma.
+        // Guest không áp được mã (cần hạng thành viên / sinh viên / lịch sử đơn) nên bỏ qua mã.
         var ma = khach == null ? null : gioHangService.layMa(session);
-        // Tien / ma giam gia / phi ship chi tinh tren cac dong DA CHON
+        // Tiền / mã giảm giá / phí ship chỉ tính trên các dòng ĐÃ CHỌN
         var tomTat = datHangService.tinhTomTat(khach, dongsChon, ma);
         if (ma != null && tomTat.loiKhuyenMai() != null) {
-            // Gio doi (xoa bot san pham...) lam ma het du dieu kien -> go ma va bao ro ly do.
+            // Giỏ đổi (xóa bớt sản phẩm...) làm mã hết đủ điều kiện -> gỡ mã và báo rõ lý do.
             gioHangService.boMa(session);
             model.addAttribute("error", tomTat.loiKhuyenMai() + " — mã đã được gỡ khỏi giỏ hàng");
             ma = null;
@@ -69,7 +69,7 @@ public class CartController {
         return "shop/cart";
     }
 
-    /** San pham goi y (chua co trong gio) de them nhanh. */
+    /** Sản phẩm gợi ý (chưa có trong giỏ) để thêm nhanh. */
     private List<SanPhamCardView> goiYSanPham(List<DongGioHang> dongs) {
         Set<Long> daCo = dongs.stream().map(DongGioHang::sanPhamId).collect(Collectors.toSet());
         return catalogService.trangSanPhamDangBan(0, 12).getContent().stream()
@@ -77,7 +77,7 @@ public class CartController {
                 .limit(4)
                 .toList();
     }
-    /** Them 1 phien ban (dung cho trang chi tiet san pham khi co chon phien ban). */
+    /** Thêm 1 phiên bản (dùng cho trang chi tiết sản phẩm khi có chọn phiên bản). */
     @PostMapping("/them")
     public String them(@RequestParam Long phienBanId, @RequestParam(defaultValue = "1") int soLuong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
@@ -98,8 +98,8 @@ public class CartController {
         return quayLai != null && quayLai.matches("/products/\\d+") ? "redirect:" + quayLai : "redirect:/";
     }
     /**
-     * "Them vao gio" tu the san pham (chua co trang chi tiet): them 1 phien ban con hang re nhat.
-     * ve=cart -> quay lai trang gio, mac dinh quay lai trang chu dung trang dang xem.
+     * "Thêm vào giỏ" từ thẻ sản phẩm (chưa có trang chi tiết): thêm 1 phiên bản còn hàng rẻ nhất.
+     * ve=cart -> quay lại trang giỏ, mặc định quay lại trang chủ đúng trang đang xem.
      */
     @PostMapping("/them-nhanh/{sanPhamId}")
     public String themNhanh(@PathVariable Long sanPhamId, @RequestParam(defaultValue = "home") String ve,
@@ -113,7 +113,7 @@ public class CartController {
         return "cart".equals(ve) ? "redirect:/cart" : "redirect:/?page=" + Math.max(trang, 0);
     }
 
-    /** "Mua ngay" tu the san pham -> sang trang dat hang rieng, khong qua gio (Guest se bi yeu cau dang nhap). */
+    /** "Mua ngay" từ thẻ sản phẩm -> sang trang đặt hàng riêng, không qua giỏ (Guest sẽ bị yêu cầu đăng nhập). */
     @PostMapping("/mua-ngay/{sanPhamId}")
     public String muaNgay(@PathVariable Long sanPhamId, HttpSession session, RedirectAttributes ra) {
         try {
@@ -124,9 +124,9 @@ public class CartController {
             return "redirect:/";
         }
     }
-// ---------- Sua / xoa ----------
+// ---------- Sửa / xóa ----------
 
-    /** Dat so luong moi cho 1 dong (nut +/-); <= 0 thi xoa dong. */
+    /** Đặt số lượng mới cho 1 dòng (nút +/-); <= 0 thì xóa dòng. */
     @PostMapping("/cap-nhat")
     public String capNhat(@RequestParam Long phienBanId, @RequestParam int soLuong,
                           HttpSession session, RedirectAttributes ra) {
@@ -145,7 +145,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
-    /** Tich / bo tich 1 san pham (checkbox: khong tich thi khong gui tham so chon -> false). */
+    /** Tích / bỏ tích 1 sản phẩm (checkbox: không tích thì không gửi tham số chon -> false). */
     @PostMapping("/chon")
     public String chon(@RequestParam Long phienBanId, @RequestParam(defaultValue = "false") boolean chon,
                        HttpSession session) {
@@ -159,7 +159,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
-    /** "Xoa muc da chon": chi xoa cac dong dang tich chon. */
+    /** "Xóa mục đã chọn": chỉ xóa các dòng đang tích chọn. */
     @PostMapping("/xoa-da-chon")
     public String xoaDaChon(HttpSession session, RedirectAttributes ra) {
         if (gioHangService.layIdDaChon(session).isEmpty()) {
@@ -178,7 +178,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
-    // ---------- Ma giam gia (chi Customer) ----------
+    // ---------- Mã giảm giá (chỉ Customer) ----------
 
     @PostMapping("/ma")
     public String apMa(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam String ma,

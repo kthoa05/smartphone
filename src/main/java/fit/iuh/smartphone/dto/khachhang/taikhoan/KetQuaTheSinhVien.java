@@ -3,8 +3,8 @@ package fit.iuh.smartphone.dto.khachhang.taikhoan;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
- * Ket qua AI doc anh the sinh vien (JSON do Gemini tra ve). Chi la DU LIEU DE DOI CHIEU: quyet dinh duyet / tu choi
- * do XacMinhEduService ra theo cac luat o server, khong tin AI tu quyet.
+ * Kết quả AI đọc ảnh thẻ sinh viên (JSON do Gemini trả về). Chỉ là DỮ LIỆU ĐỂ ĐỐI CHIẾU: quyết định duyệt / từ chối
+ * do XacMinhEduService ra theo các luật ở server, không tin AI tự quyết.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record KetQuaTheSinhVien(

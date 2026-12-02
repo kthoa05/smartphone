@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Nhan su kien tu static/js/tracking.js qua sendBeacon. Khach da tat theo doi thi khong ghi. */
+/** Nhận sự kiện từ static/js/tracking.js qua sendBeacon. Khách đã tắt theo dõi thì không ghi. */
 @RestController
 @Tag(name = "Theo dõi hành vi", description = "Nhận sự kiện xem/nhấp sản phẩm để gợi ý sản phẩm")
 @RequiredArgsConstructor

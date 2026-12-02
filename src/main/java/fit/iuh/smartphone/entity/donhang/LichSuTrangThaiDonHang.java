@@ -7,7 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** Moi lan doi trang thai don deu luu lai: ai, luc nao, ghi chu (bang lich_su_trang_thai_don_hang). */
+/** Mỗi lần đổi trạng thái đơn đều lưu lại: ai, lúc nào, ghi chú (bảng lich_su_trang_thai_don_hang). */
 @Entity
 @Table(name = "lich_su_trang_thai_don_hang")
 @Getter
@@ -29,7 +29,7 @@ public class LichSuTrangThaiDonHang {
     @Column(name = "ghi_chu", length = 500)
     private String ghiChu;
 
-    /** NULL = he thong. */
+    /** NULL = hệ thống. */
     @Column(name = "nguoi_cap_nhat_id")
     private Long nguoiCapNhatId;
 

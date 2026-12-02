@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.time.Instant;
 
-/** 1 tin nhan trong phien chat (MongoDB chat_message). role: user | assistant. */
+/** 1 tin nhắn trong phiên chat (MongoDB chat_message). role: user | assistant. */
 @Document(collection = "chat_message")
 @Getter
 @Setter

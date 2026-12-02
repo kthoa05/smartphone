@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Moi phut quet don VNPay qua han 15 phut chua thanh toan -> tu huy + hoan ton (dac ta 2.3.2). */
+/** Mỗi phút quét đơn VNPay quá hạn 15 phút chưa thanh toán -> tự hủy + hoàn tồn (đặc tả 2.3.2). */
 @Component
 @RequiredArgsConstructor
 public class HuyDonQuaHanJob {
@@ -19,7 +19,7 @@ public class HuyDonQuaHanJob {
     public void chay() {
         for (var donHangId : datHangService.timDonQuaHan()) {
             try {
-                datHangService.huyDonQuaHan(donHangId); // moi don 1 transaction rieng
+                datHangService.huyDonQuaHan(donHangId); // mỗi đơn 1 transaction riêng
             } catch (RuntimeException e) {
                 log.error("Khong tu huy duoc don {}", donHangId, e);
             }

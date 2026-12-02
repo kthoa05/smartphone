@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Mot LAN thanh toan VNPay cua don (bang thanh_toan): moi lan khach bam thanh toan = 1 dong.
- * Phuong thuc nam o don_hang. ma_tham_chieu = vnp_TxnRef (vd DH261029001T1).
+ * Một LẦN thanh toán VNPay của đơn (bảng thanh_toan): mỗi lần khách bấm thanh toán = 1 dòng.
+ * Phương thức nằm ở don_hang. ma_tham_chieu = vnp_TxnRef (vd DH261029001T1).
  */
 @Entity
 @Table(name = "thanh_toan")
@@ -33,7 +33,7 @@ public class ThanhToan {
     @Column(name = "ma_tham_chieu", nullable = false, unique = true, length = 60)
     private String maThamChieu;
 
-    /** Ma giao dich ben cong thanh toan. */
+    /** Mã giao dịch bên cổng thanh toán. */
     @Column(name = "ma_giao_dich", length = 60)
     private String maGiaoDich;
 

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-/** Admin khong duoc xac nhan don VNPay chua thanh toan (dac ta 2.3.2). */
+/** Admin không được xác nhận đơn VNPay chưa thanh toán (đặc tả 2.3.2). */
 @ExtendWith(MockitoExtension.class)
 class AdminOrderServiceVnPayTest {
 

@@ -23,7 +23,7 @@
                 th:text="(${laDoi} ? 'Yêu cầu đổi hàng' : 'Yêu cầu trả hàng & hoàn tiền') + ' – Đơn #' + ${don.maDonHang}">Yêu cầu</h1>
             <p class="text-[14px] text-on-surface-variant mt-1">Vui lòng cung cấp thông tin chi tiết và đính kèm ảnh, video mở hàng để được xét duyệt nhanh chóng.</p>
         </div>
-        <!-- Chuyen loai yeu cau (doi danh sach ly do -> tai lai trang) -->
+        <!-- Chuyển loại yêu cầu (đổi danh sách lý do -> tải lại trang) -->
         <div class="flex bg-surface-container-lowest rounded-full p-1 shadow-sm">
             <a th:href="@{/tai-khoan/don-hang/{ma}/doi-tra(ma=${don.maDonHang}, loai='DOI', ct=${form.chiTietId})}"
                class="px-4 py-2 rounded-full text-[13px] font-semibold flex items-center gap-1"
@@ -43,7 +43,7 @@
         <input type="hidden" th:field="*{loai}">
 
         <div class="lg:col-span-8 flex flex-col gap-5">
-            <!-- Loi tong -->
+            <!-- Lỗi tổng -->
             <div th:if="${#fields.hasAnyErrors()}" class="rounded-2xl bg-error-container px-5 py-4 flex items-start gap-3 text-[13px] text-on-error-container">
                 <span class="material-symbols-outlined text-error">error</span>
                 <div>
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <!-- 1. San pham -->
+            <!-- 1. Sản phẩm -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
@@ -107,7 +107,7 @@
                 </div>
                 <p th:if="${#fields.hasErrors('soLuong')}" class="text-error text-[12px] mt-1" th:errors="*{soLuong}"></p>
 
-                <!-- Doi hang: chon phien ban moi (cung san pham, con hang) -->
+                <!-- Đổi hàng: chọn phiên bản mới (cùng sản phẩm, còn hàng) -->
                 <div th:if="${laDoi}" class="mt-4">
                     <div class="text-[13px] font-semibold mb-1.5" th:classappend="${#fields.hasErrors('phienBanMoiId')} ? 'text-error'">
                         Phiên bản muốn đổi sang <span class="text-error">*</span></div>
@@ -129,7 +129,7 @@
                 </div>
             </section>
 
-            <!-- 2. Ly do -->
+            <!-- 2. Lý do -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <h2 class="font-display font-bold text-[17px] flex items-center gap-2 mb-4">
                     <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">2</span>
@@ -157,7 +157,7 @@
                    th:text="'Tối thiểu ' + ${gioiHan.moTaToiThieu} + ' ký tự. Mô tả càng chi tiết, yêu cầu được xử lý càng nhanh.'"></p>
             </section>
 
-            <!-- 3. Anh minh chung -->
+            <!-- 3. Ảnh minh chứng -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
@@ -178,7 +178,7 @@
                 <p th:if="${#fields.hasErrors('anh')}" class="text-error text-[12px] mt-1" th:errors="*{anh}"></p>
             </section>
 
-            <!-- 4. Video mo hang -->
+            <!-- 4. Video mở hàng -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-display font-bold text-[17px] flex items-center gap-2">
@@ -203,7 +203,7 @@
                 <p th:if="${#fields.hasErrors('video')}" class="text-error text-[12px] mt-1" th:errors="*{video}"></p>
             </section>
 
-            <!-- 5. Cam ket -->
+            <!-- 5. Cam kết -->
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                 <h2 class="font-display font-bold text-[17px] flex items-center gap-2 mb-3">
                     <span class="w-7 h-7 rounded-full bg-primary-fixed text-primary text-[13px] flex items-center justify-center">5</span>Cam kết &amp; thỏa thuận</h2>
@@ -218,7 +218,7 @@
             </section>
         </div>
 
-        <!-- Tom tat + gui -->
+        <!-- Tóm tắt + gửi -->
         <aside class="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-36">
             <section class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]">
                 <div class="flex items-center justify-between mb-3">
@@ -272,7 +272,7 @@
         function capNhat() {
             var dong = dongChon();
             var ctId = dong ? dong.querySelector('input').value : null;
-            // chi bat select phien ban cua dong dang chon (chi 1 phienBanMoiId duoc gui)
+            // chỉ bật select phiên bản của dòng đang chọn (chỉ 1 phienBanMoiId được gửi)
             form.querySelectorAll('.chon-pb').forEach(function (s) {
                 var bat = s.dataset.ct === ctId;
                 s.disabled = !bat; s.classList.toggle('hidden', !bat);
@@ -302,15 +302,15 @@
         function demMoTa() { dem.textContent = moTa.value.length; }
         moTa.addEventListener('input', demMoTa); demMoTa();
 
-        // Anh: xem truoc + kiem tra phia client (server kiem tra lai bang magic bytes)
-        // Moi anh co nut xoa (thung rac) -> chon du 6 anh van xoa duoc 1 anh, khong can chon lai
+        // Ảnh: xem trước + kiểm tra phía client (server kiểm tra lại bằng magic bytes)
+        // Mỗi ảnh có nút xóa (thùng rác) -> chọn đủ 6 ảnh vẫn xóa được 1 ảnh, không cần chọn lại
         var oAnh = document.getElementById('o-anh'), xem = document.getElementById('xem-anh'), loiAnh = document.getElementById('loi-anh');
-        var dsAnh = []; // danh sach anh dang chon (nguon su that, dong bo nguoc vao o-anh)
+        var dsAnh = []; // danh sách ảnh đang chọn (nguồn sự thật, đồng bộ ngược vào ô ảnh)
 
         function dongBoInput() {
             var dt = new DataTransfer();
             dsAnh.forEach(function (f) { dt.items.add(f); });
-            oAnh.files = dt.files; // de form gui dung cac anh con lai
+            oAnh.files = dt.files; // để form gửi đúng các ảnh còn lại
         }
 
         function veAnh() {

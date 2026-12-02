@@ -53,29 +53,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Test tang Controller cho {@link AuthController} (actor Guest -> Customer).
- * {@code @WebMvcTest} chi dung tang web + SecurityConfig that; service/JWT bi mock -> khong can DB.
- * Kiem tra: redirect, cookie JWT, validation form, loi nghiep vu, CSRF va phan quyen.
+ * Test tầng Controller cho {@link AuthController} (actor Guest -> Customer).
+ * {@code @WebMvcTest} chỉ dựng tầng web + SecurityConfig thật; service/JWT bị mock -> không cần DB.
+ * Kiểm tra: redirect, cookie JWT, validation form, lỗi nghiệp vụ, CSRF và phân quyền.
  */
 @WebMvcTest(AuthController.class)
 @Import(SecurityConfig.class)
-// UploadConfig (WebMvcConfigurer) duoc @WebMvcTest nap vao va can 2 properties nay
+// UploadConfig (WebMvcConfigurer) được @WebMvcTest nạp vào và cần 2 properties này
 @EnableConfigurationProperties({DanhGiaProperties.class, DoiTraProperties.class})
 class AuthControllerTest {
 
     @Autowired MockMvc mvc;
 
-    // Phu thuoc cua AuthController
+    // Phụ thuộc của AuthController
     @MockitoBean AuthenticationManager authenticationManager;
     @MockitoBean JwtService jwtService;
     @MockitoBean TaiKhoanService taiKhoanService;
     @MockitoBean KichHoatTaiKhoanService kichHoatService;
     @MockitoBean GioiHanDangNhapService gioiHanDangNhap;
-    // Phu thuoc cua SecurityConfig va cac @ControllerAdvice (header gio hang, menu)
+    // Phụ thuộc của SecurityConfig và các @ControllerAdvice (header giỏ hàng, menu)
     @MockitoBean CustomUserDetailsService customUserDetailsService;
     @MockitoBean GioHangService gioHangService;
     @MockitoBean CustomerMenuService customerMenuService;
-    // Template fragments/chat-widget goi @troLyService.sanSang khi render view auth/register
+    // Template fragments/chat-widget gọi @troLyService.sanSang khi render view auth/register
     @MockitoBean(name = "troLyService") TroLyService troLyService;
 
     @BeforeEach
@@ -86,7 +86,7 @@ class AuthControllerTest {
         when(gioiHanDangNhap.getThoiGianKhoaPhut()).thenReturn(15L);
     }
 
-    // ===================== DANG NHAP =====================
+    // ===================== ĐĂNG NHẬP =====================
 
     @Nested
     @DisplayName("POST /login")
@@ -221,7 +221,7 @@ class AuthControllerTest {
         }
     }
 
-    // ===================== DANG KY =====================
+    // ===================== ĐĂNG KÝ =====================
 
     @Nested
     @DisplayName("POST /register")
@@ -296,7 +296,7 @@ class AuthControllerTest {
         }
     }
 
-    // ===================== KICH HOAT =====================
+    // ===================== KÍCH HOẠT =====================
 
     @Nested
     @DisplayName("Kích hoạt tài khoản qua email")
@@ -338,7 +338,7 @@ class AuthControllerTest {
         }
     }
 
-    // ===================== HELPERS =====================
+    // ===================== HÀM PHỤ =====================
 
     private void dangNhapThanhCongVoiVaiTro(String role) {
         var user = new User("user@example.com", "hash", List.of(new SimpleGrantedAuthority(role)));

@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.entity.atpay;
 
-/** giao_dich_at_pay.loai. So tien luon duong; chieu tien (vao / ra) do loai quyet dinh. */
+/** giao_dich_at_pay.loai. Số tiền luôn dương; chiều tiền (vào / ra) do loại quyết định. */
 public enum LoaiGiaoDichAtPay {
     CONG_TU_TRA_HANG("Cộng từ trả hàng", true),
     TRU_VAO_DON_HANG("Trừ vào đơn hàng", false),

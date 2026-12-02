@@ -8,8 +8,8 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Su kien ghi CUNG transaction MariaDB (bang outbox_event). Worker xu ly sau khi commit
- * (gui email, ghi Mongo/Redis...) nen khong mat su kien neu Mongo/Redis loi.
+ * Sự kiện ghi CÙNG transaction MariaDB (bảng outbox_event). Worker xử lý sau khi commit
+ * (gửi email, ghi Mongo/Redis...) nên không mất sự kiện nếu Mongo/Redis lỗi.
  */
 @Entity
 @Table(name = "outbox_event")

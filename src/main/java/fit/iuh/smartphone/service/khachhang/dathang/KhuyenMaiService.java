@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Kiem tra & tinh tien giam cua voucher (dac ta 2.3.2): con hieu luc, con luot, don toi thieu,
- * du hang thanh vien, dung doi tuong (sinh vien / don dau tien), so luot moi khach, san pham ap dung.
+ * Kiểm tra & tính tiền giảm của voucher (đặc tả 2.3.2): còn hiệu lực, còn lượt, đơn tối thiểu,
+ * đủ hạng thành viên, đúng đối tượng (sinh viên / đơn đầu tiên), số lượt mỗi khách, sản phẩm áp dụng.
  */
 @Service
 @RequiredArgsConstructor
@@ -35,13 +35,13 @@ public class KhuyenMaiService {
     private final KhuyenMaiRepository khuyenMaiRepository;
     private final DonHangRepository donHangRepository;
 
-    /** Ket qua ap ma: tien giam + phan bo xuong tung dong (phienBanId -> tien giam). */
+    /** Kết quả áp mã: tiền giảm + phân bổ xuống từng dòng (phienBanId -> tiền giảm). */
     public record KetQuaGiam(KhuyenMai khuyenMai, BigDecimal tienGiam, Map<Long, BigDecimal> phanBo) {
     }
 
     /**
-     * Ap ma cho gio hang cua khach. Nem NghiepVuException kem ly do neu ma khong hop le.
-     * Chi doc DB, khong tru luot (tru luot luc tao don).
+     * Áp mã cho giỏ hàng của khách. Ném NghiepVuException kèm lý do nếu mã không hợp lệ.
+     * Chỉ đọc DB, không trừ lượt (trừ lượt lúc tạo đơn).
      */
     public KetQuaGiam apMa(String ma, KhachHang khach, List<DongGioHang> dongs, BigDecimal tamTinh) {
         var km = khuyenMaiRepository.findByMaKhuyenMaiIgnoreCase(ma.trim())
@@ -76,7 +76,7 @@ public class KhuyenMaiService {
             throw new NghiepVuException("Bạn đã dùng hết lượt của mã " + km.getMaKhuyenMai());
         }
 
-        // Dong duoc ap dung: khuyen_mai_san_pham rong = toan bo san pham
+        // Dòng được áp dụng: khuyen_mai_san_pham rỗng = toàn bộ sản phẩm
         var dongApDung = dongs.stream()
                 .filter(d -> km.getSanPhamIds().isEmpty() || km.getSanPhamIds().contains(d.sanPhamId()))
                 .toList();
@@ -89,12 +89,12 @@ public class KhuyenMaiService {
         return new KetQuaGiam(km, tienGiam, phanBo(dongApDung, tienApDung, tienGiam));
     }
 
-    /** Voucher dang chay ma khach du dieu kien hang / sinh vien -> chip goi y. */
+    /** Voucher đang chạy mà khách đủ điều kiện hạng / sinh viên -> chip gợi ý. */
     public List<KhuyenMai> goiYChoKhach(KhachHang khach) {
         return voucherCuaKhach(khach).limit(6).toList();
     }
 
-    /** Ma khach dung duoc cho don hien tai, giam nhieu nhat truoc. maDangDung = ma dang ap tren don (co the null). */
+    /** Mã khách dùng được cho đơn hiện tại, giảm nhiều nhất trước. maDangDung = mã đang áp trên đơn (có thể null). */
     public List<VoucherView> dsVoucher(KhachHang khach, List<DongGioHang> dongs, BigDecimal tamTinh, String maDangDung) {
         return voucherCuaKhach(khach)
                 .map(km -> thuApMa(km, khach, dongs, tamTinh, maDangDung))
@@ -113,7 +113,7 @@ public class KhuyenMaiService {
         }
     }
 
-    /** Ma khach con dung duoc o trang Uu dai (chua gan voi don nao), sap het han truoc. */
+    /** Mã khách còn dùng được ở trang Ưu đãi (chưa gắn với đơn nào), sắp hết hạn trước. */
     public List<KhuyenMai> voucherCuaTaiKhoan(KhachHang khach) {
         var khachId = khach.getTaiKhoanId();
         var coDon = donHangRepository.countByKhachHangTaiKhoanIdAndTrangThaiNot(khachId, TrangThaiDonHang.DA_HUY) > 0;
@@ -146,8 +146,8 @@ public class KhuyenMaiService {
     }
 
     /**
-     * Chia tien giam theo ty le thanh tien tung dong (giong seed), dong cuoi nhan phan du
-     * de tong phan bo = tien giam. Dung khi tra hang (hoan theo gia da tru giam).
+     * Chia tiền giảm theo tỷ lệ thành tiền từng dòng (giống seed), dòng cuối nhận phần dư
+     * để tổng phân bổ = tiền giảm. Dùng khi trả hàng (hoàn theo giá đã trừ giảm).
      */
     private Map<Long, BigDecimal> phanBo(List<DongGioHang> dongs, BigDecimal tong, BigDecimal tienGiam) {
         var ketQua = new LinkedHashMap<Long, BigDecimal>();

@@ -23,7 +23,7 @@
 
         <div class="lg:col-span-9 flex flex-col gap-5">
             <div class="flex flex-col gap-3">
-                <!-- Nut dieu huong + thao tac: nam ben trai, phia tren tieu de -->
+                <!-- Nút điều hướng + thao tác: nằm bên trái, phía trên tiêu đề -->
                 <div class="flex flex-wrap items-center gap-2">
                     <a th:href="@{/tai-khoan/don-hang}" class="px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold flex items-center gap-1 hover:bg-surface-container-low">
                         <span class="material-symbols-outlined text-[18px]">arrow_back</span>Danh sách đơn</a>
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            <!-- Thong bao huy -->
+            <!-- Thông báo hủy -->
             <div th:if="${don.trangThai.name() == 'DA_HUY'}" class="rounded-2xl bg-error-container/60 px-5 py-4 flex items-start gap-3 text-[13px]">
                 <span class="material-symbols-outlined text-error">cancel</span>
                 <div>
@@ -52,7 +52,7 @@
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
-                <!-- San pham + tien -->
+                <!-- Sản phẩm + tiền -->
                 <section class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-sm p-5 sm:p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="font-display font-bold text-[18px]">Sản phẩm</h2>
@@ -110,9 +110,9 @@
                     </dl>
                 </section>
 
-                <!-- Giao hang + thanh toan + lich su -->
+                <!-- Giao hàng + thanh toán + lịch sử -->
                 <div class="flex flex-col gap-5">
-                    <!-- Chinh sach doi / tra (chi don da giao) -->
+                    <!-- Chính sách đổi / trả (chỉ đơn đã giao) -->
                     <section th:if="${ct.dieuKien().daGiao()}" class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 text-[13px]"
                              th:with="dk=${ct.dieuKien()}">
                         <div class="flex items-center justify-between mb-3 gap-2">
@@ -183,7 +183,7 @@
         </div>
     </div>
 
-    <!-- Modal huy don (bat buoc chon ly do) -->
+    <!-- Modal hủy đơn (bắt buộc chọn lý do) -->
     <div th:if="${ct.choPhepHuy()}" id="modal-huy" class="hidden fixed inset-0 z-[70] bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
          role="dialog" aria-modal="true" aria-labelledby="modal-huy-title">
         <form th:action="@{/tai-khoan/don-hang/{ma}/huy(ma=${don.maDonHang})}" method="post"

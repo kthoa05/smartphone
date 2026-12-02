@@ -6,7 +6,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Collection;
 import java.util.List;
 
-/** Repository MongoDB cho phan mo rong danh gia (tag, an danh, anh/video). */
+/** Repository MongoDB cho phần mở rộng đánh giá (tag, ẩn danh, ảnh/video). */
 public interface DanhGiaMoRongRepository extends MongoRepository<DanhGiaMoRong, String> {
 
     List<DanhGiaMoRong> findByDanhGiaIdIn(Collection<Long> danhGiaIds);

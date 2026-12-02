@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Form gui yeu cau doi / tra 1 dong don (dac ta 2.3.5). Khong co khachHangId / gia: suy ra tu JWT + MariaDB.
- * Doi hang thi bat buoc chon phienBanMoiId (cung san pham).
+ * Form gửi yêu cầu đổi / trả 1 dòng đơn (đặc tả 2.3.5). Không có khachHangId / giá: suy ra từ JWT + MariaDB.
+ * Đổi hàng thì bắt buộc chọn phienBanMoiId (cùng sản phẩm).
  */
 @Getter
 @Setter

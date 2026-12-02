@@ -23,7 +23,7 @@
         </label>
     </div>
 
-    <!-- Chon them san pham -->
+    <!-- Chọn thêm sản phẩm -->
     <form th:unless="${ss.duToiDa()}" th:action="@{/products/compare}" method="get"
           class="flex flex-wrap items-center gap-3 bg-surface-container-lowest rounded-2xl shadow-sm p-4 mb-5">
         <input type="hidden" name="ids" th:value="${ss.idsCsv()}">
@@ -35,7 +35,7 @@
         <button type="submit" class="px-5 py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px] hover:bg-primary-container">Thêm vào so sánh</button>
     </form>
 
-    <!-- Trang thai rong -->
+    <!-- Trạng thái rỗng -->
     <section th:if="${ss.rong()}" class="bg-surface-container-lowest rounded-2xl shadow-sm py-16 px-6 text-center flex flex-col items-center gap-3">
         <span class="material-symbols-outlined text-outline-variant" style="font-size:72px">compare_arrows</span>
         <h2 class="font-display font-bold text-[20px]">Chưa có sản phẩm nào để so sánh</h2>
@@ -43,7 +43,7 @@
         <a th:href="@{/}" class="mt-2 px-6 py-3 rounded-full bg-on-secondary-fixed text-on-primary font-semibold hover:bg-primary">Về trang chủ</a>
     </section>
 
-    <!-- Bang so sanh -->
+    <!-- Bảng so sánh -->
     <section th:unless="${ss.rong()}" class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-x-auto">
         <table class="w-full min-w-[720px] table-fixed border-collapse text-[13px]">
             <colgroup>
@@ -102,7 +102,7 @@
                 </tr>
             </th:block>
 
-            <!-- Gia theo dung luong -->
+            <!-- Giá theo dung lượng -->
             <tr th:if="${!#lists.isEmpty(ss.bangGia())}" class="bg-surface-container-low">
                 <td th:colspan="${#lists.size(ss.cots()) + 1}" class="px-4 py-2.5 font-display font-bold text-[14px] text-primary">
                     <span class="material-symbols-outlined text-[18px] mr-1">sell</span>Giá theo dung lượng &amp; tình trạng kho
@@ -124,7 +124,7 @@
         </table>
     </section>
 
-    <!-- CTA -->
+    <!-- Kêu gọi hành động -->
     <section class="mt-8 rounded-2xl bg-gradient-to-r from-on-secondary-fixed to-primary text-on-primary p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <h2 class="font-display font-bold text-[20px]">Bạn phân vân chưa biết chọn máy nào?</h2>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <body>
-<!-- Khung chat tro ly AI, gan o footer nen co tren moi trang khach. Logic o static/js/chat.js -->
+<!-- Khung chat trợ lý AI, gắn ở footer nên có trên mọi trang khách. Logic ở static/js/chat.js -->
 <div th:fragment="widget" th:if="${@troLyService.sanSang}" id="chat-widget" class="print:hidden">
     <button type="button" id="chat-mo" aria-label="Mở trợ lý AT Mobile" aria-expanded="false"
             class="fixed bottom-5 right-5 z-[60] w-14 h-14 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center hover:bg-primary-container">

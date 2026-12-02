@@ -10,8 +10,8 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * Nhat ky thao tac (MongoDB collection audit_log): ai, lam gi, tren doi tuong nao, gia tri truoc/sau.
- * Chi ghi SAU KHI MariaDB commit (Mongo khong rollback theo Maria). Day la DOCUMENT Mongo - khong lan voi entity JPA.
+ * Nhật ký thao tác (MongoDB collection audit_log): ai, làm gì, trên đối tượng nào, giá trị trước/sau.
+ * Chỉ ghi SAU KHI MariaDB commit (Mongo không rollback theo Maria). Đây là DOCUMENT Mongo - không lẫn với entity JPA.
  */
 @Document(collection = "audit_log")
 @Getter

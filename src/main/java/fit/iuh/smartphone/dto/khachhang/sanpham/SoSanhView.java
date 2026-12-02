@@ -3,7 +3,7 @@ package fit.iuh.smartphone.dto.khachhang.sanpham;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Du lieu trang so sanh toi da 3 san pham. */
+/** Dữ liệu trang so sánh tối đa 3 sản phẩm. */
 public record SoSanhView(
         List<CotSoSanh> cots,
         List<NhomSoSanh> nhoms,
@@ -20,7 +20,7 @@ public record SoSanhView(
         return cots.size() >= 3;
     }
 
-    /** idsKhiBo = danh sach id con lai khi go cot nay (dung cho link "Go"). */
+    /** idsKhiBo = danh sách id còn lại khi gỡ cột này (dùng cho link "Gỡ"). */
     public record CotSoSanh(
             Long id, String ten, String thuongHieu, String phanLoai, String anh,
             BigDecimal giaMin, BigDecimal giaBanMin, boolean conHang, String idsKhiBo) {
@@ -33,11 +33,11 @@ public record SoSanhView(
     public record NhomSoSanh(String ten, String icon, List<DongSoSanh> dongs) {
     }
 
-    /** giongNhau = moi cot cung gia tri (de an khi bat "chi hien diem khac biet"). */
+    /** giongNhau = mọi cột cùng giá trị (để ẩn khi bật "chỉ hiện điểm khác biệt"). */
     public record DongSoSanh(String nhan, List<String> giaTri, boolean giongNhau) {
     }
 
-    /** Gia thap nhat + tinh trang kho cua 1 dung luong o 1 san pham (gia = null: khong co dung luong nay). */
+    /** Giá thấp nhất + tình trạng kho của 1 dung lượng ở 1 sản phẩm (gia = null: không có dung lượng này). */
     public record OGia(BigDecimal gia, boolean conHang) {
     }
 

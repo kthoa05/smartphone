@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Tab "Lich su don hang" trong khu tai khoan (dac ta 2.3.3 + 2.3.4 danh gia). */
+/** Tab "Lịch sử đơn hàng" trong khu tài khoản (đặc tả 2.3.3 + 2.3.4 đánh giá). */
 @Controller
 @RequestMapping("/tai-khoan/don-hang")
 @RequiredArgsConstructor
@@ -50,7 +50,7 @@ public class DonHangController {
     public String danhSach(@AuthenticationPrincipal TaiKhoanPrincipal user,
                            @RequestParam(required = false) String trangThai,
                            @RequestParam(defaultValue = "0") int trang, Model model) {
-        // Theo doi yeu cau doi / tra nam o tab rieng /tai-khoan/doi-tra, o day chi loc theo trang thai don
+        // Theo dõi yêu cầu đổi / trả nằm ở tab riêng /tai-khoan/doi-tra, ở đây chỉ lọc theo trạng thái đơn
         var loc = Arrays.stream(TrangThaiDonHang.values()).filter(t -> t.name().equals(trangThai)).findFirst().orElse(null);
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("trangDon", lichSuDonHangService.danhSach(user.getId(), loc, trang));
@@ -76,7 +76,7 @@ public class DonHangController {
                          @RequestParam(defaultValue = "") String lyDo, @RequestParam(defaultValue = "") String lyDoKhac,
                          @RequestParam(defaultValue = "false") boolean tuDanhSach,
                          HttpServletRequest request, RedirectAttributes ra) {
-        // Huy tu trang danh sach -> quay ve danh sach; tu trang chi tiet -> ve chi tiet
+        // Hủy từ trang danh sách -> quay về danh sách; từ trang chi tiết -> về chi tiết
         var quayVe = tuDanhSach ? "redirect:/tai-khoan/don-hang" : "redirect:/tai-khoan/don-hang/" + ma;
         var chon = lyDo.trim();
         var khac = lyDoKhac.trim();
@@ -95,7 +95,7 @@ public class DonHangController {
         return quayVe;
     }
 
-    // ---------- Danh gia san pham (dac ta 2.3.4) ----------
+    // ---------- Đánh giá sản phẩm (đặc tả 2.3.4) ----------
 
     @GetMapping("/{ma}/danh-gia")
     public String trangDanhGia(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
@@ -133,7 +133,7 @@ public class DonHangController {
             ra.addFlashAttribute("vuaGui", danhGiaService.guiDanhGia(ma, user.getId(), form));
             return "redirect:/tai-khoan/don-hang/" + ma + "/danh-gia/thanh-cong";
         } catch (DataIntegrityViolationException e) {
-            // Gui trung (vd 2 tab): UNIQUE chi_tiet_don_hang_id chan, tep vua ghi da duoc xoa khi rollback
+            // Gửi trùng (vd 2 tab): UNIQUE chi_tiet_don_hang_id chặn, tệp vừa ghi đã được xóa khi rollback
             ra.addFlashAttribute("error", "Sản phẩm này đã được đánh giá trước đó");
             return "redirect:/tai-khoan/don-hang/" + ma + "/danh-gia/da-gui";
         }
@@ -141,9 +141,9 @@ public class DonHangController {
 
     @GetMapping("/{ma}/danh-gia/thanh-cong")
     public String danhGiaThanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
-        // id danh gia vua gui (flash attribute tu POST); khong co = F5 / vao thang URL
+        // id đánh giá vừa gửi (flash attribute từ POST); không có = F5 / vào thẳng URL
         if (!(model.getAttribute("vuaGui") instanceof List<?> ds) || ds.isEmpty()) {
-            return "redirect:/tai-khoan/don-hang/" + ma + "/danh-gia/da-gui"; // F5 lai trang cam on
+            return "redirect:/tai-khoan/don-hang/" + ma + "/danh-gia/da-gui"; // F5 lại trang cảm ơn
         }
         var don = danhGiaService.layDonDaGiao(ma, user.getId());
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
@@ -164,7 +164,7 @@ public class DonHangController {
         return "account/reviews";
     }
 
-    /** Don khong ton tai / khong phai cua khach / sai trang thai -> ve danh sach kem thong bao. */
+    /** Đơn không tồn tại / không phải của khách / sai trạng thái -> về danh sách kèm thông báo. */
     @ExceptionHandler(NghiepVuException.class)
     public String loiNghiepVu(NghiepVuException e, HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", e.getMessage());

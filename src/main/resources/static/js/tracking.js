@@ -1,4 +1,4 @@
-// User tracking: gom su kien roi gui bang sendBeacon de khong lam cham trang. Tat theo doi thi khong gui gi.
+// User tracking: gom sự kiện rồi gửi bằng sendBeacon để không làm chậm trang. Tắt theo dõi thì không gửi gì.
 (function () {
     var goc = document.getElementById('tracking');
     var thongBao = document.getElementById('tracking-thong-bao');
@@ -31,7 +31,7 @@
         if (!dangTat()) { hangDoi.push(suKien); }
     };
 
-    // Thong bao lan dau; nut Quyen rieng tu o footer mo lai de doi lua chon
+    // Thông báo lần đầu; nút Quyền riêng tư ở footer mở lại để đổi lựa chọn
     var hienThongBao = function (hien) { thongBao.classList.toggle('hidden', !hien); };
     if (!docCaiDat()) { hienThongBao(true); }
     document.getElementById('tracking-dong-y').addEventListener('click', function () { luuCaiDat('bat'); hienThongBao(false); });
@@ -39,7 +39,7 @@
     var nutCaiDat = document.getElementById('tracking-cai-dat');
     if (nutCaiDat) { nutCaiDat.addEventListener('click', function () { hienThongBao(true); }); }
 
-    // Su kien theo trang
+    // Sự kiện theo trang
     var duongDan = location.pathname;
     var thamSo = new URLSearchParams(location.search);
     var mSanPham = duongDan.match(/\/products\/(\d+)$/);
@@ -53,7 +53,7 @@
         });
     }
 
-    // Them gio / Mua ngay: nghe chung o document, khong gan cho tung nut
+    // Thêm giỏ / Mua ngay: nghe chung ở document, không gắn cho từng nút
     document.addEventListener('submit', function (e) {
         var hanhDong = (e.target.getAttribute('action') || '');
         var m = hanhDong.match(/\/cart\/(?:them-nhanh|mua-ngay)\/(\d+)/);
@@ -67,7 +67,7 @@
         gui();
     }, true);
 
-    // Thoi gian xem that: chi tinh luc tab dang hien
+    // Thời gian xem thật: chỉ tính lúc tab đang hiện
     var batDau = Date.now(), daXem = 0;
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {

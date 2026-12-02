@@ -32,8 +32,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Danh gia san pham (dac ta 2.3.4): chi san pham trong don DA_GIAO cua chinh khach, moi dong don 1 lan,
- * khong sua sau khi gui. So sao + binh luan o MariaDB (danh_gia); tag / an danh / anh-video o MongoDB.
+ * Đánh giá sản phẩm (đặc tả 2.3.4): chỉ sản phẩm trong đơn DA_GIAO của chính khách, mỗi dòng đơn 1 lần,
+ * không sửa sau khi gửi. Số sao + bình luận ở MariaDB (danh_gia); tag / ẩn danh / ảnh-video ở MongoDB.
  */
 @Service
 @RequiredArgsConstructor
@@ -53,12 +53,12 @@ public class DanhGiaService {
     private final ApplicationEventPublisher eventPublisher;
     private final DanhGiaProperties props;
 
-    /** Phu kien (phien ban khong co RAM) dung bo tag rieng. */
+    /** Phụ kiện (phiên bản không có RAM) dùng bộ tag riêng. */
     public static List<String> tagGoiY(ChiTietDonHang ct) {
         return ct.getPhienBan().getRam() == null ? TAG_PHU_KIEN : TAG_DIEN_THOAI;
     }
 
-    /** Don DA_GIAO cua khach (nem loi neu chua giao / khong phai don cua minh). */
+    /** Đơn DA_GIAO của khách (ném lỗi nếu chưa giao / không phải đơn của mình). */
     @Transactional(readOnly = true)
     public DonHang layDonDaGiao(String maDonHang, Long khachHangId) {
         var don = lichSuDonHangService.layDon(maDonHang, khachHangId);
@@ -68,7 +68,7 @@ public class DanhGiaService {
         return don;
     }
 
-    /** Tat ca san pham cua don kem danh gia da gui (neu co) + phan mo rong Mongo. */
+    /** Tất cả sản phẩm của đơn kèm đánh giá đã gửi (nếu có) + phần mở rộng Mongo. */
     @Transactional(readOnly = true)
     public List<DongDanhGiaView> layDong(DonHang don) {
         var cts = chiTietRepository.findByDonHangIdInOrderByIdAsc(List.of(don.getId()));
@@ -83,8 +83,8 @@ public class DanhGiaService {
     }
 
     /**
-     * Kiem tra form, ghi loi vao BindingResult theo tung o (dongs[i].soSao ...). Tra true neu hop le.
-     * Chay TRUOC khi ghi tep de khong luu file khi form sai.
+     * Kiểm tra form, ghi lỗi vào BindingResult theo từng ô (dongs[i].soSao ...). Trả true nếu hợp lệ.
+     * Chạy TRƯỚC khi ghi tệp để không lưu file khi form sai.
      */
     public boolean kiemTra(DanhGiaForm form, Map<Long, DongDanhGiaView> dongHopLe, BindingResult br) {
         var coDong = false;
@@ -129,8 +129,8 @@ public class DanhGiaService {
     }
 
     /**
-     * Gui danh gia (form da kiem tra). Thu tu: ghi tep -> insert danh_gia + tinh lai diem TB (1 transaction).
-     * Commit -> ghi Mongo; rollback (vd danh gia trung do bam gui 2 tab) -> xoa tep vua ghi.
+     * Gửi đánh giá (form đã kiểm tra). Thứ tự: ghi tệp -> insert danh_gia + tính lại điểm TB (1 transaction).
+     * Commit -> ghi Mongo; rollback (vd đánh giá trùng do bấm gửi 2 tab) -> xóa tệp vừa ghi.
      */
     @Transactional
     public List<Long> guiDanhGia(String maDonHang, Long khachHangId, DanhGiaForm form) {
@@ -139,7 +139,7 @@ public class DanhGiaService {
                 .collect(Collectors.toMap(v -> v.chiTiet().getId(), Function.identity()));
 
         var event = new DanhGiaDaGuiEvent();
-        eventPublisher.publishEvent(event); // dang ky TRUOC khi ghi tep de rollback luon don duoc
+        eventPublisher.publishEvent(event); // đăng ký TRƯỚC khi ghi tệp để rollback luôn dọn được
         var now = LocalDateTime.now();
         var ids = new ArrayList<Long>();
         var sanPhamIds = new ArrayList<Long>();
@@ -184,13 +184,13 @@ public class DanhGiaService {
         if (ids.isEmpty()) {
             throw new NghiepVuException("Vui lòng đánh giá ít nhất 1 sản phẩm");
         }
-        // Flush ngay: UNIQUE chi_tiet_don_hang_id (gui trung) nem loi trong ham nay -> rollback + xoa tep
+        // Flush ngay: UNIQUE chi_tiet_don_hang_id (gửi trùng) ném lỗi trong hàm này -> rollback + xóa tệp
         danhGiaRepository.flush();
         sanPhamRepository.tinhLaiDiemDanhGia(sanPhamIds);
         return ids;
     }
 
-    /** Danh gia vua gui (trang "Cam on"). Chi tra danh gia cua dung khach. */
+    /** Đánh giá vừa gửi (trang "Cảm ơn"). Chỉ trả đánh giá của đúng khách. */
     @Transactional(readOnly = true)
     public List<DongDanhGiaView> layVuaGui(DonHang don, Collection<Long> danhGiaIds) {
         return layDong(don).stream().filter(v -> v.daDanhGia() && danhGiaIds.contains(v.daGui().getId())).toList();

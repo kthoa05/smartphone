@@ -11,12 +11,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CHI chay khi bat profile "seed-dev":
+ * CHỈ chạy khi bật profile "seed-dev":
  *   ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed-dev
  *
- * Dat lai mat khau cho 2 tai khoan demo ve gia tri da biet (encode bang chinh encoder cua app)
- * de test dang nhap, vi seed goc chi co hash BCrypt khong biet plaintext.
- * KHONG bat profile nay o moi truong that.
+ * Đặt lại mật khẩu cho 2 tài khoản demo về giá trị đã biết (encode bằng chính encoder của app)
+ * để test đăng nhập, vì seed gốc chỉ có hash BCrypt, không biết plaintext.
+ * KHÔNG bật profile này ở môi trường thật.
  */
 @Configuration
 @Profile("seed-dev")

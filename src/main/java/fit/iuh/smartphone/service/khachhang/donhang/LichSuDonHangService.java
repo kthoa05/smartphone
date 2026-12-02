@@ -39,8 +39,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Lich su don hang cua khach (dac ta 2.3.3): danh sach, chi tiet + lich su trang thai, huy don.
- * Khach chi thay / thao tac don cua chinh minh (khachHangId lay tu JWT).
+ * Lịch sử đơn hàng của khách (đặc tả 2.3.3): danh sách, chi tiết + lịch sử trạng thái, hủy đơn.
+ * Khách chỉ thấy / thao tác đơn của chính mình (khachHangId lấy từ JWT).
  */
 @Service
 @RequiredArgsConstructor
@@ -78,7 +78,7 @@ public class LichSuDonHangService {
                 ? donHangRepository.findByKhachHangTaiKhoanIdOrderByNgayLapDesc(khachHangId, pageable)
                 : donHangRepository.findByKhachHangTaiKhoanIdAndTrangThaiOrderByNgayLapDesc(khachHangId, loc, pageable);
 
-        // Nap chi tiet + danh gia + anh cho CA TRANG (3 query, khong N+1)
+        // Nạp chi tiết + đánh giá + ảnh cho CẢ TRANG (3 query, không N+1)
         var donIds = page.getContent().stream().map(DonHang::getId).toList();
         var ctTheoDon = donIds.isEmpty() ? Map.<Long, List<ChiTietDonHang>>of()
                 : chiTietRepository.findByDonHangIdInOrderByIdAsc(donIds).stream()
@@ -103,7 +103,7 @@ public class LichSuDonHangService {
         });
     }
 
-    /** So don theo tung trang thai (cho tab loc). */
+    /** Số đơn theo từng trạng thái (cho tab lọc). */
     @Transactional(readOnly = true)
     public Map<TrangThaiDonHang, Long> demTheoTrangThai(Long khachHangId) {
         var ketQua = new EnumMap<TrangThaiDonHang, Long>(TrangThaiDonHang.class);
@@ -135,13 +135,13 @@ public class LichSuDonHangService {
     }
 
     /**
-     * Khach huy don (dac ta 2.3.3): chi don cua minh, dang CHO_XAC_NHAN / DA_XAC_NHAN, bat buoc ly do.
-     * Hoan ton, hoan luot ma; da thanh toan -> ghi nhan hoan tien + outbox REFUND_REQUESTED.
+     * Khách hủy đơn (đặc tả 2.3.3): chỉ đơn của mình, đang CHO_XAC_NHAN / DA_XAC_NHAN, bắt buộc lý do.
+     * Hoàn tồn, hoàn lượt mã; đã thanh toán -> ghi nhận hoàn tiền + outbox REFUND_REQUESTED.
      */
     @Transactional
     public DonHang huyDon(String maDonHang, Long khachHangId, String lyDo, String ip) {
         var id = layDon(maDonHang, khachHangId).getId();
-        // Khoa dong don: tranh dung do voi admin doi trang thai cung luc
+        // Khóa dòng đơn: tránh đụng độ với admin đổi trạng thái cùng lúc
         var don = donHangRepository.khoaTheoId(id).orElseThrow();
         if (!choPhepHuy(don)) {
             throw new NghiepVuException(switch (don.getTrangThai()) {
@@ -155,12 +155,12 @@ public class LichSuDonHangService {
         var trangThaiCu = don.getTrangThai();
 
         datHangService.hoanTonVaLuotMa(don);
-        atPayService.hoanTuHuyDon(don, now); // don da tru AT Pay -> tra lai vao vi
+        atPayService.hoanTuHuyDon(don, now); // đơn đã trừ AT Pay -> trả lại vào ví
         for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.DANG_CHO)) {
             tt.setTrangThai(TrangThaiGiaoDich.THAT_BAI);
         }
         if (don.getTrangThaiThanhToan() == TrangThaiThanhToan.DA_THANH_TOAN) {
-            // Don da tra tien: ghi nhan hoan tien; viec hoan that do admin xu ly tu outbox
+            // Đơn đã trả tiền: ghi nhận hoàn tiền; việc hoàn thật do admin xử lý từ outbox
             for (var tt : thanhToanRepository.findByDonHangIdAndTrangThai(don.getId(), TrangThaiGiaoDich.THANH_CONG)) {
                 tt.setTrangThai(TrangThaiGiaoDich.DA_HOAN_TIEN);
                 tt.setSoTienDaHoan(tt.getSoTien());
@@ -194,7 +194,7 @@ public class LichSuDonHangService {
         return don.getTrangThai() == TrangThaiDonHang.CHO_XAC_NHAN || don.getTrangThai() == TrangThaiDonHang.DA_XAC_NHAN;
     }
 
-    /** Anh dai dien (MongoDB) theo dong don: chiTietId -> url. */
+    /** Ảnh đại diện (MongoDB) theo dòng đơn: chiTietId -> url. */
     public Map<Long, String> layAnh(Collection<ChiTietDonHang> cts) {
         if (cts.isEmpty()) {
             return Map.of();

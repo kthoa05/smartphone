@@ -22,8 +22,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.ArrayList;
 
 /**
- * Chi tiet san pham, so sanh (toi da 3) va gui danh gia. GET cong khai (Guest xem duoc);
- * gui danh gia can dang nhap Customer da nhan hang.
+ * Chi tiết sản phẩm, so sánh (tối đa 3) và gửi đánh giá. GET công khai (Guest xem được);
+ * gửi đánh giá cần đăng nhập Customer đã nhận hàng.
  */
 @Controller
 @RequestMapping("/products")
@@ -37,9 +37,9 @@ public class ProductController {
     private final GoiYProperties goiYProps;
     private final ObjectMapper objectMapper;
 
-    /** Chua co trang danh sach rieng: link thuong hieu / tim kiem tren header tam dua ve trang chu. */
+    /** Chưa có trang danh sách riêng: link thương hiệu / tìm kiếm trên header tạm đưa về trang chủ. */
 
-    /** So sanh: /products/compare?ids=1,2,3 (&them=4 de them 1 san pham). */
+    /** So sánh: /products/compare?ids=1,2,3 (&them=4 để thêm 1 sản phẩm). */
     @GetMapping("/compare")
     public String soSanh(@RequestParam(required = false) String ids,
                          @RequestParam(required = false) Long them, Model model) {
@@ -52,7 +52,7 @@ public class ProductController {
                         danhSach.add(id);
                     }
                 } catch (NumberFormatException ignored) {
-                    // bo qua id rac
+                    // bỏ qua id rác
                 }
             }
         }
@@ -70,7 +70,7 @@ public class ProductController {
         var sp = productService.chiTiet(id, sao, user == null ? null : user.getId());
         model.addAttribute("sp", sp);
         model.addAttribute("tuongTu", goiYSanPhamService.tuongTu(id, goiYProps.getSoTuongTu()));
-        // JSON phien ban cho JS chon dung luong/mau (escape '<' de khong thoat khoi the <script>)
+        // JSON phiên bản cho JS chọn dung lượng/màu (escape '<' để không thoát khỏi thẻ <script>)
         model.addAttribute("pbJson", objectMapper.writeValueAsString(sp.phienBans()).replace("<", "\\u003c"));
         return "shop/product-detail";
     }

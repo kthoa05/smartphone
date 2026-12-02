@@ -14,7 +14,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.stream.Collectors;
 
-/** Tao & kiem tra JWT (HS256). Token duoc dat trong cookie HttpOnly ACCESS_TOKEN. */
+/** Tạo & kiểm tra JWT (HS256). Token được đặt trong cookie HttpOnly ACCESS_TOKEN. */
 @Service
 public class JwtService {
 
@@ -43,7 +43,7 @@ public class JwtService {
                 .compact();
     }
 
-    /** Nem JwtException neu token sai chu ky, sai dinh dang hoac het han. */
+    /** Ném JwtException nếu token sai chữ ký, sai định dạng hoặc hết hạn. */
     public String extractUsername(String token) throws JwtException {
         return parseClaims(token).getSubject();
     }

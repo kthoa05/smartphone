@@ -8,17 +8,17 @@ import fit.iuh.smartphone.entity.donhang.DonHang;
 import java.util.List;
 import java.util.Map;
 
-/** 1 the don tren trang lich su don hang. */
+/** 1 thẻ đơn trên trang lịch sử đơn hàng. */
 public record DonHangTomTat(
         DonHang don,
         List<ChiTietDonHang> chiTiets,
-        Map<Long, String> anh,     // chiTietId -> url anh (Mongo)
-        int soChuaDanhGia,         // dong chua danh gia (chi tinh khi don DA_GIAO)
+        Map<Long, String> anh,     // chiTietId -> url ảnh (Mongo)
+        int soChuaDanhGia,         // dòng chưa đánh giá (chỉ tính khi đơn DA_GIAO)
         boolean choPhepHuy,
         DieuKienDoiTra dieuKien,
-        List<YeuCauDoiTra> yeuCaus  // yeu cau doi / tra cua don (moi nhat truoc)
+        List<YeuCauDoiTra> yeuCaus  // yêu cầu đổi / trả của đơn (mới nhất trước)
 ) {
-    /** Con dong chua bi yeu cau het so luong + con han -> hien nut yeu cau doi / tra. */
+    /** Còn dòng chưa bị yêu cầu hết số lượng + còn hạn -> hiện nút yêu cầu đổi / trả. */
     public boolean choPhepDoiTra() {
         if (!dieuKien.conHan()) {
             return false;

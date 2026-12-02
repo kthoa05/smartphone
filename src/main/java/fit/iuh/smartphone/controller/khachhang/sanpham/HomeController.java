@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Trang chu + tim kiem / loc san pham cho Guest + Customer.
- * "/" va "/products" dung chung 1 view (shop/home); "/" khong co dieu kien thi hien hero + thanh hang.
+ * Trang chủ + tìm kiếm / lọc sản phẩm cho Guest + Customer.
+ * "/" và "/products" dùng chung 1 view (shop/home); "/" không có điều kiện thì hiện hero + thanh hãng.
  */
 @Controller
 @RequiredArgsConstructor
@@ -50,7 +50,7 @@ public class HomeController {
         return hienThi(loc, false, model);
     }
 
-    // BindingResult nhan loi bind (vd page=abc) de khong bi 400; field loi giu gia tri mac dinh.
+    // BindingResult nhận lỗi bind (vd page=abc) để không bị 400; field lỗi giữ giá trị mặc định.
     private String hienThi(LocSanPhamForm loc, boolean trangChu, Model model) {
         loc.chuanHoa();
         var kq = catalogService.timKiem(loc, PAGE_SIZE);
@@ -60,9 +60,9 @@ public class HomeController {
         model.addAttribute("trang", trang);
         model.addAttribute("dsTrang", cuaSoTrang(trang.getNumber(), trang.getTotalPages()));
         model.addAttribute("kq", kq);
-        model.addAttribute("keyword", loc.getKeyword());       // giu chu trong o tim tren navbar
+        model.addAttribute("keyword", loc.getKeyword());       // giữ chữ trong ô tìm trên navbar
         var q = loc.queryString(null, null);
-        model.addAttribute("qs", q.isEmpty() ? "" : q + "&"); // query giu bo loc khi chuyen trang (da co & cuoi)
+        model.addAttribute("qs", q.isEmpty() ? "" : q + "&"); // query giữ bộ lọc khi chuyển trang (đã có & cuối)
         model.addAttribute("chips", taoChip(loc, kq.tenDanhMuc()));
         model.addAttribute("hienHero", trangChu && !loc.coLoc() && loc.sortLaMacDinh());
         model.addAttribute("dangLoc", loc.coLoc());
@@ -70,7 +70,7 @@ public class HomeController {
     }
 
     /**
-     * Cac so trang can hien (chi so 0-based); -1 = dau "...". Vd 10 trang, dang o trang 5: 1 ... 4 5 6 ... 10.
+     * Các số trang cần hiện (chỉ số 0-based); -1 = dấu "...". Vd 10 trang, đang ở trang 5: 1 ... 4 5 6 ... 10.
      */
     static List<Integer> cuaSoTrang(int hienTai, int tong) {
         var kq = new ArrayList<Integer>();
@@ -82,7 +82,7 @@ public class HomeController {
         }
         int tu = Math.max(1, hienTai - 1);
         int den = Math.min(tong - 2, hienTai + 1);
-        // O dau / cuoi lay them 1 trang de luon du 7 o, thanh phan trang khong doi do rong
+        // Ở đầu / cuối lấy thêm 1 trang để luôn đủ 7 ô, thanh phân trang không đổi độ rộng
         if (hienTai <= 2) {
             tu = 1;
             den = 4;
@@ -104,7 +104,7 @@ public class HomeController {
         return kq;
     }
 
-    /** Cac the dieu kien dang ap dung; bam X de bo dung dieu kien do. */
+    /** Các thẻ điều kiện đang áp dụng; bấm X để bỏ đúng điều kiện đó. */
     private List<ChipLoc> taoChip(LocSanPhamForm f, String tenDanhMuc) {
         var chips = new ArrayList<ChipLoc>();
         if (!f.getKeyword().isEmpty()) chips.add(chip("Từ khóa: " + f.getKeyword(), f, "keyword", null));
@@ -114,7 +114,7 @@ public class HomeController {
                 chips.add(chip(CatalogService.nhanPhanLoai(
                         PhanLoaiSanPham.valueOf(p.toUpperCase())), f, "phanLoai", p));
             } catch (IllegalArgumentException ignored) {
-                // gia tri la -> bo qua
+                // giá trị lạ -> bỏ qua
             }
         }
         if (!f.getRam().isEmpty()) chips.add(chip("RAM " + f.getRam(), f, "ram", null));

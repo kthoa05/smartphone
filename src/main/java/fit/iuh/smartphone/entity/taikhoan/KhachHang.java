@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Ho so khach hang (bang khach_hang). PK dong thoi la FK tro ve tai_khoan.id (shared PK).
- * Gio hang KHONG luu o day (luu o Redis/Session).
+ * Hồ sơ khách hàng (bảng khach_hang). PK đồng thời là FK trỏ về tai_khoan.id (shared PK).
+ * Giỏ hàng KHÔNG lưu ở đây (lưu ở Redis/Session).
  */
 @Entity
 @Table(name = "khach_hang")

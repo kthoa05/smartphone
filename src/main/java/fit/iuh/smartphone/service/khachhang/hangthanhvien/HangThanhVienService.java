@@ -15,9 +15,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Tinh hang thanh vien (dac ta 2.3.6): tong chi tieu 12 thang = don DA_GIAO da thanh toan, tru tien da hoan.
- * Tinh lai moi ngay (TinhHangThanhVienJob) va ngay khi don giao thanh cong: luong doi trang thai don
- * sang DA_GIAO goi tinhLaiHang() sau khi commit.
+ * Tính hạng thành viên (đặc tả 2.3.6): tổng chi tiêu 12 tháng = đơn DA_GIAO đã thanh toán, trừ tiền đã hoàn.
+ * Tính lại mỗi ngày (TinhHangThanhVienJob) và ngay khi đơn giao thành công: luồng đổi trạng thái đơn
+ * sang DA_GIAO gọi tinhLaiHang() sau khi commit.
  */
 @Service
 @RequiredArgsConstructor
@@ -34,7 +34,7 @@ public class HangThanhVienService {
         return khachHangRepository.layTatCaId();
     }
 
-    /** Hang co the len hoac xuong vi chi tinh 12 thang gan nhat. */
+    /** Hạng có thể lên hoặc xuống vì chỉ tính 12 tháng gần nhất. */
     @Transactional
     public void tinhLaiHang(Long khachHangId) {
         var khach = khachHangRepository.findById(khachHangId)

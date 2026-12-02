@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * User tracking: su kien luu MongoDB user_event, san pham vua xem luu Redis. Chi nhan dung loai su kien cho phep,
- * danh tinh lay tu server. Loi tracking khong bao gio duoc lam hong thao tac cua khach.
+ * User tracking: sự kiện lưu MongoDB user_event, sản phẩm vừa xem lưu Redis. Chỉ nhận đúng loại sự kiện cho phép,
+ * danh tính lấy từ server. Lỗi tracking không bao giờ được làm hỏng thao tác của khách.
  */
 @Service
 @RequiredArgsConstructor
@@ -49,7 +49,7 @@ public class TrackingService {
     private final ObjectMapper objectMapper;
     private final MongoTemplate mongoTemplate;
 
-    /** TTL index de MongoDB tu xoa su kien cu. */
+    /** TTL index để MongoDB tự xóa sự kiện cũ. */
     @EventListener(ApplicationReadyEvent.class)
     public void taoIndexHetHan() {
         try {
@@ -60,7 +60,7 @@ public class TrackingService {
         }
     }
 
-    /** Ghi 1 lo su kien tu trinh duyet. Du lieu sai hoac vuot gioi han thi bo qua. */
+    /** Ghi 1 lô sự kiện từ trình duyệt. Dữ liệu sai hoặc vượt giới hạn thì bỏ qua. */
     public void ghiTuClient(String duLieu, Long khachHangId, String sessionId) {
         try {
             var ds = objectMapper.readTree(duLieu);
@@ -85,7 +85,7 @@ public class TrackingService {
         }
     }
 
-    /** Ghi tu server sau khi dat hang thanh cong. */
+    /** Ghi từ server sau khi đặt hàng thành công. */
     public void ghiMuaHang(Long khachHangId, String sessionId) {
         try {
             var suKien = new SuKienNguoiDung();
@@ -99,7 +99,7 @@ public class TrackingService {
         }
     }
 
-    /** San pham vua xem, moi nhat truoc. Redis loi thi tra rong. */
+    /** Sản phẩm vừa xem, mới nhất trước. Redis lỗi thì trả rỗng. */
     public List<Long> sanPhamVuaXem(Long khachHangId, String sessionId) {
         try {
             var ds = redis.opsForList().range(khoaVuaXem(khachHangId, sessionId), 0, -1);

@@ -3,17 +3,17 @@ package fit.iuh.smartphone.dto.khachhang.giohang;
 import java.math.BigDecimal;
 
 /**
- * 1 dong trong gio hang da gop gia/ton HIEN TAI tu MariaDB + anh tu MongoDB.
- * Gio (Session) chi giu phienBanId -> soLuong; khong bao gio tin gia tu Session.
+ * 1 dòng trong giỏ hàng đã gộp giá/tồn HIỆN TẠI từ MariaDB + ảnh từ MongoDB.
+ * Giỏ (Session) chỉ giữ phienBanId -> soLuong; không bao giờ tin giá từ Session.
  */
 public record DongGioHang(
         Long phienBanId,
         Long sanPhamId,
         String tenSanPham,
-        String nhanPhienBan,    // vd "Den / 8GB / 256GB"
-        String anh,             // co the null
+        String nhanPhienBan,    // vd "Đen / 8GB / 256GB"
+        String anh,             // có thể null
         BigDecimal giaNiemYet,  // phien_ban.gia
-        BigDecimal donGia,      // gia ban thuc te (gia_giam neu co)
+        BigDecimal donGia,      // giá bán thực tế (gia_giam nếu có)
         int soLuong,
         int tonKho,
         boolean dangBan
@@ -26,7 +26,7 @@ public record DongGioHang(
         return donGia.compareTo(giaNiemYet) < 0;
     }
 
-    /** Dong hop le de dat: con ban va du ton. */
+    /** Dòng hợp lệ để đặt: còn bán và đủ tồn. */
     public boolean datDuoc() {
         return dangBan && soLuong <= tonKho;
     }

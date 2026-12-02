@@ -22,9 +22,9 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Luu / xoa anh-video upload (danh gia, doi tra): len Cloudinary khi co bien CLOUDINARY_URL, khong co thi ghi dia.
- * Tep cu da nam tren dia van xem duoc qua /uploads/**. Loai file xac dinh bang MAGIC BYTES (khong tin duoi file
- * hay Content-Type trinh duyet gui). Ten file luu = UUID ngau nhien, khong dung ten nguoi dung lam duong dan.
+ * Lưu / xóa ảnh-video upload (đánh giá, đổi trả): lên Cloudinary khi có biến CLOUDINARY_URL, không có thì ghi đĩa.
+ * Tệp cũ đã nằm trên đĩa vẫn xem được qua /uploads/**. Loại file xác định bằng MAGIC BYTES (không tin đuôi file
+ * hay Content-Type trình duyệt gửi). Tên file lưu = UUID ngẫu nhiên, không dùng tên người dùng làm đường dẫn.
  */
 @Service
 public class LuuTepService {
@@ -33,12 +33,12 @@ public class LuuTepService {
 
     public enum LoaiTep { ANH_JPG, ANH_PNG, VIDEO_MP4 }
 
-    /** Tach resource_type + public_id tu URL Cloudinary de xoa tep. */
+    /** Tách resource_type + public_id từ URL Cloudinary để xóa tệp. */
     private static final Pattern URL_CLOUDINARY = Pattern.compile("/(image|video)/upload/(?:v\\d+/)?(.+)\\.\\w+$");
     private static final String THU_MUC_CLOUDINARY = "smartphone";
 
     private final Path thuMucGoc;
-    /** null = chua cau hinh key -> ghi dia. */
+    /** null = chưa cấu hình key -> ghi đĩa. */
     private final Cloudinary cloudinary;
 
     public LuuTepService(@Qualifier("thuMucUpload") Path thuMucGoc, @Value("${CLOUDINARY_URL:}") String cloudinaryUrl) {
@@ -49,7 +49,7 @@ public class LuuTepService {
         }
     }
 
-    /** Nhan dien loai tep theo noi dung. null = khong phai JPG / PNG / MP4. */
+    /** Nhận diện loại tệp theo nội dung. null = không phải JPG / PNG / MP4. */
     public LoaiTep nhanDien(MultipartFile tep) {
         var dau = new byte[12];
         try (var in = tep.getInputStream()) {
@@ -72,8 +72,8 @@ public class LuuTepService {
     }
 
     /**
-     * Kiem tra 1 tep: dung loai + dung dung luong (gioi han do noi goi truyen vao, lay tu config).
-     * Tra ve thong bao loi (hien cho khach) hoac null neu hop le.
+     * Kiểm tra 1 tệp: đúng loại + đúng dung lượng (giới hạn do nơi gọi truyền vào, lấy từ config).
+     * Trả về thông báo lỗi (hiện cho khách) hoặc null nếu hợp lệ.
      */
     public String kiemTra(MultipartFile tep, DataSize anhToiDa, DataSize videoToiDa) {
         var loai = nhanDien(tep);
@@ -90,13 +90,13 @@ public class LuuTepService {
         return null;
     }
 
-    /** Ghi tep danh gia vao danh-gia/yyyy/MM/ (da kiem tra truoc). */
+    /** Ghi tệp đánh giá vào danh-gia/yyyy/MM/ (đã kiểm tra trước). */
     public TepDinhKem luu(MultipartFile tep) {
         var homNay = LocalDate.now();
         return luu(tep, Path.of("danh-gia", String.valueOf(homNay.getYear()), String.format("%02d", homNay.getMonthValue())));
     }
 
-    /** Ghi tep vao thu muc con (tuong doi trong thu muc upload), ten = UUID ngau nhien. */
+    /** Ghi tệp vào thư mục con (tương đối trong thư mục upload), tên = UUID ngẫu nhiên. */
     public TepDinhKem luu(MultipartFile tep, Path thuMucCon) {
         var loai = nhanDien(tep);
         if (loai == null) {
@@ -151,7 +151,7 @@ public class LuuTepService {
         }
     }
 
-    /** Xoa tep theo url Cloudinary hoac /uploads/... (dung khi transaction rollback). Chi xoa ben trong thu muc upload. */
+    /** Xóa tệp theo url Cloudinary hoặc /uploads/... (dùng khi transaction rollback). Chỉ xóa bên trong thư mục upload. */
     public void xoa(String url) {
         if (url == null) {
             return;
@@ -171,7 +171,7 @@ public class LuuTepService {
         }
     }
 
-    /** Ten goc chi de HIEN THI (cat ngan, bo duong dan). */
+    /** Tên gốc chỉ để HIỂN THỊ (cắt ngắn, bỏ đường dẫn). */
     public static String tenHienThi(MultipartFile tep) {
         var ten = tep.getOriginalFilename() == null ? "tep" : tep.getOriginalFilename();
         ten = ten.substring(Math.max(ten.lastIndexOf('/'), ten.lastIndexOf('\\')) + 1);

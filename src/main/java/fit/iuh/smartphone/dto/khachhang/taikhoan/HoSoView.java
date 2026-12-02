@@ -5,13 +5,13 @@ import fit.iuh.smartphone.entity.taikhoan.HangThanhVien;
 import fit.iuh.smartphone.entity.taikhoan.KhachHang;
 import java.math.BigDecimal;
 
-/** Du lieu trang ho so: khach + dia chi mac dinh + tien do len hang (tinh tu tong chi tieu 12 thang). */
+/** Dữ liệu trang hồ sơ: khách + địa chỉ mặc định + tiến độ lên hạng (tính từ tổng chi tiêu 12 tháng). */
 public record HoSoView(
         KhachHang khach,
-        DiaChiGiaoHang diaChiMacDinh,  // co the null
-        HangThanhVien hangTiepTheo,    // null = da o hang cao nhat
+        DiaChiGiaoHang diaChiMacDinh,  // có thể null
+        HangThanhVien hangTiepTheo,    // null = đã ở hạng cao nhất
         int phanTramLenHang,
-        BigDecimal conThieu,           // so tien con thieu de len hang tiep theo
+        BigDecimal conThieu,           // số tiền còn thiếu để lên hạng tiếp theo
         long soDonHang
 ) {
 }

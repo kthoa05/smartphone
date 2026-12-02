@@ -27,9 +27,9 @@ import java.util.HexFormat;
 import java.util.Map;
 
 /**
- * Kich hoat tai khoan qua email (dac ta 2.2).
- * Token ngau nhien gui trong link; Redis chi luu bam SHA-256: activate:{bam} -> taiKhoanId, co TTL, dung 1 lan.
- * Goi SAU khi transaction dang ky da commit (MariaDB truoc, Redis/email sau).
+ * Kích hoạt tài khoản qua email (đặc tả 2.2).
+ * Token ngẫu nhiên gửi trong link; Redis chỉ lưu băm SHA-256: activate:{bam} -> taiKhoanId, có TTL, dùng 1 lần.
+ * Gọi SAU khi transaction đăng ký đã commit (MariaDB trước, Redis/email sau).
  */
 @Service
 public class KichHoatTaiKhoanService {
@@ -63,9 +63,9 @@ public class KichHoatTaiKhoanService {
     }
 
     /**
-     * Tao token + gui email kich hoat. Loi gui mail KHONG lam hong dang ky (tai khoan da luu),
-     * khach dung "Gui lai email kich hoat" o trang dang nhap.
-     * Chua cau hinh MAIL_USERNAME -> in link ra console de chay thu tren may dev.
+     * Tạo token + gửi email kích hoạt. Lỗi gửi mail KHÔNG làm hỏng đăng ký (tài khoản đã lưu),
+     * khách dùng "Gửi lại email kích hoạt" ở trang đăng nhập.
+     * Chưa cấu hình MAIL_USERNAME -> in link ra console để chạy thử trên máy dev.
      */
     public void guiEmailKichHoat(TaiKhoan taiKhoan) {
         var token = taoToken();
@@ -84,7 +84,7 @@ public class KichHoatTaiKhoanService {
         }
     }
 
-    /** Bam link trong email -> bat da_kich_hoat. Token dung 1 lan (getAndDelete). */
+    /** Bấm link trong email -> bật da_kich_hoat. Token dùng 1 lần (getAndDelete). */
     @Transactional
     public void kichHoat(String token) {
         if (token == null || !token.matches("[A-Za-z0-9_-]{40,60}")) {
@@ -100,8 +100,8 @@ public class KichHoatTaiKhoanService {
     }
 
     /**
-     * Gui lai email kich hoat. Khong bao email co ton tai hay khong (tranh do tim tai khoan);
-     * moi tai khoan toi da 1 lan / 60 giay.
+     * Gửi lại email kích hoạt. Không báo email có tồn tại hay không (tránh dò tìm tài khoản);
+     * mỗi tài khoản tối đa 1 lần / 60 giây.
      */
     public void guiLai(String email) {
         if (email == null || email.isBlank() || email.length() > 150) {
@@ -119,7 +119,7 @@ public class KichHoatTaiKhoanService {
         guiEmailKichHoat(taiKhoan.get());
     }
 
-    /** Dung o trang dang nhap: tach "chua kich hoat" khoi "bi khoa" de hien form gui lai. */
+    /** Dùng ở trang đăng nhập: tách "chưa kích hoạt" khỏi "bị khóa" để hiện form gửi lại. */
     @Transactional(readOnly = true)
     public boolean chuaKichHoat(String email) {
         if (email == null || email.isBlank()) {

@@ -22,7 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
-/** Unit test xuat bao cao CSV (dac ta 2.4.7). */
+/** Unit test xuất báo cáo CSV (đặc tả 2.4.7). */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class XuatBaoCaoServiceTest {

@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * IPN: VNPay goi server-server de bao ket qua (khong co cookie dang nhap -> permitAll, xac thuc bang chu ky).
- * Khai bao URL nay trong trang quan tri merchant VNPay. Tra JSON {RspCode, Message} theo dac ta VNPay.
+ * IPN: VNPay gọi server-server để báo kết quả (không có cookie đăng nhập -> permitAll, xác thực bằng chữ ký).
+ * Khai báo URL này trong trang quản trị merchant VNPay. Trả JSON {RspCode, Message} theo đặc tả VNPay.
  */
 @RestController
 @RequiredArgsConstructor

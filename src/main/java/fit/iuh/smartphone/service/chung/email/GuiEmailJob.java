@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Moi phut gui email cho cac su kien outbox. Chua dat MAIL_USERNAME thi khong lam gi. */
+/** Mỗi phút gửi email cho các sự kiện outbox. Chưa đặt MAIL_USERNAME thì không làm gì. */
 @Component
 @RequiredArgsConstructor
 public class GuiEmailJob {
@@ -22,7 +22,7 @@ public class GuiEmailJob {
         }
         for (var suKienId : guiEmailService.timSuKienCanGui()) {
             try {
-                guiEmailService.guiSuKien(suKienId); // moi su kien 1 transaction rieng
+                guiEmailService.guiSuKien(suKienId); // mỗi sự kiện 1 transaction riêng
             } catch (RuntimeException e) {
                 log.error("Khong gui duoc email cho su kien {}", suKienId, e);
                 guiEmailService.ghiThatBai(suKienId);

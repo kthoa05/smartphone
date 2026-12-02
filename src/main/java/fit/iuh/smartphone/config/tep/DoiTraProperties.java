@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.unit.DataSize;
 
 /**
- * Quy dinh doi / tra hang (app.doi-tra.* trong application.properties).
- * Gia tri mac dinh o day = gia tri trong application.properties, de app chay dung ca khi file do chua co cau hinh.
+ * Quy định đổi / trả hàng (app.doi-tra.* trong application.properties).
+ * Giá trị mặc định ở đây = giá trị trong application.properties, để app chạy đúng cả khi file đó chưa có cấu hình.
  */
 @Component
 @ConfigurationProperties(prefix = "app.doi-tra")
@@ -17,16 +17,16 @@ import org.springframework.util.unit.DataSize;
 @Setter
 public class DoiTraProperties {
 
-    /** Cot yeu_cau_doi_tra.mo_ta_tinh_trang la varchar(1000). */
+    /** Cột yeu_cau_doi_tra.mo_ta_tinh_trang là varchar(1000). */
     private static final int COT_MO_TA = 1000;
 
-    /** Dac ta 2.3.5: trong vong 7 ngay ke tu ngay nhan hang. */
+    /** Đặc tả 2.3.5: trong vòng 7 ngày kể từ ngày nhận hàng. */
     private int soNgayDoiTra = 7;
     private int moTaToiThieu = 20;
     private int moTaToiDa = 1000;
     private int soAnhToiThieu = 1;
     private int soAnhToiDa = 5;
-    /** Video mo hop bat buoc (theo quy trinh tren man hinh). */
+    /** Video mở hộp bắt buộc (theo quy trình trên màn hình). */
     private boolean batBuocVideo = true;
     private DataSize anhToiDa = DataSize.ofMegabytes(10);
     private DataSize videoToiDa = DataSize.ofMegabytes(20);

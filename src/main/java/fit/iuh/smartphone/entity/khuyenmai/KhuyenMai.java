@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Ma giam gia / voucher (bang khuyen_mai). Toi da 1 ma / don. */
+/** Mã giảm giá / voucher (bảng khuyen_mai). Tối đa 1 mã / đơn. */
 @Entity
 @Table(name = "khuyen_mai")
 @Getter
@@ -36,7 +36,7 @@ public class KhuyenMai {
     @Column(name = "loai_giam", nullable = false, length = 10)
     private LoaiGiam loaiGiam;
 
-    /** % (PHAN_TRAM) hoac so tien (SO_TIEN). */
+    /** % (PHAN_TRAM) hoặc số tiền (SO_TIEN). */
     @Column(name = "gia_tri_giam", nullable = false, precision = 15, scale = 2)
     private BigDecimal giaTriGiam;
 
@@ -55,7 +55,7 @@ public class KhuyenMai {
     @Column(name = "so_luot_da_dung", nullable = false)
     private int soLuotDaDung = 0;
 
-    /** NULL = moi hang deu dung duoc. */
+    /** NULL = mọi hạng đều dùng được. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "hang_toi_thieu_id")
     private HangThanhVien hangToiThieu;
@@ -76,7 +76,7 @@ public class KhuyenMai {
     @Column(name = "ngay_ket_thuc", nullable = false)
     private LocalDateTime ngayKetThuc;
 
-    /** khuyen_mai_san_pham. Rong = ap dung toan bo san pham. */
+    /** khuyen_mai_san_pham. Rỗng = áp dụng toàn bộ sản phẩm. */
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "khuyen_mai_san_pham", joinColumns = @JoinColumn(name = "khuyen_mai_id"))
     @Column(name = "san_pham_id")

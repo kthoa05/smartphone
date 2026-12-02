@@ -12,10 +12,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.nio.file.Path;
 
 /**
- * Upload anh/video (danh gia, doi tra): luu o dia (app.upload.dir, mac dinh ./uploads), phuc vu tai /uploads/**
- * (kem anh seed trong classpath:/static/uploads, vd /uploads/doi-tra/YC.../1.jpg cua du lieu mau).
- * Gioi han multipart lay theo app.danh-gia.* va app.doi-tra.*: 1 file <= tep lon nhat duoc phep;
- * ca request du cho form lon nhat (danh gia 4 san pham x (anh + video)).
+ * Upload ảnh/video (đánh giá, đổi trả): lưu ở đĩa (app.upload.dir, mặc định ./uploads), phục vụ tại /uploads/**
+ * (kèm ảnh seed trong classpath:/static/uploads, vd /uploads/doi-tra/YC.../1.jpg của dữ liệu mẫu).
+ * Giới hạn multipart lấy theo app.danh-gia.* và app.doi-tra.*: 1 file <= tệp lớn nhất được phép;
+ * cả request đủ cho form lớn nhất (đánh giá 4 sản phẩm x (ảnh + video)).
  */
 @Configuration
 public class UploadConfig implements WebMvcConfigurer {
@@ -51,7 +51,7 @@ public class UploadConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Tim tep tren dia (file khach upload) truoc, roi den anh seed dong goi san trong static/uploads
+        // Tìm tệp trên đĩa (file khách upload) trước, rồi đến ảnh seed đóng gói sẵn trong static/uploads
         registry.addResourceHandler(URL_PREFIX + "**")
                 .addResourceLocations(thuMucGoc.toUri().toString(), "classpath:/static/uploads/");
     }

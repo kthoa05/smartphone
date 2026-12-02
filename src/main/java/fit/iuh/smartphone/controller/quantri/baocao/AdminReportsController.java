@@ -62,7 +62,7 @@ public class AdminReportsController {
         m.addAttribute("activePeriods",active.size());
         return "admin/report-revenue";
     }
-    /** Khach hang moi, khach theo hang, yeu cau doi/tra (dac ta 2.4.7). */
+    /** Khách hàng mới, khách theo hạng, yêu cầu đổi/trả (đặc tả 2.4.7). */
     @GetMapping("/thong-ke/khach-hang")
     public String customers(@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,
        @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate den,
@@ -73,7 +73,7 @@ public class AdminReportsController {
         return "admin/report-customers";
     }
 
-    /** Xuat bao cao CSV (dac ta 2.4.7): loai = don-hang | doanh-thu | ban-chay | khach-hang | tong-hop. */
+    /** Xuất báo cáo CSV (đặc tả 2.4.7): loai = don-hang | doanh-thu | ban-chay | khach-hang | tong-hop. */
     @GetMapping("/thong-ke/xuat")
     public ResponseEntity<byte[]> export(@RequestParam(defaultValue="tong-hop")String loai,
        @RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate tu,

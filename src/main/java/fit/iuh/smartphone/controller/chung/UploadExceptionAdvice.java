@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.support.RequestContextUtils;
 
-/** Request upload vuot gioi han multipart bi chan TRUOC khi vao controller -> quay lai trang cu kem thong bao. */
+/** Request upload vượt giới hạn multipart bị chặn TRƯỚC khi vào controller -> quay lại trang cũ kèm thông báo. */
 @ControllerAdvice
 public class UploadExceptionAdvice {
 

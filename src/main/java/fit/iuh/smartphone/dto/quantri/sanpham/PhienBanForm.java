@@ -12,7 +12,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Form them / sua phien ban san pham (dac ta 2.4.1). Phu kien duoc bo trong RAM, dung luong. SKU trung kiem o service. */
+/** Form thêm / sửa phiên bản sản phẩm (đặc tả 2.4.1). Phụ kiện được bỏ trống RAM, dung lượng. SKU trùng kiểm ở service. */
 @Getter
 @Setter
 public class PhienBanForm {
@@ -47,7 +47,7 @@ public class PhienBanForm {
 
     private boolean dangBan;
 
-    /** Kiem tra cheo 2 truong: gia khuyen mai phai thap hon gia goc. */
+    /** Kiểm tra chéo 2 trường: giá khuyến mãi phải thấp hơn giá gốc. */
     @AssertTrue(message = "Giá khuyến mãi phải thấp hơn giá gốc")
     public boolean isGiaGiamHopLe() {
         return giaGiam == null || gia == null || giaGiam.compareTo(gia) < 0;

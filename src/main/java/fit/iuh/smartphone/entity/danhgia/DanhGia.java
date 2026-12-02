@@ -9,9 +9,9 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Danh gia san pham (bang danh_gia). Moi dong don (chi_tiet_don_hang) chi danh gia 1 lan (UNIQUE).
- * Hien ngay sau khi gui; Admin co the an (hien_thi=false + ly_do_an). Tag / an danh / anh-video nam o
- * MongoDB danh_gia_mo_rong (lien ket qua danhGiaId = id).
+ * Đánh giá sản phẩm (bảng danh_gia). Mỗi dòng đơn (chi_tiet_don_hang) chỉ đánh giá 1 lần (UNIQUE).
+ * Hiện ngay sau khi gửi; Admin có thể ẩn (hien_thi=false + ly_do_an). Tag / ẩn danh / ảnh-video nằm ở
+ * MongoDB danh_gia_mo_rong (liên kết qua danhGiaId = id).
  */
 @Entity
 @Table(name = "danh_gia")
@@ -33,7 +33,7 @@ public class DanhGia {
     @JoinColumn(name = "khach_hang_id", insertable = false, updatable = false)
     private KhachHang khachHang;
 
-    /** Denormalize de truy van nhanh theo san pham. */
+    /** Phi chuẩn hóa để truy vấn nhanh theo sản phẩm. */
     @Column(name = "san_pham_id", nullable = false)
     private Long sanPhamId;
 

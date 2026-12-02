@@ -10,9 +10,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Principal cho Spring Security, boc TaiKhoan.
+ * Principal cho Spring Security, bọc TaiKhoan.
  * username = email. Authority = ROLE_ADMIN / ROLE_CUSTOMER.
- * Khong giu mat khau hash sau khi xac thuc xong (chi dung luc login).
+ * Không giữ mật khẩu hash sau khi xác thực xong (chỉ dùng lúc login).
  */
 @Getter
 public class TaiKhoanPrincipal implements UserDetails {
@@ -43,7 +43,7 @@ public class TaiKhoanPrincipal implements UserDetails {
         return email;
     }
 
-    /** enabled = da kich hoat && chua bi Admin khoa (BI_KHOA). */
+    /** enabled = đã kích hoạt && chưa bị Admin khóa (BI_KHOA). */
     @Override
     public boolean isEnabled() {
         return dangNhapDuoc;

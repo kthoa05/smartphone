@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
 
-    /** San pham theo trang thai, nap san thuong_hieu + danh_muc de hien thi (tranh N+1). */
+    /** Sản phẩm theo trạng thái, nạp sẵn thuong_hieu + danh_muc để hiển thị (tránh N+1). */
     @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
     Page<SanPham> findByTrangThai(TrangThaiSanPham trangThai, Pageable pageable);
 
@@ -29,7 +29,7 @@ public interface SanPhamRepository extends JpaRepository<SanPham, Long> {
 
     @EntityGraph(attributePaths = {"thuongHieu", "danhMuc"})
     List<SanPham> findByTrangThaiAndDanhMucIdAndIdNot(TrangThaiSanPham trangThai, Integer danhMucId, Long id);
-    /** Tinh lai diem TB + so danh gia (chi tinh danh gia dang hien thi) sau khi co danh gia moi / bi an. */
+    /** Tính lại điểm TB + số đánh giá (chỉ tính đánh giá đang hiển thị) sau khi có đánh giá mới / bị ẩn. */
     @Modifying(flushAutomatically = true)
     @Query(value = """
             UPDATE san_pham sp SET

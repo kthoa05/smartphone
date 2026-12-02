@@ -27,8 +27,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Gio hang luu o Redis (CSDL 2.2): key cart:{sessionId}, kieu hash, field = phienBanId,
- * value = soLuong. Chi giu id + so luong; gia & ton luon doc lai tu MariaDB khi hien thi / dat hang.
+ * Giỏ hàng lưu ở Redis (CSDL 2.2): key cart:{sessionId}, kiểu hash, field = phienBanId,
+ * value = soLuong. Chỉ giữ id + số lượng; giá & tồn luôn đọc lại từ MariaDB khi hiển thị / đặt hàng.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,11 +36,11 @@ public class GioHangService {
 
     static final String KEY_PREFIX = "cart:";
     static final Duration TTL = Duration.ofDays(1);
-    /** Ma giam gia khach dang chon o trang gio (de trong Session). */
+    /** Mã giảm giá khách đang chọn ở trang giỏ (để trong Session). */
     static final String SESSION_KEY_MA = "GIO_HANG_MA";
-    /** San pham khach dang "Mua ngay" (de trong Session, tach khoi gio hang). */
+    /** Sản phẩm khách đang "Mua ngay" (để trong Session, tách khỏi giỏ hàng). */
     static final String SESSION_KEY_MUA_NGAY = "MUA_NGAY";
-    /** Cac dong KHONG tich chon o trang gio (de trong Session). Mac dinh moi dong deu duoc chon. */
+    /** Các dòng KHÔNG tích chọn ở trang giỏ (để trong Session). Mặc định mọi dòng đều được chọn. */
     static final String SESSION_KEY_BO_CHON = "GIO_HANG_BO_CHON";
 
     private final PhienBanSanPhamRepository phienBanRepository;
@@ -71,7 +71,7 @@ public class GioHangService {
         return n == null || n == 0;
     }
 
-    /** So MAT HANG (dong khac nhau) trong gio, dung cho so do tren icon gio o header. */
+    /** Số MẶT HÀNG (dòng khác nhau) trong giỏ, dùng cho số đỏ trên icon giỏ ở header. */
     public int demMatHang(HttpSession session) {
         if (session == null) {
             return 0;
@@ -84,7 +84,7 @@ public class GioHangService {
         }
     }
 
-    /** Xoa gio theo id session (listener goi khi session bi huy). */
+    /** Xóa giỏ theo id session (listener gọi khi session bị hủy). */
     public void xoaTheoSessionId(String sessionId) {
         try {
             redis.delete(KEY_PREFIX + sessionId);
@@ -108,7 +108,7 @@ public class GioHangService {
         session.removeAttribute(SESSION_KEY_MA);
     }
 
-    /** Them phien ban vao gio (cong don so luong). So luong khong vuot ton kho. */
+    /** Thêm phiên bản vào giỏ (cộng dồn số lượng). Số lượng không vượt tồn kho. */
     public void them(HttpSession session, Long phienBanId, int soLuong) {
         if (soLuong < 1) {
             throw new NghiepVuException("Số lượng phải lớn hơn 0");
@@ -124,10 +124,10 @@ public class GioHangService {
         }
         hash().put(k, String.valueOf(phienBanId), String.valueOf(moi));
         redis.expire(k, TTL);
-        boKhoiBoChon(session, phienBanId); // vua them thi chon san de mua
+        boKhoiBoChon(session, phienBanId); // vừa thêm thì chọn sẵn để mua
     }
 
-    /** "Them vao gio" tu the san pham: them 1 cai cua phien ban con hang re nhat. */
+    /** "Thêm vào giỏ" từ thẻ sản phẩm: thêm 1 cái của phiên bản còn hàng rẻ nhất. */
     public void themNhanh(HttpSession session, Long sanPhamId) {
         var pb = chonPhienBanMacDinh(sanPhamId);
         them(session, pb.getId(), 1);
@@ -140,20 +140,20 @@ public class GioHangService {
                 .orElseThrow(() -> new NghiepVuException("Sản phẩm đã hết hàng"));
     }
 
-    /** "Mua ngay": dat 1 cai phien ban re nhat rieng trong Session, KHONG dung toi gio hang. */
+    /** "Mua ngay": đặt 1 cái phiên bản rẻ nhất riêng trong Session, KHÔNG đụng tới giỏ hàng. */
     public void muaNgay(HttpSession session, Long sanPhamId) {
         var pb = chonPhienBanMacDinh(sanPhamId);
         session.setAttribute(SESSION_KEY_MUA_NGAY, new TreeMap<>(Map.of(pb.getId(), 1)));
     }
 
-    /** San pham dang "Mua ngay" (phienBanId -> soLuong), cung dang voi layGio(). Rong = khong co. */
+    /** Sản phẩm đang "Mua ngay" (phienBanId -> soLuong), cùng dạng với layGio(). Rỗng = không có. */
     @SuppressWarnings("unchecked")
     public Map<Long, Integer> layMuaNgay(HttpSession session) {
         var muaNgay = (Map<Long, Integer>) session.getAttribute(SESSION_KEY_MUA_NGAY);
         return muaNgay == null ? Map.of() : muaNgay;
     }
 
-    /** Dat so luong moi cho san pham "Mua ngay". Toi thieu 1, khong vuot ton. */
+    /** Đặt số lượng mới cho sản phẩm "Mua ngay". Tối thiểu 1, không vượt tồn. */
     public void capNhatMuaNgay(HttpSession session, Long phienBanId, int soLuong) {
         if (!layMuaNgay(session).containsKey(phienBanId) || soLuong < 1) {
             return;
@@ -169,7 +169,7 @@ public class GioHangService {
         session.removeAttribute(SESSION_KEY_MUA_NGAY);
     }
 
-    /** Dat so luong moi cho 1 dong; <= 0 thi xoa dong. Khong vuot ton. */
+    /** Đặt số lượng mới cho 1 dòng; <= 0 thì xóa dòng. Không vượt tồn. */
     public void capNhat(HttpSession session, Long phienBanId, int soLuong) {
         var k = khoa(session);
         var field = String.valueOf(phienBanId);
@@ -194,7 +194,7 @@ public class GioHangService {
         boKhoiBoChon(session, phienBanId);
     }
 
-    /** Dat hang xong / xoa tat ca: xoa key Redis cua gio va ma giam gia dang chon. */
+    /** Đặt hàng xong / xóa tất cả: xóa key Redis của giỏ và mã giảm giá đang chọn. */
     public void lamTrong(HttpSession session) {
         redis.delete(khoa(session));
         session.removeAttribute(SESSION_KEY_MA);
@@ -202,8 +202,8 @@ public class GioHangService {
     }
 
     // =====================================================================
-    //  TICH CHON SAN PHAM (kieu Shopee): chi cac dong da chon moi duoc tinh tien / dat hang.
-    //  Luu "danh sach KHONG chon" nen san pham moi them vao gio mac dinh la dang duoc chon.
+    //  TÍCH CHỌN SẢN PHẨM (kiểu Shopee): chỉ các dòng đã chọn mới được tính tiền / đặt hàng.
+    //  Lưu "danh sách KHÔNG chọn" nên sản phẩm mới thêm vào giỏ mặc định là đang được chọn.
     // =====================================================================
 
     @SuppressWarnings("unchecked")
@@ -227,21 +227,21 @@ public class GioHangService {
         }
     }
 
-    /** Id cac dong dang duoc tich chon. */
+    /** Id các dòng đang được tích chọn. */
     public Set<Long> layIdDaChon(HttpSession session) {
         var ids = new HashSet<>(layGio(session).keySet());
         ids.removeAll(layBoChon(session));
         return ids;
     }
 
-    /** Gio hang chi gom cac dong da tich chon (phienBanId -> soLuong): dung de tinh tien va dat hang. */
+    /** Giỏ hàng chỉ gồm các dòng đã tích chọn (phienBanId -> soLuong): dùng để tính tiền và đặt hàng. */
     public Map<Long, Integer> layGioDaChon(HttpSession session) {
         var gio = layGio(session);
         gio.keySet().removeAll(layBoChon(session));
         return gio;
     }
 
-    /** Tich / bo tich 1 dong. */
+    /** Tích / bỏ tích 1 dòng. */
     public void datChon(HttpSession session, Long phienBanId, boolean chon) {
         var boChon = layBoChon(session);
         if (chon) {
@@ -252,14 +252,14 @@ public class GioHangService {
         luuBoChon(session, boChon);
     }
 
-    /** "Chon tat ca" / bo chon tat ca. */
+    /** "Chọn tất cả" / bỏ chọn tất cả. */
     public void chonTatCa(HttpSession session, boolean chon) {
         luuBoChon(session, chon ? new HashSet<>() : new HashSet<>(layGio(session).keySet()));
     }
 
     /**
-     * Xoa cac dong DA CHON khoi gio (sau khi dat hang xong, hoac nut "Xoa muc da chon").
-     * Cac dong khong chon van nam trong gio. Ma giam gia bi bo vi gio da doi.
+     * Xóa các dòng ĐÃ CHỌN khỏi giỏ (sau khi đặt hàng xong, hoặc nút "Xóa mục đã chọn").
+     * Các dòng không chọn vẫn nằm trong giỏ. Mã giảm giá bị bỏ vì giỏ đã đổi.
      */
     public void xoaDaChon(HttpSession session) {
         var daChon = layGioDaChon(session).keySet();
@@ -303,7 +303,7 @@ public class GioHangService {
         return dongs;
     }
 
-    /** Nhan phien ban theo dinh dang seed: "Mau / RAM / Dung luong" (phu kien chi co mau). */
+    /** Nhãn phiên bản theo định dạng seed: "Màu / RAM / Dung lượng" (phụ kiện chỉ có màu). */
     public static String nhanPhienBan(PhienBanSanPham pb) {
         return Stream.of(pb.getMauSac(), pb.getRam(), pb.getDungLuong())
                 .filter(Objects::nonNull)

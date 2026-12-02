@@ -2,7 +2,7 @@ package fit.iuh.smartphone.dto.khachhang.troly;
 
 import java.math.BigDecimal;
 
-/** The xac nhan don nhap trong khung chat. Gia tinh lai tu MariaDB moi lan hien. */
+/** Thẻ xác nhận đơn nháp trong khung chat. Giá tính lại từ MariaDB mỗi lần hiện. */
 public record DonNhapView(
         String tenSanPham,
         String phienBan,

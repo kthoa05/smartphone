@@ -14,7 +14,7 @@ import java.util.Collection;
 
 public interface GiaoDichAtPayRepository extends JpaRepository<GiaoDichAtPay, Long> {
 
-    /** Lich su AT Pay cua khach, loc theo loai + khoang thoi gian [tu, den), moi nhat truoc. */
+    /** Lịch sử AT Pay của khách, lọc theo loại + khoảng thời gian [tu, den), mới nhất trước. */
     @Query(value = "SELECT g FROM GiaoDichAtPay g "
             + "LEFT JOIN FETCH g.yeuCauDoiTra y LEFT JOIN FETCH y.chiTietDonHang yct LEFT JOIN FETCH yct.donHang "
             + "LEFT JOIN FETCH g.donHang "

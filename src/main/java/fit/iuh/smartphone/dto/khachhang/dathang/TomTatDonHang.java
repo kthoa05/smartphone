@@ -7,16 +7,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ket qua tinh tien don (dung chung cho xem truoc tren trang dat hang va luc tao don that).
+ * Kết quả tính tiền đơn (dùng chung cho xem trước trên trang đặt hàng và lúc tạo đơn thật).
  * tongThanhToan = tamTinh - tienGiam + phiVanChuyen.
  */
 public record TomTatDonHang(
         List<DongGioHang> dongs,
         BigDecimal tamTinh,
-        KhuyenMai khuyenMai,              // null neu khong ap ma / ma loi
-        String loiKhuyenMai,              // ly do ma khong ap duoc (hien cho khach), null neu OK
+        KhuyenMai khuyenMai,              // null nếu không áp mã / mã lỗi
+        String loiKhuyenMai,              // lý do mã không áp được (hiện cho khách), null nếu OK
         BigDecimal tienGiam,
-        Map<Long, BigDecimal> phanBoGiam, // phienBanId -> phan voucher cua dong do
+        Map<Long, BigDecimal> phanBoGiam, // phienBanId -> phần voucher của dòng đó
         BigDecimal phiVanChuyen,
         BigDecimal tongThanhToan
 ) {
@@ -24,7 +24,7 @@ public record TomTatDonHang(
         return dongs.stream().mapToInt(DongGioHang::soLuong).sum();
     }
 
-    /** Tiet kiem = giam gia phien ban + voucher. */
+    /** Tiết kiệm = giảm giá phiên bản + voucher. */
     public BigDecimal tietKiem() {
         var giamPhienBan = dongs.stream()
                 .map(d -> d.giaNiemYet().subtract(d.donGia()).multiply(BigDecimal.valueOf(d.soLuong())))

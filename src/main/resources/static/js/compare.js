@@ -1,4 +1,4 @@
-/* Chon san pham de so sanh tren trang danh sach (toi da 3). Luu localStorage, hien thanh noi phia duoi. */
+/* Chọn sản phẩm để so sánh trên trang danh sách (tối đa 3). Lưu localStorage, hiện thanh nổi phía dưới. */
 (function () {
     var KEY = 'at_compare_ids';
     var MAX = 3;
@@ -11,7 +11,7 @@
             return Array.isArray(a) ? a.map(String).slice(0, MAX) : [];
         } catch (e) { return []; }
     }
-    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* bo qua */ } }
+    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* bỏ qua */ } }
 
     var ids = load();
     var bar = document.createElement('div');

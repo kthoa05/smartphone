@@ -8,7 +8,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Tinh lai hang moi ngay luc 00:05 (dac ta 2.3.6); chay them khi khoi dong de bu ngay app tat luc 00:05. */
+/** Tính lại hạng mỗi ngày lúc 00:05 (đặc tả 2.3.6); chạy thêm khi khởi động để bù ngày app tắt lúc 00:05. */
 @Component
 @RequiredArgsConstructor
 public class TinhHangThanhVienJob {
@@ -26,7 +26,7 @@ public class TinhHangThanhVienJob {
     public void chay() {
         for (var khachHangId : hangThanhVienService.layTatCaKhachHangId()) {
             try {
-                hangThanhVienService.tinhLaiHang(khachHangId); // moi khach 1 transaction rieng
+                hangThanhVienService.tinhLaiHang(khachHangId); // mỗi khách 1 transaction riêng
             } catch (RuntimeException e) {
                 log.error("Khong tinh lai duoc hang cua khach {}", khachHangId, e);
             }

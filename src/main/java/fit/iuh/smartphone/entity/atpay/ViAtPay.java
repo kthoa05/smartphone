@@ -11,7 +11,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Vi AT Pay (bang vi_at_pay): so du hoan tien tra hang, khong rut ra duoc, chi tru vao don sau. */
+/** Ví AT Pay (bảng vi_at_pay): số dư hoàn tiền trả hàng, không rút ra được, chỉ trừ vào đơn sau. */
 @Entity
 @Table(name = "vi_at_pay")
 @Getter

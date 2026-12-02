@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Ho so tai khoan khach hang (dac ta 2.3.1). Bam vao ten o goc phai header de vao. */
+/** Hồ sơ tài khoản khách hàng (đặc tả 2.3.1). Bấm vào tên ở góc phải header để vào. */
 @Controller
 @RequestMapping("/tai-khoan")
 @RequiredArgsConstructor
@@ -49,7 +49,7 @@ public class TaiKhoanController {
         return "account/profile";
     }
 
-    /** Chinh sach doi tra / bao hanh: so ngay va gioi han tep lay tu app.doi-tra.* (khong ghi cung tren trang). */
+    /** Chính sách đổi trả / bảo hành: số ngày và giới hạn tệp lấy từ app.doi-tra.* (không ghi cứng trên trang). */
     @GetMapping("/chinh-sach-bao-hanh")
     public String chinhSachBaoHanh(@AuthenticationPrincipal TaiKhoanPrincipal user, Model model) {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
@@ -79,7 +79,7 @@ public class TaiKhoanController {
         } catch (NghiepVuException e) {
             br.rejectValue("soDienThoai", "trung", e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            // 2 nguoi cung luc doi sang 1 SDT: UNIQUE so_dien_thoai chan lai
+            // 2 người cùng lúc đổi sang 1 SĐT: UNIQUE so_dien_thoai chặn lại
             br.rejectValue("soDienThoai", "trung", "Số điện thoại đã được dùng cho tài khoản khác");
         } catch (DataAccessException | TransactionException e) {
             log.error("Luu ho so that bai, tai khoan {}", user.getId(), e);
@@ -115,7 +115,7 @@ public class TaiKhoanController {
                 br.rejectValue("matKhauHienTai", "sai", e.getMessage());
             }
         }
-        // Khong tra lai mat khau da nhap ve trinh duyet
+        // Không trả lại mật khẩu đã nhập về trình duyệt
         form.setMatKhauHienTai(null);
         form.setMatKhauMoi(null);
         form.setNhapLaiMatKhauMoi(null);
@@ -123,12 +123,12 @@ public class TaiKhoanController {
         return "account/change-password";
     }
 
-    /** So TRUONG bi loi (1 truong co the vi pham nhieu rang buoc). */
+    /** Số TRƯỜNG bị lỗi (1 trường có thể vi phạm nhiều ràng buộc). */
     private static int soTruongLoi(BindingResult br) {
         return (int) br.getFieldErrors().stream().map(FieldError::getField).distinct().count();
     }
 
-    /** Trang chinh sua, giu nguyen du lieu da nhap (khi loi validation / loi he thong). */
+    /** Trang chỉnh sửa, giữ nguyên dữ liệu đã nhập (khi lỗi validation / lỗi hệ thống). */
     private String hienForm(TaiKhoanPrincipal user, HoSoForm form, int soLoi, Model model) {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
         model.addAttribute("form", form);

@@ -7,7 +7,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** Danh muc san pham, co cay cha-con (danh_muc_cha_id). */
+/** Danh mục sản phẩm, có cây cha-con (danh_muc_cha_id). */
 @Entity
 @Table(name = "danh_muc")
 @Getter

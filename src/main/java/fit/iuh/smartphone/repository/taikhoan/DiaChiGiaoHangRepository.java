@@ -13,7 +13,7 @@ public interface DiaChiGiaoHangRepository extends JpaRepository<DiaChiGiaoHang, 
 
     List<DiaChiGiaoHang> findByKhachHangId(Long khachHangId);
 
-    /** Dia chi mac dinh truoc. */
+    /** Địa chỉ mặc định trước. */
     List<DiaChiGiaoHang> findByKhachHangIdOrderByLaMacDinhDescIdAsc(Long khachHangId);
 
     Optional<DiaChiGiaoHang> findByIdAndKhachHangId(Long id, Long khachHangId);
@@ -22,11 +22,11 @@ public interface DiaChiGiaoHangRepository extends JpaRepository<DiaChiGiaoHang, 
 
     long countByKhachHangId(Long khachHangId);
 
-    /** Bo mac dinh cu TRUOC khi dat moi: Hibernate chay INSERT truoc UPDATE nen se vi pham UNIQUE mac_dinh_key. */
+    /** Bỏ mặc định cũ TRƯỚC khi đặt mới: Hibernate chạy INSERT trước UPDATE nên sẽ vi phạm UNIQUE mac_dinh_key. */
     @Modifying(flushAutomatically = true)
     @Query("UPDATE DiaChiGiaoHang d SET d.laMacDinh = false WHERE d.khachHangId = :khachHangId AND d.laMacDinh = true")
     int boMacDinh(@Param("khachHangId") Long khachHangId);
 
-    /** Dia chi mac dinh (moi khach toi da 1 - UNIQUE mac_dinh_key). */
+    /** Địa chỉ mặc định (mỗi khách tối đa 1 - UNIQUE mac_dinh_key). */
     Optional<DiaChiGiaoHang> findByKhachHangIdAndLaMacDinhTrue(Long khachHangId);
 }

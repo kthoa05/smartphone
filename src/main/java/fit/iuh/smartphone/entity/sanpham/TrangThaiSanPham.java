@@ -1,6 +1,6 @@
 package fit.iuh.smartphone.entity.sanpham;
 
-/** Trang thai san pham. San pham da ban chi duoc an (DA_AN), khong xoa. */
+/** Trạng thái sản phẩm. Sản phẩm đã bán chỉ được ẩn (DA_AN), không xóa. */
 public enum TrangThaiSanPham {
     NHAP,
     DANG_BAN,

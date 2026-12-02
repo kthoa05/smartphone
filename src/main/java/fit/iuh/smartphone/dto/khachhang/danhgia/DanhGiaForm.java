@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Form danh gia cac san pham trong 1 don (dac ta 2.3.4). Moi phan tu = 1 dong don.
- * Dong de trong hoan toan thi bo qua (cho phep danh gia mot phan, vd 1/2 san pham).
+ * Form đánh giá các sản phẩm trong 1 đơn (đặc tả 2.3.4). Mỗi phần tử = 1 dòng đơn.
+ * Dòng để trống hoàn toàn thì bỏ qua (cho phép đánh giá một phần, vd 1/2 sản phẩm).
  */
 @Getter
 @Setter
@@ -27,7 +27,7 @@ public class DanhGiaForm {
         private boolean anDanh;
         private List<MultipartFile> tepTin = new ArrayList<>();
 
-        /** Tep thuc su duoc chon (trinh duyet gui part rong khi khong chon). */
+        /** Tệp thực sự được chọn (trình duyệt gửi part rỗng khi không chọn). */
         public List<MultipartFile> tepCoNoiDung() {
             return tepTin == null ? List.of() : tepTin.stream().filter(f -> f != null && !f.isEmpty()).toList();
         }

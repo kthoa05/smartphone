@@ -20,7 +20,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 
-/** Reset mat khau admin: token ngau nhien, luu SHA-256 vao Redis, TTL 15 phut, su dung 1 lan. */
+/** Reset mật khẩu admin: token ngẫu nhiên, lưu SHA-256 vào Redis, TTL 15 phút, sử dụng 1 lần. */
 @Service
 @RequiredArgsConstructor
 public class AdminPasswordResetService {
@@ -39,7 +39,7 @@ public class AdminPasswordResetService {
     public void request(String email){
         if(email==null || email.length()>150 || !emailReady())return;
         var maybe=accounts.findByEmail(email.strip().toLowerCase(Locale.ROOT));
-        if(maybe.isEmpty()||maybe.get().getVaiTro()!=VaiTro.ADMIN)return; // khong lo email co ton tai
+        if(maybe.isEmpty()||maybe.get().getVaiTro()!=VaiTro.ADMIN)return; // không lộ email có tồn tại
         String rateKey="admin:reset:rate:"+maybe.get().getId();
         if(!Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(rateKey,"1",Duration.ofSeconds(60))))return;
         var bytes=new byte[32];secureRandom.nextBytes(bytes);

@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Phan mo rong cua danh gia luu o MongoDB (collection danh_gia_mo_rong): tag, an danh, anh/video.
- * Lien ket voi MariaDB qua danhGiaId = danh_gia.id. Chi ghi SAU KHI MariaDB commit.
- * Day la DOCUMENT Mongo - khong lan voi entity JPA.
+ * Phần mở rộng của đánh giá lưu ở MongoDB (collection danh_gia_mo_rong): tag, ẩn danh, ảnh/video.
+ * Liên kết với MariaDB qua danhGiaId = danh_gia.id. Chỉ ghi SAU KHI MariaDB commit.
+ * Đây là DOCUMENT Mongo - không lẫn với entity JPA.
  */
 @Document(collection = "danh_gia_mo_rong")
 @Getter
@@ -30,14 +30,14 @@ public class DanhGiaMoRong {
 
     private List<String> tags = new ArrayList<>();
 
-    /** Hien ten dang N***n tren trang san pham. */
+    /** Hiện tên dạng N***n trên trang sản phẩm. */
     private boolean anDanh;
 
     private List<TepDinhKem> media = new ArrayList<>();
 
     private Instant ngayTao;
 
-    /** 1 anh / video dinh kem danh gia. url = duong dan public /uploads/... */
+    /** 1 ảnh / video đính kèm đánh giá. url = đường dẫn public /uploads/... */
     @Getter
     @Setter
     @NoArgsConstructor
