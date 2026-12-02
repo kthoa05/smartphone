@@ -14,15 +14,15 @@ INSERT INTO `hang_thanh_vien` (`id`, `ma_hang`, `ten_hang`, `thu_tu`, `tong_tien
 
 -- thuong_hieu: 9 dòng
 INSERT INTO `thuong_hieu` (`id`, `ten_thuong_hieu`, `logo_url`) VALUES
-(1, 'Apple', '/images/brands/apple.png'),
-(2, 'Samsung', '/images/brands/samsung.png'),
-(3, 'Xiaomi', '/images/brands/xiaomi.png'),
-(4, 'OPPO', '/images/brands/oppo.png'),
-(5, 'vivo', '/images/brands/vivo.png'),
-(6, 'realme', '/images/brands/realme.png'),
-(7, 'Google', '/images/brands/google.png'),
-(8, 'Honor', '/images/brands/honor.png'),
-(9, 'Anker', '/images/brands/anker.png');
+(1, 'Apple', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189548/smartphone/thuong-hieu/apple.png'),
+(2, 'Samsung', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189550/smartphone/thuong-hieu/samsung.png'),
+(3, 'Xiaomi', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189552/smartphone/thuong-hieu/xiaomi.png'),
+(4, 'OPPO', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189554/smartphone/thuong-hieu/oppo.png'),
+(5, 'vivo', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189555/smartphone/thuong-hieu/vivo.png'),
+(6, 'realme', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189557/smartphone/thuong-hieu/realme.png'),
+(7, 'Google', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189559/smartphone/thuong-hieu/google.png'),
+(8, 'Honor', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189561/smartphone/thuong-hieu/honor.png'),
+(9, 'Anker', 'https://res.cloudinary.com/datt6ztt/image/upload/v1796189563/smartphone/thuong-hieu/anker.png');
 
 -- danh_muc: 13 dòng
 INSERT INTO `danh_muc` (`id`, `danh_muc_cha_id`, `ten_danh_muc`, `mo_ta`, `hien_thi`, `ngay_tao`, `ngay_cap_nhat`) VALUES

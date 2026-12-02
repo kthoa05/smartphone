@@ -107,3 +107,22 @@ Dữ liệu gốc của trang này: [`data/nguon_anh_san_pham.json`](../data/ngu
 | SP048 | Tai nghe Anker Soundcore P40i | [#1](https://res.cloudinary.com/datt6ztt/image/upload/v1796142946/smartphone/san-pham/tai-nghe-anker-soundcore-p40i/1.png) | [Soundcore (soundcore.com)](https://us.soundcore.com/products/p40i-a3955011) | Soundcore (soundcore.com) | Ảnh chính thức của hãng |
 
 Tổng: 94 ảnh — Wikimedia Commons: 69, Ảnh chính thức của hãng: 22, Ảnh minh họa do nhóm tự tạo: 3.
+
+## Logo thương hiệu
+
+Logo lưu trên Cloudinary (thư mục `smartphone/thuong-hieu/`), cột `thuong_hieu.logo_url` chỉ lưu URL. Dữ liệu gốc: [`data/nguon_logo_thuong_hieu.json`](../data/nguon_logo_thuong_hieu.json).
+Các logo trên Commons để Public domain về bản quyền (logo chữ / hình đơn giản) nhưng vẫn là **nhãn hiệu** của từng hãng; dự án chỉ dùng để nhận diện hãng, mục đích học tập.
+
+| Hãng | Logo | Nguồn | Tác giả | Giấy phép |
+|---|---|---|---|---|
+| Apple | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189548/smartphone/thuong-hieu/apple.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg) | Original:  Rob Janoff | Public domain |
+| Samsung | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189550/smartphone/thuong-hieu/samsung.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Samsung_Logo.svg) | Samsung | Public domain |
+| Xiaomi | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189552/smartphone/thuong-hieu/xiaomi.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Xiaomi_logo_(2021-).svg) | Xiaomi | Public domain |
+| OPPO | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189554/smartphone/thuong-hieu/oppo.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:OPPO_LOGO_2019.svg) | Guandong Oppo Mobile Telecommunications Corp,. Ltd.
+
+Convert | Public domain |
+| vivo | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189555/smartphone/thuong-hieu/vivo.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vivo_logo_2019.svg) | Vivo Mobile Communication Co., Ltd. (China) | Public domain |
+| realme | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189557/smartphone/thuong-hieu/realme.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Realme_logo.svg) | Unknown authorUnknown author | Public domain |
+| Google | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189559/smartphone/thuong-hieu/google.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Google_2015_logo.svg) | Google LLC | Public domain |
+| Honor | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189561/smartphone/thuong-hieu/honor.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Honor_Logo_(2020).svg) | HONOR | Public domain |
+| Anker | [logo](https://res.cloudinary.com/datt6ztt/image/upload/v1796189563/smartphone/thuong-hieu/anker.png) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anker_logo.svg) | Anker | Public domain |
