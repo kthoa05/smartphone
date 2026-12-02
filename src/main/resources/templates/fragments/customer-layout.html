@@ -158,35 +158,17 @@
     <div class="bg-surface-container-low border-t border-outline-variant/30">
         <div class="max-w-[1280px] mx-auto px-4 flex items-center gap-2 overflow-x-auto py-2 text-[14px]">
             <span class="flex items-center gap-1 text-on-surface font-semibold shrink-0"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">apps</span>Danh mục</span>
-            <a th:href="@{/products(brand='Apple')}"
+            <!-- Lấy từ bảng danh_muc (CustomerMenuService): đã bỏ danh mục ẩn và cả nhánh con của danh mục ẩn.
+                 cap = 0 là danh mục gốc (vd "Điện thoại"), cap > 0 là danh mục con. Lọc theo danh mục bằng ?dm={id}. -->
+            <a th:each="d : ${menuDanhMucs}" th:href="@{/products(dm=${d.id()})}" th:text="${d.ten()}"
                class="whitespace-nowrap px-2 py-1 transition"
-               th:classappend="${boLoc != null and boLoc.coBrand('Apple')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Apple (iPhone)</a>
-            <a th:href="@{/products(brand='Samsung')}"
-               class="whitespace-nowrap px-2 py-1 transition"
-               th:classappend="${boLoc != null and boLoc.coBrand('Samsung')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Samsung Galaxy</a>
-            <a th:href="@{/products(brand='Xiaomi')}"
-               class="whitespace-nowrap px-2 py-1 transition"
-               th:classappend="${boLoc != null and boLoc.coBrand('Xiaomi')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">Xiaomi</a>
-            <a th:href="@{/products(brand='OPPO')}"
-               class="whitespace-nowrap px-2 py-1 transition"
-               th:classappend="${boLoc != null and boLoc.coBrand('OPPO')} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">OPPO</a>
+               th:classappend="${(boLoc != null and boLoc.dm == d.id()) ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : (d.cap() == 0 ? 'text-on-surface font-semibold hover:text-primary' : 'text-on-surface-variant hover:text-primary')}">iPhone</a>
             <a th:href="@{/tai-khoan/uu-dai}" class="text-tertiary font-semibold whitespace-nowrap">Ưu đãi Edu (HSSV)</a>
+            <a th:href="@{/products}" class="shrink-0 whitespace-nowrap text-primary font-semibold ml-auto">Tất cả sản phẩm</a>
         </div>
-        <div class="border-t border-outline-variant/20">
-            <div class="max-w-[1280px] mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto text-[13px]">
-                <span class="flex items-center gap-1 text-on-surface font-semibold shrink-0">
-                    <span class="material-symbols-outlined text-[18px] text-on-surface-variant">verified</span>Thương hiệu
-                </span>
-                <a th:each="h : ${menuThuongHieus}" th:href="@{/products(brand=${h.ten()})}"
-                   th:text="${h.ten()}"
-                   class="shrink-0 whitespace-nowrap px-2 py-1 font-medium transition"
-                   th:classappend="${boLoc != null and boLoc.coBrand(h.ten())} ? 'text-primary font-bold underline underline-offset-[10px] decoration-2' : 'text-on-surface-variant hover:text-primary'">
-                    Apple
-                </a>
-                <a th:href="@{/products}" class="shrink-0 whitespace-nowrap text-primary font-semibold ml-auto">Tất cả sản phẩm</a>
-            </div>
-        </div>
-    </div><!-- đóng khối nền xám bao cả 2 hàng nav (trước đây thừa thẻ </nav> và thiếu </div>) -->
+        <!-- Không có hàng "Thương hiệu" ở navbar: lọc theo hãng nằm ở hàng nút đầu trang sản phẩm và ô chọn hãng trong bộ lọc,
+             để navbar chỉ thể hiện danh mục (cách cửa hàng tổ chức hàng), tránh lặp lại thương hiệu. -->
+    </div><!-- đóng khối nền xám của thanh danh mục -->
 </header>
 
 <!-- ============ THÔNG BÁO ============ -->

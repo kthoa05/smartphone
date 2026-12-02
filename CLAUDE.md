@@ -240,6 +240,10 @@ Fragment layout dùng lại đặt ở `templates/fragments/` — thêm trang m�
   Phụ kiện / Sạc & cáp / Ốp lưng / Tai nghe (id 10–13) để `hien_thi = 0` trong `mariadb_2_du_lieu_mau.sql`. **Ẩn, không xóa**: 108 đơn cũ
   và các đánh giá vẫn tham chiếu tới chúng. Muốn bán lại: admin bật hiển thị danh mục + đổi trạng thái sản phẩm. Ảnh Cloudinary vẫn giữ.
 
+- **Danh mục theo dòng máy (feat 043):** danh mục con của "Điện thoại" chia theo **dòng máy**, không theo hãng, để khác bảng `thuong_hieu`:
+  Samsung → Galaxy S / Galaxy Z (máy gập) / Galaxy A; Xiaomi → Xiaomi / Redmi & POCO; OPPO → OPPO Find / OPPO Reno (id mới 14–17).
+  Navbar chỉ có hàng **Danh mục** lấy từ `menuDanhMucs` (`CustomerMenuService`, sắp theo tên, lọc `?dm={id}`); lọc theo hãng nằm ở bộ lọc trang sản phẩm.
+
 > Phần lớn chức năng Guest/Customer/Admin theo đặc tả đã có (giỏ, đặt hàng, đơn, đánh giá, đổi/trả, hạng, Edu, admin CRUD, thống kê).
 
 ### ⏳ Chưa làm (đối chiếu đặc tả, cập nhật 02/12/2026)

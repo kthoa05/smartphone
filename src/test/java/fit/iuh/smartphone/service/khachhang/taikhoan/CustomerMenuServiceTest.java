@@ -1,15 +1,12 @@
 package fit.iuh.smartphone.service.khachhang.taikhoan;
 
 import fit.iuh.smartphone.entity.sanpham.DanhMuc;
-import fit.iuh.smartphone.entity.sanpham.ThuongHieu;
 import fit.iuh.smartphone.repository.sanpham.DanhMucRepository;
-import fit.iuh.smartphone.repository.sanpham.ThuongHieuRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -19,7 +16,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class CustomerMenuServiceTest {
     @Mock DanhMucRepository danhMucRepo;
-    @Mock ThuongHieuRepository thuongHieuRepo;
     @InjectMocks CustomerMenuService service;
 
     @Test
@@ -28,7 +24,7 @@ class CustomerMenuServiceTest {
         DanhMuc iphone = dm(2, "iPhone", true, dienThoai);
         DanhMuc phuKienAn = dm(3, "Phụ kiện ẩn", false, null);
         DanhMuc conCuaDanhMucAn = dm(4, "Con bị ẩn", true, phuKienAn);
-        when(danhMucRepo.findAll(Sort.by("id")))
+        when(danhMucRepo.findAll(CustomerMenuService.THU_TU_DANH_MUC))
                 .thenReturn(List.of(dienThoai, iphone, phuKienAn, conCuaDanhMucAn));
 
         var menu = service.danhMucs();
@@ -40,27 +36,16 @@ class CustomerMenuServiceTest {
     }
 
     @Test
-    void thuongHieuMoiChuaCoSanPhamVanHienThi() {
-        ThuongHieu hang = new ThuongHieu();
-        hang.setId(88);
-        hang.setTenThuongHieu("Hãng mới");
-        when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(hang));
-        assertEquals("Hãng mới", service.thuongHieus().get(0).ten());
-    }
+    void danhMucConGiuNguyenThuTuTheoTenDoCSDLTraVe() {
+        DanhMuc dienThoai = dm(1, "Điện thoại", true, null);
+        DanhMuc galaxyA = dm(15, "Galaxy A", true, dienThoai);
+        DanhMuc galaxyS = dm(3, "Galaxy S", true, dienThoai);
+        DanhMuc galaxyZ = dm(14, "Galaxy Z (máy gập)", true, dienThoai);
+        when(danhMucRepo.findAll(CustomerMenuService.THU_TU_DANH_MUC))
+                .thenReturn(List.of(dienThoai, galaxyA, galaxyS, galaxyZ));
 
-    @Test
-    void hangTrongDanhSachAnKhongHienThiTrongMenu() {
-        ThuongHieu anker = new ThuongHieu();
-        anker.setId(9);
-        anker.setTenThuongHieu("Anker");
-        ThuongHieu apple = new ThuongHieu();
-        apple.setId(1);
-        apple.setTenThuongHieu("Apple");
-        when(thuongHieuRepo.findAllByOrderByTenThuongHieuAsc()).thenReturn(List.of(anker, apple));
-
-        var menu = service.thuongHieus();
-        assertEquals(1, menu.size());
-        assertEquals("Apple", menu.get(0).ten());
+        var ten = service.danhMucs().stream().map(CustomerMenuService.DanhMucMenu::ten).toList();
+        assertEquals(List.of("Điện thoại", "Galaxy A", "Galaxy S", "Galaxy Z (máy gập)"), ten);
     }
 
     private static DanhMuc dm(int id, String ten, boolean hienThi, DanhMuc cha) {
