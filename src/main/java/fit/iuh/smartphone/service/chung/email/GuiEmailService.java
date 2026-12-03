@@ -26,14 +26,19 @@ import java.util.Map;
 @Service
 public class GuiEmailService {
 
+    /** Đơn COD vừa đặt. */
     private static final String DON_HANG_MOI = "ORDER_CREATED";
+    /** Đơn VNPay vừa thanh toán thành công: lúc này mới gửi email xác nhận đơn. */
+    private static final String THANH_TOAN_THANH_CONG = "PAYMENT_SUCCEEDED";
+    /** Đơn bị hủy (khách hủy, admin hủy, hoặc tự hủy vì quá hạn thanh toán VNPay). */
+    private static final String DON_HANG_HUY = "ORDER_CANCELLED";
     private static final String YEU_CAU_DOI_TRA = "RETURN_REQUESTED";
     private static final String DOI_TRA_DUOC_DUYET = "RETURN_APPROVED";
     private static final String DOI_TRA_BI_TU_CHOI = "RETURN_REJECTED";
     private static final String DOI_TRA_DA_NHAN_HANG = "RETURN_RECEIVED";
     private static final String DOI_TRA_HOAN_TAT = "RETURN_COMPLETED";
-    private static final List<String> LOAI_CO_MAU = List.of(DON_HANG_MOI, YEU_CAU_DOI_TRA, DOI_TRA_DUOC_DUYET,
-            DOI_TRA_BI_TU_CHOI, DOI_TRA_DA_NHAN_HANG, DOI_TRA_HOAN_TAT);
+    private static final List<String> LOAI_CO_MAU = List.of(DON_HANG_MOI, THANH_TOAN_THANH_CONG, DON_HANG_HUY,
+            YEU_CAU_DOI_TRA, DOI_TRA_DUOC_DUYET, DOI_TRA_BI_TU_CHOI, DOI_TRA_DA_NHAN_HANG, DOI_TRA_HOAN_TAT);
     private static final int SO_LAN_THU_TOI_DA = 5;
     private static final int SO_SU_KIEN_MOI_LUOT = 20;
 
@@ -90,7 +95,8 @@ public class GuiEmailService {
             return;
         }
         switch (suKien.getEventType()) {
-            case DON_HANG_MOI -> guiXacNhanDon(suKien.getAggregateId());
+            case DON_HANG_MOI, THANH_TOAN_THANH_CONG -> guiXacNhanDon(suKien.getAggregateId());
+            case DON_HANG_HUY -> guiHuyDon(suKien.getAggregateId());
             case YEU_CAU_DOI_TRA -> guiXacNhanDoiTra(suKien.getAggregateId());
             case DOI_TRA_DUOC_DUYET -> guiTienDoDoiTra(suKien.getAggregateId(), "DUYET", "đã được duyệt");
             case DOI_TRA_BI_TU_CHOI -> guiTienDoDoiTra(suKien.getAggregateId(), "TU_CHOI", "bị từ chối");
@@ -112,6 +118,13 @@ public class GuiEmailService {
         var don = donHangRepository.findById(donHangId).orElseThrow();
         gui(don.getKhachHang().getTaiKhoan().getEmail(), "AT Mobile - Xác nhận đơn hàng #" + don.getMaDonHang(),
                 "email/don-hang", Map.of("don", don));
+    }
+
+    /** Email báo đơn đã hủy (mẫu templates/email/huy-don.html): lý do, tiền AT Pay đã hoàn, tiền VNPay sẽ hoàn nếu đã trả. */
+    private void guiHuyDon(Long donHangId) {
+        var don = donHangRepository.findById(donHangId).orElseThrow();
+        gui(don.getKhachHang().getTaiKhoan().getEmail(), "AT Mobile - Đơn hàng #" + don.getMaDonHang() + " đã bị hủy",
+                "email/huy-don", Map.of("don", don));
     }
 
     /** Email xác nhận đã nhận yêu cầu đổi/trả (mẫu templates/email/doi-tra.html). */

@@ -105,6 +105,59 @@ class DatHangServiceTest {
         assertEquals(TrangThaiDonHang.CHO_XAC_NHAN, don.getTrangThai());
     }
 
+    // ===== Email xác nhận đơn: COD gửi ngay, VNPay chờ thanh toán thành công =====
+
+    @Test
+    @DisplayName("Đặt COD: ghi outbox ORDER_CREATED để gửi email xác nhận ngay")
+    void datCodGhiOutboxXacNhan() {
+        chuanBiDatHang();
+
+        service.datHang(5L, formDat(PhuongThucThanhToan.COD), java.util.Map.of(7L, 1));
+
+        verify(outboxRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("Đặt VNPay: chưa ghi outbox nào (email gửi khi VNPay báo thanh toán thành công)")
+    void datVnPayChuaGuiEmail() {
+        chuanBiDatHang();
+
+        var don = service.datHang(5L, formDat(PhuongThucThanhToan.VNPAY), java.util.Map.of(7L, 1));
+
+        assertEquals(PhuongThucThanhToan.VNPAY, don.getPhuongThucThanhToan());
+        verify(outboxRepository, never()).save(any());
+    }
+
+    /** Khách hoạt động, giỏ 1 dòng 5.000đ còn hàng, địa chỉ trong sổ, trừ tồn thành công, không dùng AT Pay. */
+    private void chuanBiDatHang() {
+        var tk = new TaiKhoan();
+        tk.setId(5L);
+        var khach = new KhachHang();
+        khach.setTaiKhoan(tk);
+        khach.setTaiKhoanId(5L);
+        when(khachHangRepository.findById(5L)).thenReturn(Optional.of(khach));
+        var gia = BigDecimal.valueOf(5_000);
+        when(gioHangService.taoDong(any())).thenReturn(List.of(
+                new fit.iuh.smartphone.dto.khachhang.giohang.DongGioHang(7L, 1L, "Máy thử", "Đen", null, gia, gia, 1, 10, true)));
+        var dc = new fit.iuh.smartphone.entity.taikhoan.DiaChiGiaoHang();
+        dc.setTenNguoiNhan("Khách");
+        dc.setSoDienThoai("0900000000");
+        dc.setDiaChiCuThe("1 Nguyễn Văn Bảo");
+        dc.setPhuongXa("Phường 4");
+        dc.setTinhThanh("TP.HCM");
+        when(diaChiRepository.findByIdAndKhachHangId(3L, 5L)).thenReturn(Optional.of(dc));
+        when(atPayService.tinhTienApDung(any(), any())).thenReturn(BigDecimal.ZERO);
+        when(donHangRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(phienBanRepository.truTon(7L, 1)).thenReturn(1);
+    }
+
+    private static fit.iuh.smartphone.dto.khachhang.dathang.DatHangForm formDat(PhuongThucThanhToan pt) {
+        var form = new fit.iuh.smartphone.dto.khachhang.dathang.DatHangForm();
+        form.setDiaChiId(3L);
+        form.setPhuongThucThanhToan(pt);
+        return form;
+    }
+
     private static DonHang donVnPay(LocalDateTime han) {
         var tk = new TaiKhoan();
         tk.setId(5L);

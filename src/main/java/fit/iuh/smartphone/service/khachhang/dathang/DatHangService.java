@@ -59,7 +59,7 @@ public class DatHangService {
 
     /** Đơn từ 3 triệu miễn phí vận chuyển, dưới mức này 30.000đ (khớp dữ liệu seed). */
     static final BigDecimal NGUONG_MIEN_PHI_SHIP = BigDecimal.valueOf(3_000_000);
-    static final BigDecimal PHI_SHIP = BigDecimal.valueOf(30_000);
+    static final BigDecimal PHI_SHIP = BigDecimal.valueOf(1000);
     private static final DateTimeFormatter NGAY_MA_DON = DateTimeFormatter.ofPattern("yyMMdd");
 
     private final KhachHangRepository khachHangRepository;
@@ -225,7 +225,11 @@ public class DatHangService {
         //     mẫu email/don-hang rồi ghi ngay_xu_ly; gửi lỗi thì tăng so_lan_thu để lượt sau thử lại.
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), TrangThaiDonHang.CHO_XAC_NHAN,
                 nguonDat == NguonDat.CHATBOT ? "Khách đặt hàng qua trợ lý AI" : "Khách đặt hàng trên website", khachHangId, now));
-        ghiOutbox(don, "ORDER_CREATED", now);
+        // Email xác nhận: COD gửi ngay; VNPay chưa gửi vì khách chưa trả tiền -> gửi khi VNPay báo thành công
+        // (VnPayService ghi PAYMENT_SUCCEEDED). Quá hạn không trả thì job hủy đơn ghi ORDER_CANCELLED -> email báo hủy.
+        if (phuongThuc == PhuongThucThanhToan.COD) {
+            ghiOutbox(don, "ORDER_CREATED", now);
+        }
         return don;
     }
 

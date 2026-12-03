@@ -119,7 +119,7 @@ public class AdminOrderService {
             if (don.getTrangThaiThanhToan() == TrangThaiThanhToan.DA_THANH_TOAN) {
                 hoanThanhToan(don, don.getTongThanhToan(), now);
             }
-            don.setLyDoHuy(blankToNull(ghiChu) == null ? "Admin huy don" : ghiChu.trim());
+            don.setLyDoHuy(blankToNull(ghiChu) == null ? "Cửa hàng hủy đơn" : ghiChu.trim()); // hiện trong email báo hủy gửi khách
             don.setNguoiHuyId(adminId);
             don.setNgayHuy(now);
             datHangService.ghiOutbox(don, "ORDER_CANCELLED", now);
