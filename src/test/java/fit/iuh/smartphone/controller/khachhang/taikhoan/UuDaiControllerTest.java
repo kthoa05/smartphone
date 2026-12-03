@@ -5,6 +5,7 @@ import fit.iuh.smartphone.entity.taikhoan.KhachHang;
 import fit.iuh.smartphone.repository.taikhoan.HangThanhVienRepository;
 import fit.iuh.smartphone.security.TaiKhoanPrincipal;
 import fit.iuh.smartphone.service.khachhang.dathang.KhuyenMaiService;
+import fit.iuh.smartphone.service.khachhang.hangthanhvien.HangThanhVienService;
 import fit.iuh.smartphone.service.khachhang.taikhoan.HoSoService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +22,7 @@ class UuDaiControllerTest {
     @Mock HoSoService hoSoService;
     @Mock KhuyenMaiService khuyenMaiService;
     @Mock HangThanhVienRepository hangRepository;
+    @Mock HangThanhVienService hangThanhVienService;
     @Mock TaiKhoanPrincipal user;
     @InjectMocks UuDaiController controller;
 

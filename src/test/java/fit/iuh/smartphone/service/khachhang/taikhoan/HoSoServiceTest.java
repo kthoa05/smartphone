@@ -3,6 +3,7 @@ package fit.iuh.smartphone.service.khachhang.taikhoan;
 import fit.iuh.smartphone.repository.taikhoan.*;
 import fit.iuh.smartphone.repository.donhang.DonHangRepository;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
+import fit.iuh.smartphone.service.khachhang.hangthanhvien.HangThanhVienService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,6 +24,7 @@ class HoSoServiceTest {
     @Mock DonHangRepository donHangRepository;
     @Mock ApplicationEventPublisher eventPublisher;
     @Mock PasswordEncoder passwordEncoder;
+    @Mock HangThanhVienService hangThanhVienService;
     @InjectMocks HoSoService service;
 
     @Test void layHoSoKhongTonTaiThiBaoLoiNghiepVu() {

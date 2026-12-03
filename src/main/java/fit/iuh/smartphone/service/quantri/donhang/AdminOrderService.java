@@ -24,6 +24,7 @@ import fit.iuh.smartphone.repository.hethong.OutboxEventRepository;
 import fit.iuh.smartphone.repository.sanpham.PhienBanSanPhamRepository;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
 import fit.iuh.smartphone.service.khachhang.atpay.AtPayService;
+import fit.iuh.smartphone.service.khachhang.hangthanhvien.HangThanhVienService;
 import fit.iuh.smartphone.service.khachhang.dathang.DatHangService;
 import fit.iuh.smartphone.service.khachhang.doitra.DoiTraService;
 import fit.iuh.smartphone.service.khachhang.donhang.LichSuDonHangService;
@@ -62,6 +63,7 @@ public class AdminOrderService {
     private final DoiTraService doiTraService;
     private final LichSuDonHangService lichSuDonHangService;
     private final AtPayService atPayService;
+    private final HangThanhVienService hangThanhVienService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
@@ -133,6 +135,10 @@ public class AdminOrderService {
         }
 
         don.setTrangThai(trangThaiMoi);
+        if (trangThaiMoi == TrangThaiDonHang.DA_GIAO) {
+            // Trạng thái đơn, ngày giao và thanh toán đã được cập nhật trong transaction hiện tại.
+            hangThanhVienService.tinhLaiHang(don.getKhachHang().getTaiKhoanId());
+        }
         lichSuRepository.save(new LichSuTrangThaiDonHang(don.getId(), trangThaiMoi,
                 blankToNull(ghiChu) == null ? "Admin cap nhat trang thai" : ghiChu.trim(), adminId, now));
         datHangService.ghiOutbox(don, "ORDER_STATUS_CHANGED", now);

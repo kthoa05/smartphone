@@ -10,6 +10,7 @@ import fit.iuh.smartphone.repository.taikhoan.HangThanhVienRepository;
 import fit.iuh.smartphone.repository.taikhoan.KhachHangRepository;
 import fit.iuh.smartphone.repository.taikhoan.TaiKhoanRepository;
 import fit.iuh.smartphone.service.chung.NghiepVuException;
+import fit.iuh.smartphone.service.khachhang.hangthanhvien.HangThanhVienService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,9 +35,12 @@ public class HoSoService {
     private final DonHangRepository donHangRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final PasswordEncoder passwordEncoder;
+    private final HangThanhVienService hangThanhVienService;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public HoSoView layHoSo(Long khachHangId) {
+        // Các trang tài khoản dùng hồ sơ để hiển thị hạng; tính lại trước khi đọc để badge luôn mới.
+        hangThanhVienService.tinhLaiHang(khachHangId);
         var khach = khachHangRepository.findById(khachHangId)
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy hồ sơ khách hàng"));
         var hang = khach.getHang();

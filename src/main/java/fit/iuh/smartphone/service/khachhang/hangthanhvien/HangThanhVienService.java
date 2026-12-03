@@ -16,8 +16,7 @@ import java.util.List;
 
 /**
  * Tính hạng thành viên (đặc tả 2.3.6): tổng chi tiêu 12 tháng = đơn DA_GIAO đã thanh toán, trừ tiền đã hoàn.
- * Tính lại mỗi ngày (TinhHangThanhVienJob) và ngay khi đơn giao thành công: luồng đổi trạng thái đơn
- * sang DA_GIAO gọi tinhLaiHang() sau khi commit.
+ * Tính lại mỗi ngày (TinhHangThanhVienJob), khi khách mở trang quyền lợi và ngay khi admin chuyển đơn sang DA_GIAO.
  */
 @Service
 @RequiredArgsConstructor
