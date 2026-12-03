@@ -46,11 +46,17 @@ public class AuthController {
 
     // ---------- Đăng nhập khách hàng ----------
 
+    /** GET /login: hiện trang đăng nhập khách (templates/auth/login.html). Thông báo lỗi đọc từ ?error=... trên URL. */
     @GetMapping("/login")
     public String loginPage() {
         return "auth/login";
     }
 
+    /**
+     * POST /login: đăng nhập khách.
+     * Đang bị khóa 5-lần-sai -> báo locked. Đúng -> xóa bộ đếm sai, đặt cookie JWT; admin về /admin,
+     * khách về trang đang dở (requestCache) hoặc trang chủ. Sai -> bắt từng loại exception và redirect /login?error=...
+     */
     @PostMapping("/login")
     public String login(@RequestParam String email, @RequestParam String matKhau,
                         HttpServletRequest request, HttpServletResponse response, RedirectAttributes ra) {
@@ -86,11 +92,16 @@ public class AuthController {
 
     // ---------- Đăng nhập admin ----------
 
+    /** GET /admin/login: hiện trang đăng nhập quản trị (templates/auth/admin-login.html). */
     @GetMapping("/admin/login")
     public String adminLoginPage() {
         return "auth/admin-login";
     }
 
+    /**
+     * POST /admin/login: giống đăng nhập khách nhưng chỉ cấp cookie khi tài khoản có ROLE_ADMIN.
+     * Khách đăng nhập ở đây -> error=notadmin, không cấp cookie.
+     */
     @PostMapping("/admin/login")
     public String adminLogin(@RequestParam String email, @RequestParam String matKhau,
                              HttpServletResponse response, RedirectAttributes ra) {
@@ -117,6 +128,7 @@ public class AuthController {
 
     // ---------- Đăng ký khách hàng ----------
 
+    /** GET /register: hiện form đăng ký. Giữ lại form cũ nếu vừa redirect về kèm lỗi. */
     @GetMapping("/register")
     public String registerForm(Model model) {
         if (!model.containsAttribute("form")) {
@@ -125,6 +137,10 @@ public class AuthController {
         return "auth/register";
     }
 
+    /**
+     * POST /register: @Valid kiểm tra form (DangKyForm), kiểm tra nhập lại mật khẩu, gọi TaiKhoanService.dangKy
+     * (tạo tài khoản da_kich_hoat = false, mật khẩu BCrypt). Sau khi lưu xong mới gửi email kích hoạt rồi về /login?registered.
+     */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") DangKyForm form,
                            BindingResult result, RedirectAttributes ra) {
@@ -150,6 +166,10 @@ public class AuthController {
 
     // ---------- Kích hoạt tài khoản qua email (đặc tả 2.2) ----------
 
+    /**
+     * GET /kich-hoat?token=...: link trong email. Token đúng và còn hạn -> bật da_kich_hoat, về /login?activated;
+     * sai / hết hạn / đã dùng -> /login?error=activate.
+     */
     @GetMapping("/kich-hoat")
     public String kichHoat(@RequestParam(required = false) String token, RedirectAttributes ra) {
         try {
@@ -161,6 +181,10 @@ public class AuthController {
         }
     }
 
+    /**
+     * POST /kich-hoat/gui-lai: gửi lại email kích hoạt (tối đa 1 lần / 60 giây).
+     * Luôn báo cùng một câu dù email có tồn tại hay không, để người lạ không dò được email đã đăng ký.
+     */
     @PostMapping("/kich-hoat/gui-lai")
     public String guiLaiKichHoat(@RequestParam String email, RedirectAttributes ra) {
         kichHoatService.guiLai(email);
@@ -192,17 +216,26 @@ public class AuthController {
         return false;
     }
 
+    /**
+     * Nhờ Spring Security kiểm tra email + mật khẩu (ProviderManager -> DaoAuthenticationProvider -> BCrypt matches).
+     * Đúng trả về người dùng; sai ném AuthenticationException (BadCredentials, Disabled...).
+     */
     private UserDetails xacThuc(String email, String matKhau) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, matKhau));
         return (UserDetails) auth.getPrincipal();
     }
 
+    /** Người dùng có quyền ROLE_ADMIN không. */
     private boolean laAdmin(UserDetails user) {
         return user.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    /**
+     * Tạo JWT và gửi về trình duyệt qua header Set-Cookie: ACCESS_TOKEN, HttpOnly (JS không đọc được),
+     * Path=/, Max-Age = hạn token, SameSite=Lax. Từ đó trình duyệt tự gửi cookie kèm mọi request.
+     */
     private void datCookieJwt(HttpServletResponse response, UserDetails user) {
         var cookie = ResponseCookie.from(JwtService.COOKIE_NAME, jwtService.generateToken(user))
                 .httpOnly(true)

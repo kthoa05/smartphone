@@ -47,14 +47,17 @@ public class GioHangService {
     private final SanPhamNoiDungRepository noiDungRepository;
     private final StringRedisTemplate redis;
 
+    /** Khóa Redis của giỏ: "cart:" + id session (guest và khách đều có session nên đều có giỏ). */
     private static String khoa(HttpSession session) {
         return KEY_PREFIX + session.getId();
     }
 
+    /** Thao tác kiểu Hash của Redis: 1 khóa chứa nhiều cặp field (phienBanId) -> value (số lượng). */
     private HashOperations<String, String, String> hash() {
         return redis.opsForHash();
     }
 
+    /** Toàn bộ giỏ: HGETALL cart:{sessionId} -> Map phienBanId -> số lượng. Chỉ có id + số lượng, không có giá. */
     public Map<Long, Integer> layGio(HttpSession session) {
         var gio = new TreeMap<Long, Integer>();
         hash().entries(khoa(session)).forEach((field, value) -> {
@@ -66,6 +69,7 @@ public class GioHangService {
         return gio;
     }
 
+    /** Giỏ có rỗng không (HLEN = 0, hoặc khóa đã hết hạn). */
     public boolean trong(HttpSession session) {
         var n = hash().size(khoa(session));
         return n == null || n == 0;
@@ -92,10 +96,12 @@ public class GioHangService {
         }
     }
 
+    /** Mã giảm giá khách đang chọn (lưu trong HttpSession, không phải Redis). */
     public String layMa(HttpSession session) {
         return (String) session.getAttribute(SESSION_KEY_MA);
     }
 
+    /** Lưu mã giảm giá vào Session (viết hoa, bỏ khoảng trắng); mã rỗng thì xóa. */
     public void datMa(HttpSession session, String ma) {
         if (ma == null || ma.isBlank()) {
             session.removeAttribute(SESSION_KEY_MA);
@@ -104,6 +110,7 @@ public class GioHangService {
         }
     }
 
+    /** Bỏ mã giảm giá đang chọn. */
     public void boMa(HttpSession session) {
         session.removeAttribute(SESSION_KEY_MA);
     }
@@ -117,6 +124,7 @@ public class GioHangService {
                 .orElseThrow(() -> new NghiepVuException("Phiên bản sản phẩm không tồn tại"));
         kiemTraConBan(pb);
         var k = khoa(session);
+        // Đọc số lượng đang có (HGET), cộng thêm, không cho vượt tồn kho trong MariaDB, rồi ghi lại (HSET) + gia hạn 1 ngày.
         var hienCo = hash().get(k, String.valueOf(phienBanId));
         var moi = (hienCo == null ? 0 : Integer.parseInt(hienCo)) + soLuong;
         if (moi > pb.getSoLuongTon()) {
@@ -133,6 +141,7 @@ public class GioHangService {
         them(session, pb.getId(), 1);
     }
 
+    /** Phiên bản mặc định của 1 sản phẩm: phiên bản đang bán, còn hàng, giá bán thấp nhất. Không có thì báo hết hàng. */
     private PhienBanSanPham chonPhienBanMacDinh(Long sanPhamId) {
         return phienBanRepository.findBySanPhamIdOrderByGiaAsc(sanPhamId).stream()
                 .filter(p -> p.isDangBan() && p.getSoLuongTon() > 0)
@@ -165,6 +174,7 @@ public class GioHangService {
         session.setAttribute(SESSION_KEY_MUA_NGAY, new TreeMap<>(Map.of(phienBanId, soLuong)));
     }
 
+    /** Xóa sản phẩm "Mua ngay" khỏi Session (sau khi đặt hàng xong). */
     public void xoaMuaNgay(HttpSession session) {
         session.removeAttribute(SESSION_KEY_MUA_NGAY);
     }
@@ -189,6 +199,7 @@ public class GioHangService {
         redis.expire(k, TTL);
     }
 
+    /** Xóa 1 dòng khỏi giỏ (HDEL trên Redis) và khỏi danh sách bỏ chọn. */
     public void xoa(HttpSession session, Long phienBanId) {
         hash().delete(khoa(session), String.valueOf(phienBanId));
         boKhoiBoChon(session, phienBanId);
@@ -206,12 +217,14 @@ public class GioHangService {
     //  Lưu "danh sách KHÔNG chọn" nên sản phẩm mới thêm vào giỏ mặc định là đang được chọn.
     // =====================================================================
 
+    /** Danh sách id các dòng KHÔNG tích chọn (lưu trong Session). Trả về bản sao để sửa thoải mái. */
     @SuppressWarnings("unchecked")
     private Set<Long> layBoChon(HttpSession session) {
         var boChon = (Set<Long>) session.getAttribute(SESSION_KEY_BO_CHON);
         return boChon == null ? new HashSet<>() : new HashSet<>(boChon);
     }
 
+    /** Ghi lại danh sách bỏ chọn vào Session; rỗng thì xóa hẳn thuộc tính. */
     private void luuBoChon(HttpSession session, Set<Long> boChon) {
         if (boChon.isEmpty()) {
             session.removeAttribute(SESSION_KEY_BO_CHON);
@@ -220,6 +233,7 @@ public class GioHangService {
         }
     }
 
+    /** Đưa 1 dòng ra khỏi danh sách bỏ chọn, tức là dòng đó trở thành ĐANG ĐƯỢC CHỌN. */
     private void boKhoiBoChon(HttpSession session, Long phienBanId) {
         var boChon = layBoChon(session);
         if (boChon.remove(phienBanId)) {
@@ -273,10 +287,16 @@ public class GioHangService {
         luuBoChon(session, boChon);
     }
 
+    /** Các dòng giỏ đầy đủ thông tin để hiện trang giỏ (= taoDong trên toàn bộ giỏ). */
     public List<DongGioHang> layDong(HttpSession session) {
         return taoDong(layGio(session));
     }
 
+    /**
+     * Biến Map phienBanId -> số lượng thành các dòng có đủ thông tin: tên, nhãn phiên bản, ảnh, giá, tồn, còn bán.
+     * Giá và tồn đọc từ MariaDB (1 truy vấn cho cả giỏ), ảnh đọc từ MongoDB (1 truy vấn) -> không bị N+1.
+     * Phiên bản không còn trong DB thì bỏ qua dòng đó.
+     */
     public List<DongGioHang> taoDong(Map<Long, Integer> gio) {
         if (gio.isEmpty()) {
             return List.of();
@@ -311,6 +331,7 @@ public class GioHangService {
                 .collect(Collectors.joining(" / "));
     }
 
+    /** Chỉ cho thêm vào giỏ khi phiên bản đang bán VÀ sản phẩm đang ở trạng thái DANG_BAN (không phải NHAP / DA_AN). */
     private void kiemTraConBan(PhienBanSanPham pb) {
         if (!pb.isDangBan() || pb.getSanPham().getTrangThai() != TrangThaiSanPham.DANG_BAN) {
             throw new NghiepVuException("Sản phẩm này hiện không còn kinh doanh");

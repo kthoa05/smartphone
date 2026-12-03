@@ -18,6 +18,7 @@ public class AdminDonHangController {
 
     private final AdminOrderService adminOrderService;
 
+    /** GET /admin/don-hang: danh sách đơn cho admin, lọc theo trạng thái, từ khóa (mã đơn...) và khoảng ngày, có phân trang. */
     @GetMapping
     public String danhSach(@RequestParam(required = false) TrangThaiDonHang trangThai,
                            @RequestParam(defaultValue = "0") int trang,
@@ -32,6 +33,7 @@ public class AdminDonHangController {
         return "admin/orders";
     }
 
+    /** GET /admin/don-hang/{ma}: chi tiết 1 đơn cho admin (mọi đơn, không giới hạn theo khách). */
     @GetMapping("/{maDonHang}")
     public String chiTiet(@PathVariable String maDonHang, Model model) {
         model.addAttribute("v", adminOrderService.chiTietDon(maDonHang));
@@ -39,6 +41,10 @@ public class AdminDonHangController {
         return "admin/order-detail";
     }
 
+    /**
+     * POST /admin/don-hang/{ma}/trang-thai: đổi trạng thái đơn. AdminOrderService chỉ cho chuyển đúng thứ tự
+     * (Chờ xác nhận -> Đã xác nhận -> Đang vận chuyển -> Đã giao, hoặc hủy), không xác nhận đơn VNPay chưa trả tiền.
+     */
     @PostMapping("/{maDonHang}/trang-thai")
     public String doiTrangThai(@PathVariable String maDonHang,
                                @RequestParam TrangThaiDonHang trangThai,

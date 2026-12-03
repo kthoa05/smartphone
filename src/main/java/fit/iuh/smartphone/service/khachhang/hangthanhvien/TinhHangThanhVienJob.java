@@ -17,11 +17,16 @@ public class TinhHangThanhVienJob {
 
     private final HangThanhVienService hangThanhVienService;
 
+    /** Tính lại hạng 1 lần ngay khi app khởi động xong (ApplicationReadyEvent), phòng app tắt qua đêm bỏ lỡ lượt 00:05. */
     @EventListener(ApplicationReadyEvent.class)
     public void khiKhoiDong() {
         chay();
     }
 
+    /**
+     * Chạy 00:05 mỗi ngày (cron "0 5 0 * * *"): tính lại hạng mọi khách theo chi tiêu 12 tháng gần nhất (cửa sổ trượt nên hạng có thể tụt).
+     * Mỗi khách 1 transaction riêng; lỗi 1 khách chỉ ghi log, không dừng cả job.
+     */
     @Scheduled(cron = "0 5 0 * * *")
     public void chay() {
         for (var khachHangId : hangThanhVienService.layTatCaKhachHangId()) {

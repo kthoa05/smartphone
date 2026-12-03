@@ -23,12 +23,20 @@ public class JwtService {
     private final SecretKey key;
     private final long expirationMs;
 
+    /**
+     * Đọc khóa bí mật (base64, app.jwt.secret = biến môi trường JWT_SECRET) và thời hạn token (app.jwt.expiration-ms, mặc định 24 giờ).
+     * Khóa này dùng để KÝ và KIỂM TRA chữ ký HS256; ai có khóa mới tạo được token hợp lệ.
+     */
     public JwtService(@Value("${app.jwt.secret}") String secret,
                       @Value("${app.jwt.expiration-ms}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMs = expirationMs;
     }
 
+    /**
+     * Tạo JWT sau khi đăng nhập đúng. Payload: sub = email, roles, iat (lúc tạo), exp (hết hạn); ký HS256 bằng khóa bí mật.
+     * Payload chỉ mã hóa base64 (ai cũng đọc được) nên tuyệt đối không đưa mật khẩu vào đây.
+     */
     public String generateToken(UserDetails user) {
         var roles = user.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
@@ -48,6 +56,7 @@ public class JwtService {
         return parseClaims(token).getSubject();
     }
 
+    /** Giải mã + kiểm tra token: sai chữ ký, sai định dạng hoặc hết hạn thì ném JwtException. Hợp lệ thì trả về payload (claims). */
     private Claims parseClaims(String token) {
         return Jwts.parser()
                 .verifyWith(key)

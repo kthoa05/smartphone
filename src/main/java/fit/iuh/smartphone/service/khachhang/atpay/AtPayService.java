@@ -36,6 +36,7 @@ public class AtPayService {
     private final ViAtPayRepository viRepository;
     private final GiaoDichAtPayRepository giaoDichRepository;
 
+    /** Số dư ví AT Pay của khách; chưa có ví thì 0. */
     @Transactional(readOnly = true)
     public BigDecimal laySoDu(Long khachHangId) {
         return viRepository.laySoDu(khachHangId).orElse(BigDecimal.ZERO);
@@ -124,6 +125,7 @@ public class AtPayService {
         return giaoDichRepository.save(g);
     }
 
+    /** Các loại giao dịch ứng với tab lọc ở trang ví: tiền vào, tiền ra, hoặc tất cả. */
     private static List<LoaiGiaoDichAtPay> cacLoaiTheoTab(String loc) {
         if (LOC_TIEN_VAO.equals(loc)) {
             return Arrays.stream(LoaiGiaoDichAtPay.values()).filter(LoaiGiaoDichAtPay::isTienVao).toList();

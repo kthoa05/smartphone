@@ -27,11 +27,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
 
+    /** Không phải @Bean: SecurityConfig tự new và gắn vào chuỗi filter (tránh Spring Boot đăng ký filter này 2 lần). */
     public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
     }
 
+    /**
+     * Chạy 1 lần cho MỖI request, trước các bước kiểm quyền:
+     * 1. lấy token (header Bearer hoặc cookie ACCESS_TOKEN);
+     * 2. kiểm chữ ký + hạn, lấy email (sub);
+     * 3. nạp lại tài khoản từ DB (khóa / đổi quyền có hiệu lực ngay);
+     * 4. đặt người dùng vào SecurityContextHolder để SecurityConfig, @AuthenticationPrincipal, sec:authorize dùng.
+     * Token sai / hết hạn thì bỏ qua, request đi tiếp như khách (ROLE_GUEST).
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
@@ -55,6 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /** Tìm token: ưu tiên header "Authorization: Bearer ..." (Postman / API), không có thì đọc cookie ACCESS_TOKEN (trình duyệt). Không có trả null. */
     private String resolveToken(HttpServletRequest request) {
         var header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {

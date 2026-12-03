@@ -103,6 +103,10 @@ public class KhuyenMaiService {
                 .toList();
     }
 
+    /**
+     * Thử áp 1 mã cho giỏ hiện tại để hiện trong danh sách voucher: dùng được thì kèm số tiền giảm,
+     * không dùng được thì kèm lý do (vd chưa đủ đơn tối thiểu).
+     */
     private VoucherView thuApMa(KhuyenMai km, KhachHang khach, List<DongGioHang> dongs, BigDecimal tamTinh, String maDangDung) {
         var ma = km.getMaKhuyenMai();
         try {
@@ -126,12 +130,17 @@ public class KhuyenMaiService {
                 .toList();
     }
 
+    /** Các mã đang chạy mà khách ĐỦ ĐIỀU KIỆN về hạng thành viên (hạng tối thiểu) và về sinh viên (mã chỉ cho sinh viên). */
     private Stream<KhuyenMai> voucherCuaKhach(KhachHang khach) {
         return khuyenMaiRepository.timDangChay(TrangThaiKhuyenMai.DANG_CHAY, LocalDateTime.now()).stream()
                 .filter(km -> km.getHangToiThieu() == null || khach.getHang().getThuTu() >= km.getHangToiThieu().getThuTu())
                 .filter(km -> !km.isChiChoSinhVien() || khach.isLaSinhVien());
     }
 
+    /**
+     * Tiền giảm của 1 mã trên số tiền áp dụng: giảm % (làm tròn xuống, không vượt mức giảm tối đa)
+     * hoặc giảm số tiền cố định; không bao giờ giảm nhiều hơn số tiền áp dụng.
+     */
     private BigDecimal tinhTienGiam(KhuyenMai km, BigDecimal tienApDung) {
         BigDecimal giam;
         if (km.getLoaiGiam() == LoaiGiam.PHAN_TRAM) {
@@ -163,6 +172,7 @@ public class KhuyenMaiService {
         return ketQua;
     }
 
+    /** Định dạng tiền kiểu Việt Nam để ghép vào thông báo, vd 3.000.000đ. */
     private static String vnd(BigDecimal soTien) {
         return NumberFormat.getInstance(new Locale("vi", "VN")).format(soTien) + "đ";
     }

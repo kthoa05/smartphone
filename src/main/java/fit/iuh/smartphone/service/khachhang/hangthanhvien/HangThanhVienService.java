@@ -29,6 +29,7 @@ public class HangThanhVienService {
     private final HangThanhVienRepository hangRepository;
     private final DonHangRepository donHangRepository;
 
+    /** Id mọi khách hàng, để job hằng đêm tính lại hạng cho từng người. */
     @Transactional(readOnly = true)
     public List<Long> layTatCaKhachHangId() {
         return khachHangRepository.layTatCaId();

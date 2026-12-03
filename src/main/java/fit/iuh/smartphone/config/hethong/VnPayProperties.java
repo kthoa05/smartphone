@@ -23,7 +23,7 @@ public class VnPayProperties {
     private boolean mock = true;
     private String tmnCode = "";
     private String hashSecret = "";
-    private String payUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+    private String payUrl = "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
 
     @PostConstruct
     void kiemTra() {

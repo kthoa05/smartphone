@@ -22,6 +22,10 @@ public class GuiEmailNgayListener {
 
     private final GuiEmailService guiEmailService;
 
+    /**
+     * Gửi email NGAY sau khi transaction commit (@TransactionalEventListener AFTER_COMMIT), chạy ở luồng khác (@Async).
+     * Chỉ chạy với các nghiệp vụ có phát OutboxDaGhiEvent (phía admin). Lỗi thì ghi số lần thử, GuiEmailJob gửi lại sau.
+     */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void gui(OutboxDaGhiEvent e) {
