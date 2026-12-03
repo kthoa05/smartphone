@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<!-- Email báo hủy đơn (sự kiện outbox ORDER_CANCELLED): khách hủy, admin hủy hoặc tự hủy vì quá hạn thanh toán VNPay. -->
+<body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,sans-serif;color:#191c1e">
+<table role="presentation" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px" cellpadding="0" cellspacing="0">
+    <tr><td style="padding:24px 28px;border-bottom:1px solid #e2e8f0;font-size:20px;font-weight:bold;color:#006194">AT Mobile</td></tr>
+    <tr><td style="padding:24px 28px">
+        <h1 style="margin:0 0 8px;font-size:20px">Đơn hàng đã bị hủy</h1>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6">
+            Chào <b th:text="${don.khachHang.taiKhoan.hoTen}">bạn</b>, đơn hàng
+            <b th:text="'#' + ${don.maDonHang}">#DH</b> của bạn đã được hủy.
+        </p>
+        <p style="margin:0 0 16px;padding:10px 12px;background:#fff4f2;border-radius:8px;font-size:14px;line-height:1.6">
+            <b>Lý do:</b> <span th:text="${don.lyDoHuy != null ? don.lyDoHuy : 'Không ghi lý do'}">Lý do</span>
+        </p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
+            <tr th:each="ct : ${don.chiTiets}">
+                <td style="padding:8px 0;border-bottom:1px solid #e2e8f0">
+                    <b th:text="${ct.tenSanPham}">iPhone</b><br>
+                    <span style="color:#3f4850;font-size:13px" th:text="${ct.nhanPhienBan} + ' x ' + ${ct.soLuong}">Đen / 8GB x 1</span>
+                </td>
+                <td align="right" style="padding:8px 0;border-bottom:1px solid #e2e8f0;white-space:nowrap"
+                    th:text="${#numbers.formatDecimal(ct.donGia * ct.soLuong, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+            </tr>
+            <tr><td style="padding:12px 0 0;font-weight:bold">Tổng đơn hàng</td>
+                <td align="right" style="padding:12px 0 0;font-weight:bold" th:text="${#numbers.formatDecimal(don.tongThanhToan, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td></tr>
+        </table>
+        <p th:if="${don.tienAtPay.signum() > 0}" style="margin:16px 0 0;font-size:14px;line-height:1.6">
+            <b th:text="${#numbers.formatDecimal(don.tienAtPay, 1, 'POINT', 0, 'COMMA')} + 'đ'">0đ</b> đã trừ từ ví AT Pay cho đơn này đã được hoàn lại vào ví.
+        </p>
+        <p th:if="${don.trangThaiThanhToan.name() == 'DA_HOAN_TIEN'}" style="margin:12px 0 0;font-size:14px;line-height:1.6">
+            Số tiền bạn đã thanh toán qua VNPay sẽ được AT Mobile hoàn lại theo phương thức thanh toán ban đầu.
+        </p>
+        <p style="margin:16px 0 0;font-size:14px;line-height:1.6">Bạn có thể đặt lại sản phẩm bất cứ lúc nào trên AT Mobile.</p>
+    </td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#3f4850">Email tự động từ AT Mobile, vui lòng không trả lời. Hỗ trợ: 1800-AT (8:00 - 22:00).</td></tr>
+</table>
+</body>
+</html>
