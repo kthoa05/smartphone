@@ -24,6 +24,10 @@ public class DongBoVectorNgayListener {
     private final NoiDungVectorService noiDungVectorService;
     private final TroLyService troLyService;
 
+    /**
+     * Nhận OutboxDaGhiEvent do AdminCatalogService phát. AFTER_COMMIT: chỉ chạy khi dòng outbox đã commit;
+     * Async: chạy ở luồng khác nên admin không phải chờ Gemini nhúng. Chỉ xử lý sự kiện PRODUCT_CHANGED.
+     */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void dongBo(OutboxDaGhiEvent e) {

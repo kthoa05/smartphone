@@ -19,7 +19,10 @@ public class AdminAiController {
 
     private final NoiDungVectorService noiDungVectorService;
 
-    /** Nhúng lại sản phẩm: chạy sau khi seed, hoặc sau khi sửa nội dung sản phẩm. */
+    /**
+     * Nút "Nạp vector" ở dashboard admin. Nhúng lại toàn bộ sản phẩm đang bán + chính sách: chạy sau khi seed,
+     * hoặc khi vector bị lệch. Lỗi (chưa có GEMINI_API_KEY, pgvector tắt) thì báo flash, không làm sập trang.
+     */
     @PostMapping("/nap-vector")
     public String napVector(RedirectAttributes ra) {
         try {

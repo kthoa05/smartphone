@@ -16,9 +16,9 @@ import java.time.Instant;
 public class ChatPhien {
 
     @Id
-    private String id;
-    private Long khachHangId;
-    private String tieuDe;
+    private String id;            // ObjectId do MongoDB sinh
+    private Long khachHangId;     // = tai_khoan.id bên MariaDB (không có FK thật giữa 2 DB)
+    private String tieuDe;        // 60 ký tự đầu câu hỏi đầu tiên
     private Instant ngayTao;
-    private Instant ngayCapNhat;
+    private Instant ngayCapNhat;  // cập nhật mỗi lần hỏi
 }

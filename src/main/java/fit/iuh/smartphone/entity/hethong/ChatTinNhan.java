@@ -20,9 +20,9 @@ public class ChatTinNhan {
     @Id
     private String id;
     @Field(targetType = FieldType.OBJECT_ID)
-    private String sessionId;
+    private String sessionId;     // id của ChatPhien, lưu dạng ObjectId trong Mongo
     private Long khachHangId;
-    private String role;
-    private String content;
-    private Instant ts;
+    private String role;          // "user" (khách) hoặc "assistant" (trợ lý)
+    private String content;       // nội dung tin nhắn
+    private Instant ts;           // thời điểm gửi
 }

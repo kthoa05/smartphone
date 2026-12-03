@@ -17,6 +17,7 @@ public class DongBoVectorJob {
     private final NoiDungVectorService noiDungVectorService;
     private final TroLyService troLyService;
 
+    /** Chạy 20 giây sau khi khởi động, sau đó cứ xong lượt trước 60 giây lại chạy. */
     @Scheduled(fixedDelay = 60_000, initialDelay = 20_000)
     public void chay() {
         if (!troLyService.isSanSang()) {
@@ -27,7 +28,7 @@ public class DongBoVectorJob {
                 noiDungVectorService.xuLySuKien(suKienId); // mỗi sự kiện 1 transaction riêng
             } catch (RuntimeException e) {
                 log.error("Khong dong bo duoc vector cho su kien {}", suKienId, e);
-                noiDungVectorService.ghiThatBai(suKienId);
+                noiDungVectorService.ghiThatBai(suKienId); // tăng số lần thử, lượt sau làm lại
             }
         }
     }

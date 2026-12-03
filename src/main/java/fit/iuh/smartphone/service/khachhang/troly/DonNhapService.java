@@ -31,6 +31,7 @@ public class DonNhapService {
     private static final Duration HAN_NHAP = Duration.ofMinutes(15);
     private static final String HET_HAN = "Đơn nháp đã hết hạn, bạn nhờ trợ lý tạo lại nhé";
 
+    /** Dữ liệu lưu trong Redis (JSON). ma: UUID mỗi lần tạo, để biết lượt chat vừa rồi có tạo nháp mới không. */
     private record Nhap(String ma, Long khachHangId, Long phienBanId, int soLuong) {
     }
 
@@ -46,8 +47,9 @@ public class DonNhapService {
             throw new NghiepVuException("Đặt qua chat được từ 1 đến " + SO_LUONG_TOI_DA + " sản phẩm");
         }
         var nhap = new Nhap(UUID.randomUUID().toString(), khachHangId, phienBanId, soLuong);
-        var view = taoView(nhap);
+        var view = taoView(nhap); // kiểm tra còn bán, đủ hàng, có địa chỉ mặc định; lỗi thì ném luôn, không lưu
         try {
+            // SET chat:nhap:{maHoiThoai} TTL 15 phút; mỗi hội thoại chỉ 1 nháp, tạo mới thì ghi đè
             redis.opsForValue().set(TIEN_TO + maHoiThoai, objectMapper.writeValueAsString(nhap), HAN_NHAP);
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Khong ghi duoc don nhap", e);
@@ -74,6 +76,7 @@ public class DonNhapService {
         }
     }
 
+    /** Khách bấm Hủy trên thẻ: xóa nháp. */
     public void huy(String maHoiThoai) {
         redis.delete(TIEN_TO + maHoiThoai);
     }
@@ -82,15 +85,17 @@ public class DonNhapService {
     public String xacNhan(String maHoiThoai, Long khachHangId) {
         var nhap = doc(maHoiThoai);
         if (nhap == null || !nhap.khachHangId().equals(khachHangId)
-                || redis.opsForValue().getAndDelete(TIEN_TO + maHoiThoai) == null) {
+                || redis.opsForValue().getAndDelete(TIEN_TO + maHoiThoai) == null) { // GETDEL: chỉ 1 request lấy được
             throw new NghiepVuException(HET_HAN);
         }
+        // Đặt qua luồng đặt hàng bình thường (COD, địa chỉ mặc định): tính lại giá, trừ tồn, lịch sử, outbox
         var form = new DatHangForm();
         form.setDiaChiId(diaChiMacDinh(khachHangId).getId());
         return datHangService.datHang(khachHangId, form, Map.of(nhap.phienBanId(), nhap.soLuong()), NguonDat.CHATBOT)
                 .getMaDonHang();
     }
 
+    /** Tính thẻ xác nhận từ MariaDB (giá, phí ship, tổng) + địa chỉ mặc định. Không hợp lệ thì ném NghiepVuException. */
     private DonNhapView taoView(Nhap nhap) {
         var dongs = gioHangService.taoDong(Map.of(nhap.phienBanId(), nhap.soLuong()));
         if (dongs.isEmpty()) {
@@ -110,11 +115,13 @@ public class DonNhapService {
                 diaChi.getDiaChiCuThe() + ", " + diaChi.getPhuongXa() + ", " + diaChi.getTinhThanh());
     }
 
+    /** Đặt qua chat luôn giao tới địa chỉ mặc định; chưa có thì báo khách thêm. */
     private DiaChiGiaoHang diaChiMacDinh(Long khachHangId) {
         return diaChiRepository.findByKhachHangIdAndLaMacDinhTrue(khachHangId)
                 .orElseThrow(() -> new NghiepVuException("Bạn cần thêm địa chỉ mặc định trong tài khoản trước khi đặt qua chat"));
     }
 
+    /** Đọc nháp từ Redis; không có / hết hạn / JSON hỏng thì trả null. */
     private Nhap doc(String maHoiThoai) {
         var json = redis.opsForValue().get(TIEN_TO + maHoiThoai);
         if (json == null) {

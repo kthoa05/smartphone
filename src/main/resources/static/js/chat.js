@@ -6,9 +6,10 @@
     var form = document.getElementById('chat-form');
     var nhap = document.getElementById('chat-nhap');
     var gui = document.getElementById('chat-gui');
-    var DA_MO = 'at_chat_mo';
-    var daNap = false;
+    var DA_MO = 'at_chat_mo'; // sessionStorage: khung đang mở thì sang trang khác vẫn mở
+    var daNap = false;         // đã tải lịch sử chưa (chỉ tải 1 lần)
 
+    // Thêm 1 bong bóng chat. vaiTro: khach (phải, xanh) | troLy (trái) | loi (đỏ)
     var themTin = function (vaiTro, noiDung) {
         var o = document.createElement('div');
         o.className = 'max-w-[85%] rounded-2xl px-3.5 py-2.5 whitespace-pre-wrap break-words ' + (vaiTro === 'khach'
@@ -23,12 +24,14 @@
     };
 
     var tien = function (v) { return Number(v).toLocaleString('vi-VN') + 'đ'; };
+    // POST tới /chat/{duongDan} kèm CSRF token lấy từ input ẩn trong form (Spring Security bắt buộc)
     var goiApi = function (duongDan) {
         var thamSo = new URLSearchParams();
         var csrf = form.querySelector('input[type="hidden"]');
         thamSo.set(csrf.name, csrf.value);
         return fetch(form.action.replace('/tin-nhan', duongDan), {method: 'POST', body: thamSo});
     };
+    // 1 dòng "nhãn ..... giá trị" trong thẻ đơn nháp
     var dongThe = function (nhan, giaTri) {
         var d = document.createElement('div');
         d.className = 'flex justify-between gap-3';
@@ -39,6 +42,7 @@
         d.append(a, b);
         return d;
     };
+    // Tạo nút; chinh = true là nút chính (nền xanh)
     var taoNut = function (chu, chinh, xuLy) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -76,11 +80,12 @@
                 })
                 .catch(function () { themTin('loi', 'Chưa đặt được đơn, bạn kiểm tra Lịch sử đơn hàng trước khi thử lại nhé'); });
         }));
-        tin.querySelectorAll('.don-nhap').forEach(function (cu) { cu.remove(); });
+        tin.querySelectorAll('.don-nhap').forEach(function (cu) { cu.remove(); }); // chỉ hiện 1 thẻ mới nhất
         tin.appendChild(the);
         requestAnimationFrame(function () { tin.scrollTop = tin.scrollHeight; });
     };
 
+    // Lần đầu mở khung: GET /chat/lich-su vẽ lại tin cũ, rồi GET /chat/don-nhap (200 thì hiện lại thẻ)
     var napLichSu = function () {
         if (daNap) { return; }
         daNap = true;
@@ -95,6 +100,7 @@
             .catch(function () { daNap = false; });
     };
 
+    // Mở / đóng khung chat
     var moKhung = function (mo) {
         khung.classList.toggle('hidden', !mo);
         khung.classList.toggle('flex', mo);
@@ -107,8 +113,9 @@
     nut.addEventListener('click', function () { moKhung(true); });
     document.getElementById('chat-dong').addEventListener('click', function () { moKhung(false); });
 
+    // Gửi câu hỏi: POST /chat/tin-nhan (noiDung + _csrf), chờ tối đa 90 giây
     form.addEventListener('submit', function (e) {
-        e.preventDefault();
+        e.preventDefault(); // không submit form kiểu thường (không tải lại trang)
         var noiDung = nhap.value.trim();
         if (!noiDung || gui.disabled) { return; }
         var duLieu = new URLSearchParams(new FormData(form));
@@ -123,7 +130,7 @@
             .then(function (d) {
                 dangGo.remove();
                 themTin(d.loi ? 'loi' : 'troLy', d.loi || d.traLoi);
-                if (d.donNhap) { hienThe(d.donNhap); }
+                if (d.donNhap) { hienThe(d.donNhap); } // AI vừa tạo đơn nháp -> hiện thẻ xác nhận
             })
             .catch(function () {
                 dangGo.remove();

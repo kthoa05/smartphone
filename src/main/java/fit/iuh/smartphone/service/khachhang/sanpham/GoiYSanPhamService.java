@@ -32,6 +32,10 @@ public class GoiYSanPhamService {
     private static final int HE_SO_LAY_THEM = 3;
     private static final long TAM_NGHI_MS = 60_000;
 
+    /**
+     * Sản phẩm tương tự: JOIN vector_store với chính nó để lấy vector gốc, rồi xếp các sản phẩm khác cùng nhóm theo
+     * khoảng cách cosine ({@code <=>}, càng nhỏ càng giống). Tham số: id vector gốc, số dòng.
+     */
     private static final String SQL_TUONG_TU = """
             SELECT (v.metadata->>'productId')::bigint
             FROM vector_store v JOIN vector_store goc ON goc.id = ?
@@ -56,6 +60,7 @@ public class GoiYSanPhamService {
     private final CatalogService catalogService;
     private final ChiTietDonHangRepository chiTietRepository;
     private final GoiYProperties props;
+    /** Mốc (ms) tạm không gọi pgvector sau khi lỗi. volatile vì nhiều request (luồng) cùng đọc / ghi. */
     private volatile long nghiDen = 0;
 
     /** Gợi ý theo các sản phẩm vừa xem (từ tracking). Chưa xem gì thì trả rỗng. */
@@ -64,18 +69,20 @@ public class GoiYSanPhamService {
             return List.of();
         }
         try {
+            // IN (?, ?, ...) đủ số dấu ? theo số sản phẩm đã xem; giá trị vẫn truyền bằng tham số, không ghép chuỗi
             var cho = String.join(",", Collections.nCopies(vuaXem.size(), "?"));
             var thamSo = new ArrayList<Object>();
-            vuaXem.forEach(id -> thamSo.add(UUID.fromString(NoiDungVectorService.idVector(id))));
+            vuaXem.forEach(id -> thamSo.add(UUID.fromString(NoiDungVectorService.idVector(id)))); // id sp -> id vector
             thamSo.add(soLuong * HE_SO_LAY_THEM);
             var ids = vectorJdbc.jdbc().queryForList(SQL_CO_THE_THICH.formatted(cho), Long.class, thamSo.toArray());
+            // pgvector chỉ cho thứ tự; giá, tồn, trạng thái đọc lại MariaDB rồi bỏ máy hết hàng
             return catalogService.theoDanhSachId(ids).stream()
                     .filter(the -> the.tongTon() > 0)
                     .limit(soLuong)
                     .toList();
         } catch (DataAccessException e) {
             log.warn("Khong doc duoc pgvector, tam an goi y: {}", e.getMessage());
-            nghiDen = System.currentTimeMillis() + TAM_NGHI_MS;
+            nghiDen = System.currentTimeMillis() + TAM_NGHI_MS; // nghỉ 1 phút, HomeController sẽ dùng banChay()
             return List.of();
         }
     }
@@ -96,6 +103,7 @@ public class GoiYSanPhamService {
             return List.of();
         }
         try {
+            // Không gọi Gemini: dùng vector đã lưu của sản phẩm đang xem làm gốc
             var ids = vectorJdbc.jdbc().queryForList(SQL_TUONG_TU, Long.class,
                     UUID.fromString(NoiDungVectorService.idVector(sanPhamId)), soLuong * HE_SO_LAY_THEM);
             return catalogService.theoDanhSachId(ids).stream()
