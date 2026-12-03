@@ -14,6 +14,11 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     private final TaiKhoanRepository taiKhoanRepository;
 
+    /**
+     * Spring Security gọi hàm này khi xác thực (DaoAuthenticationProvider) và JwtAuthenticationFilter gọi ở mỗi request.
+     * Tìm tài khoản theo EMAIL (email là "username" của dự án), bọc thành TaiKhoanPrincipal.
+     * Không có thì ném UsernameNotFoundException (Spring đổi thành BadCredentialsException để không lộ email nào tồn tại).
+     */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         var taiKhoan = taiKhoanRepository.findByEmail(email)

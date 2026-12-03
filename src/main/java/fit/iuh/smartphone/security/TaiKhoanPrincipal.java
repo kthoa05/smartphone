@@ -24,6 +24,10 @@ public class TaiKhoanPrincipal implements UserDetails {
     private final boolean dangNhapDuoc;
     private final Collection<? extends GrantedAuthority> authorities;
 
+    /**
+     * Chép các thông tin cần cho bảo mật từ entity TaiKhoan: id, email, họ tên, chuỗi băm mật khẩu,
+     * được phép đăng nhập hay không (đã kích hoạt + HOAT_DONG) và quyền ROLE_ + vai_tro (ROLE_CUSTOMER / ROLE_ADMIN).
+     */
     public TaiKhoanPrincipal(TaiKhoan tk) {
         this.id = tk.getId();
         this.email = tk.getEmail();

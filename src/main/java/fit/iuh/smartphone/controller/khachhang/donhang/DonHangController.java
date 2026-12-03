@@ -46,6 +46,10 @@ public class DonHangController {
     private final DanhGiaProperties danhGiaProperties;
     private final DoiTraProperties doiTraProperties;
 
+    /**
+     * GET /tai-khoan/don-hang: danh sách đơn CỦA khách đang đăng nhập (id lấy từ JWT), lọc theo trạng thái, phân trang 10 đơn.
+     * Kèm số đơn theo từng trạng thái (các tab) và danh sách lý do hủy cho hộp thoại hủy đơn.
+     */
     @GetMapping
     public String danhSach(@AuthenticationPrincipal TaiKhoanPrincipal user,
                            @RequestParam(required = false) String trangThai,
@@ -62,6 +66,7 @@ public class DonHangController {
         return "account/orders";
     }
 
+    /** GET /tai-khoan/don-hang/{ma}: chi tiết 1 đơn. Chỉ tìm đơn theo mã + id khách, nên không xem được đơn của người khác. */
     @GetMapping("/{ma}")
     public String chiTiet(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));
@@ -71,6 +76,10 @@ public class DonHangController {
         return "account/order-detail";
     }
 
+    /**
+     * POST /tai-khoan/don-hang/{ma}/huy: khách hủy đơn (chỉ khi Chờ xác nhận / Đã xác nhận).
+     * Gọi LichSuDonHangService.huyDon: khóa dòng đơn, hoàn tồn kho + lượt mã + AT Pay, ghi lịch sử. Xong redirect (PRG).
+     */
     @PostMapping("/{ma}/huy")
     public String huyDon(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma,
                          @RequestParam(defaultValue = "") String lyDo, @RequestParam(defaultValue = "") String lyDoKhac,
@@ -97,6 +106,10 @@ public class DonHangController {
 
     // ---------- Đánh giá sản phẩm (đặc tả 2.3.4) ----------
 
+    /**
+     * GET /tai-khoan/don-hang/{ma}/danh-gia: form đánh giá cho các dòng CHƯA đánh giá của 1 đơn đã giao.
+     * Đánh giá hết rồi thì chuyển sang trang "đã gửi".
+     */
     @GetMapping("/{ma}/danh-gia")
     public String trangDanhGia(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
         var don = danhGiaService.layDonDaGiao(ma, user.getId());
@@ -115,6 +128,10 @@ public class DonHangController {
         return hienFormDanhGia(user, don, dongs, form, model);
     }
 
+    /**
+     * POST /tai-khoan/don-hang/{ma}/danh-gia: kiểm tra form (số sao, bình luận 20-2000 ký tự, ảnh/video) rồi lưu.
+     * Gửi trùng (2 tab) thì UNIQUE chi_tiet_don_hang_id trong DB chặn -> DataIntegrityViolationException -> báo đã đánh giá.
+     */
     @PostMapping("/{ma}/danh-gia")
     public String guiDanhGia(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma,
                              @ModelAttribute("form") DanhGiaForm form, BindingResult br,
@@ -139,6 +156,10 @@ public class DonHangController {
         }
     }
 
+    /**
+     * GET .../danh-gia/thanh-cong: trang cảm ơn, chỉ hiện ngay sau khi gửi (dựa vào flash attribute "vuaGui").
+     * F5 hoặc gõ thẳng URL thì flash đã mất -> chuyển sang trang "đã gửi".
+     */
     @GetMapping("/{ma}/danh-gia/thanh-cong")
     public String danhGiaThanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
         // id đánh giá vừa gửi (flash attribute từ POST); không có = F5 / vào thẳng URL
@@ -153,6 +174,7 @@ public class DonHangController {
         return "account/review-success";
     }
 
+    /** GET .../danh-gia/da-gui: xem các đánh giá đã gửi của đơn. */
     @GetMapping("/{ma}/danh-gia/da-gui")
     public String danhGiaDaGui(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String ma, Model model) {
         var don = danhGiaService.layDonDaGiao(ma, user.getId());
@@ -171,6 +193,7 @@ public class DonHangController {
         return "redirect:/tai-khoan/don-hang";
     }
 
+    /** Đưa dữ liệu cần cho form đánh giá vào model rồi trả view (dùng chung cho lần mở đầu và khi form có lỗi). */
     private String hienFormDanhGia(TaiKhoanPrincipal user, DonHang don,
                                    List<DongDanhGiaView> dongs, DanhGiaForm form, Model model) {
         model.addAttribute("hoSo", hoSoService.layHoSo(user.getId()));

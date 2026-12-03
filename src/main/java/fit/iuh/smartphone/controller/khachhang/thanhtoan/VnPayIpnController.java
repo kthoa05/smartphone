@@ -22,6 +22,11 @@ public class VnPayIpnController {
 
     private final VnPayService vnPayService;
 
+    /**
+     * GET /thanh-toan/vnpay/ipn: server VNPay gọi thẳng server mình (không qua trình duyệt, không có cookie, nên permitAll).
+     * An toàn nhờ VnPayService.xuLyKetQua kiểm chữ ký HMAC. Trả JSON {RspCode, Message} đúng chuẩn VNPay;
+     * lỗi bất ngờ trả 99 để VNPay gọi lại sau. Đây là nguồn CHÍNH để ghi nhận đơn đã thanh toán.
+     */
     @GetMapping("/thanh-toan/vnpay/ipn")
     public Map<String, String> ipn(@RequestParam Map<String, String> params) {
         try {

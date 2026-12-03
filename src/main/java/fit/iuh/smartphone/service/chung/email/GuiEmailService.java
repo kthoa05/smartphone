@@ -46,6 +46,7 @@ public class GuiEmailService {
     private final String nguoiGui;
     private final LocalDateTime guiTu;
 
+    /** guiTu: chỉ gửi email cho sự kiện tạo sau mốc này, để không gửi hàng loạt mail cho dữ liệu seed cũ. */
     public GuiEmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine,
                            OutboxEventRepository outboxRepository, DonHangRepository donHangRepository,
                            YeuCauDoiTraRepository yeuCauRepository, TaiKhoanRepository taiKhoanRepository,
@@ -61,14 +62,20 @@ public class GuiEmailService {
         this.guiTu = LocalDateTime.parse(guiTu);
     }
 
+    /** Đã cấu hình tài khoản gửi mail (MAIL_USERNAME) chưa. Chưa thì không gửi gì. */
     public boolean daCauHinh() {
         return !nguoiGui.isBlank();
     }
 
+    /** Loại sự kiện này có mẫu email không (đơn mới, các bước đổi/trả). */
     public boolean coMauEmail(String eventType) {
         return LOAI_CO_MAU.contains(eventType);
     }
 
+    /**
+     * Id các dòng outbox_event cần gửi: chưa xử lý (ngay_xu_ly IS NULL), có mẫu email, tạo sau mốc guiTu,
+     * số lần thử chưa vượt giới hạn. Mỗi lượt lấy tối đa một số dòng nhất định.
+     */
     @Transactional(readOnly = true)
     public List<Long> timSuKienCanGui() {
         return outboxRepository.timCanGui(LOAI_CO_MAU, guiTu, SO_LAN_THU_TOI_DA,
@@ -94,17 +101,20 @@ public class GuiEmailService {
         suKien.setNgayXuLy(LocalDateTime.now());
     }
 
+    /** Gửi lỗi: tăng so_lan_thu của dòng outbox để lượt sau thử lại; vượt giới hạn thì thôi không thử nữa. */
     @Transactional
     public void ghiThatBai(Long suKienId) {
         outboxRepository.findById(suKienId).ifPresent(e -> e.setSoLanThu(e.getSoLanThu() + 1));
     }
 
+    /** Email xác nhận đơn mới (mẫu templates/email/don-hang.html) gửi tới email của khách đặt đơn. */
     private void guiXacNhanDon(Long donHangId) {
         var don = donHangRepository.findById(donHangId).orElseThrow();
         gui(don.getKhachHang().getTaiKhoan().getEmail(), "AT Mobile - Xác nhận đơn hàng #" + don.getMaDonHang(),
                 "email/don-hang", Map.of("don", don));
     }
 
+    /** Email xác nhận đã nhận yêu cầu đổi/trả (mẫu templates/email/doi-tra.html). */
     private void guiXacNhanDoiTra(Long yeuCauId) {
         var yc = yeuCauRepository.findById(yeuCauId).orElseThrow();
         var email = taiKhoanRepository.findById(yc.getKhachHangId()).orElseThrow().getEmail();
@@ -119,6 +129,7 @@ public class GuiEmailService {
                 Map.of("yc", yc, "buoc", buoc));
     }
 
+    /** Dựng nội dung HTML bằng Thymeleaf từ mẫu + dữ liệu, rồi gửi qua SMTP (JavaMailSender). Người gửi hiện tên "AT Mobile". */
     private void gui(String nguoiNhan, String tieuDe, String mau, Map<String, Object> duLieu) {
         var noiDung = templateEngine.process(mau, new Context(null, duLieu));
         var thu = mailSender.createMimeMessage();

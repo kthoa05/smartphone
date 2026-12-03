@@ -15,6 +15,10 @@ public class GuiEmailJob {
 
     private final GuiEmailService guiEmailService;
 
+    /**
+     * Chạy mỗi 60 giây (bắt đầu 15 giây sau khi app lên): lấy các dòng outbox_event chưa gửi, gửi từng email.
+     * Chưa cấu hình MAIL_USERNAME thì bỏ qua. Gửi lỗi thì tăng so_lan_thu để lượt sau thử lại (có giới hạn số lần).
+     */
     @Scheduled(fixedDelay = 60_000, initialDelay = 15_000)
     public void chay() {
         if (!guiEmailService.daCauHinh()) {

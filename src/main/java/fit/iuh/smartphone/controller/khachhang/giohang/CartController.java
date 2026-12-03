@@ -39,6 +39,10 @@ public class CartController {
 
     // ---------- Xem giỏ ----------
 
+    /**
+     * GET /cart: trang giỏ hàng. Lấy các dòng từ Redis (giá đọc lại MariaDB), tính tiền chỉ trên các dòng ĐANG TÍCH CHỌN.
+     * Mã giảm giá chỉ dùng được khi đã đăng nhập; giỏ thay đổi làm mã hết điều kiện thì tự gỡ mã và báo lý do.
+     */
     @GetMapping
     public String xemGio(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session, Model model) {
         var dongs = gioHangService.layDong(session);                  // tất cả dòng trong giỏ (hiển thị)
@@ -77,7 +81,11 @@ public class CartController {
                 .limit(4)
                 .toList();
     }
-    /** Thêm 1 phiên bản (dùng cho trang chi tiết sản phẩm khi có chọn phiên bản). */
+    /**
+     * Thêm 1 phiên bản vào giỏ (nút trên trang chi tiết sản phẩm). Form chỉ gửi phienBanId + soLuong (+ _csrf).
+     * muaNgay=true: thêm (nếu chưa có) rồi chuyển thẳng tới /checkout.
+     * Xong thì redirect (PRG) về đúng trang sản phẩm; quayLai chỉ nhận dạng /products/{số} để tránh open redirect.
+     */
     @PostMapping("/them")
     public String them(@RequestParam Long phienBanId, @RequestParam(defaultValue = "1") int soLuong,
                        @RequestParam(defaultValue = "false") boolean muaNgay,
@@ -138,6 +146,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    /** POST /cart/xoa: xóa 1 dòng khỏi giỏ. */
     @PostMapping("/xoa")
     public String xoa(@RequestParam Long phienBanId, HttpSession session, RedirectAttributes ra) {
         gioHangService.xoa(session, phienBanId);
@@ -153,6 +162,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    /** POST /cart/chon-tat-ca: tích / bỏ tích tất cả các dòng. */
     @PostMapping("/chon-tat-ca")
     public String chonTatCa(@RequestParam(defaultValue = "false") boolean chon, HttpSession session) {
         gioHangService.chonTatCa(session, chon);
@@ -171,6 +181,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    /** POST /cart/xoa-tat-ca: xóa cả giỏ (khóa Redis) và mã giảm giá đang chọn. */
     @PostMapping("/xoa-tat-ca")
     public String xoaTatCa(HttpSession session, RedirectAttributes ra) {
         gioHangService.lamTrong(session);
@@ -180,6 +191,10 @@ public class CartController {
 
     // ---------- Mã giảm giá (chỉ Customer) ----------
 
+    /**
+     * POST /cart/ma: áp mã giảm giá. Cần đăng nhập và phải có dòng đang tích chọn.
+     * Tính thử tiền với mã: hợp lệ thì lưu mã vào Session, không hợp lệ thì báo lý do.
+     */
     @PostMapping("/ma")
     public String apMa(@AuthenticationPrincipal TaiKhoanPrincipal user, @RequestParam String ma,
                        HttpSession session, RedirectAttributes ra) {
@@ -207,6 +222,7 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    /** POST /cart/bo-ma: bỏ mã giảm giá đang chọn. */
     @PostMapping("/bo-ma")
     public String boMa(HttpSession session) {
         gioHangService.boMa(session);

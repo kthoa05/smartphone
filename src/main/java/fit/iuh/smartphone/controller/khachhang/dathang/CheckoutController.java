@@ -64,6 +64,7 @@ public class CheckoutController {
     private final VnPayService vnPayService;
     private final ThanhToanRepository thanhToanRepository;
 
+    /** Trang đặt hàng từ giỏ (chỉ các dòng đang tích chọn). Cần ROLE_CUSTOMER, guest bị chuyển về /login. */
     @GetMapping
     public String trangDatHang(@AuthenticationPrincipal TaiKhoanPrincipal user, HttpSession session,
                                Model model, RedirectAttributes ra) {
@@ -77,6 +78,7 @@ public class CheckoutController {
         return moTrang(user, true, session, model, ra);
     }
 
+    /** Mở trang lần đầu: điền sẵn địa chỉ mặc định, tên + SĐT của khách, mã đã chọn ở trang giỏ. */
     private String moTrang(TaiKhoanPrincipal user, boolean muaNgay, HttpSession session,
                            Model model, RedirectAttributes ra) {
         if (gioDat(session, muaNgay).isEmpty()) {
@@ -147,6 +149,11 @@ public class CheckoutController {
         return hienTrang(khach, form, muaNgay, session, model);
     }
 
+    /**
+     * Nút "Đặt hàng": kiểm tra form -> DatHangService.datHang (1 transaction) -> xóa các dòng vừa đặt khỏi giỏ
+     * -> COD: redirect trang thành công; VNPay: redirect sang cổng VNPay (đơn giữ hàng 15 phút).
+     * Lỗi nghiệp vụ (hết hàng, hết lượt mã...) thì hiện lại trang với thông báo; đơn chưa được tạo nên không cần redirect.
+     */
     private String datHang(TaiKhoanPrincipal user, KhachHang khach, DatHangForm form, BindingResult br, boolean muaNgay,
                            HttpSession session, HttpServletRequest request, Model model) {
         kiemTraForm(form, br);
@@ -174,6 +181,10 @@ public class CheckoutController {
         }
     }
 
+    /**
+     * GET /checkout/thanh-cong/{ma}: trang đặt hàng thành công. Chỉ xem được đơn CỦA MÌNH (layDonCuaKhach).
+     * Đơn VNPay chưa trả tiền thì chuyển sang trang chờ thanh toán.
+     */
     @GetMapping("/thanh-cong/{maDonHang}")
     public String thanhCong(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang,
                             @RequestParam(defaultValue = "false") boolean muaNgay, Model model) {
@@ -219,6 +230,10 @@ public class CheckoutController {
         return "redirect:/checkout/cho-thanh-toan/" + ketQua.maDonHang();
     }
 
+    /**
+     * GET /checkout/cho-thanh-toan/{ma}: trang chờ thanh toán VNPay, có đếm ngược hạn 15 phút và nút thanh toán lại.
+     * Đơn đã trả tiền hoặc là COD thì chuyển sang trang thành công.
+     */
     @GetMapping("/cho-thanh-toan/{maDonHang}")
     public String choThanhToan(@AuthenticationPrincipal TaiKhoanPrincipal user, @PathVariable String maDonHang, Model model) {
         var don = datHangService.layDonCuaKhach(maDonHang, user.getId());
@@ -237,6 +252,10 @@ public class CheckoutController {
 
     // ---------- Cổng VNPay giả lập (CHỈ khi VNPAY_MOCK=true) ----------
 
+    /**
+     * GET /checkout/vnpay-mock: cổng VNPay GIẢ LẬP (chỉ bật khi VNPAY_MOCK=true, không thì 404).
+     * Vẫn kiểm chữ ký như cổng thật, hiện số tiền (vnp_Amount chia 100) và 2 nút Thành công / Thất bại.
+     */
     @GetMapping("/vnpay-mock")
     public String vnPayMock(@RequestParam Map<String, String> params, Model model) {
         if (!vnPayService.laGiaLap()) {
@@ -250,6 +269,10 @@ public class CheckoutController {
         return "checkout/vnpay-mock";
     }
 
+    /**
+     * POST /checkout/vnpay-mock: khách bấm Thành công / Thất bại trên cổng giả lập.
+     * Tạo bộ tham số kết quả có chữ ký giống VNPay thật rồi chuyển về vnp_ReturnUrl (đã nằm trong phần được ký nên không bị sửa).
+     */
     @PostMapping("/vnpay-mock")
     public String vnPayMockKetQua(@RequestParam Map<String, String> params, @RequestParam boolean thanhCong,
                                   RedirectAttributes ra) {
@@ -273,6 +296,7 @@ public class CheckoutController {
 
     // ---------- Hàm phụ ----------
 
+    /** URL đầy đủ của /checkout/vnpay-return (VNPay chuyển trình duyệt về đây sau khi thanh toán). */
     private static String returnUrl() {
         return ServletUriComponentsBuilder.fromCurrentContextPath().path("/checkout/vnpay-return").toUriString();
     }
@@ -292,6 +316,7 @@ public class CheckoutController {
         return "redirect:/";
     }
 
+    /** Vẽ trang checkout/index: tính lại dòng + tiền từ MariaDB, số dư AT Pay, sổ địa chỉ, danh sách voucher dùng được. */
     private String hienTrang(KhachHang khach, DatHangForm form, boolean muaNgay, HttpSession session, Model model) {
         var dongs = gioHangService.taoDong(gioDat(session, muaNgay));
         var tomTat = datHangService.tinhTomTat(khach, dongs, form.getMaKhuyenMai());
@@ -311,6 +336,7 @@ public class CheckoutController {
         return "checkout/index";
     }
 
+    /** Kiểm tra form phía server: ghi chú tối đa 500 ký tự; nếu nhập địa chỉ mới thì bắt buộc tên, địa chỉ, SĐT 10 số bắt đầu bằng 0. */
     private void kiemTraForm(DatHangForm form, BindingResult br) {
         if (form.getGhiChu() != null && form.getGhiChu().length() > 500) {
             br.rejectValue("ghiChu", "size", "Ghi chú tối đa 500 ký tự");
@@ -328,6 +354,7 @@ public class CheckoutController {
         }
     }
 
+    /** Kiểm tra 1 ô bắt buộc: rỗng -> lỗi "message"; dài quá maxLength -> lỗi "Tối đa N ký tự". */
     private static void batBuoc(BindingResult br, String field, String value, String message, int maxLength) {
         if (value == null || value.isBlank()) {
             br.rejectValue(field, "required", message);

@@ -71,6 +71,10 @@ public class LichSuDonHangService {
     private final YeuCauDoiTraRepository yeuCauRepository;
     private final DoiTraProperties doiTraProperties;
 
+    /**
+     * Danh sách đơn của 1 khách (mới nhất trước), có thể lọc theo trạng thái, 10 đơn / trang.
+     * Chi tiết, đánh giá, ảnh của cả trang được nạp bằng vài truy vấn gom theo danh sách id (tránh N+1).
+     */
     @Transactional(readOnly = true)
     public Page<DonHangTomTat> danhSach(Long khachHangId, TrangThaiDonHang loc, int trang) {
         var pageable = PageRequest.of(Math.max(trang, 0), SO_DON_MOI_TRANG);
@@ -116,6 +120,7 @@ public class LichSuDonHangService {
         return ketQua;
     }
 
+    /** Dữ liệu cho trang chi tiết đơn: các dòng, đánh giá của từng dòng, yêu cầu đổi/trả, lịch sử trạng thái, ảnh. */
     @Transactional(readOnly = true)
     public DonHangChiTietView chiTiet(String maDonHang, Long khachHangId) {
         var don = layDon(maDonHang, khachHangId);
@@ -185,11 +190,13 @@ public class LichSuDonHangService {
         return don;
     }
 
+    /** Tìm đơn theo mã + id khách. Đơn của người khác cũng báo "không tìm thấy" (không lộ là đơn có tồn tại). */
     public DonHang layDon(String maDonHang, Long khachHangId) {
         return donHangRepository.findByMaDonHangAndKhachHangTaiKhoanId(maDonHang, khachHangId)
                 .orElseThrow(() -> new NghiepVuException("Không tìm thấy đơn hàng " + maDonHang));
     }
 
+    /** Khách chỉ được hủy khi đơn còn Chờ xác nhận hoặc Đã xác nhận (chưa giao cho vận chuyển). */
     static boolean choPhepHuy(DonHang don) {
         return don.getTrangThai() == TrangThaiDonHang.CHO_XAC_NHAN || don.getTrangThai() == TrangThaiDonHang.DA_XAC_NHAN;
     }

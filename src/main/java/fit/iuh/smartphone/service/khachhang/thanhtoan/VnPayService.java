@@ -174,6 +174,7 @@ public class VnPayService {
         return kyVaTaoQuery(params);
     }
 
+    /** Đang dùng cổng VNPay giả lập nội bộ (VNPAY_MOCK=true) hay sandbox thật. */
     public boolean laGiaLap() {
         return props.isMock();
     }
@@ -196,6 +197,7 @@ public class VnPayService {
                 chuKy.toLowerCase().getBytes(StandardCharsets.US_ASCII));
     }
 
+    /** Tạo chuỗi query gửi VNPay: chuỗi tham số đã sắp xếp + "&vnp_SecureHash=" chữ ký HMAC-SHA512 của chính chuỗi đó. */
     private String kyVaTaoQuery(TreeMap<String, String> params) {
         var hashData = chuoiKy(params);
         return hashData + "&vnp_SecureHash=" + hmacSha512(props.getHashSecret(), hashData);
@@ -214,6 +216,10 @@ public class VnPayService {
                 .collect(Collectors.joining("&"));
     }
 
+    /**
+     * Tính HMAC-SHA512 của data bằng khóa bí mật (vnp_HashSecret), trả về chuỗi hex.
+     * Chỉ ai biết khóa mới tạo được chữ ký đúng, nên VNPay và mình xác minh được tham số không bị sửa.
+     */
     static String hmacSha512(String key, String data) {
         try {
             var mac = Mac.getInstance("HmacSHA512");

@@ -28,20 +28,30 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
 
+    /** Bộ băm mật khẩu BCrypt: dùng khi đăng ký (encode) và khi đăng nhập (matches, do DaoAuthenticationProvider gọi). */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Lấy AuthenticationManager Spring Boot dựng sẵn (bên trong có DaoAuthenticationProvider ghép từ
+     * CustomUserDetailsService + PasswordEncoder) để AuthController tự gọi authenticate() khi đăng nhập.
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
+    /** Tạo filter đọc JWT. Không đánh @Bean để filter chỉ chạy trong chuỗi filter của Spring Security. */
     private JwtAuthenticationFilter jwtFilter() {
         return new JwtAuthenticationFilter(jwtService, userDetailsService);
     }
 
+    /**
+     * Toàn bộ luật bảo mật: bật CSRF, guest mang ROLE_GUEST, bảng phân quyền theo URL (đọc từ trên xuống, luật đầu khớp thắng),
+     * chưa đăng nhập -> /login, thiếu quyền -> /403, đăng xuất POST /logout xóa cookie + session, và gắn filter JWT.
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         // Ép CSRF token nạp SỚM mọi request (opt-out deferred loading) để tránh lỗi

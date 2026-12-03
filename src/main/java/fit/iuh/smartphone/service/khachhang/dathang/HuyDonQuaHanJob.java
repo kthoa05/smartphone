@@ -15,6 +15,10 @@ public class HuyDonQuaHanJob {
 
     private final DatHangService datHangService;
 
+    /**
+     * Chạy mỗi 60 giây: tìm đơn VNPay quá 15 phút chưa thanh toán và hủy từng đơn (hoàn tồn, lượt mã, AT Pay).
+     * Mỗi đơn 1 transaction riêng: 1 đơn lỗi không làm hỏng các đơn khác.
+     */
     @Scheduled(fixedDelay = 60_000, initialDelay = 10_000)
     public void chay() {
         for (var donHangId : datHangService.timDonQuaHan()) {
