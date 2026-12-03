@@ -74,6 +74,8 @@ Dùng **VNPay Sandbox thật**:
    VNPAY_MOCK=false
    VNPAY_TMN_CODE=<vnp_TmnCode>
    VNPAY_HASH_SECRET=<vnp_HashSecret>
+   # chỉ cần khi email ghi vnp_Url khác mặc định (sandbox.vnpaytest.vn)
+   # VNPAY_PAY_URL=<vnp_Url>
    ```
 3. Chạy app, đặt hàng chọn VNPay, thanh toán bằng thẻ test NCB mà VNPay công bố trong tài liệu sandbox.
 4. (Tùy chọn) Thử IPN: `ngrok http 8086` rồi khai báo `https://<ngrok-domain>/thanh-toan/vnpay/ipn` trong trang quản trị merchant.
